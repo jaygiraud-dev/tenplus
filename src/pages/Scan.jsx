@@ -296,7 +296,7 @@ export default function Scan() {
   return (
     <div style={tab === "mail" || tab === "tasks" ? { ...S.page, paddingBottom: "calc(max(env(safe-area-inset-bottom), 16px) + 150px)" } : S.page}>
       <style>{`.pwa-chips::-webkit-scrollbar{display:none}
-@keyframes pwa-mic{0%{box-shadow:0 0 0 0 rgba(232,23,93,.55)}100%{box-shadow:0 0 0 22px rgba(232,23,93,0)}}
+@keyframes pwa-mic{0%{box-shadow:0 0 0 0 rgba(226,247,75,.55)}100%{box-shadow:0 0 0 22px rgba(226,247,75,0)}}
 .pwa-mic-live{animation:pwa-mic 1.2s ease-out infinite}
 @media (prefers-reduced-motion: reduce){.pwa-mic-live{animation:none}}`}</style>
       <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -944,7 +944,7 @@ const makeS = () => ({
     flexShrink: 0,
   },
   errorBox: {
-    background: "rgba(232,23,93,0.12)",
+    background: "rgba(226,247,75,0.12)",
     border: `1px solid ${BRAND.rose}55`,
     color: BRAND.rose,
     padding: "8px 12px",

@@ -319,7 +319,7 @@ function NotificationsBell({ user, supabase, C, onNavigate }) {
                         if (pieceId && onNavigate) { setOpen(false); onNavigate({ tab: "powerman", pieceId }); }
                         else if (n.payload?.task_id && onNavigate) { setOpen(false); onNavigate({ tab: "timeline", taskId: n.payload.task_id }); }
                       }}
-                      style={{ padding: "10px 14px", borderBottom: `1px solid ${C.border}`, cursor: (n.payload?.piece_id || n.payload?.task_id || !n.read_at) ? "pointer" : "default", background: n.read_at ? "transparent" : "rgba(232,23,93,0.06)" }}>
+                      style={{ padding: "10px 14px", borderBottom: `1px solid ${C.border}`, cursor: (n.payload?.piece_id || n.payload?.task_id || !n.read_at) ? "pointer" : "default", background: n.read_at ? "transparent" : "rgba(226,247,75,0.06)" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
                         <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text }}>{n.title || "Notification"}</div>
                         <div style={{ fontSize: 12, color: C.muted, fontFamily: "JetBrains Mono, monospace", flexShrink: 0 }}>{when}</div>
@@ -413,7 +413,7 @@ function LoginScreen(){
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <div style={{width:320,background:DC.card,border:"1px solid "+DC.border,borderRadius:10,padding:28}}>
       <div style={{marginBottom:20,textAlign:"center"}}>
-        <Wordmark size={28} color="#D7262B"/>
+        <Wordmark size={28} color="#E2F74B"/>
         <div style={{fontFamily:"'Inter','Inter',sans-serif",fontSize:13,fontWeight:500,color:DC.muted,marginTop:6}}>Dashboard</div>
       </div>
       <form onSubmit={submit}>
@@ -726,7 +726,7 @@ useEffect(()=>{const id=deepTask.current;if(!id||!loaded)return;deepTask.current
 Object.assign(C,lightMode?LC:DC);STATUS=lightMode?STATUS_LC:STATUS_DC;WS=lightMode?WS_LC:WS_DC;
 useEffect(()=>{document.documentElement.setAttribute("data-theme",lightMode?"light":"dark");try{localStorage.setItem("tenplus_light",lightMode?"1":"0")}catch{}},[lightMode]);
 
-const bP={padding:"8px 14px",background:C.accent,color:"#fff",border:"none",borderRadius:8,cursor:"pointer",fontSize:13.5,fontWeight:600,letterSpacing:"0.02em",boxShadow:"0 4px 14px rgba(232,23,93,0.30)"};
+const bP={padding:"8px 14px",background:C.accent,color: C.accentOn,border:"none",borderRadius:8,cursor:"pointer",fontSize:13.5,fontWeight:600,letterSpacing:"0.02em",boxShadow:"0 4px 14px rgba(226,247,75,0.30)"};
 const bG={padding:"8px 14px",background:C.card,color:C.muted,border:"1px solid "+C.borderLight,borderRadius:8,cursor:"pointer",fontSize:13.5,fontWeight:600,letterSpacing:"0.02em"};
 
 const WS_REMAP={infra:"product",content:"brand",influencer:"affiliates",ads:"growth",launch:"tech",partners:"events"};
@@ -1050,7 +1050,7 @@ if(!session||!isAllowed){
   return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Inter','Inter',system-ui,sans-serif",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:32}}>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <div style={{textAlign:"center",display:"flex",flexDirection:"column",alignItems:"center",gap:16}}>
-      <Wordmark size={36} color="#D7262B"/>
+      <Wordmark size={36} color={C.mode==="light"?"#044368":"#E2F74B"}/>
       <div style={{fontFamily: "inherit",fontSize:26,fontWeight: 800,letterSpacing:"-0.01em"}}>
         {denied?"Access denied":"Sign in to TenPlus"}
       </div>
@@ -1097,9 +1097,9 @@ return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'
       return <button onClick={()=>{setActiveTab("timeline");setActiveView("gantt");openRun1Inbound()}} title={`Run 1 production date${prodTentative?` — ${tentativeNote(copackerName)}`:""} — open the Gantt's Run 1 inbound chart`} className="status-pill" style={{cursor:"pointer",font:"inherit"}}>
         <div className="status-dot" style={{background:riskCount>0?"var(--rose)":"var(--green-ok)"}}/>Run 1 · {fmtS(pd)}{prodTentative&&<span style={{color:"var(--amber)",fontWeight:700}}>&nbsp;tentative</span>} · {days>0?`${days} day${days===1?"":"s"}`:days===0?"today":"done"}
       </button>})()}
-    {blkdC>0&&<button onClick={()=>{setActiveTab("timeline");setActiveView("list");setFilter("blocked")}} title="Show blocked projects" style={{fontSize:13,fontWeight:700,color:"var(--rose)",background:filter==="blocked"?"rgba(232,23,93,0.20)":"rgba(232,23,93,0.12)",border:"1px solid rgba(232,23,93,0.3)",padding:"4px 10px",borderRadius:999,cursor:"pointer"}}>{blkdC} blocked</button>}
-    {staleCount>0&&<button onClick={()=>{setActiveTab("timeline");setActiveView("formula")}} title="Work invalidated by a reformulation" style={{fontSize:13,fontWeight:700,color:"var(--rose)",background:activeView==="formula"?"rgba(232,23,93,0.20)":"rgba(232,23,93,0.12)",border:"1px solid rgba(232,23,93,0.3)",padding:"4px 10px",borderRadius:999,cursor:"pointer"}}>⚗ {staleCount} to redo</button>}
-    {riskCount>0&&<button onClick={()=>{setActiveTab("timeline");setActiveView("gantt");openRun1Inbound()}} title="Supply orders that can't land in time — open the Gantt's Run 1 inbound chart" style={{fontSize:13,fontWeight:700,color:"var(--rose)",background:"rgba(232,23,93,0.10)",border:"1px solid rgba(232,23,93,0.45)",padding:"4px 10px",borderRadius:999,cursor:"pointer",animation:"pulse 2s infinite"}}>⚠ {riskCount} risk{riskCount>1?"s":""}</button>}
+    {blkdC>0&&<button onClick={()=>{setActiveTab("timeline");setActiveView("list");setFilter("blocked")}} title="Show blocked projects" style={{fontSize:13,fontWeight:700,color:"var(--rose)",background:filter==="blocked"?"rgba(226,247,75,0.20)":"rgba(226,247,75,0.12)",border:"1px solid rgba(226,247,75,0.3)",padding:"4px 10px",borderRadius:999,cursor:"pointer"}}>{blkdC} blocked</button>}
+    {staleCount>0&&<button onClick={()=>{setActiveTab("timeline");setActiveView("formula")}} title="Work invalidated by a reformulation" style={{fontSize:13,fontWeight:700,color:"var(--rose)",background:activeView==="formula"?"rgba(226,247,75,0.20)":"rgba(226,247,75,0.12)",border:"1px solid rgba(226,247,75,0.3)",padding:"4px 10px",borderRadius:999,cursor:"pointer"}}>⚗ {staleCount} to redo</button>}
+    {riskCount>0&&<button onClick={()=>{setActiveTab("timeline");setActiveView("gantt");openRun1Inbound()}} title="Supply orders that can't land in time — open the Gantt's Run 1 inbound chart" style={{fontSize:13,fontWeight:700,color:"var(--rose)",background:"rgba(226,247,75,0.10)",border:"1px solid rgba(226,247,75,0.45)",padding:"4px 10px",borderRadius:999,cursor:"pointer",animation:"pulse 2s infinite"}}>⚠ {riskCount} risk{riskCount>1?"s":""}</button>}
     {saveError&&<button onClick={()=>saveDoc()} title={"Not saved — "+saveError+" (click to retry)"} style={{fontSize:13,fontWeight:700,color:"#fff",background:"var(--rose)",border:"none",padding:"4px 10px",borderRadius:999,cursor:"pointer"}}>⚠ Not saved</button>}
     {!saveError&&syncing&&<span className="tv-saving" style={{fontSize:12.5,color:"var(--text2, #B8C0C8)"}} title="Saving your Gantt changes">Saving…</span>}
     {!saveError&&!syncing&&loaded&&<span style={{fontSize:12.5,color:"var(--text2, #B8C0C8)",opacity:0.75}} title="Your Gantt changes are saved">✓ Saved</span>}
@@ -1300,7 +1300,7 @@ return <div style={{position:"fixed",bottom:0,left:0,right:0,background:C.card,b
 <UpdatePrompt C={C}/>
 
 {}
-{!copilotOpen&&<button onClick={()=>setCopilotOpen(true)} title="Ask TenPlus (⌘K)" style={{position:"fixed",right:18,bottom:18,zIndex:1499,width:48,height:48,borderRadius:"50%",border:"none",cursor:"pointer",background:"radial-gradient(circle at 30% 30%, #ff6196 0%, #D7262B 60%, #b3104a 100%)",color:"#fff",fontSize:18,fontWeight:700,boxShadow:"0 6px 24px rgba(232,23,93,0.5), inset 0 0 0 1px rgba(255,255,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit"}}>✦</button>}
+{!copilotOpen&&<button onClick={()=>setCopilotOpen(true)} title="Ask TenPlus (⌘K)" style={{position:"fixed",right:18,bottom:18,zIndex:1499,width:48,height:48,borderRadius:"50%",border:"none",cursor:"pointer",background:"radial-gradient(circle at 30% 30%, #ff6196 0%, #D7262B 60%, #b3104a 100%)",color:"#fff",fontSize:18,fontWeight:700,boxShadow:"0 6px 24px rgba(226,247,75,0.5), inset 0 0 0 1px rgba(255,255,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit"}}>✦</button>}
 <Copilot open={copilotOpen} onClose={()=>setCopilotOpen(false)} C={C} context={{
   tab: activeTab,
   view: activeView,

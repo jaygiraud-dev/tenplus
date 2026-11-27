@@ -60,7 +60,7 @@ export default function TakesPicker({ C, supabase, phone, card, onClose, onAppro
   const changed = g && (picked.size !== g.picked.length || g.picked.some((id) => !picked.has(id)));
 
   return (
-    <div onClick={onClose} className="tv-fade" style={{ position: "fixed", inset: 0, background: "rgba(17,17,24,0.55)", display: "grid", placeItems: phone ? "stretch" : "center", zIndex: 1600, padding: phone ? 0 : 16 }}>
+    <div onClick={onClose} className="tv-fade" style={{ position: "fixed", inset: 0, background: "rgba(11,31,48,0.55)", display: "grid", placeItems: phone ? "stretch" : "center", zIndex: 1600, padding: phone ? 0 : 16 }}>
       <div role="dialog" aria-label="Approve & build" onClick={(e) => e.stopPropagation()} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: phone ? 0 : R.box, padding: "18px 20px", width: "100%", maxWidth: phone ? "none" : 760, maxHeight: phone ? "100%" : "88vh", display: "flex", flexDirection: "column", gap: 12, boxSizing: "border-box" }}>
         <div style={{ fontSize: FS.card, fontWeight: 800, color: C.text }}>Approve &amp; build</div>
         <div style={{ overflowY: "auto", display: "grid", gap: 14, minHeight: 120 }}>
@@ -108,7 +108,7 @@ function ClipTile({ C, c, phone, on, thumb, sheet, onToggle, onPlay }) {
         {img
           ? <img src={img} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: thumb && !broken ? "cover" : "contain", display: "block" }} />
           : <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: FS.meta, color: C.text2, padding: 8, textAlign: "center" }}>{thumb === undefined ? "Loading…" : "No preview yet: press ▶ Play"}</span>}
-        <span aria-hidden="true" style={{ position: "absolute", top: 6, left: 6, width: 26, height: 26, borderRadius: 13, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 800, background: on ? (C.accSolid || C.text) : "rgba(17,17,24,0.55)", color: on ? (C.accOn || C.bg) : "#FFFFFF", border: "2px solid #FFFFFF" }}>{on ? "✓" : ""}</span>
+        <span aria-hidden="true" style={{ position: "absolute", top: 6, left: 6, width: 26, height: 26, borderRadius: 13, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 800, background: on ? (C.accSolid || C.text) : "rgba(11,31,48,0.55)", color: on ? (C.accOn || C.bg) : "#FFFFFF", border: "2px solid #FFFFFF" }}>{on ? "✓" : ""}</span>
       </button>
       <div style={{ display: "flex", gap: 6, alignItems: "center", minWidth: 0 }}>
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -124,7 +124,7 @@ function ClipTile({ C, c, phone, on, thumb, sheet, onToggle, onPlay }) {
 function Player({ C, c, phone, onClose }) {
   const id = c.detail?.drive?.id;
   return (
-    <div onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: "fixed", inset: 0, zIndex: 1700, background: "rgba(17,17,24,0.8)", display: "grid", placeItems: "center", padding: 16 }}>
+    <div onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: "fixed", inset: 0, zIndex: 1700, background: "rgba(11,31,48,0.8)", display: "grid", placeItems: "center", padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ display: "grid", gap: 8, width: phone ? "100%" : 380, maxWidth: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <b style={{ flex: 1, minWidth: 0, color: "#FFFFFF", fontSize: FS.body, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{clipTitle(c)}</b>

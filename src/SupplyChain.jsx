@@ -1047,7 +1047,7 @@ function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorT
               )}
               <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                 <button onClick={submit} disabled={!newAction.trim() || (taskMode === "subtask" && !parentTaskId)}
-                  style={{ background: C.accent, color: "#fff", border: "none", borderRadius: 3, fontSize: 13, fontWeight: 600, padding: "5px 14px", cursor: "pointer", opacity: (!newAction.trim() || (taskMode === "subtask" && !parentTaskId)) ? 0.5 : 1 }}>
+                  style={{ background: C.accent, color: C.accentOn, border: "none", borderRadius: 3, fontSize: 13, fontWeight: 600, padding: "5px 14px", cursor: "pointer", opacity: (!newAction.trim() || (taskMode === "subtask" && !parentTaskId)) ? 0.5 : 1 }}>
                   {taskMode === "subtask" ? "Add subtask" : "Create task"}
                 </button>
                 <MoreInfo inline style={{ fontSize: 12, color: C.muted, lineHeight: 1.3 }}>
@@ -2084,7 +2084,7 @@ function SyncVendorFoldersButton({ C, suppliers, onSyncDone }) {
               <div style={{ display: "flex", gap: 6 }}>
                 <button onClick={() => setOpen(false)} style={{ background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}`, borderRadius: 4, padding: "5px 12px", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>Close</button>
                 <button onClick={sync} disabled={loading || !parentFolderId}
-                  style={{ background: C.accent, color: "#fff", border: "none", borderRadius: 4, padding: "5px 14px", fontSize: 13, fontWeight: 600, cursor: loading ? "wait" : "pointer", opacity: (loading || !parentFolderId) ? 0.5 : 1, fontFamily: "inherit" }}>
+                  style={{ background: C.accent, color: C.accentOn, border: "none", borderRadius: 4, padding: "5px 14px", fontSize: 13, fontWeight: 600, cursor: loading ? "wait" : "pointer", opacity: (loading || !parentFolderId) ? 0.5 : 1, fontFamily: "inherit" }}>
                   {loading ? "Syncing…" : "Sync"}
                 </button>
               </div>

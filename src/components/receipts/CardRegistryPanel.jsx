@@ -335,7 +335,7 @@ function RescanModal({ C, onClose }) {
                   </thead>
                   <tbody>
                     {results.map((r, i) => (
-                      <tr key={i} style={{ borderBottom: `1px solid ${C.border}`, background: r.card ? "rgba(10,139,143,0.04)" : "transparent" }}>
+                      <tr key={i} style={{ borderBottom: `1px solid ${C.border}`, background: r.card ? "rgba(47,143,78,0.04)" : "transparent" }}>
                         <td style={{ padding: "6px 10px", fontFamily: "JetBrains Mono, monospace", color: C.muted }}>{fmtDateShort(r.receipt.date)}</td>
                         <td style={{ padding: "6px 10px", color: C.text, maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.receipt.vendor || "Unknown"}</td>
                         <td style={{ padding: "6px 10px", textAlign: "right", fontFamily: "JetBrains Mono, monospace", color: "#E2F74B" }}>{formatAmount(r.receipt.amount, r.receipt.currency)}</td>
@@ -385,7 +385,7 @@ function RescanModal({ C, onClose }) {
   );
 }
 
-const thS = { padding: "7px 10px", textAlign: "left", fontSize: 12, fontWeight: 700, color: "#7A7A8A", borderBottom: "1px solid rgba(201,169,110,0.18)" };
+const thS = { padding: "7px 10px", textAlign: "left", fontSize: 12, fontWeight: 700, color: "#7A7A8A", borderBottom: "1px solid rgba(226,247,75,0.18)" };
 
 function Pill({ label, value, color, C }) {
   return (

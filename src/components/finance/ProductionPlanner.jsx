@@ -1080,7 +1080,7 @@ export default function ProductionPlanner({ C, supabase }) {
                       <input type="checkbox" checked={draftOnGen} onChange={() => setDraftOnGen(v => !v)} style={{ accentColor: C.accent, cursor: "pointer", width: 13, height: 13 }} />
                       draft emails
                     </label>
-                    <button onClick={generatePOs} disabled={genBusy || draftBusy || !sel.length} style={{ background: C.accent, color: "#fff", border: "none", borderRadius: 7, padding: "10px 18px", fontWeight: 700, cursor: genBusy || draftBusy || !sel.length ? "default" : "pointer", opacity: genBusy || draftBusy || !sel.length ? 0.5 : 1, fontSize: 15 }}>{genBusy ? (genStep || "Generating…") : draftBusy ? "Drafting…" : `Generate ${sel.length} PO${sel.length !== 1 ? "s" : ""} →`}</button>
+                    <button onClick={generatePOs} disabled={genBusy || draftBusy || !sel.length} style={{ background: C.accent, color: C.accentOn, border: "none", borderRadius: 7, padding: "10px 18px", fontWeight: 700, cursor: genBusy || draftBusy || !sel.length ? "default" : "pointer", opacity: genBusy || draftBusy || !sel.length ? 0.5 : 1, fontSize: 15 }}>{genBusy ? (genStep || "Generating…") : draftBusy ? "Drafting…" : `Generate ${sel.length} PO${sel.length !== 1 ? "s" : ""} →`}</button>
                   </span>
                 </div>
 

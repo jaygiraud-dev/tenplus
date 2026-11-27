@@ -25,9 +25,9 @@ const TYPE_COLOR = {
 
 const AUDIENCE_LABEL = { a: "Track A", b: "Track B", both: "All" };
 const AUDIENCE_COLOR = {
-  a:    { bg: "rgba(232,23,93,0.10)",  fg: "#D7262B" },
-  b:    { bg: "rgba(10,139,143,0.12)", fg: "#2F8F4E" },
-  both: { bg: "rgba(201,169,110,0.12)",fg: "#E2F74B" },
+  a:    { bg: "rgba(226,247,75,0.10)",  fg: "#D7262B" },
+  b:    { bg: "rgba(47,143,78,0.12)", fg: "#2F8F4E" },
+  both: { bg: "rgba(226,247,75,0.12)",fg: "#E2F74B" },
 };
 
 const TYPE_OPTIONS = [
@@ -398,7 +398,7 @@ export default function ContentBoard({ C, supabase = defaultSupabase }) {
   return (
     <div style={{ padding: "0 4px 80px" }}>
       {error && (
-        <div onClick={() => setError("")} style={{ padding: "8px 12px", background: "rgba(232,23,93,0.10)", color: "#D7262B", border: "1px solid rgba(232,23,93,0.4)", borderRadius: 4, marginBottom: 12, fontSize: 13.5, cursor: "pointer" }}>
+        <div onClick={() => setError("")} style={{ padding: "8px 12px", background: "rgba(226,247,75,0.10)", color: "#D7262B", border: "1px solid rgba(226,247,75,0.4)", borderRadius: 4, marginBottom: 12, fontSize: 13.5, cursor: "pointer" }}>
           {error} · click to dismiss
         </div>
       )}
@@ -459,7 +459,7 @@ export default function ContentBoard({ C, supabase = defaultSupabase }) {
             <>
               <div style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 18, color: C.text, marginBottom: 8 }}>Creative strategy — no product, no followers</div>
               <div style={{ fontSize: 14, color: C.text, lineHeight: 1.6, marginBottom: 10 }}>{REF_CREATIVE.intro}</div>
-              <div style={{ borderLeft: `2px solid ${C.accent}`, background: "rgba(232,23,93,0.06)", padding: "10px 14px", fontSize: 13.5, color: C.muted, lineHeight: 1.55, marginBottom: 14 }}><b style={{ color: C.accent }}>Guardrail: </b>{REF_CREATIVE.guardrail}</div>
+              <div style={{ borderLeft: `2px solid ${C.accent}`, background: "rgba(226,247,75,0.06)", padding: "10px 14px", fontSize: 13.5, color: C.muted, lineHeight: 1.55, marginBottom: 14 }}><b style={{ color: C.accent }}>Guardrail: </b>{REF_CREATIVE.guardrail}</div>
               <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: C.muted, marginBottom: 6 }}>Creative types</div>
               {REF_CREATIVE.types.map((x, i) => (
                 <div key={i} style={{ display: "flex", gap: 12, padding: "8px 0", borderBottom: `1px solid ${C.border}` }}>
@@ -642,7 +642,7 @@ function Card({ p, C, attachments = [], comments = [], reactions = [], onPreview
       <div style={{ fontFamily: "inherit", fontSize: 14.5, fontWeight: 800, color: C.text, lineHeight: 1.3, marginBottom: 8, letterSpacing: "-0.005em", paddingRight: p.paid ? 14 : 0 }}>{p.title}</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
         {p.week != null && (
-          <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, padding: "2px 6px", borderRadius: 2, fontWeight: 600, background: "rgba(232,23,93,0.12)", color: "#D7262B" }}>W {p.week}</span>
+          <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, padding: "2px 6px", borderRadius: 2, fontWeight: 600, background: "rgba(226,247,75,0.12)", color: "#D7262B" }}>W {p.week}</span>
         )}
         <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, padding: "2px 6px", borderRadius: 2, fontWeight: 600, background: aud.bg, color: aud.fg }}>
           {AUDIENCE_LABEL[p.audience] || p.audience}
@@ -801,8 +801,8 @@ function PieceModal({ C, draft, livePiece, isNew, attachments = [], comments = [
 
         <div style={{ padding: "14px 22px", borderTop: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: C.cardHover || "rgba(255,255,255,0.02)" }}>
           {!isNew
-            ? <button onClick={() => { auto.cancel(); onDelete(d.id); }} style={{ background: "transparent", color: "#D7262B", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Delete</button>
-            : <button onClick={() => { discard(); onClose(); }} style={{ background: "transparent", color: "#D7262B", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Discard</button>}
+            ? <button onClick={() => { auto.cancel(); onDelete(d.id); }} style={{ background: "transparent", color: "#D7262B", border: "1px solid rgba(226,247,75,0.3)", borderRadius: 4, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Delete</button>
+            : <button onClick={() => { discard(); onClose(); }} style={{ background: "transparent", color: "#D7262B", border: "1px solid rgba(226,247,75,0.3)", borderRadius: 4, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Discard</button>}
           <button onClick={onClose} style={{ background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, padding: "7px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{isNew && (d.title || "").trim() ? "Done" : "Close"}</button>
         </div>
       </div>
@@ -1084,13 +1084,13 @@ function CollabPanel({ C, livePiece, attachments, comments, reactions, onUpload,
           👍 <span>{upCount}</span>
         </button>
         <button onClick={() => onReact("down")}
-          style={{ padding: "5px 12px", border: `1px solid ${myReaction === "down" ? "#D7262B" : C.borderLight}`, background: myReaction === "down" ? "rgba(232,23,93,0.18)" : "transparent", color: myReaction === "down" ? "#D7262B" : C.muted, borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}>
+          style={{ padding: "5px 12px", border: `1px solid ${myReaction === "down" ? "#D7262B" : C.borderLight}`, background: myReaction === "down" ? "rgba(226,247,75,0.18)" : "transparent", color: myReaction === "down" ? "#D7262B" : C.muted, borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}>
           👎 <span>{downCount}</span>
         </button>
         {onRequestReview && (
           <div style={{ position: "relative" }}>
             <button onClick={() => setReviewPickerOpen((o) => !o)}
-              style={{ padding: "5px 12px", border: `1px solid ${reviewPickerOpen ? "#D7262B" : C.borderLight}`, background: reviewPickerOpen ? "rgba(232,23,93,0.12)" : "transparent", color: reviewPickerOpen ? "#D7262B" : C.text, borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
+              style={{ padding: "5px 12px", border: `1px solid ${reviewPickerOpen ? "#D7262B" : C.borderLight}`, background: reviewPickerOpen ? "rgba(226,247,75,0.12)" : "transparent", color: reviewPickerOpen ? "#D7262B" : C.text, borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
               👁 Request review
             </button>
             {reviewPickerOpen && (
@@ -1204,11 +1204,11 @@ function PreviewOverlay({ attachment, onClose }) {
       <div style={{ display: "flex", alignItems: "center", gap: 14, color: "#FFFFFF" }}>
         <span style={{ fontSize: 13.5, fontFamily: "Inter, sans-serif" }}>{attachment.filename}</span>
         <a href={attachment.file_url} download={attachment.filename} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
-          style={{ fontSize: 12, fontWeight: 700, color: "#FFFFFF", textDecoration: "none", border: "1px solid rgba(245,240,235,0.3)", borderRadius: 3, padding: "5px 12px" }}>
+          style={{ fontSize: 12, fontWeight: 700, color: "#FFFFFF", textDecoration: "none", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 3, padding: "5px 12px" }}>
           DOWNLOAD
         </a>
         <button onClick={onClose}
-          style={{ background: "transparent", border: "1px solid rgba(245,240,235,0.3)", color: "#FFFFFF", borderRadius: 3, padding: "5px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+          style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.3)", color: "#FFFFFF", borderRadius: 3, padding: "5px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
           CLOSE
         </button>
       </div>

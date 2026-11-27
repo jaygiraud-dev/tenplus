@@ -199,7 +199,7 @@ export default function BulkReceiptUploadModal({ C, files, onClose, onSaved, cur
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             {duplicateReviewCount > 0 && (
-              <button onClick={skipAllDuplicates} style={{ padding: "6px 14px", background: "transparent", color: "#E2F74B", border: "1px solid rgba(201,169,110,0.5)", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
+              <button onClick={skipAllDuplicates} style={{ padding: "6px 14px", background: "transparent", color: "#E2F74B", border: "1px solid rgba(226,247,75,0.5)", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
                 SKIP DUPLICATES ({duplicateReviewCount})
               </button>
             )}
@@ -336,14 +336,14 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
         <BField C={C} label="Paid By">
           {extracted.detectedCard && (
             <div style={{ marginBottom: 4, fontSize: 12, padding: "2px 7px", borderRadius: 3, display: "inline-flex", alignItems: "center", gap: 4,
-              background: extracted.detectedCard.label ? "rgba(10,139,143,0.12)" : "rgba(232,23,93,0.10)",
+              background: extracted.detectedCard.label ? "rgba(47,143,78,0.12)" : "rgba(226,247,75,0.10)",
               color: extracted.detectedCard.label ? "#2F8F4E" : "#D7262B" }}>
               {extracted.detectedCard.label ? `✓ ****${extracted.detectedCard.last4} → ${extracted.detectedCard.label}` : `⚠ ****${extracted.detectedCard.last4} not in registry`}
             </div>
           )}
           {!extracted.detectedCard && extracted.fromHistory && extracted.paidFrom === extracted.fromHistory.paidFrom && (
             <div style={{ marginBottom: 4, fontSize: 12, padding: "2px 7px", borderRadius: 3, display: "inline-flex", alignItems: "center", gap: 4,
-              background: "rgba(10,139,143,0.12)", color: "#2F8F4E" }}>
+              background: "rgba(47,143,78,0.12)", color: "#2F8F4E" }}>
               ✓ {historyNote(extracted.fromHistory, findCardById(extracted.fromHistory.paidFrom)?.label)}
             </div>
           )}
@@ -368,14 +368,14 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
         </BField>
 
         {extracted.duplicates?.length > 0 && (
-          <div style={{ background: "rgba(201,169,110,0.10)", border: "1px solid rgba(201,169,110,0.35)", borderRadius: 5, padding: "6px 10px", marginTop: 6, fontSize: 12 }}>
+          <div style={{ background: "rgba(226,247,75,0.10)", border: "1px solid rgba(226,247,75,0.35)", borderRadius: 5, padding: "6px 10px", marginTop: 6, fontSize: 12 }}>
             <span style={{ color: "#E2F74B", fontWeight: 700 }}>⚠ Possible duplicate</span>
             {extracted.duplicates.map((d) => (
               <div key={d.id} style={{ color: "#E2F74B", marginTop: 2 }}>{duplicateLine(d)}</div>
             ))}
           </div>
         )}
-        {error && <div style={{ background: "rgba(232,23,93,0.12)", border: "1px solid #E8175D55", color: "#D7262B", padding: "7px 10px", borderRadius: 5, fontSize: 13, marginTop: 8 }}>{error}</div>}
+        {error && <div style={{ background: "rgba(226,247,75,0.12)", border: "1px solid #E8175D55", color: "#D7262B", padding: "7px 10px", borderRadius: 5, fontSize: 13, marginTop: 8 }}>{error}</div>}
 
         <div style={{ marginTop: 14, display: "flex", justifyContent: "flex-end", gap: 8, alignItems: "center" }}>
           {isSaved && <div style={{ fontSize: 13.5, fontWeight: 700, color: outcome?.status === "matched" ? "#2F8F4E" : "#2ECC71" }}>{outcome?.status === "matched" ? "✓ Reconciled" : "✓ Saved"}<div style={{ fontSize: 12, fontWeight: 500, color: C.muted, letterSpacing: 0, marginTop: 2 }}>{outcomeLine}</div></div>}
@@ -390,7 +390,7 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
           {!isSaved && !isSkipped && (
             <>
               {hasDupes && (
-                <button onClick={() => onSkip(item)} style={{ padding: "8px 14px", background: "transparent", color: "#E2F74B", border: "1px solid rgba(201,169,110,0.5)", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
+                <button onClick={() => onSkip(item)} style={{ padding: "8px 14px", background: "transparent", color: "#E2F74B", border: "1px solid rgba(226,247,75,0.5)", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
                   SKIP
                 </button>
               )}

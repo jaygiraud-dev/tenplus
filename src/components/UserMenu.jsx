@@ -143,7 +143,7 @@ export default function UserMenu({ currentUser, ownerMap, C, onSignOut }) {
                   </div>
                   {!connected && (
                     <button onClick={() => startOAuth(acct)} disabled={busy === acct}
-                      style={{ background: C.accent, color: "#fff", border: `1px solid ${C.accent}`, borderRadius: 4, padding: "5px 11px", fontSize: 12, fontWeight: 600, cursor: busy === acct ? "wait" : "pointer", whiteSpace: "nowrap", opacity: busy === acct ? 0.6 : 1, fontFamily: "inherit" }}>
+                      style={{ background: C.accent, color: C.accentOn, border: `1px solid ${C.accent}`, borderRadius: 4, padding: "5px 11px", fontSize: 12, fontWeight: 600, cursor: busy === acct ? "wait" : "pointer", whiteSpace: "nowrap", opacity: busy === acct ? 0.6 : 1, fontFamily: "inherit" }}>
                       {busy === acct ? "…" : "Connect"}
                     </button>
                   )}

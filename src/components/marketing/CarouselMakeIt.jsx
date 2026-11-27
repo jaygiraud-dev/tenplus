@@ -213,7 +213,7 @@ function AddPhotoSheet({ C, phone, slide, cardId, supabase, by, onClose, onPicke
   return (
     <div role="dialog" aria-modal="true" aria-label={`Add a photo to slide ${slide.n}`} data-testid="add-photo"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      style={{ position: "fixed", inset: 0, zIndex: 70, background: "rgba(17,17,24,0.45)", display: "flex", alignItems: phone ? "flex-end" : "center", justifyContent: "center" }}>
+      style={{ position: "fixed", inset: 0, zIndex: 70, background: "rgba(11,31,48,0.45)", display: "flex", alignItems: phone ? "flex-end" : "center", justifyContent: "center" }}>
       <div style={{ width: phone ? "100%" : 520, maxHeight: phone ? "92vh" : "86vh", overflowY: "auto", background: C.bg, borderRadius: phone ? "16px 16px 0 0" : R.card, boxShadow: C.shadow, padding: phone ? "6px 14px calc(20px + env(safe-area-inset-bottom))" : 20, display: "grid", gap: 14, boxSizing: "border-box" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <h2 style={{ margin: 0, fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>Slide {slide.n} · {slide.job}</h2>

@@ -178,7 +178,7 @@ function AddIdea({ C, supabase, phone, hendra, by, onClose, onAdded, notify }) {
   );
   if (phone) return <Sheet C={C} title="Add an idea" onClose={onClose}>{body}</Sheet>;
   return (
-    <div role="dialog" aria-label="Add an idea" onClick={onClose} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }} style={{ position: "fixed", inset: 0, zIndex: 900, background: "rgba(17,17,24,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+    <div role="dialog" aria-label="Add an idea" onClick={onClose} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }} style={{ position: "fixed", inset: 0, zIndex: 900, background: "rgba(11,31,48,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: "min(520px, 100%)", background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, boxShadow: C.shadowLoud, padding: 18 }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 12 }}>
           <h2 style={{ flex: 1, margin: 0, fontSize: 17, fontWeight: 800, color: C.text }}>Add an idea</h2>

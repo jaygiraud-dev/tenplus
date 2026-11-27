@@ -27,7 +27,7 @@ export function MicButton({ C, onClick }) {
   return (
     <button onClick={onClick} aria-label="Talk — reply, email, add a task" title="Talk"
       style={{ position: "fixed", right: 16, bottom: "calc(max(env(safe-area-inset-bottom), 4px) + 74px)", zIndex: 95, width: 60, height: 60, borderRadius: "50%", border: "none",
-        background: C.roseFill, color: "#fff", boxShadow: "0 8px 24px rgba(232,23,93,0.45)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
+        background: C.roseFill, color: "#fff", boxShadow: "0 8px 24px rgba(226,247,75,0.45)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
       <MicIcon size={28} />
     </button>
   );

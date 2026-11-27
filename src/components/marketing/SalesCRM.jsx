@@ -354,7 +354,7 @@ export default function SalesCRM({ C, supabase }) {
         <div style={{ flex: 1 }} />
         <button onClick={() => openDrawer(blank(typeFilter === "all" ? "kava_bar" : typeFilter))} style={{
           padding: "7px 14px", borderRadius: 6, fontSize: 14, fontFamily: "inherit", fontWeight: 600, cursor: "pointer",
-          border: "none", background: C.accent, color: "#fff",
+          border: "none", background: C.accent, color: C.accentOn,
         }}>+ Add account</button>
       </div>
 
@@ -653,7 +653,7 @@ export default function SalesCRM({ C, supabase }) {
             </div>
 
             <div style={{ display: "flex", gap: 8, marginTop: 18, alignItems: "center" }}>
-              <button onClick={closeDraft} disabled={saving} style={{ padding: "8px 18px", borderRadius: 6, border: "none", background: C.accent, color: "#fff", fontSize: 14, fontWeight: 600, fontFamily: "inherit", cursor: "pointer" }}>{saving ? "Saving…" : "Close"}</button>
+              <button onClick={closeDraft} disabled={saving} style={{ padding: "8px 18px", borderRadius: 6, border: "none", background: C.accent, color: C.accentOn, fontSize: 14, fontWeight: 600, fontFamily: "inherit", cursor: "pointer" }}>{saving ? "Saving…" : "Close"}</button>
               {!draft.id && <button onClick={() => setDraft(null)} style={{ padding: "8px 14px", borderRadius: 6, border: `1px solid ${C.red}44`, background: "transparent", color: C.red, fontSize: 14, fontFamily: "inherit", cursor: "pointer" }}>Discard</button>}
               <div style={{ flex: 1 }} />
               {draft.id && <button onClick={removeDraft} style={{ padding: "8px 12px", borderRadius: 6, border: `1px solid ${C.red}44`, background: "transparent", color: C.red, fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>Delete</button>}

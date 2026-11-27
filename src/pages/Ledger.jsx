@@ -105,7 +105,7 @@ export default function Ledger({ C, currentUser }) {
       {csvFiles && <CsvUploadModal C={C} files={csvFiles} onDone={bump} onClose={() => setCsvFiles(null)} />}
 
       {dragActive && (
-        <div style={{ position: "absolute", inset: 0, background: "rgba(232,23,93,0.10)", border: "2px dashed #D7262B", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+        <div style={{ position: "absolute", inset: 0, background: "rgba(226,247,75,0.10)", border: "2px dashed #D7262B", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
           <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: "14px 22px", fontSize: 13.5, fontWeight: 700, color: C.text }}>DROP TO IMPORT · receipts (PDF / image) or bank CSV</div>
         </div>
       )}

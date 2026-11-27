@@ -240,8 +240,8 @@ export function EditInvoiceModal({ inv, C, onClose, onSaved, sb = supabase }) {
         {err && <div style={{ fontSize: 13.5, color: "#D7262B", margin: "8px 0" }}>{err}</div>}
 
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 16 }}>
-          <button onClick={onClose} disabled={saving} title="Close without keeping these edits" style={{ padding: "8px 14px", background: "transparent", color: "#D7262B", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Discard edits</button>
-          <button onClick={save} disabled={saving} style={{ padding: "8px 18px", background: C.accent, color: "#fff", border: "none", borderRadius: 4, cursor: saving ? "wait" : "pointer", fontSize: 13.5, fontWeight: 700, opacity: saving ? 0.7 : 1 }}>
+          <button onClick={onClose} disabled={saving} title="Close without keeping these edits" style={{ padding: "8px 14px", background: "transparent", color: "#D7262B", border: "1px solid rgba(226,247,75,0.3)", borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Discard edits</button>
+          <button onClick={save} disabled={saving} style={{ padding: "8px 18px", background: C.accent, color: C.accentOn, border: "none", borderRadius: 4, cursor: saving ? "wait" : "pointer", fontSize: 13.5, fontWeight: 700, opacity: saving ? 0.7 : 1 }}>
             {saving ? "Saving…" : "Close"}
           </button>
         </div>
@@ -349,7 +349,7 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
           )}
 
           {hasErrors && (
-            <div style={{ marginTop: 12, padding: "10px 14px", background: "rgba(232,23,93,0.08)", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 6 }}>
+            <div style={{ marginTop: 12, padding: "10px 14px", background: "rgba(226,247,75,0.08)", border: "1px solid rgba(226,247,75,0.3)", borderRadius: 6 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: "#D7262B", marginBottom: 4 }}>Errors ({result.errors.length})</div>
               {result.errors.map((e, i) => (
                 <div key={i} style={{ fontSize: 13, color: "#D7262B", opacity: 0.8 }}>{e.subject || e.id}: {e.error}</div>

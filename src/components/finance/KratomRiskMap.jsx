@@ -13,7 +13,7 @@ export default function KratomRiskMap({ C, rules = [], head }) {
   const shown = hover || pick;
   const rule = shown ? ruleFor(rules, shown) : null;
   const offMap = Object.keys(m.states).filter((s) => !STATE_PATHS[s]).sort();
-  const grey = C.mode === "light" ? "rgba(17,17,24,0.08)" : "rgba(245,240,235,0.09)";
+  const grey = C.mode === "light" ? "rgba(11,31,48,0.08)" : "rgba(255,255,255,0.09)";
   const fill = (st) => {
     const s = m.states[st];
     if (!s || s.tone === "grey") return grey;

@@ -1,4 +1,4 @@
-const RATIO = 830 / 292;
+const RATIO = 700 / 170;
 
 export default function Wordmark({ size = 22, inline = true }) {
   const Tag = inline ? "span" : "div";

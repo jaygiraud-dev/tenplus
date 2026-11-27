@@ -132,7 +132,7 @@ export default function DrivePicker({ C, mode = "file", onSelect, onClose }) {
               style={{ flex: 1, background: C.bg, border: `1px solid ${C.border}`, borderRadius: 4, padding: "6px 10px", fontSize: 13.5, color: C.text, outline: "none", fontFamily: "inherit" }}
             />
             <button onClick={doSearch} disabled={searchLoading}
-              style={{ background: C.accent, color: "#fff", border: "none", borderRadius: 4, padding: "6px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+              style={{ background: C.accent, color: C.accentOn, border: "none", borderRadius: 4, padding: "6px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
               {searchLoading ? "…" : "Search"}
             </button>
             {searchResults && <button onClick={() => { setSearchResults(null); setSearch(""); }} style={{ background: "transparent", border: `1px solid ${C.border}`, color: C.muted, borderRadius: 4, padding: "6px 10px", fontSize: 13, cursor: "pointer" }}>✕ Clear</button>}
@@ -150,7 +150,7 @@ export default function DrivePicker({ C, mode = "file", onSelect, onClose }) {
               </span>
             ))}
             {isFolderMode && !atRoot && (
-              <button onClick={saveHere} style={{ marginLeft: "auto", background: C.accent, color: "#fff", border: "none", borderRadius: 4, padding: "4px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+              <button onClick={saveHere} style={{ marginLeft: "auto", background: C.accent, color: C.accentOn, border: "none", borderRadius: 4, padding: "4px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
                 Save here →
               </button>
             )}

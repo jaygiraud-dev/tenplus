@@ -89,6 +89,6 @@ const S = {
   title: { fontSize: 18, fontWeight: 600, letterSpacing: "0.01em", marginBottom: 6 },
   subtitle: { fontSize: 13.5, color: "#86909A", marginBottom: 20 },
   detail: { fontSize: 14.5, marginBottom: 18 },
-  spinner: { width: 28, height: 28, borderRadius: "50%", border: "2px solid rgba(245,240,235,0.18)", borderTopColor: "#D7262B", margin: "20px auto", animation: "tenplusspin 0.8s linear infinite" },
+  spinner: { width: 28, height: 28, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.18)", borderTopColor: "#D7262B", margin: "20px auto", animation: "tenplusspin 0.8s linear infinite" },
   btn: { padding: "9px 22px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 13.5, fontWeight: 700 },
 };

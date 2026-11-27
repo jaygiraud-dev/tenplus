@@ -85,7 +85,7 @@ export default function DeckOwnerView({ C, supabase, currentUser }) {
   const card = { background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: 16, marginBottom: 14 };
   const btn = {
     padding: "7px 14px", borderRadius: 6, fontSize: 12.5, fontWeight: 600, fontFamily: "inherit",
-    cursor: loading ? "default" : "pointer", border: "none", background: C.accent, color: "#fff",
+    cursor: loading ? "default" : "pointer", border: "none", background: C.accent, color: C.accentOn,
     opacity: loading || parsed.err ? 0.45 : 1,
   };
 

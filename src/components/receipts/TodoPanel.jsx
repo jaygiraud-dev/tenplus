@@ -208,13 +208,13 @@ export default function TodoPanel({ C, refreshKey, onChanged, onCount, currentUs
   const pair = (t, r) => run(t.id, async () => { await confirmMatch(t, r, { cards }); setPick(null); });
   const hintBadge = (h) => h?.level ? (
     <span title={h.reasons.join(" · ")} style={{ fontSize: 12, fontWeight: 800, padding: "1px 6px", borderRadius: 3, whiteSpace: "nowrap",
-      color: h.level === "likely" ? TEAL : GOLD, background: h.level === "likely" ? "rgba(10,139,143,0.15)" : "rgba(201,169,110,0.18)" }}>
+      color: h.level === "likely" ? TEAL : GOLD, background: h.level === "likely" ? "rgba(47,143,78,0.15)" : "rgba(226,247,75,0.18)" }}>
       {h.level === "likely" ? "Likely" : "Possible"} · {h.reasons.join(" · ")}
     </span>
   ) : null;
   const rowBox = (selected, hint, isBusy, dragging) => ({
     padding: "7px 10px", borderBottom: `1px solid ${C.border}`, cursor: "pointer", opacity: isBusy || dragging ? 0.5 : 1,
-    background: selected ? "rgba(10,139,143,0.12)" : hint?.level === "likely" ? "rgba(10,139,143,0.05)" : "transparent",
+    background: selected ? "rgba(47,143,78,0.12)" : hint?.level === "likely" ? "rgba(47,143,78,0.05)" : "transparent",
     boxShadow: selected ? `inset 3px 0 0 ${TEAL}` : "none",
   });
 
@@ -257,7 +257,7 @@ export default function TodoPanel({ C, refreshKey, onChanged, onCount, currentUs
       </div>
 
       {banner && (
-        <div className="tv-toast" style={{ margin: "14px 16px 12px 16px", padding: "10px 12px", borderRadius: 6, background: "rgba(10,139,143,0.10)", border: "1px solid rgba(10,139,143,0.35)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <div className="tv-toast" style={{ margin: "14px 16px 12px 16px", padding: "10px 12px", borderRadius: 6, background: "rgba(47,143,78,0.10)", border: "1px solid rgba(47,143,78,0.35)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <div style={{ fontSize: 13.5, color: C.text }}>
             <b>{banner.months?.map(modelMonthLabel).join(" + ") || "CSV"}{banner.card ? ` (${banner.card.label}${banner.card.last4 ? ` ····${banner.card.last4}` : ""})` : ""}</b>
             {" · "}{banner.imported} line{banner.imported === 1 ? "" : "s"} imported{banner.skipped ? ` · ${banner.skipped} already captured` : ""}
@@ -281,7 +281,7 @@ export default function TodoPanel({ C, refreshKey, onChanged, onCount, currentUs
             <tr key={r.id} className={out(r.id)} style={{ opacity: busy[r.id] ? 0.5 : 1 }}>
               <td style={{ ...td, color: C.muted, ...mono }}>{r.date ? fmtDateShort(r.date) : "—"}</td>
               <td style={{ ...td, ...mono, color: overdue ? ROSE : d != null && d <= 7 ? AMBER : C.muted }}>{r.due_date ? `${overdue ? `${Math.abs(d)}d overdue` : `Due ${fmtDateShort(r.due_date)}`}` : "No due date"}</td>
-              <td style={td}><div style={{ display: "flex", alignItems: "center", gap: 8 }}>{fileIcon(r)}{vendorLink(r)} <span style={{ display: "inline-block", padding: "1px 5px", borderRadius: 2, fontSize: 12, fontWeight: 700, background: "rgba(201,169,110,0.20)", color: GOLD }}>{(r.type || "invoice").toUpperCase()}</span></div></td>
+              <td style={td}><div style={{ display: "flex", alignItems: "center", gap: 8 }}>{fileIcon(r)}{vendorLink(r)} <span style={{ display: "inline-block", padding: "1px 5px", borderRadius: 2, fontSize: 12, fontWeight: 700, background: "rgba(226,247,75,0.20)", color: GOLD }}>{(r.type || "invoice").toUpperCase()}</span></div></td>
               <td style={{ ...td, textAlign: "right", fontWeight: 600, ...mono }}>{formatAmount(r.amount, r.currency)}</td>
               {}
               {(() => { const terms = [r.payment_terms, r.invoice_number ? `#${r.invoice_number}` : null].filter(Boolean).join(" · ") || "—";
@@ -322,7 +322,7 @@ export default function TodoPanel({ C, refreshKey, onChanged, onCount, currentUs
 
       {}
       {(pickedReceipt || pickedLine) && (
-        <div className="tv-toast" style={{ margin: "0 16px 8px 16px", padding: "8px 12px", borderRadius: 6, background: "rgba(10,139,143,0.10)", border: "1px solid rgba(10,139,143,0.35)", fontSize: 13.5, color: C.text, display: "flex", alignItems: "center", gap: 10 }}>
+        <div className="tv-toast" style={{ margin: "0 16px 8px 16px", padding: "8px 12px", borderRadius: 6, background: "rgba(47,143,78,0.10)", border: "1px solid rgba(47,143,78,0.35)", fontSize: 13.5, color: C.text, display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ flex: 1 }}>
             {pickedReceipt
               ? <>Pairing <b>{pickedReceipt.vendor || "receipt"}</b> <span style={mono}>{formatAmount(pickedReceipt.amount, pickedReceipt.currency)}</span> · {fmtDateShort(pickedReceipt.date)} — pick its bank line on the right and press <b>Pair</b>, or drag the receipt onto it.</>
@@ -383,7 +383,7 @@ export default function TodoPanel({ C, refreshKey, onChanged, onCount, currentUs
                   onDragEnter={() => dragId && setDropOn(t.id)}
                   onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropOn((d) => (d === t.id ? null : d)); }}
                   onDrop={(e) => { e.preventDefault(); const rid = e.dataTransfer.getData("text/tenplus-receipt"); const r = waiting.find((x) => x.id === rid); setDropOn(null); setDragId(null); if (r) pair(t, r); }}
-                  style={{ ...rowBox(selected, hint, busy[t.id], false), ...(dropOn === t.id ? { outline: `2px dashed ${TEAL}`, outlineOffset: -2, background: "rgba(10,139,143,0.10)" } : {}), ...(!booked && !hint ? { background: "rgba(232,23,93,0.04)" } : {}) }}>
+                  style={{ ...rowBox(selected, hint, busy[t.id], false), ...(dropOn === t.id ? { outline: `2px dashed ${TEAL}`, outlineOffset: -2, background: "rgba(47,143,78,0.10)" } : {}), ...(!booked && !hint ? { background: "rgba(226,247,75,0.04)" } : {}) }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                     <span style={{ ...mono, fontSize: 13, color: C.muted, width: 70, flexShrink: 0, whiteSpace: "nowrap" }}>{fmtDateShort(t.date)}</span>
                     <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 14 }} title={t.description}>{t.description}</span>

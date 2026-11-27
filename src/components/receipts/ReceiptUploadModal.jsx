@@ -216,15 +216,15 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
               <Field C={C} label="Paid By">
                 {detectedCard && (
                   <div style={{ marginBottom: 5, fontSize: 12, padding: "3px 8px", borderRadius: 3, display: "inline-flex", alignItems: "center", gap: 5,
-                    background: detectedCard.label ? "rgba(10,139,143,0.12)" : "rgba(232,23,93,0.10)",
+                    background: detectedCard.label ? "rgba(47,143,78,0.12)" : "rgba(226,247,75,0.10)",
                     color: detectedCard.label ? "#2F8F4E" : "#D7262B",
-                    border: `1px solid ${detectedCard.label ? "rgba(10,139,143,0.3)" : "rgba(232,23,93,0.3)"}` }}>
+                    border: `1px solid ${detectedCard.label ? "rgba(47,143,78,0.3)" : "rgba(226,247,75,0.3)"}` }}>
                     {detectedCard.label ? `✓ Card ****${detectedCard.last4} → ${detectedCard.label}` : `⚠ Card ****${detectedCard.last4} not in registry`}
                   </div>
                 )}
                 {!detectedCard && fromHistory && paidFrom === fromHistory.paidFrom && (
                   <div style={{ marginBottom: 5, fontSize: 12, padding: "3px 8px", borderRadius: 3, display: "inline-flex", alignItems: "center", gap: 5,
-                    background: "rgba(10,139,143,0.12)", color: "#2F8F4E", border: "1px solid rgba(10,139,143,0.3)" }}>
+                    background: "rgba(47,143,78,0.12)", color: "#2F8F4E", border: "1px solid rgba(47,143,78,0.3)" }}>
                     ✓ {historyNote(fromHistory, findCardById(fromHistory.paidFrom)?.label)}
                   </div>
                 )}
@@ -251,7 +251,7 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
               </Field>
 
               {duplicates.length > 0 && (
-                <div style={{ background: "rgba(201,169,110,0.12)", border: "1px solid rgba(201,169,110,0.4)", borderRadius: 6, padding: "8px 12px", marginTop: 8, fontSize: 13 }}>
+                <div style={{ background: "rgba(226,247,75,0.12)", border: "1px solid rgba(226,247,75,0.4)", borderRadius: 6, padding: "8px 12px", marginTop: 8, fontSize: 13 }}>
                   <div style={{ fontWeight: 700, color: "#E2F74B", marginBottom: 4 }}>⚠ Possible duplicate{duplicates.length > 1 ? "s" : ""}</div>
                   {duplicates.map((d) => (
                     <div key={d.id} style={{ color: "#E2F74B", fontSize: 12, display: "flex", gap: 8 }}>
@@ -266,7 +266,7 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
                 </div>
               )}
 
-              {error && <div style={{ background: "rgba(232,23,93,0.12)", border: "1px solid #E8175D55", color: "#D7262B", padding: "8px 12px", borderRadius: 6, fontSize: 13.5, marginTop: 8 }}>{error}</div>}
+              {error && <div style={{ background: "rgba(226,247,75,0.12)", border: "1px solid #E8175D55", color: "#D7262B", padding: "8px 12px", borderRadius: 6, fontSize: 13.5, marginTop: 8 }}>{error}</div>}
 
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 14 }}>
                 <button onClick={onClose} disabled={saving} style={{ padding: "8px 14px", background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}`, borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Discard</button>

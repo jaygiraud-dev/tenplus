@@ -60,7 +60,7 @@ export default function People({ C, supabase }) {
     <div style={{ padding: "18px 20px 60px", margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 4 }}>
         <h1 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em", color: C.text, margin: 0 }}>People &amp; Payroll</h1>
-        <button onClick={add} style={{ fontSize: 13.5, fontWeight: 700, padding: "7px 14px", borderRadius: 6, cursor: "pointer", border: "none", background: C.accent, color: "#fff" }}>+ Add person</button>
+        <button onClick={add} style={{ fontSize: 13.5, fontWeight: 700, padding: "7px 14px", borderRadius: 6, cursor: "pointer", border: "none", background: C.accent, color: C.accentOn }}>+ Add person</button>
       </div>
       <MoreInfo style={{ fontSize: 13.5, color: C.muted, marginBottom: 16 }}>Staff + contractors. Monthly cost feeds the rolling runway. Set a start (and end, if fixed-term) so payroll lands in the right months.</MoreInfo>
 

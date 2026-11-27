@@ -400,7 +400,7 @@ export function ScriptStep({ C, card, phone, supabase, decide, busy, setError, s
   const moreInfo = <MoreInfo inline style={{ fontSize: FS.meta, color: C.text2 }}>{li ? "Approving locks your post and moves it to Ready to post. Then copy it and post it on LinkedIn yourself." : car ? "Approving locks your slides and moves the card to Make it, where you add the photos." : "Approving locks your lines, moves the card to Shot Plan and has Claude write the shot plan from them."}</MoreInfo>;
   const unit = li ? "parts" : car ? "slides" : "lines";
   return (
-    <div data-testid="write-footer" style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 12, boxShadow: "0 -4px 12px rgba(17,17,24,0.10)", padding: phone ? "10px 12px" : "10px 14px", display: "grid", gap: 8 }}>
+    <div data-testid="write-footer" style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 12, boxShadow: "0 -4px 12px rgba(11,31,48,0.10)", padding: phone ? "10px 12px" : "10px 14px", display: "grid", gap: 8 }}>
       <div style={{ display: "flex", gap: phone ? "6px 8px" : 10, alignItems: "center", flexWrap: "wrap" }}>
         <span style={{ display: "inline-flex", gap: "2px 10px", flexWrap: "wrap", alignItems: "baseline", flex: phone ? "1 1 100%" : "0 1 auto" }}>
           <span style={{ fontSize: phone ? FS.meta : FS.body, color: filled === total ? C.tealText : C.text, fontWeight: 700 }}>{filled} of {total} {unit}{phone ? "" : " written"}</span>

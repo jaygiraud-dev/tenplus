@@ -199,7 +199,7 @@ export default function Channels({ C, supabase }) {
   const th = { textAlign: "left", padding: "6px 8px", fontSize: 12, fontWeight: 700, color: C.muted, whiteSpace: "nowrap" };
   const td = { padding: "6px 8px", verticalAlign: "middle" };
   const rt = { ...td, textAlign: "right", fontFamily: "JetBrains Mono, monospace", fontSize: 13.5, color: C.text };
-  const btn = { fontSize: 13.5, fontWeight: 700, padding: "7px 14px", borderRadius: 6, cursor: "pointer", border: "none", background: C.accent, color: "#fff" };
+  const btn = { fontSize: 13.5, fontWeight: 700, padding: "7px 14px", borderRadius: 6, cursor: "pointer", border: "none", background: C.accent, color: C.accentOn };
   const gmColor = (p) => p == null ? C.muted : p >= 40 ? "#2ECC71" : p >= 25 ? "#E2F74B" : "#D7262B";
 
   if (loading) return <div style={{ padding: 40, color: C.muted }}>Loading channels…</div>;

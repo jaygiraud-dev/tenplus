@@ -566,7 +566,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
         </button>
         <div data-refs-sheet hidden={!refsSheet} role="dialog" aria-modal="true" aria-label="References and rules"
           onKeyDown={(e) => { if (e.key === "Escape") setRefsSheet(false); }}
-          style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(17,17,24,0.45)", display: refsSheet ? "flex" : "none", alignItems: "flex-end" }}
+          style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(11,31,48,0.45)", display: refsSheet ? "flex" : "none", alignItems: "flex-end" }}
           onClick={(e) => { if (e.target === e.currentTarget) setRefsSheet(false); }}>
           <div style={{ width: "100%", maxHeight: "92vh", overflowY: "auto", background: C.bg, borderRadius: "16px 16px 0 0", boxShadow: C.shadow, paddingBottom: "env(safe-area-inset-bottom)" }}>
             <div style={{ position: "sticky", top: 0, zIndex: 2, background: C.card, borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px 4px 16px" }}>
@@ -689,7 +689,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
       <>
         {callBox && <div><p style={{ ...lbl, marginBottom: 0 }}>Your call</p>{callBox}</div>}
         <div aria-hidden="true" style={{ height: "calc(64px + env(safe-area-inset-bottom))" }} />
-        <div data-testid="your-call" role="group" aria-label="Your call" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, background: C.card, borderTop: "1px solid " + C.border, boxShadow: "0 -2px 8px rgba(17,17,24,0.08)", padding: "8px 12px calc(10px + env(safe-area-inset-bottom))" }}>{callButtons}</div>
+        <div data-testid="your-call" role="group" aria-label="Your call" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, background: C.card, borderTop: "1px solid " + C.border, boxShadow: "0 -2px 8px rgba(11,31,48,0.08)", padding: "8px 12px calc(10px + env(safe-area-inset-bottom))" }}>{callButtons}</div>
       </>
     ) : <div data-testid="your-call" style={box}>{callBlock}</div>;
     const rounds = <RoundsFold C={C} card={card} lbl={lbl} body={body} phone={phone} />;
@@ -931,7 +931,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
           </button>}
           {slideSide && <div data-refs-sheet hidden={!refsSheet} role="dialog" aria-modal="true" aria-label="Main reference and rules"
             onKeyDown={(e) => { if (e.key === "Escape") setRefsSheet(false); }}
-            style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(17,17,24,0.45)", display: refsSheet ? "flex" : "none", alignItems: "flex-end" }}
+            style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(11,31,48,0.45)", display: refsSheet ? "flex" : "none", alignItems: "flex-end" }}
             onClick={(e) => { if (e.target === e.currentTarget) setRefsSheet(false); }}>
             <div style={{ width: "100%", maxHeight: "92vh", overflowY: "auto", background: C.bg, borderRadius: "16px 16px 0 0", boxShadow: C.shadow, paddingBottom: "env(safe-area-inset-bottom)" }}>
               <div style={{ position: "sticky", top: 0, zIndex: 2, background: C.card, borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px 4px 16px" }}>

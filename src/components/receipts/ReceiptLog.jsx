@@ -19,11 +19,11 @@ import { isCashAccount, cashAccountIds } from "../../lib/cashActuals";
 import { getCards } from "../../lib/cardRegistry";
 
 const TYPE_BADGE = {
-  receipt:  { bg: "rgba(10,139,143,0.18)",  fg: "#2F8F4E", label: "Receipt" },
-  invoice:  { bg: "rgba(201,169,110,0.20)", fg: "#E2F74B", label: "Invoice" },
-  contract: { bg: "rgba(122,122,138,0.18)", fg: "#9A9AAA", label: "Contract" },
-  quote:    { bg: "rgba(122,122,138,0.18)", fg: "#9A9AAA", label: "Quote" },
-  other:    { bg: "rgba(122,122,138,0.18)", fg: "#9A9AAA", label: "Other" },
+  receipt:  { bg: "rgba(47,143,78,0.18)",  fg: "#2F8F4E", label: "Receipt" },
+  invoice:  { bg: "rgba(226,247,75,0.20)", fg: "#E2F74B", label: "Invoice" },
+  contract: { bg: "rgba(122,130,140,0.18)", fg: "#9A9AAA", label: "Contract" },
+  quote:    { bg: "rgba(122,130,140,0.18)", fg: "#9A9AAA", label: "Quote" },
+  other:    { bg: "rgba(122,130,140,0.18)", fg: "#9A9AAA", label: "Other" },
   bank:     { bg: "rgba(123,140,222,0.18)", fg: "#7B8CDE", label: "Bank line" },
 };
 

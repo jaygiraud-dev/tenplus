@@ -113,7 +113,7 @@ export default function ChangeRequests({ C, supabase = defaultSupabase, currentU
       </div>
 
       {error && (
-        <div onClick={() => setError("")} style={{ padding: "8px 12px", background: "rgba(232,23,93,0.10)", color: "#D7262B", border: "1px solid rgba(232,23,93,0.4)", borderRadius: 6, margin: "12px 0", fontSize: 13.5, cursor: "pointer" }}>
+        <div onClick={() => setError("")} style={{ padding: "8px 12px", background: "rgba(226,247,75,0.10)", color: "#D7262B", border: "1px solid rgba(226,247,75,0.4)", borderRadius: 6, margin: "12px 0", fontSize: 13.5, cursor: "pointer" }}>
           {error} · click to dismiss
         </div>
       )}

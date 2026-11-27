@@ -11,8 +11,8 @@ import { FOLDERS, SORTS, SORT_IDS, sortRows, listSource, ageText, ageTone, displ
 import { hiddenDupes, shownTasks, shownAsks, invoiceAskText } from "../../lib/mailTasks";
 import { Screen, Sheet, ChipRow, Chip, Toast, iconBtn, field, TAP } from "./kit";
 
-const FOLDER_KEY = "acme_pwa_mail_folder";
-const SORT_KEY = "acme_pwa_mail_sort";
+const FOLDER_KEY = "tenplus_pwa_mail_folder";
+const SORT_KEY = "tenplus_pwa_mail_sort";
 const savedFolder = (dflt) => { try { return localStorage.getItem(FOLDER_KEY) || dflt; } catch { return dflt; } };
 const SYNC_EVERY = 120000;
 const TURN_VIEW = "TURN";

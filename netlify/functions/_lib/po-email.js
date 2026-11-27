@@ -25,7 +25,7 @@ function findSupplier(suppliers, po) {
 
 async function loadSuppliers(supabase) {
   try {
-    const { data: row } = await supabase.from("acme").select("tasks").eq("id", SUPPLIER_DOC_ROW).single();
+    const { data: row } = await supabase.from("tenplus").select("tasks").eq("id", SUPPLIER_DOC_ROW).single();
     const doc = row?.tasks ? (typeof row.tasks === "string" ? JSON.parse(row.tasks) : row.tasks) : null;
     return Array.isArray(doc?.suppliers) ? doc.suppliers : [];
   } catch { return []; }
@@ -55,7 +55,7 @@ function composeEmail(po, lines, supplier, ship = shipToFrom(null)) {
   const body = [
     firstName ? `Hi ${firstName},` : "Hello,",
     "",
-    `Please find purchase order ${po.po_number} attached from Evergreen Elixirs US Ltd.`,
+    `Please find purchase order ${po.po_number} attached from TenPlus`,
     "",
     items,
     "",
@@ -71,7 +71,7 @@ function composeEmail(po, lines, supplier, ship = shipToFrom(null)) {
     "Could you please accept and confirm this order, along with the expected ship date?",
   ].filter((l) => l !== null).join("\n");
 
-  return { to, subject: `ACME Purchase Order ${po.po_number} — ${po.vendor_name || ""}`.trim(), body };
+  return { to, subject: `TenPlus Purchase Order ${po.po_number} — ${po.vendor_name || ""}`.trim(), body };
 }
 
 module.exports = { findSupplier, loadSuppliers, composeEmail, recipientFor, PO_VENDOR_ALIAS };

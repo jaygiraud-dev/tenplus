@@ -35,7 +35,7 @@ exports.handler = async (event) => {
   const isPdf = (mediaType || "").toLowerCase() === "application/pdf";
   const sourceLabel = isPdf ? "document" : "receipt image";
 
-  const prompt = `You are an OCR + bookkeeping assistant for ACME, a kava beverage startup.
+  const prompt = `You are an OCR + bookkeeping assistant for TenPlus, a kava beverage startup.
 Extract data from this ${sourceLabel} and return ONLY valid JSON, no markdown, no explanation, in this exact shape:
 {
   "document_type": "receipt | invoice | contract | quote | other",
@@ -168,7 +168,7 @@ async function usdRate(from) {
   }
 }
 
-const ALLOWED_ORIGIN = process.env.URL || "https://acme-gtm.netlify.app";
+const ALLOWED_ORIGIN = process.env.URL || "https://tenplus-gtm.netlify.app";
 const corsHeaders = (origin) => {
   const allow = origin && (origin === ALLOWED_ORIGIN || /^http:\/\/localhost(:\d+)?$/.test(origin))
     ? origin : ALLOWED_ORIGIN;

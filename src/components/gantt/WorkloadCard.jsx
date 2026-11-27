@@ -3,14 +3,14 @@ import { Card, Button, Pill } from "../ui.jsx";
 import { capacityOf, personLoad, suggestMoves, moveToNextWeek, weekStart, weekKey, hoursIn, workNow, SIZES } from "../../lib/workload.js";
 import { priorityOf } from "../../lib/taskAgenda.js";
 
-const NAME = { ann: "Ann", joe: "Joe" };
+const NAME = { dylan: "Dylan", hendra: "Hendra" };
 const INDENT = "clamp(0px, calc(10vw - 30px), 66px)";
 const h = (x) => (x >= 10 ? Math.round(x) : Math.round(x * 2) / 2) + "h";
 
 function Bar({ C, load, cap }) {
   const max = Math.max(load, cap) * 1.08 || 1;
   const fits = Math.min(load, cap), extra = Math.max(0, load - cap);
-  const overTone = extra > cap * 0.2 ? C.roseFill : C.annDot;
+  const overTone = extra > cap * 0.2 ? C.roseFill : C.amberDot;
   return (
     <div aria-hidden="true" style={{ position: "relative", height: 10, borderRadius: 6, background: C.inset, overflow: "hidden", flex: 1, minWidth: 120, display: "flex" }}>
       <div style={{ width: (100 * fits) / max + "%", height: "100%", background: C.teal, transition: "width 500ms" }} />

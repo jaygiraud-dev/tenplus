@@ -12,7 +12,7 @@ export function downloadHref(src, name) {
   return src + (src.includes("?") ? "&" : "?") + "download=" + encodeURIComponent(clean || "");
 }
 export function cutFileName(card, ver) {
-  const base = String(card?.title || card?.studio_id || card?.id || "acme").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "acme";
+  const base = String(card?.title || card?.studio_id || card?.id || "tenplus").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "tenplus";
   const label = String(ver?.label || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const ext = (String(ver?.src || ver?.storage_path || "").split("?")[0].match(/\.(mp4|mov|m4v|webm)$/i) || [, "mp4"])[1].toLowerCase();
   return `${base}${label ? "-" + label : ""}.${ext}`;
@@ -214,7 +214,7 @@ export const referenceLines = (ref) => {
   return { url: isHttp(ref.url) ? ref.url : null, label: ref.creator || ref.url, views, multiple: ref.multiple ?? null, why: ref.why_it_works || ref.why || null };
 };
 export const needsList = (plan) => {
-  const n = plan?.needs_from_ann;
+  const n = plan?.needs_from_dylan;
   if (!n) return [];
   if (Array.isArray(n)) return n.map(String).filter(Boolean);
   if (typeof n === "string") return [n];
@@ -244,7 +244,7 @@ export const exampleUrl = (id) => {
 export const exampleLabel = (id) => { const tt = typeof id === "string" && id.match(/^tt-(.+)-\d{8,}$/); return tt ? "@" + tt[1] + " · TikTok" : "Instagram reel"; };
 export const wordCount = (t) => String(t || "").trim().split(/\s+/).filter(Boolean).length;
 
-const WHO = /^(ann|you|joe|claude|gemini|vo(?: draft)?|record this)\b\s*:?\s*/i;
+const WHO = /^(dylan|you|hendra|claude|gemini|vo(?: draft)?|record this)\b\s*:?\s*/i;
 const ASK = /(tell claude|fill the|fill in|decide\b|needs the|gather the real numbers|tell me|which you are comfortable)/i;
 const LATER = /(about 2 weeks ahead|gemini maps it|nothing to film)/i;
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -258,7 +258,7 @@ export function shootItem(card) {
   const how = linesOf(ws.how);
   const shotsRaw = (Array.isArray(ws.shots) && ws.shots.length ? ws.shots : Array.isArray(plan.shots) ? plan.shots : []).map(shotText).filter(Boolean);
   const ticks = isObj(plan.shot_ticks) ? plan.shot_ticks : {};
-  const item = { card, cover: hasCoverShot(plan) ? coverShotOf(plan) : null, script: [], yours: [], joe: [], questions: [], shots: shotsRaw.map((text) => ({ text, done: ticks[text] === true })), later: false, joeOptional: false };
+  const item = { card, cover: hasCoverShot(plan) ? coverShotOf(plan) : null, script: [], yours: [], hendra: [], questions: [], shots: shotsRaw.map((text) => ({ text, done: ticks[text] === true })), later: false, hendraOptional: false };
   for (const line of how) {
     const who = (line.match(WHO)?.[1] || "").toLowerCase();
     const text = strip(line);
@@ -271,7 +271,7 @@ export function shootItem(card) {
       continue;
     }
     if (ASK.test(line)) { item.questions.push(text); continue; }
-    if (who === "joe") { item.joe.push(text); if (/^optional/i.test(text)) item.joeOptional = true; continue; }
+    if (who === "hendra") { item.hendra.push(text); if (/^optional/i.test(text)) item.hendraOptional = true; continue; }
     if (/^(brand check|before it goes out)/i.test(text)) continue;
     item.yours.push(text);
   }
@@ -286,15 +286,15 @@ export function shootItem(card) {
     const sugAt = (i) => (typeof sug[i] === "string" ? sug[i].replace(/^PHOTO\b[^:]*:\s*/i, "").trim() : "");
     item.slides = scriptBeats(card).map((b) => { const own = b.broll.trim(); return { n: b.n, job: b.beat, words: b.mine.trim(), photo: own || sugAt(b.index), suggested: !own && !!sugAt(b.index) }; });
     item.later = false;
-    item.needsJoe = item.joe.length > 0 && !item.joeOptional;
+    item.needsHendra = item.hendra.length > 0 && !item.hendraOptional;
     return item;
   }
   const voice = /voice-?over/i.test(card?.title || "") || item.script.length > 0 || item.yours.some((l) => /voice memo|record this/i.test(l));
   const said = scriptBeats(card).filter((b) => b.mine.trim()).map((b) => ({ n: b.n, beat: b.beat, line: b.mine.trim(), ...(b.broll.trim() ? { broll: b.broll.trim() } : {}) }));
   if (said.length) { item.sayBeats = said; item.script = [...item.script, ...said.map((b) => b.line)]; }
-  item.kind = voice ? "voice" : (item.shots.length || item.yours.length || item.joe.length || said.length) ? "camera" : "later";
+  item.kind = voice ? "voice" : (item.shots.length || item.yours.length || item.hendra.length || said.length) ? "camera" : "later";
   if (item.kind === "later") item.later = true;
-  item.needsJoe = item.joe.length > 0 && !item.joeOptional;
+  item.needsHendra = item.hendra.length > 0 && !item.hendraOptional;
   return item;
 }
 
@@ -334,17 +334,17 @@ export const PLACES = [
   ["Car and gym", /\b(car|gym|workout|bag|run|trot)\b/i],
   ["Out and about", /\b(dinner|walk|view|outside|outdoors?|bar|restaurant|store|street|florida|line|pallets?)\b/i],
 ];
-const JOE_RE = /\b(joe|both|the two of you|you and joe)\b/i;
+const HENDRA_RE = /\b(hendra|both|the two of you|you and hendra)\b/i;
 export function collectByPlace(items) {
   const groups = new Map([["Check your camera roll first", []], ...PLACES.map(([name]) => [name, []]), ["Anywhere", []]]);
   const add = (text, it, what) => {
     const t = String(text || "").trim();
     if (!t || /^(any can|cans stay|florida list)/i.test(t)) return;
     const place = /you may have it/i.test(t) ? "Check your camera roll first" : (PLACES.find(([, re]) => re.test(t)) || ["Anywhere"])[0];
-    groups.get(place).push({ text: t, what, card: it.card, day: it.day, joe: JOE_RE.test(t) });
+    groups.get(place).push({ text: t, what, card: it.card, day: it.day, hendra: HENDRA_RE.test(t) });
   };
   for (const it of items || []) {
-    for (const sh of it.shots || []) if (!sh.done) add(sh.text.replace(/^(ann|joe|ann \+ joe):\s*/i, ""), it, "shot");
+    for (const sh of it.shots || []) if (!sh.done) add(sh.text.replace(/^(dylan|hendra|dylan \+ hendra):\s*/i, ""), it, "shot");
     for (const sl of it.slides || []) if (sl.photo) add(sl.photo.replace(/^PHOTO\b[^:]*:\s*/i, ""), it, `slide ${sl.n}`);
     if (it.cover && !it.cover.done && it.cover.shot) add(it.cover.shot, it, "cover");
   }
@@ -436,7 +436,7 @@ export function insertBeat(card, after, beat) {
   const pos = Math.max(0, Math.min(raw.length, Number.isInteger(after) ? after + 1 : raw.length));
   const item = { beat: name };
   for (const k of ["move", "words"]) { const v = trimStr(b[k]); if (v) item[k] = v; }
-  item.added_by = trimStr(b.added_by) || "ann";
+  item.added_by = trimStr(b.added_by) || "dylan";
   const structure = [...raw.slice(0, pos), item, ...raw.slice(pos)];
   const plan = isObj(card?.plan) ? card.plan : {};
   const sc = isObj(plan.script) ? plan.script : null;
@@ -593,7 +593,7 @@ export function refHandle(url) {
 }
 export function newRef(url, notes, now = new Date()) {
   const link = trimStr(url);
-  return { url: link, creator: refHandle(link), platform: platformOf(link), notes: trimStr(notes) || null, added_by: "ann", added_at: now.toISOString() };
+  return { url: link, creator: refHandle(link), platform: platformOf(link), notes: trimStr(notes) || null, added_by: "dylan", added_at: now.toISOString() };
 }
 export const liveRefs = (card) => briefRefs(card).filter((r) => !r.dropped);
 export const mainRef = (card) => liveRefs(card).find((r) => r.main) || null;
@@ -621,7 +621,7 @@ export function refsPatch(card, op, now = new Date()) {
     if (refs[i].dropped) { delete refs[i].dropped; delete refs[i].dropped_why; delete refs[i].replace; }
     else refs[i] = { ...refs[i], dropped: now.toISOString(), dropped_why: trimStr(why) || null, replace: !!replace, main: false };
   } else if (op && "remove" in op) {
-    if (!ok(op.remove) || refs[op.remove].added_by !== "ann") return null;
+    if (!ok(op.remove) || refs[op.remove].added_by !== "dylan") return null;
     refs.splice(op.remove, 1);
   } else return null;
   const out = { ...r, refs };
@@ -666,8 +666,8 @@ export function refFeedback(cards, limit = 12) {
       if (r.dropped) {
         rows.aside.push({ at: r.dropped, line: `“${c.title}”: ${who}${what}${r.dropped_why ? " — " + trimStr(r.dropped_why) : " — no reason given"}` });
         if (r.replace) rows.replace.push({ at: r.dropped, line: `“${c.title}” (${c.id}): replace ${who}` });
-      } else if (r.main || r.added_by === "ann") {
-        const tag = [r.main ? "main, copy its edit style" : null, r.added_by === "ann" ? "she added it" : null].filter(Boolean).join("; ");
+      } else if (r.main || r.added_by === "dylan") {
+        const tag = [r.main ? "main, copy its edit style" : null, r.added_by === "dylan" ? "she added it" : null].filter(Boolean).join("; ");
         rows.liked.push({ at: r.added_at || "", line: `“${c.title}”: ${who}${what} [${tag}]${r.notes ? " — " + trimStr(r.notes) : ""}` });
       }
     }
@@ -675,7 +675,7 @@ export function refFeedback(cards, limit = 12) {
   const top = (a) => a.sort((x, y) => String(y.at).localeCompare(String(x.at))).slice(0, limit).map((x) => x.line);
   const out = [];
   if (rows.aside.length) out.push("Set aside as not relevant (don't pick like this):", ...top(rows.aside).map((l) => "  - " + l));
-  if (rows.liked.length) out.push("Picked or added by Ann (pick more like this):", ...top(rows.liked).map((l) => "  - " + l));
+  if (rows.liked.length) out.push("Picked or added by Dylan (pick more like this):", ...top(rows.liked).map((l) => "  - " + l));
   if (rows.replace.length) out.push("Waiting on a better reference from Claude:", ...top(rows.replace).map((l) => "  - " + l));
   return out.length ? ["## Reference feedback", ...out].join("\n") : "";
 }
@@ -852,7 +852,7 @@ export function filmingSteps(card) {
   ];
 }
 export const canFilm = (card) => scriptBeats(card).some((b) => trimStr(b.mine));
-export const filmGotKey = (id) => "acme_film_got:" + id;
+export const filmGotKey = (id) => "tenplus_film_got:" + id;
 export function readGot(raw) {
   try { const a = JSON.parse(raw || "[]"); return Array.isArray(a) ? a.filter((x) => Number.isInteger(x)) : []; } catch { return []; }
 }

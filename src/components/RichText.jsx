@@ -24,7 +24,7 @@ export default function RichText({
   const [focused, setFocused] = useState(false);
   const [height, setHeight] = useState(() => {
     if (!storageKey) return null;
-    try { const v = parseInt(localStorage.getItem("acme_rt_h_" + storageKey), 10); return v > 0 ? v : null; } catch { return null; }
+    try { const v = parseInt(localStorage.getItem("tenplus_rt_h_" + storageKey), 10); return v > 0 ? v : null; } catch { return null; }
   });
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function RichText({
         const h = Math.round(el.getBoundingClientRect().height);
         if (h > 0 && h !== height) {
           setHeight(h);
-          try { localStorage.setItem("acme_rt_h_" + storageKey, String(h)); } catch {  }
+          try { localStorage.setItem("tenplus_rt_h_" + storageKey, String(h)); } catch {  }
         }
       }, 250);
     });
@@ -109,7 +109,7 @@ export default function RichText({
           onBlur={() => { setFocused(false); emit(); }}
           onFocus={() => setFocused(true)}
           onPaste={onPaste}
-          className="acme-richtext"
+          className="tenplus-richtext"
           style={{
             minHeight, height: height || undefined,
             padding: "8px 10px",
@@ -120,13 +120,13 @@ export default function RichText({
         />
       </div>
       <style>{`
-        .acme-richtext p { margin: 0 0 4px; }
-        .acme-richtext p:last-child { margin-bottom: 0; }
-        .acme-richtext ul, .acme-richtext ol { margin: 4px 0; padding-left: 20px; }
-        .acme-richtext li { margin: 1px 0; }
-        .acme-richtext b, .acme-richtext strong { font-weight: 700; }
-        .acme-richtext a { color: inherit; text-decoration: underline; }
-        .acme-richtext blockquote { margin: 4px 0 4px 8px; padding-left: 8px; border-left: 2px solid currentColor; opacity: 0.75; }
+        .tenplus-richtext p { margin: 0 0 4px; }
+        .tenplus-richtext p:last-child { margin-bottom: 0; }
+        .tenplus-richtext ul, .tenplus-richtext ol { margin: 4px 0; padding-left: 20px; }
+        .tenplus-richtext li { margin: 1px 0; }
+        .tenplus-richtext b, .tenplus-richtext strong { font-weight: 700; }
+        .tenplus-richtext a { color: inherit; text-decoration: underline; }
+        .tenplus-richtext blockquote { margin: 4px 0 4px 8px; padding-left: 8px; border-left: 2px solid currentColor; opacity: 0.75; }
       `}</style>
     </div>
   );
@@ -134,5 +134,5 @@ export default function RichText({
 
 export function RichTextView({ html, style }) {
   if (isHtmlEmpty(html)) return null;
-  return <div className="acme-richtext" style={style} dangerouslySetInnerHTML={{ __html: asHtml(html) }} />;
+  return <div className="tenplus-richtext" style={style} dangerouslySetInnerHTML={{ __html: asHtml(html) }} />;
 }

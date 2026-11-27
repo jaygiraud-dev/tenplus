@@ -15,14 +15,14 @@ assert.deepEqual(hol.map((r) => r.step.key), CAMPAIGN_STEPS.map((s) => s.key));
 const store = hol.find((r) => r.step.key === "instore").row;
 assert.equal(store.ws, "events"); assert.equal(store.start, dayMs("2026-11-11")); assert.equal(store.end, dayMs("2026-11-25"));
 assert.match(store.name, /distributor's reps/);
-assert.ok(hol.every((r) => r.row.o === "ann"));
-assert.equal(campaignTasks({ campaign: "nye", launch: "2026-12-26", owner: "joe", today })[0].row.o, "joe");
+assert.ok(hol.every((r) => r.row.o === "dylan"));
+assert.equal(campaignTasks({ campaign: "nye", launch: "2026-12-26", owner: "hendra", today })[0].row.o, "hendra");
 
 const allSteps = CAMPAIGN_STEPS.map((s) => s.key);
 const bf = campaignTasks({ campaign: "black_friday", label: "Black Friday", ...CAMPAIGN_DATES.black_friday, steps: allSteps, today });
 assert.deepEqual(bf.map((r) => r.step.key), allSteps);
 for (const { row } of bf) {
-  assert.equal(row.o, "ann"); assert.equal(row.src, "campaign"); assert.equal(row.campaign, "black_friday"); assert.equal(row.plan, "campaigns");
+  assert.equal(row.o, "dylan"); assert.equal(row.src, "campaign"); assert.equal(row.campaign, "black_friday"); assert.equal(row.plan, "campaigns");
   assert.ok(row.start <= row.end, row.name);
   assert.ok(row.start >= today, `${row.name} starts in the past`);
   assert.deepEqual(bannedWords(row.name + " " + row.n), [], row.name);

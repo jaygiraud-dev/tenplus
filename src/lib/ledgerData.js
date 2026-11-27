@@ -12,7 +12,7 @@ export async function loadLedger(supabase, { asOf = today() } = {}) {
     supabase.from("card_registry").select("id,in_cash_now"),
     supabase.from("cash_readings").select("as_of,amount").not("as_of", "is", null).order("as_of", { ascending: false }).limit(1),
     supabase.from("finance_settings").select("key,num").eq("key", "prime_rate_pct"),
-    supabase.from("acme").select("tasks").eq("id", 3).maybeSingle(),
+    supabase.from("tenplus").select("tasks").eq("id", 3).maybeSingle(),
     supabase.from("ledger_adjustments").select("*"),
   ]);
   const bad = [tx, fe, rc].find((r) => r.error);

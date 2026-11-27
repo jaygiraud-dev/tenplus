@@ -16,7 +16,7 @@ const callDrive = async (action, payload = {}) => {
 };
 
 const fileIcon = (f) => {
-  if (f.mimeType === FOLDER_MIME) return <GDriveIcon size={13} color="#E8175D" />;
+  if (f.mimeType === FOLDER_MIME) return <GDriveIcon size={13} color="#D7262B" />;
   if ((f.mimeType || "").includes("spreadsheet"))  return "📊";
   if ((f.mimeType || "").includes("document"))     return "📄";
   if ((f.mimeType || "").includes("presentation")) return "🎬";
@@ -115,7 +115,7 @@ export default function DrivePicker({ C, mode = "file", onSelect, onClose }) {
 
         {}
         <div style={{ padding: "14px 16px", borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", gap: 10 }}>
-          <GDriveIcon size={16} color="#E8175D" />
+          <GDriveIcon size={16} color="#D7262B" />
           <span style={{ ...mono, fontSize: 13, color: C.muted }}>
             {isFolderMode ? "Choose destination folder" : "Select from Google Drive"}
           </span>
@@ -159,7 +159,7 @@ export default function DrivePicker({ C, mode = "file", onSelect, onClose }) {
 
         {}
         <div style={{ overflowY: "auto", flex: 1 }}>
-          {error && <div style={{ padding: 16, color: "#E8175D", fontSize: 13.5 }}>{error}</div>}
+          {error && <div style={{ padding: 16, color: "#D7262B", fontSize: 13.5 }}>{error}</div>}
           {loading && <div style={{ padding: 24, textAlign: "center", color: C.muted, fontSize: 13.5 }}>Loading…</div>}
 
           {!loading && !error && atRoot && !searchResults && (
@@ -168,7 +168,7 @@ export default function DrivePicker({ C, mode = "file", onSelect, onClose }) {
                 <div key={d.id} onClick={() => openDrive(d)} style={{ ...rowStyle }}
                   onMouseEnter={e => e.currentTarget.style.background = C.cardHover}
                   onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                  <GDriveIcon size={14} color="#E8175D" />
+                  <GDriveIcon size={14} color="#D7262B" />
                   <span style={{ fontSize: 14.5, color: C.text }}>{d.name}</span>
                 </div>
               ))}

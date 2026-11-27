@@ -61,7 +61,7 @@ export function eventBody(form, { requestId } = {}) {
     if (form.repeat === "weekdays" && [0, 6].includes(parseYmd(form.date).getDay())) return { error: "Every weekday starts on a weekday — pick a Monday to Friday date." };
     body.recurrence = [repeatRule(form.repeat, form.date)];
   }
-  if (form.meet && !form.hasMeet) body.conferenceData = { createRequest: { requestId: requestId || `acme-${Date.now().toString(36)}`, conferenceSolutionKey: { type: "hangoutsMeet" } } };
+  if (form.meet && !form.hasMeet) body.conferenceData = { createRequest: { requestId: requestId || `tenplus-${Date.now().toString(36)}`, conferenceSolutionKey: { type: "hangoutsMeet" } } };
   return { body };
 }
 
@@ -122,7 +122,7 @@ export function normEvent(g, cal = {}, mine = []) {
     editable: !!cal.writable,
     myAnswer: self?.responseStatus || null,
     guests: (g.attendees || []).filter((a) => !a.resource).map((a) => ({ email: a.email, name: a.displayName || "", answer: a.responseStatus || "needsAction", self: !!(a.self || me.has(String(a.email || "").toLowerCase())), organizer: !!a.organizer })),
-    osEventId: p.acme_source === OS_SOURCE ? p.acme_event_id || null : null,
+    osEventId: p.tenplus_source === OS_SOURCE ? p.tenplus_event_id || null : null,
     series: g.recurringEventId || (g.recurrence ? g.id : null),
     repeat: g.recurrence ? repeatOf(g.recurrence) : null,
   };
@@ -141,14 +141,14 @@ export function osEventBody(e) {
     start: { date: String(e.event_date).slice(0, 10) },
     end: { date: addDays(last, 1) },
     location: e.location || "",
-    description: `ACME event${status ? ` · ${status}` : ""} — from the OS (Sales & Marketing › Events). Change it there; this copy follows.`,
+    description: `TenPlus event${status ? ` · ${status}` : ""} — from the OS (Sales & Marketing › Events). Change it there; this copy follows.`,
     transparency: "transparent",
-    extendedProperties: { private: { acme_source: OS_SOURCE, acme_event_id: String(e.id) } },
+    extendedProperties: { private: { tenplus_source: OS_SOURCE, tenplus_event_id: String(e.id) } },
   };
 }
 export function osEventView(e) {
   const b = osEventBody(e);
-  return { id: `os:${e.id}`, os: true, osEventId: String(e.id), calendarId: "os", calendar: "ACME Events", title: b.summary, allDay: true,
+  return { id: `os:${e.id}`, os: true, osEventId: String(e.id), calendarId: "os", calendar: "TenPlus Events", title: b.summary, allDay: true,
     date: b.start.date, last: addDays(b.end.date, -1), location: e.location || "", description: "", status: e.status || "", guests: [], mine: true, editable: false };
 }
 
@@ -161,7 +161,7 @@ export function planOsSync(osEvents = [], googleEvents = []) {
   const remove = [];
   for (const g of googleEvents) {
     if (g.status === "cancelled") continue;
-    const id = g.extendedProperties?.private?.acme_event_id;
+    const id = g.extendedProperties?.private?.tenplus_event_id;
     if (!id || !want.has(id) || have.has(id)) { remove.push(g.id); continue; }
     have.set(id, g);
   }
@@ -308,7 +308,7 @@ export function inviteIcs(g, { organizerName = "", now = Date.now() } = {}) {
   const desc = [g.description || "", meet ? `Join with Google Meet: ${meet}` : ""].filter(Boolean).join("\n\n");
   const lines = [
     "BEGIN:VCALENDAR",
-    "PRODID:-//Evergreen Elixirs US Ltd.//ACME OS//EN",
+    "PRODID:-//TenPlus//TenPlus OS//EN",
     "VERSION:2.0",
     "CALSCALE:GREGORIAN",
     "METHOD:REQUEST",
@@ -488,4 +488,4 @@ export const claudeCanJoin = (ev, now = Date.now()) =>
 export const canAddMeet = (ev, now = Date.now()) =>
   !!(ev && !ev.os && ev.mine && ev.editable && !ev.allDay && !ev.meet && Number.isFinite(ev.end) && ev.end > now);
 export const claudeAddable = (ev, now = Date.now()) => claudeCanJoin(ev, now) || canAddMeet(ev, now);
-export const addMeetBody = (requestId) => ({ conferenceData: { createRequest: { requestId: requestId || `acme-${Date.now().toString(36)}`, conferenceSolutionKey: { type: "hangoutsMeet" } } } });
+export const addMeetBody = (requestId) => ({ conferenceData: { createRequest: { requestId: requestId || `tenplus-${Date.now().toString(36)}`, conferenceSolutionKey: { type: "hangoutsMeet" } } } });

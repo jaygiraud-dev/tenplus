@@ -3,7 +3,7 @@ const { b64url, toMime } = require("./gmail-mime");
 const O = require("../../../src/lib/outreach.js");
 
 async function vendorCards(sb) {
-  const { data } = await sb.from("acme").select("tasks").eq("id", 3).maybeSingle();
+  const { data } = await sb.from("tenplus").select("tasks").eq("id", 3).maybeSingle();
   try { return JSON.parse(data?.tasks || "{}").suppliers || []; } catch { return []; }
 }
 
@@ -65,7 +65,7 @@ async function draftNextVendorStep({ sb, gmail, from, sentRow }) {
 async function clearStoppedDrafts({ sb, gmail, mailbox = O.OUTREACH_MAILBOX, limit = 20 }) {
   const { data } = await sb.from("outreach_sends").select("id,gmail_draft_id,mailbox").eq("status", "cancelled").not("gmail_draft_id", "is", null).limit(limit * 4);
   let cleared = 0;
-  for (const r of (data || []).filter((x) => (x.mailbox || "joe") === mailbox).slice(0, limit)) {
+  for (const r of (data || []).filter((x) => (x.mailbox || "hendra") === mailbox).slice(0, limit)) {
     try { await gmail.users.drafts.delete({ userId: "me", id: r.gmail_draft_id }); }
     catch (err) { if (Number(err?.code || err?.response?.status) !== 404) continue; }
     await sb.from("outreach_sends").update({ gmail_draft_id: null }).eq("id", r.id);

@@ -9,7 +9,7 @@ import { briefRefs, refsPatch, liveRefs } from "../src/lib/contentView.js";
 const NOW = Date.parse("2026-11-22T20:00:00Z");
 const ago = (h) => new Date(NOW - h * 3600000).toISOString();
 const STRUCT = [{ beat: "Hook", move: "A" }, { beat: "Turn", move: "B" }];
-const li = (x = {}) => ({ id: "l", format_id: "linkedin-text", destinations: [{ platform: "linkedin", account: "annlsutton" }], reference: { url: "https://www.linkedin.com/posts/a", creator: "Ana Cole (Okro)", hook: "Dear Diary,", metrics_text: "532 reactions · 209 comments", structure: STRUCT }, ...x });
+const li = (x = {}) => ({ id: "l", format_id: "linkedin-text", destinations: [{ platform: "linkedin", account: "dylan-tenplus" }], reference: { url: "https://www.linkedin.com/posts/a", creator: "Ana Cole (Okro)", hook: "Dear Diary,", metrics_text: "532 reactions · 209 comments", structure: STRUCT }, ...x });
 
 assert.deepEqual(LINKEDIN_STAGES, ["Idea", "Writing", "Ready to post", "Posted", "Scored"]);
 assert.equal(linkedinStage(li()), "Idea");
@@ -52,12 +52,12 @@ assert.equal(formatWords("story"), "a short story post");
 assert.equal(formatInfo("nope"), null);
 assert.deepEqual(formatOf(li()), {});
 const t0 = new Date("2026-11-22T10:00:00Z");
-const plan0 = { approval: { state: "yes" }, script: { lines: { 0: "keep me" } }, handoffs: [{ to: "joe" }] };
-const p1 = formatPatch(plan0, { pick: "photo" }, "ann", t0);
-assert.deepEqual(p1, { ...plan0, format: { pick: "photo", by: "ann", at: t0.toISOString() } }, "nothing else in plan changes");
-assert.deepEqual(formatPatch(p1, { note: "  a carousel PDF  " }, "joe", t0).format, { pick: "photo", note: "a carousel PDF", by: "joe", at: t0.toISOString() });
-assert.equal(formatPatch(p1, { pick: "tweet" }, "ann", t0), null, "only a known format");
-assert.equal("pick" in formatPatch(p1, { pick: null }, "ann", t0).format, false);
+const plan0 = { approval: { state: "yes" }, script: { lines: { 0: "keep me" } }, handoffs: [{ to: "hendra" }] };
+const p1 = formatPatch(plan0, { pick: "photo" }, "dylan", t0);
+assert.deepEqual(p1, { ...plan0, format: { pick: "photo", by: "dylan", at: t0.toISOString() } }, "nothing else in plan changes");
+assert.deepEqual(formatPatch(p1, { note: "  a carousel PDF  " }, "hendra", t0).format, { pick: "photo", note: "a carousel PDF", by: "hendra", at: t0.toISOString() });
+assert.equal(formatPatch(p1, { pick: "tweet" }, "dylan", t0), null, "only a known format");
+assert.equal("pick" in formatPatch(p1, { pick: null }, "dylan", t0).format, false);
 assert.deepEqual(formatAskPatch(p1, t0).format, { ...p1.format, asked_at: t0.toISOString() });
 const key = refsKey(li());
 assert.equal(key, "https://www.linkedin.com/posts/a");
@@ -105,11 +105,11 @@ const reel = { reference: { url: "https://www.tiktok.com/@a/video/1", creator: "
 assert.deepEqual(Object.keys(briefRefs(reel)[0]).sort(), ["beats", "creator", "multiple", "platform", "url", "views", "why_it_works"].sort());
 assert.equal(briefRefs(reel).length, 1);
 
-const U = "https://x.supabase.co/storage/v1/object/public/content-media/678/ACME carousel.pdf";
-assert.deepEqual(postFiles({ plan: { files: [{ url: U, name: "ACME.pdf" }, { url: U }, { url: "javascript:alert(1)" }, null] } }), [{ url: U, name: "ACME.pdf" }]);
+const U = "https://x.supabase.co/storage/v1/object/public/content-media/678/TenPlus carousel.pdf";
+assert.deepEqual(postFiles({ plan: { files: [{ url: U, name: "TenPlus.pdf" }, { url: U }, { url: "javascript:alert(1)" }, null] } }), [{ url: U, name: "TenPlus.pdf" }]);
 assert.equal(postFiles({ plan: { files: [{ url: "https://a.com/b/c%20d.pdf" }] } })[0].name, "c d.pdf");
 assert.deepEqual(postFiles({}), []);
-assert.equal(downloadUrl({ url: U, name: "ACME.pdf" }), U + "?download=ACME.pdf");
+assert.equal(downloadUrl({ url: U, name: "TenPlus.pdf" }), U + "?download=TenPlus.pdf");
 assert.equal(downloadUrl({ url: "https://a.com/x.pdf", name: "x.pdf" }), "https://a.com/x.pdf");
 
 console.log("linkedin post: all ok");

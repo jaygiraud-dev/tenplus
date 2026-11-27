@@ -21,7 +21,7 @@ exports.handler = async (event) => {
   let body;
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }); }
 
-  const account = body.account === "ann" ? "ann" : "joe";
+  const account = body.account === "dylan" ? "dylan" : "hendra";
   const drafts  = Array.isArray(body.drafts) ? body.drafts : [];
   if (!drafts.length)               return resp(400, { error: "drafts[] required" });
   if (drafts.length > MAX_DRAFTS)   return resp(400, { error: `Too many drafts (${drafts.length}); max ${MAX_DRAFTS}` });

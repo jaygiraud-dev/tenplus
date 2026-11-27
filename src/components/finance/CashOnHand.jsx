@@ -193,7 +193,7 @@ export default function CashOnHand({ C, supabase, cashNow = null }) {
           const age = ageOf(d.latest?.as_of);
           return <Tile label="Last bank reading" value={fmt$(d.cash)} color={C.goldText || C.text}
             sub={d.latest ? <>
-              <span style={{ display: "inline-block", fontWeight: 800, color: age?.stale ? C.amber : C.tealText, background: age?.stale ? C.annTint : C.tealTint, padding: "2px 9px", borderRadius: 999, marginBottom: 4 }}>
+              <span style={{ display: "inline-block", fontWeight: 800, color: age?.stale ? C.amber : C.tealText, background: age?.stale ? C.amberTint : C.tealTint, padding: "2px 9px", borderRadius: 999, marginBottom: 4 }}>
                 {d.latest.as_of} · {age?.days} day{age?.days === 1 ? "" : "s"} old</span>
               {cashNow != null && <div>Cash now, rolled forward: <b style={{ color: C.text }}>{fmt$(cashNow)}</b></div>}
             </> : "no readings yet"} />;

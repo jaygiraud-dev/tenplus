@@ -54,7 +54,7 @@ export default function People({ C, supabase }) {
   const th = { textAlign: "left", padding: "6px 8px", fontSize: 12, fontWeight: 700, color: C.muted };
 
   if (loading) return <div style={{ padding: 40, color: C.muted }}>Loading people…</div>;
-  if (err) return <div style={{ padding: 24, color: "#E8175D" }}>Couldn’t load people: {err}<div style={{ color: C.muted, fontSize: 13.5, marginTop: 6 }}>Run the Slice 1 migration in Supabase.</div></div>;
+  if (err) return <div style={{ padding: 24, color: "#D7262B" }}>Couldn’t load people: {err}<div style={{ color: C.muted, fontSize: 13.5, marginTop: 6 }}>Run the Slice 1 migration in Supabase.</div></div>;
 
   return (
     <div style={{ padding: "18px 20px 60px", margin: "0 auto" }}>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { patchTaskInDoc, appendTaskToDoc, applyTaskOps, stampChanged, stampDocString, toggleCheck, ganttWeek, GANTT_START, WEEK } from "../src/lib/ganttPatch.js";
 
-const doc = { v: 2, tasks: [{ id: "a", name: "A", n: "note\n□ one @joe\n☑ two\n□ three", rev: 3 }, { id: "b", name: "B" }], targets: [{ id: "x" }], company: { name: "ACME" } };
+const doc = { v: 2, tasks: [{ id: "a", name: "A", n: "note\n□ one @hendra\n☑ two\n□ three", rev: 3 }, { id: "b", name: "B" }], targets: [{ id: "x" }], company: { name: "TenPlus" } };
 const raw = JSON.stringify(doc);
 
 assert.equal(toggleCheck("note\n□ one\n☑ two\n□ three", 0), "note\n☑ one\n☑ two\n□ three");
@@ -14,7 +14,7 @@ assert.deepEqual(out.targets, doc.targets);
 assert.deepEqual(out.company, doc.company);
 assert.deepEqual(out.tasks[1], doc.tasks[1]);
 assert.equal(out.tasks[0].rev, 3);
-assert.equal(out.tasks[0].n, "note\n□ one @joe\n☑ two\n☑ three");
+assert.equal(out.tasks[0].n, "note\n□ one @hendra\n☑ two\n☑ three");
 
 assert.equal(patchTaskInDoc(raw, "zz", t => ({ ...t, n: "x" })), null);
 assert.equal(patchTaskInDoc(raw, "a", t => t), null);

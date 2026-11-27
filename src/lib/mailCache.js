@@ -8,7 +8,7 @@ export const cachedBoot = () => store.get("boot") || null;
 export const cachedList = (folder, q) => store.get(key(folder, q)) || null;
 export const putBoot = (b) => { if (b) store.set("boot", b); return b; };
 export const putList = (folder, q, l) => { if (l && !l.more) store.set(key(folder, q), l); return l; };
-const SHOWN_KEY = "acme_cal_shown";
+const SHOWN_KEY = "tenplus_cal_shown";
 const shownPref = () => { try { return JSON.parse(localStorage.getItem(SHOWN_KEY)) || {}; } catch { return {}; } };
 export const tickedCals = (boot, shown = shownPref()) => (boot?.calendars || []).filter((c) => isCalShown(c, shown, boot?.groups));
 const calKey = (days, cals) => `cal|${days[0]}|${days[days.length - 1]}|${cals.map((c) => c.id).join(",")}`;

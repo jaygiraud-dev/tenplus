@@ -3,7 +3,7 @@ import { ruleFor, channelsFor, complianceFor, isStale, shipBlocked, CHANNELS } f
 export const INTEREST_LINES = [
   { key: "inspire", label: "INSPIRE", what: "kratom" },
   { key: "upbeat", label: "UPBEAT", what: "kanna" },
-  { key: "unity", label: "UNITY", what: "kava" },
+  { key: "hydration", label: "HYDRATION", what: "kava" },
   { key: "blue_lotus", label: "Blue lotus", what: "blue lotus" },
 ];
 export const LINE = Object.fromEntries(INTEREST_LINES.map((l) => [l.key, l]));
@@ -18,7 +18,7 @@ export const LEVEL = Object.fromEntries(LEVELS.map((l) => [l.key, l]));
 export const CASE_CANS = 24;
 
 const clean = (s) => String(s ?? "").trim().toLowerCase().replace(/[\s_-]+/g, " ");
-const LINE_ALIAS = { inspire: "inspire", kratom: "inspire", upbeat: "upbeat", kanna: "upbeat", unity: "unity", kava: "unity", "blue lotus": "blue_lotus", lotus: "blue_lotus" };
+const LINE_ALIAS = { inspire: "inspire", kratom: "inspire", upbeat: "upbeat", kanna: "upbeat", hydration: "hydration", kava: "hydration", "blue lotus": "blue_lotus", lotus: "blue_lotus" };
 const LEVEL_ALIAS = {
   interested: "interested", yes: "interested", maybe: "interested",
   "would preorder": "would_preorder", "would pre order": "would_preorder", preorder: "would_preorder", "pre order": "would_preorder",
@@ -32,7 +32,7 @@ const num = (v) => (v === "" || v == null || !isFinite(Number(v)) ? null : Numbe
 export function interestRow(input = {}, by = null) {
   const line = normLine(input.line);
   if (!input.account_id) throw new Error("No account");
-  if (!line) throw new Error(`Unknown line "${input.line}" — inspire, upbeat, unity or blue_lotus`);
+  if (!line) throw new Error(`Unknown line "${input.line}" — inspire, upbeat, hydration or blue_lotus`);
   const level = input.level === null ? null : normLevel(input.level);
   if (level === undefined) throw new Error(`Unknown level "${input.level}" — interested, would_preorder, not_interested or clear`);
   const cases = num(input.cases);
@@ -61,7 +61,7 @@ export function stateFlag(line, account = {}, rules = [], today = new Date()) {
     if (parts.some((p) => p.tone === "amber")) return { flag: "check", label: isStale(rule, today) ? `${st} rules due for re-verifying` : `${st}: check INSPIRE rules` };
     return { flag: null, label: null };
   }
-  if (line === "unity" && st) {
+  if (line === "hydration" && st) {
     const rule = ruleFor(rules, st);
     if (rule?.kava_note) return { flag: "check", label: `${st}: check kava rules` };
   }

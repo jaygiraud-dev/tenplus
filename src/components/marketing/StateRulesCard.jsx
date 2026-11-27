@@ -18,7 +18,7 @@ export default function StateRulesCard({ C, rule, state, accountType }) {
           {rule ? (stale ? `Re-verify — review was due ${day(rule.next_review)}` : `verified ${day(rule.verified_at)}`) : "no rules on file for this state"}
         </span>
         <MoreInfo inline style={{ fontSize: 12.5, color: C.muted }}>
-          What INSPIRE (kratom) and UNITY (kava) may do in this state for this kind of outlet, from the state rules table. Not legal advice: every row carries the date it was checked and a review date. The rules as they stood when this file opened are in its activity log.
+          What INSPIRE (kratom) and HYDRATION (kava) may do in this state for this kind of outlet, from the state rules table. Not legal advice: every row carries the date it was checked and a review date. The rules as they stood when this file opened are in its activity log.
         </MoreInfo>
       </div>
       {rule && parts.map((p) => (

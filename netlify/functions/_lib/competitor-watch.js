@@ -1,6 +1,6 @@
 const W = require("../../../src/lib/competitorWatch.js");
 
-const UA = "Mozilla/5.0 (compatible; ACME-competitor-watch/1.0; +https://acme.example)";
+const UA = "Mozilla/5.0 (compatible; TenPlus-competitor-watch/1.0; +https://mytenplus.com)";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(fetchImpl, url, ms = 7000) {

@@ -28,23 +28,23 @@ export const saidNo = (cards) => (cards || []).filter((c) => c && !c.archived &&
 export function approvalPatch(plan, state, why, by, now = new Date()) {
   const out = { ...(isObj(plan) ? plan : {}) };
   if (!STATES.includes(state)) { delete out.approval; return out; }
-  const a = { state, by: str(by) || "ann", at: (now instanceof Date ? now : new Date(now)).toISOString() };
+  const a = { state, by: str(by) || "dylan", at: (now instanceof Date ? now : new Date(now)).toISOString() };
   if (str(why)) a.why = str(why);
   out.approval = a;
   return out;
 }
 
-const ANN_SOURCES = new Set(["ann", "ann-app", "ann-chat", "ann_app", "ann_chat"]);
+const DYLAN_SOURCES = new Set(["dylan", "dylan-app", "dylan-chat", "dylan_app", "dylan_chat"]);
 export function ideaSource(card) {
   const c = card || {};
   const r = isObj(c.reference) ? c.reference : {};
-  const mine = (v) => ANN_SOURCES.has(str(v).toLowerCase());
+  const mine = (v) => DYLAN_SOURCES.has(str(v).toLowerCase());
   if (mine(c.source) || mine(c.created_by) || mine(r.added_by) || mine(r.source)) return "you";
   const ref = mainRef(c) || liveRefs(c)[0];
   if (ref && (mine(ref.added_by) || mine(ref.source))) return "you";
   if (isObj(c.plan) && mine(c.plan.idea_by)) return "you";
-  const jays = (v) => ["joe", "joe-app"].includes(str(v).toLowerCase());
-  if (jays(r.added_by) || (isObj(c.plan) && jays(c.plan.idea_by))) return "Joe";
+  const jays = (v) => ["hendra", "hendra-app"].includes(str(v).toLowerCase());
+  if (jays(r.added_by) || (isObj(c.plan) && jays(c.plan.idea_by))) return "Hendra";
   return "Claude";
 }
 
@@ -140,7 +140,7 @@ export function ideasText(cards) {
   const wait = (cards || []).filter(needsApproval).map((c) => c.title || "Untitled");
   const no = ideasLearning(cards);
   const out = [];
-  out.push(wait.length ? `## Waiting for Ann's yes (do not fill in, script or plan these; put new ideas on the Ideas board)\n${wait.map((t) => "  - " + t).join("\n")}` : "## Waiting for Ann's yes\n  (nothing: every idea has an answer)");
+  out.push(wait.length ? `## Waiting for Dylan's yes (do not fill in, script or plan these; put new ideas on the Ideas board)\n${wait.map((t) => "  - " + t).join("\n")}` : "## Waiting for Dylan's yes\n  (nothing: every idea has an answer)");
   if (no.length) out.push(`## Ideas she said No to (pitch differently)\n${no.map((l) => "  - " + l).join("\n")}`);
   return out.join("\n\n");
 }

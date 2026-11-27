@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { geminiFromText, geminiOf, roundsOf, reviewPatch, openAsks, cutStats, cutPath } from "../src/lib/cutRounds.js";
 
-const txt = `1) 0:03 subtitle covers Ann's chin, move it up 40px. 0:11 clipped word "boxes".
+const txt = `1) 0:03 subtitle covers Dylan's chin, move it up 40px. 0:11 clipped word "boxes".
 2) hook 7/10, pacing 8/10, audio: 6/10, story 8, overall 7/10
 3) Ready to post: no`;
 const g = geminiFromText(txt, { model: "gemini-3.8-flash", at: "2026-11-18T21:00:00Z" });

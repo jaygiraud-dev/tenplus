@@ -16,9 +16,9 @@ let p = r.tasks[0];
 assert.equal(r.tasks.length, 1, "no extra tasks");
 assert.equal(p.name, "NYE campaign");
 assert.equal(p.camp_prev_name, "NYE: Remember Midnight");
-assert.equal(p.o, "ann");
+assert.equal(p.o, "dylan");
 assert.equal(p.campaign_parent, "nye");
-assert.deepEqual(lines(p), ["□ Concept and copy 2026-12-05 @ann", "□ Email: write, design and schedule 2026-12-24 @ann"]);
+assert.deepEqual(lines(p), ["□ Concept and copy 2026-12-05 @dylan", "□ Email: write, design and schedule 2026-12-24 @dylan"]);
 assert.ok(p.n.startsWith("Steps in detail:\n· Concept and copy: Message and the line"), "a step's own checklist is in the notes");
 assert.equal(p.start, day(2026, 11, 21));
 assert.equal(p.end, day(2026, 12, 31));
@@ -46,10 +46,10 @@ p = c.tasks.find((t) => t.id === PARENT_IDS.black_friday);
 assert.equal(p.name, "Black Friday campaign");
 assert.equal(p.crit, true, "folded task's High carries over");
 assert.deepEqual(lines(p), [
-  "□ Decide the Black Friday direction 2026-10-30 @ann",
-  "☑ Concept and copy 2026-11-06 @ann",
-  "□ Email: write, design and schedule 2026-11-25 @ann",
-  "□ Organic posts: plan and schedule 2026-12-01 @ann",
+  "□ Decide the Black Friday direction 2026-10-30 @dylan",
+  "☑ Concept and copy 2026-11-06 @dylan",
+  "□ Email: write, design and schedule 2026-11-25 @dylan",
+  "□ Organic posts: plan and schedule 2026-12-01 @dylan",
 ]);
 assert.ok(p.n.includes("Concept: Launch on Black Friday: the morning after, not the markdown"));
 assert.ok(p.n.includes("Email, organic, creators wave 1."), "its own notes kept");

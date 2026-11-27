@@ -112,7 +112,7 @@ if (cmd === "list") {
     all(),
     sb.from("creators").select("id, name, handle, email, phone, address, city, stage"),
     sb.from("crm_accounts").select("id, name, contact_name, email, phone, city, state"),
-    sb.from("acme").select("tasks").eq("id", 4).maybeSingle(),
+    sb.from("tenplus").select("tasks").eq("id", 4).maybeSingle(),
   ]);
   let press = [];
   try { press = JSON.parse(doc.data?.tasks || "{}").prLog || []; } catch { press = []; }

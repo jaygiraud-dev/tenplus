@@ -14,7 +14,7 @@ const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").tr
 const isOpen = (t) => t && (t.s || "todo") !== "done";
 const docTasks = (doc) => (Array.isArray(doc) ? doc : (doc && Array.isArray(doc.tasks) ? doc.tasks : []));
 const planByKey = (k) => PLAN_TASKS.find((p) => p.key === k);
-const OWNER_LABEL = { joe: "Joe", ann: "Ann" };
+const OWNER_LABEL = { hendra: "Hendra", dylan: "Dylan" };
 
 export function subLine(text, due, owner) {
   return withDue(`${text} @${owner}`, due || null).replace(/^/, "□ ");
@@ -84,7 +84,7 @@ export function planMarketing({ doc, today = Date.now(), options = null }) {
 
   for (const [campaign, d] of Object.entries(CAMPAIGN_DATES)) {
     const inside = stepsIn(tasks, campaign);
-    for (const r of campaignTasks({ campaign, label: d.label, launch: d.launch, close: d.close, owner: "ann", today })) {
+    for (const r of campaignTasks({ campaign, label: d.label, launch: d.launch, close: d.close, owner: "dylan", today })) {
       const there = inside.has(r.step.key) || byId.has(campaignTaskId(campaign, d.launch, r.step.key));
       (there ? out.campaigns.skip : out.campaigns.add).push({ campaign, step: r.step.key, row: r.row });
     }
@@ -128,7 +128,7 @@ export function applyMarketingDoc(raw, r) {
   for (const [campaign, steps] of Object.entries(stepsBy)) {
     const d = CAMPAIGN_DATES[campaign];
     const before = findParent(next, campaign);
-    const res = addCampaignSteps(next, { campaign, label: d.label, launch: d.launch, close: d.close, steps, owner: "ann", today: r.today });
+    const res = addCampaignSteps(next, { campaign, label: d.label, launch: d.launch, close: d.close, steps, owner: "dylan", today: r.today });
     next = res.tasks.map((t) => (t && t.id === res.parentId ? (res.created ? { ...t, ml: true } : (t.ml_camp_prev ? t : { ...t, ml_camp_prev: before })) : t));
   }
   const out = JSON.stringify({ ...doc, tasks: next });

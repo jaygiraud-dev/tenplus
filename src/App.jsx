@@ -82,7 +82,7 @@ function BrandDocsPanel({ C, onOpenDriveTab }) {
           )}
         </div>
       </div>
-      {err && <div style={{ fontSize: 12, color: "#E8175D", marginBottom: 8, lineHeight: 1.4 }}>{err}</div>}
+      {err && <div style={{ fontSize: 12, color: "#D7262B", marginBottom: 8, lineHeight: 1.4 }}>{err}</div>}
       {loading
         ? <div style={{ fontSize: 13, color: C.muted }}>Loading…</div>
         : files.length === 0
@@ -174,7 +174,7 @@ function BrandLinksPanel({ supabase, C }) {
       const { data, error } = await supabase.from("brand_links").insert({
         title: t,
         url: u,
-        created_by: (typeof window !== "undefined" && localStorage.getItem("acme_user")) || null,
+        created_by: (typeof window !== "undefined" && localStorage.getItem("tenplus_user")) || null,
       }).select().single();
       if (error) throw error;
       setLinks((prev) => [data, ...prev]);
@@ -227,7 +227,7 @@ function BrandLinksPanel({ supabase, C }) {
           <MoreInfo style={{ fontSize: 12, color: C.muted }}>Enter, or click away, to save</MoreInfo>
         </div>
       )}
-      {err && <div style={{ fontSize: 13, color: "#E8175D", marginBottom: 8 }}>{err}</div>}
+      {err && <div style={{ fontSize: 13, color: "#D7262B", marginBottom: 8 }}>{err}</div>}
       {loading
         ? <div style={{ fontSize: 13, color: C.muted }}>Loading…</div>
         : links.length === 0
@@ -295,7 +295,7 @@ function NotificationsBell({ user, supabase, C, onNavigate }) {
           <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
         </svg>
         {unread > 0 && (
-          <span style={{ position: "absolute", top: -2, right: -2, background: "#E8175D", color: "#fff", borderRadius: 999, fontSize: 12, fontWeight: 700, padding: "1px 5px", minWidth: 14, textAlign: "center", lineHeight: 1.2 }}>{unread > 9 ? "9+" : unread}</span>
+          <span style={{ position: "absolute", top: -2, right: -2, background: "#D7262B", color: "#fff", borderRadius: 999, fontSize: 12, fontWeight: 700, padding: "1px 5px", minWidth: 14, textAlign: "center", lineHeight: 1.2 }}>{unread > 9 ? "9+" : unread}</span>
         )}
       </button>
       {open && (
@@ -304,7 +304,7 @@ function NotificationsBell({ user, supabase, C, onNavigate }) {
           <div style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, width: 340, maxHeight: 460, overflowY: "auto", background: C.modalBg || C.card, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: "0 12px 36px rgba(0,0,0,0.45)", zIndex: 100 }}>
             <div style={{ padding: "12px 14px", borderBottom: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: C.muted }}>Notifications</span>
-              {unread > 0 && <button onClick={markAllRead} style={{ background: "transparent", border: "none", color: "#E8175D", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Mark all read</button>}
+              {unread > 0 && <button onClick={markAllRead} style={{ background: "transparent", border: "none", color: "#D7262B", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Mark all read</button>}
             </div>
             {notifs.length === 0 ? (
               <div style={{ padding: 22, textAlign: "center", color: C.muted, fontSize: 13.5, fontStyle: "italic" }}>Nothing yet.</div>
@@ -325,8 +325,8 @@ function NotificationsBell({ user, supabase, C, onNavigate }) {
                         <div style={{ fontSize: 12, color: C.muted, fontFamily: "JetBrains Mono, monospace", flexShrink: 0 }}>{when}</div>
                       </div>
                       {n.body && <div style={{ fontSize: 13, color: C.muted, marginTop: 3, lineHeight: 1.5 }}>{n.body}</div>}
-                      {n.payload?.piece_id && <div style={{ fontSize: 12, color: "#C9A96E", fontFamily: "JetBrains Mono, monospace", marginTop: 4 }}>Open card →</div>}
-                      {n.payload?.task_id && <div style={{ fontSize: 12, color: "#C9A96E", fontFamily: "JetBrains Mono, monospace", marginTop: 4 }}>Open task →</div>}
+                      {n.payload?.piece_id && <div style={{ fontSize: 12, color: "#E2F74B", fontFamily: "JetBrains Mono, monospace", marginTop: 4 }}>Open card →</div>}
+                      {n.payload?.task_id && <div style={{ fontSize: 12, color: "#E2F74B", fontFamily: "JetBrains Mono, monospace", marginTop: 4 }}>Open task →</div>}
                       {n.source_user && <div style={{ fontSize: 12, color: C.muted, marginTop: 3 }}>from {n.source_user}</div>}
                     </div>
                   );
@@ -374,19 +374,19 @@ import { SIZES, DEFAULT_SIZE, PEOPLE, CAPACITY_SETTING } from "./lib/workload.js
 import { completeTask, priorityOf, priorityPatch, REPEAT, addDefaults, settleDates, inListFor, withFittedSubtasks, fitDue } from "./lib/taskAgenda.js";
 import { eventTasks, isEventTaskId, eventIdOf, eventDatesFromBar } from "./lib/eventBars";
 import { pingModelSync } from "./lib/modelSync";
-const ALLOWED_EMAILS = { "joe@acme.example": "joe", "ann@acme.example": "ann" };
+const ALLOWED_EMAILS = { "hendra@mytenplus.com": "hendra", "dylan@mytenplus.com": "dylan" };
 const C={...DC};
-const STATUS_DC={todo:{label:"To Do",color:"#7A7A8A",icon:"\u25CB"},in_progress:{label:"In Progress",color:"#C9A96E",icon:"\u25C9"},done:{label:"Done",color:"#0A8B8F",icon:"\u2713"},blocked:{label:"Blocked",color:"#E8175D",icon:"\u2298"},waiting:{label:"Waiting On",color:"#B8722D",icon:"\u25F7"}};
-const STATUS_LC={todo:{label:"To Do",color:"#6b6560",icon:"\u25CB"},in_progress:{label:"In Progress",color:"#111118",icon:"\u25C9"},done:{label:"Done",color:"#0A8B8F",icon:"\u2713"},blocked:{label:"Blocked",color:"#E8175D",icon:"\u2298"},waiting:{label:"Waiting On",color:"#B8722D",icon:"\u25F7"}};
+const STATUS_DC={todo:{label:"To Do",color:"#7A7A8A",icon:"\u25CB"},in_progress:{label:"In Progress",color:"#E2F74B",icon:"\u25C9"},done:{label:"Done",color:"#2F8F4E",icon:"\u2713"},blocked:{label:"Blocked",color:"#D7262B",icon:"\u2298"},waiting:{label:"Waiting On",color:"#B8722D",icon:"\u25F7"}};
+const STATUS_LC={todo:{label:"To Do",color:"#5E6873",icon:"\u25CB"},in_progress:{label:"In Progress",color:"#0B1F30",icon:"\u25C9"},done:{label:"Done",color:"#2F8F4E",icon:"\u2713"},blocked:{label:"Blocked",color:"#D7262B",icon:"\u2298"},waiting:{label:"Waiting On",color:"#B8722D",icon:"\u25F7"}};
 let STATUS=STATUS_DC;
 const SK=Object.keys(STATUS);
-const OW={amber:{label:"Ann",short:"A",color:"#FF6B6B"},joe:{label:"Joe",short:"J",color:"#2471A3"},both:{label:"Both",short:"A+J",color:"#C77DFF"},"":{label:"Unassigned",short:"\u2013",color:"#8A8A8A"}};
-const WS_DC={product:{label:"Product & Supply",color:"#0A8B8F"},brand:{label:"Brand & Content",color:"#E8175D"},tech:{label:"Tech & Store",color:"#7B8CDE"},events:{label:"Events & Activation",color:"#C9A96E"},affiliates:{label:"Affiliates & Influence",color:"#7B3FA0"},growth:{label:"Paid & Growth",color:"#B8722D"},finance:{label:"Finance & Ops",color:"#0A8B8F"}};
-const WS_LC={product:{label:"Product & Supply",color:"#0A8B8F"},brand:{label:"Brand & Content",color:"#E8175D"},tech:{label:"Tech & Store",color:"#4A5A9E"},events:{label:"Events & Activation",color:"#8B7A3E"},affiliates:{label:"Affiliates & Influence",color:"#7B3FA0"},growth:{label:"Paid & Growth",color:"#B8722D"},finance:{label:"Finance & Ops",color:"#0A8B8F"}};
+const OW={dylan:{label:"Dylan",short:"D",color:"#FF6B6B"},hendra:{label:"Hendra",short:"H",color:"#2471A3"},both:{label:"Both",short:"D+H",color:"#C77DFF"},"":{label:"Unassigned",short:"\u2013",color:"#8A8A8A"}};
+const WS_DC={product:{label:"Product & Supply",color:"#2F8F4E"},brand:{label:"Brand & Content",color:"#D7262B"},tech:{label:"Tech & Store",color:"#7B8CDE"},events:{label:"Events & Activation",color:"#E2F74B"},affiliates:{label:"Affiliates & Influence",color:"#055787"},growth:{label:"Paid & Growth",color:"#B8722D"},finance:{label:"Finance & Ops",color:"#2F8F4E"}};
+const WS_LC={product:{label:"Product & Supply",color:"#2F8F4E"},brand:{label:"Brand & Content",color:"#D7262B"},tech:{label:"Tech & Store",color:"#4A5A9E"},events:{label:"Events & Activation",color:"#8B7A3E"},affiliates:{label:"Affiliates & Influence",color:"#055787"},growth:{label:"Paid & Growth",color:"#B8722D"},finance:{label:"Finance & Ops",color:"#2F8F4E"}};
 let WS=WS_DC;
 const WO=Object.keys(WS);
 const PRIORITY={critical:"#FF6B6B",high:"#FFB347",medium:"#D4FF00",low:"#7B8CDE"};
-const USERS=[{id:"ann",name:"Ann",avatar:"A"},{id:"joe",name:"Joe",avatar:"J"}];
+const USERS=[{id:"dylan",name:"Dylan",avatar:"D"},{id:"hendra",name:"Hendra",avatar:"H"}];
 const d=(m,dy)=>new Date(2026,m-1,dy).getTime();
 const DAY=86400000,WEEK=7*DAY,TS=d(3,16),TE=d(24,31);
 const TWK=Math.ceil((TE-TS)/WEEK),CW=36,RH=30,NW=310;
@@ -409,12 +409,12 @@ const SEED_TARGETS=[];
 function LoginScreen(){
   const[email,setEmail]=useState("");const[pw,setPw]=useState("");const[err,setErr]=useState("");const[loading,setLoading]=useState(false);
   const submit=async e=>{e.preventDefault();setErr("");setLoading(true);const{error}=await supabase.auth.signInWithPassword({email,password:pw});if(error)setErr(error.message);setLoading(false);};
-  return <div style={{background:DC.bg,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Manrope','Inter',system-ui,sans-serif"}}>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  return <div style={{background:DC.bg,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Inter','Inter',system-ui,sans-serif"}}>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <div style={{width:320,background:DC.card,border:"1px solid "+DC.border,borderRadius:10,padding:28}}>
       <div style={{marginBottom:20,textAlign:"center"}}>
-        <Wordmark size={28} color="#E8175D"/>
-        <div style={{fontFamily:"'Manrope','Inter',sans-serif",fontSize:13,fontWeight:500,color:DC.muted,marginTop:6}}>Dashboard</div>
+        <Wordmark size={28} color="#D7262B"/>
+        <div style={{fontFamily:"'Inter','Inter',sans-serif",fontSize:13,fontWeight:500,color:DC.muted,marginTop:6}}>Dashboard</div>
       </div>
       <form onSubmit={submit}>
         <div className="field">
@@ -514,7 +514,7 @@ function EM({task,allTasks,allTargets,allContent,formulaLines=[],currentUser,wor
   const parseSubtasks=n=>{if(!n)return[];return n.split("\n").filter(l=>/^[□☑✓✅☐]\s/.test(l.trim())).map(l=>{const t=l.trim();const done=/^[☑✓✅]\s/.test(t);const d=splitSub(t.replace(/^[□☑✓✅☐]\s*/,""));return{text:d.text,due:d.due,owner:d.owner,done}})};
   const rebuildNotes=(subs,headerLines)=>{const hdr=headerLines.length?headerLines.join("\n")+"\n":"";return hdr+subs.map(s=>(s.done?"☑ ":"□ ")+joinSub(s)).join("\n")};
   const getHeaderLines=n=>{if(!n)return[];return n.split("\n").filter(l=>!/^[□☑✓✅☐]\s/.test(l.trim())&&l.trim())};
-  const[name,sN]=useState(task.name);const[start,sS]=useState(task.start!=null?fmt(task.start):"");const[end,sE]=useState(task.end!=null?fmt(task.end):"");const[deps,sD]=useState([...task.deps]);const[crit,sC]=useState(task.crit||false);const[pri,sPri]=useState(priorityOf(task));const[rp,sRp]=useState(task.rep||"");const[sz,sSz]=useState(task.size||"");const[kd,sKd]=useState(task.kind||"");const[isMilestone,setIsMilestone]=useState(task.ms||false);const[ws,sW]=useState(task.ws);const[st,sSt]=useState(task.s||"todo");const[bn,sBn]=useState(task.bn||"");const[ow,sO]=useState(task.o||"");const[subs,setSubs]=useState(parseSubtasks(task.n));const[desc,setDesc]=useState(()=>getHeaderLines(task.n).join("\n"));const[newSub,setNewSub]=useState("");const[newDue,setNewDue]=useState("");const newOwnerDefault=["joe","amber"].includes(task.o)?task.o:(["joe","amber"].includes(currentUser)?currentUser:null);const[newOwner,setNewOwner]=useState(newOwnerDefault);const[aboutReq,setAboutReq]=useState(null);const[hiSub,setHiSub]=useState(null);const[workNote,setWorkNote]=useState("");const[tickHint,setTickHint]=useState(null);const renameFrom=useRef(null);const[dur,sDur]=useState(task.dur||"");const[cd,sCd]=useState(false);const[depQ,sDQ]=useState("");const[milestones,sMilestones]=useState(task.milestone_ids||[]);const[linked,setLinked]=useState(task.linked_content_ids||[]);const[cQ,setCQ]=useState("");const[flines,setFlines]=useState(()=>taskLines(task));const av=allTasks.filter(t=>t.id!==task.id);const depPool=av.filter(t=>((t.s||"todo")!=="done"||deps.includes(t.id))&&(deps.includes(t.id)||!wouldCycle(allTasks,task.id,t.id)));const tog=id=>sD(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);const togM=id=>sMilestones(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);const togC=id=>setLinked(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);
+  const[name,sN]=useState(task.name);const[start,sS]=useState(task.start!=null?fmt(task.start):"");const[end,sE]=useState(task.end!=null?fmt(task.end):"");const[deps,sD]=useState([...task.deps]);const[crit,sC]=useState(task.crit||false);const[pri,sPri]=useState(priorityOf(task));const[rp,sRp]=useState(task.rep||"");const[sz,sSz]=useState(task.size||"");const[kd,sKd]=useState(task.kind||"");const[isMilestone,setIsMilestone]=useState(task.ms||false);const[ws,sW]=useState(task.ws);const[st,sSt]=useState(task.s||"todo");const[bn,sBn]=useState(task.bn||"");const[ow,sO]=useState(task.o||"");const[subs,setSubs]=useState(parseSubtasks(task.n));const[desc,setDesc]=useState(()=>getHeaderLines(task.n).join("\n"));const[newSub,setNewSub]=useState("");const[newDue,setNewDue]=useState("");const newOwnerDefault=["hendra","dylan"].includes(task.o)?task.o:(["hendra","dylan"].includes(currentUser)?currentUser:null);const[newOwner,setNewOwner]=useState(newOwnerDefault);const[aboutReq,setAboutReq]=useState(null);const[hiSub,setHiSub]=useState(null);const[workNote,setWorkNote]=useState("");const[tickHint,setTickHint]=useState(null);const renameFrom=useRef(null);const[dur,sDur]=useState(task.dur||"");const[cd,sCd]=useState(false);const[depQ,sDQ]=useState("");const[milestones,sMilestones]=useState(task.milestone_ids||[]);const[linked,setLinked]=useState(task.linked_content_ids||[]);const[cQ,setCQ]=useState("");const[flines,setFlines]=useState(()=>taskLines(task));const av=allTasks.filter(t=>t.id!==task.id);const depPool=av.filter(t=>((t.s||"todo")!=="done"||deps.includes(t.id))&&(deps.includes(t.id)||!wouldCycle(allTasks,task.id,t.id)));const tog=id=>sD(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);const togM=id=>sMilestones(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);const togC=id=>setLinked(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);
   const fitBase=useRef(null);const fitting=useRef(false);
   useEffect(()=>{if(fitting.current){fitting.current=false;return}fitBase.current=null},[subs]);
   const okDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||"")&&+v.slice(0,4)>=2000;
@@ -589,7 +589,7 @@ function AM({wsKey,allTasks,defaultOwner,currentUser,initial=null,formulaLines=[
   const iS={width:"100%",padding:"6px 8px",background:C.inputBg,border:"1px solid "+C.borderLight,borderRadius:4,color:C.text,fontSize:13.5,fontFamily:"inherit",outline:"none",boxSizing:"border-box"};
   const bP={padding:"6px 16px",background:C.accent,color:C.bg,border:"none",borderRadius:4,cursor:"pointer",fontSize:13.5,fontWeight:600};
   const bG={padding:"6px 16px",background:"transparent",color:C.muted,border:"1px solid "+C.borderLight,borderRadius:4,cursor:"pointer",fontSize:13.5};
-  const[name,sN]=useState("");const[desc,setDesc]=useState("");const init=initial||addDefaults("today");const[start,sS]=useState(init.start!=null?fmt(init.start):"");const[end,sE]=useState(init.end!=null?fmt(init.end):"");const[ws,sW]=useState(wsKey);const[deps,sD]=useState([]);const[crit,sC]=useState(init.pri==="high");const[pri,sPri]=useState(init.pri||"normal");const[sz,sSz]=useState(DEFAULT_SIZE);const[kd,sKd]=useState("");const[rp,sRp]=useState("");const[isMilestone,setIsMilestone]=useState(false);const[st,sSt]=useState("todo");const[ow,sO]=useState(defaultOwner||"amber");const[subs,setSubs]=useState([]);const[newSub,setNewSub]=useState("");const[newDue,setNewDue]=useState("");const[newOwner,setNewOwner]=useState(["joe","amber"].includes(defaultOwner)?defaultOwner:(["joe","amber"].includes(currentUser)?currentUser:null));const[dur,sDur]=useState("");const[depQ,sDQ]=useState("");const tog=id=>sD(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);const[flines,setFlines]=useState([]);const depPool=allTasks.filter(t=>(t.s||"todo")!=="done"||deps.includes(t.id));
+  const[name,sN]=useState("");const[desc,setDesc]=useState("");const init=initial||addDefaults("today");const[start,sS]=useState(init.start!=null?fmt(init.start):"");const[end,sE]=useState(init.end!=null?fmt(init.end):"");const[ws,sW]=useState(wsKey);const[deps,sD]=useState([]);const[crit,sC]=useState(init.pri==="high");const[pri,sPri]=useState(init.pri||"normal");const[sz,sSz]=useState(DEFAULT_SIZE);const[kd,sKd]=useState("");const[rp,sRp]=useState("");const[isMilestone,setIsMilestone]=useState(false);const[st,sSt]=useState("todo");const[ow,sO]=useState(defaultOwner||"dylan");const[subs,setSubs]=useState([]);const[newSub,setNewSub]=useState("");const[newDue,setNewDue]=useState("");const[newOwner,setNewOwner]=useState(["hendra","dylan"].includes(defaultOwner)?defaultOwner:(["hendra","dylan"].includes(currentUser)?currentUser:null));const[dur,sDur]=useState("");const[depQ,sDQ]=useState("");const tog=id=>sD(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id]);const[flines,setFlines]=useState([]);const depPool=allTasks.filter(t=>(t.s||"todo")!=="done"||deps.includes(t.id));
   const addSub=()=>{if(newSub.trim()){const ns=splitSub(newSub);setSubs(p=>[...p,{text:ns.text,done:false,due:newDue||ns.due||null,owner:ns.owner||newOwner}]);setNewSub("");setNewDue("")}};
   const setSubOwner=(i,owner)=>setSubs(p=>p.map((s,j)=>j===i?{...s,owner}:s));
   const toggleSub=i=>setSubs(p=>p.map((s,j)=>j===i?{...s,done:!s.done}:s));
@@ -646,7 +646,7 @@ function WeekView({tasks,C,ownerFilter,onEdit,onQuickSchedule}){
   const hColors={green:"#4ECDC4",yellow:"#FFB347",red:"#FF6B6B",neutral:"#4A4A4A"};
   const streamHealth=wsK=>{const st=tasks.filter(t=>t.ws===wsK);if(!st.length)return"neutral";const blk=st.filter(t=>(t.s||"todo")==="blocked").length;const od=st.filter(t=>(t.s||"todo")!=="done"&&t.end<today2).length;if(blk>=2||od/st.length>=0.5)return"red";if(blk===1||od>0)return"yellow";return"green";};
   return(
-    <div style={{padding:20,height:"calc(100vh - 90px)",overflowY:"auto",fontFamily:"'Manrope','Inter',system-ui,sans-serif"}}>
+    <div style={{padding:20,height:"calc(100vh - 90px)",overflowY:"auto",fontFamily:"'Inter','Inter',system-ui,sans-serif"}}>
       <div style={{marginBottom:20}}>
         <div style={{fontSize:20,fontWeight:800,color:C.accent}}>WEEK {todayW+1}</div>
         <div style={{color:C.muted,fontSize:13,marginTop:2}}>{fmtS(weekStart)} — {fmtS(weekEnd)}</div>
@@ -687,7 +687,7 @@ function WeekView({tasks,C,ownerFilter,onEdit,onQuickSchedule}){
 const PAGE={margin:"0 auto",width:"100%",boxSizing:"border-box"};
 
 export default function App(){
-const[tasks,setTasks]=useState([]);const[filter,setFilter]=useState("all");const[loaded,setLoaded]=useState(false);const[editId,setEditId]=useState(null);const[adding,setAdding]=useState(null);const[selected,setSelected]=useState(null);const[syncing,setSyncing]=useState(false);const[lightMode,setLightMode]=useState(()=>{try{return localStorage.getItem("acme_light")==="1"}catch{return false}});const[copied,setCopied]=useState(false);const[session,setSession]=useState(null);const[authReady,setAuthReady]=useState(false);const[activeTab,setActiveTab]=useState(()=>localStorage.getItem("acme_active_tab")||"timeline");const[activeView,setActiveView]=useState(()=>{const v=localStorage.getItem("acme_active_view");return v&&v!=="week"&&v!=="risks"?v:"gantt"});useEffect(()=>{try{localStorage.setItem("acme_active_tab",activeTab)}catch{}},[activeTab]);useEffect(()=>{try{localStorage.setItem("acme_active_view",activeView)}catch{}},[activeView]);const[currentUser,setCurrentUser]=useState(()=>localStorage.getItem("acme_user")||null);const[ownerFilter,setOwnerFilter]=useState(()=>{const u=localStorage.getItem("acme_user");return u||"all"});const[collapsed,setCollapsed]=useState(new Set());const scrollRef=useRef(null);const namesRef=useRef(null);const saveT=useRef(null);const[targets,setTargets]=useState(SEED_TARGETS);const[editTarget,setEditTarget]=useState(null);const[jacuzziNav,setJacuzziNav]=useState(null);const[menuOpen,setMenuOpen]=useState(false);const[menuTab,setMenuTab]=useState(()=>localStorage.getItem("acme_menu_tab")||"notes");useEffect(()=>{try{localStorage.setItem("acme_menu_tab",menuTab)}catch{}},[menuTab]);const DEFAULT_COMPANY={legalName:"",name:"",ein:"",address:"",city:"",state:"",zip:"",country:"United States",website:"",email:"",phone:"",copackerName:"",copackerAddress:"",copackerCity:"",copackerState:"",copackerZip:"",copackerCountry:"United States"};const[company,setCompany]=useState(DEFAULT_COMPANY);const[notes,setNotes]=useState([]);const[activeNote,setActiveNote]=useState(null);const[showDone,setShowDone]=useState(()=>{const v=localStorage.getItem("acme_show_done");return v==null?true:v==="1"});useEffect(()=>{try{localStorage.setItem("acme_show_done",showDone?"1":"0")}catch{}},[showDone]);const[copilotOpen,setCopilotOpen]=useState(false);const[allContent,setAllContent]=useState([]);const[roadmap,setRoadmap]=useState(SEED_ROADMAP);const[orderedVendors,setOrderedVendors]=useState(()=>new Set());const[draftPos,setDraftPos]=useState({});const[prodTargetDate,setProdTargetDate]=useState(null);const[runOverrides,setRunOverrides]=useState({});const[taskCapacity,setTaskCapacity]=useState({});const[formula,setFormula]=useState(FORMULA_DEFAULT);
+const[tasks,setTasks]=useState([]);const[filter,setFilter]=useState("all");const[loaded,setLoaded]=useState(false);const[editId,setEditId]=useState(null);const[adding,setAdding]=useState(null);const[selected,setSelected]=useState(null);const[syncing,setSyncing]=useState(false);const[lightMode,setLightMode]=useState(()=>{try{return localStorage.getItem("tenplus_light")==="1"}catch{return false}});const[copied,setCopied]=useState(false);const[session,setSession]=useState(null);const[authReady,setAuthReady]=useState(false);const[activeTab,setActiveTab]=useState(()=>localStorage.getItem("tenplus_active_tab")||"timeline");const[activeView,setActiveView]=useState(()=>{const v=localStorage.getItem("tenplus_active_view");return v&&v!=="week"&&v!=="risks"?v:"gantt"});useEffect(()=>{try{localStorage.setItem("tenplus_active_tab",activeTab)}catch{}},[activeTab]);useEffect(()=>{try{localStorage.setItem("tenplus_active_view",activeView)}catch{}},[activeView]);const[currentUser,setCurrentUser]=useState(()=>localStorage.getItem("tenplus_user")||null);const[ownerFilter,setOwnerFilter]=useState(()=>{const u=localStorage.getItem("tenplus_user");return u||"all"});const[collapsed,setCollapsed]=useState(new Set());const scrollRef=useRef(null);const namesRef=useRef(null);const saveT=useRef(null);const[targets,setTargets]=useState(SEED_TARGETS);const[editTarget,setEditTarget]=useState(null);const[jacuzziNav,setJacuzziNav]=useState(null);const[menuOpen,setMenuOpen]=useState(false);const[menuTab,setMenuTab]=useState(()=>localStorage.getItem("tenplus_menu_tab")||"notes");useEffect(()=>{try{localStorage.setItem("tenplus_menu_tab",menuTab)}catch{}},[menuTab]);const DEFAULT_COMPANY={legalName:"",name:"",ein:"",address:"",city:"",state:"",zip:"",country:"United States",website:"",email:"",phone:"",copackerName:"",copackerAddress:"",copackerCity:"",copackerState:"",copackerZip:"",copackerCountry:"United States"};const[company,setCompany]=useState(DEFAULT_COMPANY);const[notes,setNotes]=useState([]);const[activeNote,setActiveNote]=useState(null);const[showDone,setShowDone]=useState(()=>{const v=localStorage.getItem("tenplus_show_done");return v==null?true:v==="1"});useEffect(()=>{try{localStorage.setItem("tenplus_show_done",showDone?"1":"0")}catch{}},[showDone]);const[copilotOpen,setCopilotOpen]=useState(false);const[allContent,setAllContent]=useState([]);const[roadmap,setRoadmap]=useState(SEED_ROADMAP);const[orderedVendors,setOrderedVendors]=useState(()=>new Set());const[draftPos,setDraftPos]=useState({});const[prodTargetDate,setProdTargetDate]=useState(null);const[runOverrides,setRunOverrides]=useState({});const[taskCapacity,setTaskCapacity]=useState({});const[formula,setFormula]=useState(FORMULA_DEFAULT);
 const formulaRef=useRef(FORMULA_DEFAULT);formulaRef.current=formula;
 const prodDateState=useProductionDate(supabase);const prodTentative=!!prodDateState&&!prodDateState.confirmed;const copackerName=prodDateState?.copacker||null;
 useEffect(()=>{const onKey=(e)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setCopilotOpen(o=>!o)}else if(e.key==="Escape"&&copilotOpen){setCopilotOpen(false)}};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[copilotOpen]);
@@ -698,7 +698,7 @@ useEffect(()=>{
     setSession(session);
     if(session?.user?.email){
       const u=ALLOWED_EMAILS[session.user.email];
-      if(u&&!currentUser){setCurrentUser(u);setOwnerFilter(u);localStorage.setItem("acme_user",u);}
+      if(u&&!currentUser){setCurrentUser(u);setOwnerFilter(u);localStorage.setItem("tenplus_user",u);}
     }
     setAuthReady(true);
   });
@@ -706,25 +706,25 @@ useEffect(()=>{
     setSession(s);
     if(s?.user?.email){
       const u=ALLOWED_EMAILS[s.user.email];
-      if(u){setCurrentUser(u);setOwnerFilter(u);localStorage.setItem("acme_user",u);}
+      if(u){setCurrentUser(u);setOwnerFilter(u);localStorage.setItem("tenplus_user",u);}
     } else {
-      setCurrentUser(null);localStorage.removeItem("acme_user");
+      setCurrentUser(null);localStorage.removeItem("tenplus_user");
     }
   });
   return()=>subscription.unsubscribe();
 },[]);
 
 useEffect(()=>{if(typeof window==="undefined")return;const p=new URLSearchParams(window.location.search);let card=p.get("card");
-  if(card){try{localStorage.setItem("acme_deeplink_card",card)}catch{}}
-  else{try{card=localStorage.getItem("acme_deeplink_card")}catch{}}
+  if(card){try{localStorage.setItem("tenplus_deeplink_card",card)}catch{}}
+  else{try{card=localStorage.getItem("tenplus_deeplink_card")}catch{}}
   if(card)setActiveTab("powerman");},[]);
 
 const taskWork=useTaskWork(supabase,!!session);
-const deepTask=useRef((()=>{try{const t=new URLSearchParams(window.location.search).get("task");if(t){localStorage.setItem("acme_deeplink_task",t);return t}return localStorage.getItem("acme_deeplink_task")}catch{return null}})());
-useEffect(()=>{const id=deepTask.current;if(!id||!loaded)return;deepTask.current=null;try{localStorage.removeItem("acme_deeplink_task");const u=new URL(window.location.href);if(u.searchParams.has("task")){u.searchParams.delete("task");window.history.replaceState({},"",u.pathname+(u.search||""))}}catch{}if(tasks.some(t=>t.id===id)){setActiveTab("timeline");setActiveView("list");setEditId(id)}},[loaded,tasks]);
+const deepTask=useRef((()=>{try{const t=new URLSearchParams(window.location.search).get("task");if(t){localStorage.setItem("tenplus_deeplink_task",t);return t}return localStorage.getItem("tenplus_deeplink_task")}catch{return null}})());
+useEffect(()=>{const id=deepTask.current;if(!id||!loaded)return;deepTask.current=null;try{localStorage.removeItem("tenplus_deeplink_task");const u=new URL(window.location.href);if(u.searchParams.has("task")){u.searchParams.delete("task");window.history.replaceState({},"",u.pathname+(u.search||""))}}catch{}if(tasks.some(t=>t.id===id)){setActiveTab("timeline");setActiveView("list");setEditId(id)}},[loaded,tasks]);
 
 Object.assign(C,lightMode?LC:DC);STATUS=lightMode?STATUS_LC:STATUS_DC;WS=lightMode?WS_LC:WS_DC;
-useEffect(()=>{document.documentElement.setAttribute("data-theme",lightMode?"light":"dark");try{localStorage.setItem("acme_light",lightMode?"1":"0")}catch{}},[lightMode]);
+useEffect(()=>{document.documentElement.setAttribute("data-theme",lightMode?"light":"dark");try{localStorage.setItem("tenplus_light",lightMode?"1":"0")}catch{}},[lightMode]);
 
 const bP={padding:"8px 14px",background:C.accent,color:"#fff",border:"none",borderRadius:8,cursor:"pointer",fontSize:13.5,fontWeight:600,letterSpacing:"0.02em",boxShadow:"0 4px 14px rgba(232,23,93,0.30)"};
 const bG={padding:"8px 14px",background:C.card,color:C.muted,border:"1px solid "+C.borderLight,borderRadius:8,cursor:"pointer",fontSize:13.5,fontWeight:600,letterSpacing:"0.02em"};
@@ -776,8 +776,8 @@ useEffect(()=>{
     .subscribe();
   return()=>{alive=false;supabase.removeChannel(ch)};
 },[]);
-useEffect(()=>{(async()=>{try{const{data}=await supabase.from("acme").select("tasks").eq("id",2).single();if(data?.tasks){const doc=parseDoc(data.tasks);if(doc){applyDoc(doc);baseDoc.current=parseDoc(data.tasks);dbSnapshot.current=data.tasks;}else{dbSnapshot.current="unparseable"}}else{dbSnapshot.current="empty"}}catch{dbSnapshot.current="error"}setLoaded(true)})()},[applyDoc]);
-useEffect(()=>{const loadSC=async()=>{try{const{data}=await supabase.from("acme").select("tasks").eq("id",3).single();if(data?.tasks){const raw=typeof data.tasks==="string"?JSON.parse(data.tasks):data.tasks;if(Array.isArray(raw.suppliers))setSuppliers(raw.suppliers)}}catch{}};loadSC();const ch=supabase.channel("sc_sync_app").on("postgres_changes",{event:"UPDATE",schema:"public",table:"acme",filter:"id=eq.3"},payload=>{if(payload.new?.tasks){const raw=typeof payload.new.tasks==="string"?JSON.parse(payload.new.tasks):payload.new.tasks;if(Array.isArray(raw.suppliers))setSuppliers(raw.suppliers)}}).subscribe();return()=>supabase.removeChannel(ch)},[]);
+useEffect(()=>{(async()=>{try{const{data}=await supabase.from("tenplus").select("tasks").eq("id",2).single();if(data?.tasks){const doc=parseDoc(data.tasks);if(doc){applyDoc(doc);baseDoc.current=parseDoc(data.tasks);dbSnapshot.current=data.tasks;}else{dbSnapshot.current="unparseable"}}else{dbSnapshot.current="empty"}}catch{dbSnapshot.current="error"}setLoaded(true)})()},[applyDoc]);
+useEffect(()=>{const loadSC=async()=>{try{const{data}=await supabase.from("tenplus").select("tasks").eq("id",3).single();if(data?.tasks){const raw=typeof data.tasks==="string"?JSON.parse(data.tasks):data.tasks;if(Array.isArray(raw.suppliers))setSuppliers(raw.suppliers)}}catch{}};loadSC();const ch=supabase.channel("sc_sync_app").on("postgres_changes",{event:"UPDATE",schema:"public",table:"tenplus",filter:"id=eq.3"},payload=>{if(payload.new?.tasks){const raw=typeof payload.new.tasks==="string"?JSON.parse(payload.new.tasks):payload.new.tasks;if(Array.isArray(raw.suppliers))setSuppliers(raw.suppliers)}}).subscribe();return()=>supabase.removeChannel(ch)},[]);
 useEffect(()=>{const load=async()=>{try{const{data}=await supabase.from("content_pieces").select("id, short_id, title, status, week, owner, type, audience").order("week",{ascending:true}).limit(500);if(Array.isArray(data))setAllContent(data);}catch{}};load();const ch=supabase.channel("content_sync_app").on("postgres_changes",{event:"*",schema:"public",table:"content_pieces"},()=>load()).subscribe();return()=>supabase.removeChannel(ch)},[]);
 docRef.current={tasks,targets,company,notes,roadmap,formula};
 
@@ -790,7 +790,7 @@ const saveDoc=useCallback(async()=>{
   try{
     let done=false;
     for(let attempt=0;attempt<5&&!done;attempt++){
-      const{data,error:readErr}=await supabase.from("acme").select("tasks, updated_at").eq("id",2).maybeSingle();
+      const{data,error:readErr}=await supabase.from("tenplus").select("tasks, updated_at").eq("id",2).maybeSingle();
       if(readErr)throw readErr;
       const local=docRef.current;
       let out=local;
@@ -809,13 +809,13 @@ const saveDoc=useCallback(async()=>{
       try{identical=!!remoteRaw&&canon(JSON.parse(payload))===canon(JSON.parse(remoteRaw))}catch{}
       if(identical){dbSnapshot.current=remoteRaw;baseDoc.current=parseDoc(remoteRaw);done=true;break}
       if(!data){
-        const{error}=await supabase.from("acme").upsert({id:2,tasks:payload});
+        const{error}=await supabase.from("tenplus").upsert({id:2,tasks:payload});
         if(error)throw error;
       }else{
-        const{data:rows,error}=await supabase.from("acme").update({tasks:payload}).eq("id",2).eq("updated_at",data.updated_at).select("id");
+        const{data:rows,error}=await supabase.from("tenplus").update({tasks:payload}).eq("id",2).eq("updated_at",data.updated_at).select("id");
         if(error)throw error;
         if(!rows||!rows.length){
-          const{data:again,error:againErr}=await supabase.from("acme").select("tasks, updated_at").eq("id",2).maybeSingle();
+          const{data:again,error:againErr}=await supabase.from("tenplus").select("tasks, updated_at").eq("id",2).maybeSingle();
           if(againErr)throw againErr;
           if(again&&again.updated_at===data.updated_at){
             const stored=parseDoc(again.tasks);
@@ -864,7 +864,7 @@ useEffect(()=>{
 const refreshDoc=useCallback(async()=>{
   if(savingRef.current)return;
   try{
-    const{data,error}=await supabase.from("acme").select("tasks").eq("id",2).maybeSingle();
+    const{data,error}=await supabase.from("tenplus").select("tasks").eq("id",2).maybeSingle();
     if(error||!data?.tasks||data.tasks===dbSnapshot.current)return;
     const remote=parseDoc(data.tasks);if(!remote)return;
     const merged=mergeGanttDoc(baseDoc.current,remote,docRef.current);
@@ -874,7 +874,7 @@ const refreshDoc=useCallback(async()=>{
 },[applyDoc]);
 useEffect(()=>{
   if(!loaded)return;
-  const ch=supabase.channel("gantt_sync").on("postgres_changes",{event:"UPDATE",schema:"public",table:"acme",filter:"id=eq.2"},()=>refreshDoc()).subscribe();
+  const ch=supabase.channel("gantt_sync").on("postgres_changes",{event:"UPDATE",schema:"public",table:"tenplus",filter:"id=eq.2"},()=>refreshDoc()).subscribe();
   const onFocus=()=>{if(document.visibilityState==="visible")refreshDoc()};
   document.addEventListener("visibilitychange",onFocus);window.addEventListener("focus",onFocus);
   const iv=setInterval(refreshDoc,60000);
@@ -938,8 +938,8 @@ useEffect(()=>{if(editId&&isEventTaskId(editId)){setEditId(null);setActiveTab("p
 const agendaTasks=useMemo(()=>tasks.filter(t=>inListFor(t,ownerFilter)),[tasks,ownerFilter]);
 const filtered=useMemo(()=>{
 let base=tasks.filter(t=>!t.backlog);
-if(ownerFilter==="ann")base=base.filter(t=>t.o==="ann"||t.o==="both"||!t.o);
-if(ownerFilter==="joe")base=base.filter(t=>t.o==="joe"||t.o==="both"||!t.o);
+if(ownerFilter==="dylan")base=base.filter(t=>t.o==="dylan"||t.o==="both"||!t.o);
+if(ownerFilter==="hendra")base=base.filter(t=>t.o==="hendra"||t.o==="both"||!t.o);
 if(filter==="done")return base.filter(t=>(t.s||"todo")==="done");
 if(filter==="all")return base.filter(t=>(t.s||"todo")!=="done");
 if(filter==="focus")return base.filter(t=>{const s=t.s||"todo";return s!=="done"&&(t.crit||s==="blocked"||t.end<today)});
@@ -948,14 +948,14 @@ if(filter==="critical")return base.filter(t=>t.crit&&(t.s||"todo")!=="done");
 if(filter==="in_progress")return base.filter(t=>(t.s||"todo")==="in_progress");
 if(filter==="blocked")return base.filter(t=>(t.s||"todo")==="blocked");
 if(filter==="overdue")return base.filter(t=>(t.s||"todo")!=="done"&&t.end<today);
-if(filter==="ann")return base.filter(t=>(t.o==="ann"||t.o==="both")&&(t.s||"todo")!=="done");
-if(filter==="joe")return base.filter(t=>(t.o==="joe"||t.o==="both")&&(t.s||"todo")!=="done");
+if(filter==="dylan")return base.filter(t=>(t.o==="dylan"||t.o==="both")&&(t.s||"todo")!=="done");
+if(filter==="hendra")return base.filter(t=>(t.o==="hendra"||t.o==="both")&&(t.s||"todo")!=="done");
 return base.filter(t=>t.ws===filter&&(t.s||"todo")!=="done")},[tasks,filter,ownerFilter]);
 
 const ganttFiltered=useMemo(()=>{
 let base=tasks.filter(t=>!t.backlog);
-if(ownerFilter==="ann")base=base.filter(t=>t.o==="ann"||t.o==="both"||!t.o);
-if(ownerFilter==="joe")base=base.filter(t=>t.o==="joe"||t.o==="both"||!t.o);
+if(ownerFilter==="dylan")base=base.filter(t=>t.o==="dylan"||t.o==="both"||!t.o);
+if(ownerFilter==="hendra")base=base.filter(t=>t.o==="hendra"||t.o==="both"||!t.o);
 if(filter==="all")return showDone?base:base.filter(t=>(t.s||"todo")!=="done"||t.ms);
 const active=filtered;
 const done=base.filter(t=>(t.s||"todo")==="done"&&(showDone||t.ms));
@@ -1017,15 +1017,15 @@ const exportSnapshot=useCallback(()=>{
   const crit=tasks.filter(t=>t.crit&&(t.s||"todo")!=="done");
   const dn=tasks.filter(t=>(t.s||"todo")==="done");
   const ds=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
-  const lines=["ACME GTM \u2014 Weekly Scrum "+ds,"Progress: "+dn.length+"/"+tasks.length+" done","","DUE THIS WEEK ("+wkT.length+")",...(wkT.length?wkT.map(t=>"  "+STATUS[t.s||"todo"].icon+" "+t.name+(t.crit?" [CRIT]":"")):["  (none)"]),"","BLOCKED ("+blk.length+")",...(blk.length?blk.map(t=>"  \u2298 "+t.name):["  (none)"]),"","CRITICAL PATH REMAINING ("+crit.length+")",...crit.slice(0,8).map(t=>"  "+STATUS[t.s||"todo"].icon+" "+t.name),...(crit.length>8?["  ...+"+(crit.length-8)+" more"]:[])];
+  const lines=["TenPlus GTM \u2014 Weekly Scrum "+ds,"Progress: "+dn.length+"/"+tasks.length+" done","","DUE THIS WEEK ("+wkT.length+")",...(wkT.length?wkT.map(t=>"  "+STATUS[t.s||"todo"].icon+" "+t.name+(t.crit?" [CRIT]":"")):["  (none)"]),"","BLOCKED ("+blk.length+")",...(blk.length?blk.map(t=>"  \u2298 "+t.name):["  (none)"]),"","CRITICAL PATH REMAINING ("+crit.length+")",...crit.slice(0,8).map(t=>"  "+STATUS[t.s||"todo"].icon+" "+t.name),...(crit.length>8?["  ...+"+(crit.length-8)+" more"]:[])];
   navigator.clipboard.writeText(lines.join("\n")).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2000)});
 },[tasks]);
 
 const editTask=editId?tasks.find(t=>t.id===editId):null;
-const filters=[{k:"all",l:"All"},{k:"focus",l:"\u25CE Focus"},{k:"thisweek",l:"This Week ("+thisWk+")"},{k:"in_progress",l:"Active ("+inProg+")"},{k:"critical",l:"Critical"},{k:"overdue",l:overdue>0?"Overdue ("+overdue+")":"Overdue"},{k:"done",l:"Done ("+doneC+")"},{k:"ann",l:"Ann"},{k:"joe",l:"Joe"},...WO.map(k=>({k,l:WS[k].label.split(" ")[0]}))];
+const filters=[{k:"all",l:"All"},{k:"focus",l:"\u25CE Focus"},{k:"thisweek",l:"This Week ("+thisWk+")"},{k:"in_progress",l:"Active ("+inProg+")"},{k:"critical",l:"Critical"},{k:"overdue",l:overdue>0?"Overdue ("+overdue+")":"Overdue"},{k:"done",l:"Done ("+doneC+")"},{k:"dylan",l:"Dylan"},{k:"hendra",l:"Hendra"},...WO.map(k=>({k,l:WS[k].label.split(" ")[0]}))];
 
 const[headerH,setHeaderH]=useState(110);const headerRef=useRef(null);useEffect(()=>{const el=headerRef.current;if(!el||typeof ResizeObserver==="undefined")return;const ro=new ResizeObserver(()=>setHeaderH(el.offsetHeight));ro.observe(el);return()=>ro.disconnect();},[loaded,session]);
-const[pdNav,setPdNav]=useState(()=>{try{const layer=localStorage.getItem("acme_pd_layer")||"financial";const sub=localStorage.getItem(layer==="financial"?"acme_pd_financial_sub":layer==="marketing"?"acme_pd_marketing_sub":"acme_pd_supply_sub");return{layer,sub};}catch{return{layer:"financial",sub:"budget"}}});
+const[pdNav,setPdNav]=useState(()=>{try{const layer=localStorage.getItem("tenplus_pd_layer")||"financial";const sub=localStorage.getItem(layer==="financial"?"tenplus_pd_financial_sub":layer==="marketing"?"tenplus_pd_marketing_sub":"tenplus_pd_supply_sub");return{layer,sub};}catch{return{layer:"financial",sub:"budget"}}});
 Object.assign(C,accentTokens(lightMode?"light":"dark",sectionAccent(activeTab,pdNav?.layer)));
 const mailWho=session?.user?.email&&ALLOWED_EMAILS[session.user.email]?session.user.email:null;
 useEffect(()=>{if(!mailWho)return;return startMailPrefetch();},[mailWho]);
@@ -1034,10 +1034,10 @@ const signInWithGoogle=()=>supabase.auth.signInWithOAuth({
   provider:"google",
   options:{redirectTo:window.location.origin,queryParams:{prompt:"select_account"}},
 });
-const signOut=()=>{stopMailPrefetch();supabase.auth.signOut();setCurrentUser(null);localStorage.removeItem("acme_user");};
+const signOut=()=>{stopMailPrefetch();supabase.auth.signOut();setCurrentUser(null);localStorage.removeItem("tenplus_user");};
 
 if(!authReady)return(
-  <div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Manrope','Inter',system-ui,sans-serif",display:"flex",alignItems:"center",justifyContent:"center"}}>
+  <div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Inter','Inter',system-ui,sans-serif",display:"flex",alignItems:"center",justifyContent:"center"}}>
     <div style={{fontSize:14.5,color:C.muted}}>Loading…</div>
   </div>
 );
@@ -1047,15 +1047,15 @@ const isAllowed=sessionEmail&&ALLOWED_EMAILS[sessionEmail];
 
 if(!session||!isAllowed){
   const denied=session&&!isAllowed;
-  return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Manrope','Inter',system-ui,sans-serif",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:32}}>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Inter','Inter',system-ui,sans-serif",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:32}}>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <div style={{textAlign:"center",display:"flex",flexDirection:"column",alignItems:"center",gap:16}}>
-      <Wordmark size={36} color="#E8175D"/>
+      <Wordmark size={36} color="#D7262B"/>
       <div style={{fontFamily: "inherit",fontSize:26,fontWeight: 800,letterSpacing:"-0.01em"}}>
-        {denied?"Access denied":"Sign in to ACME"}
+        {denied?"Access denied":"Sign in to TenPlus"}
       </div>
       {denied&&<div style={{fontSize:14.5,color:C.muted,maxWidth:280,textAlign:"center",lineHeight:1.5}}>
-        {sessionEmail} is not an authorized account.<br/>Sign in with your acme.example email.
+        {sessionEmail} is not an authorized account.<br/>Sign in with your mytenplus.com email.
       </div>}
     </div>
     <button onClick={denied?()=>supabase.auth.signOut().then(signInWithGoogle):signInWithGoogle}
@@ -1067,14 +1067,14 @@ if(!session||!isAllowed){
 }
 
 if(new URLSearchParams(window.location.search).get("popout")==="ge-chart"){
-  return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Manrope','Inter',system-ui,sans-serif",fontSize:14.5}}>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Inter','Inter',system-ui,sans-serif",fontSize:14.5}}>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <GrowthEngine C={C} supabase={supabase} chartOnly/>
   </div>);
 }
 
-return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Manrope','Inter',system-ui,sans-serif",fontSize:14.5,display:"flex",flexDirection:"row"}}>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'Inter','Inter',system-ui,sans-serif",fontSize:14.5,display:"flex",flexDirection:"row"}}>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
 <div style={{flex:1,display:"flex",flexDirection:"column",minWidth:0}}>
 <div ref={headerRef} className="tn-sticky">
 <TopNav C={C} activeTab={activeTab} setActiveTab={setActiveTab} activeView={activeView} setActiveView={setActiveView} pdNav={pdNav} setJacuzziNav={setJacuzziNav}
@@ -1101,8 +1101,8 @@ return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'
     {staleCount>0&&<button onClick={()=>{setActiveTab("timeline");setActiveView("formula")}} title="Work invalidated by a reformulation" style={{fontSize:13,fontWeight:700,color:"var(--rose)",background:activeView==="formula"?"rgba(232,23,93,0.20)":"rgba(232,23,93,0.12)",border:"1px solid rgba(232,23,93,0.3)",padding:"4px 10px",borderRadius:999,cursor:"pointer"}}>⚗ {staleCount} to redo</button>}
     {riskCount>0&&<button onClick={()=>{setActiveTab("timeline");setActiveView("gantt");openRun1Inbound()}} title="Supply orders that can't land in time — open the Gantt's Run 1 inbound chart" style={{fontSize:13,fontWeight:700,color:"var(--rose)",background:"rgba(232,23,93,0.10)",border:"1px solid rgba(232,23,93,0.45)",padding:"4px 10px",borderRadius:999,cursor:"pointer",animation:"pulse 2s infinite"}}>⚠ {riskCount} risk{riskCount>1?"s":""}</button>}
     {saveError&&<button onClick={()=>saveDoc()} title={"Not saved — "+saveError+" (click to retry)"} style={{fontSize:13,fontWeight:700,color:"#fff",background:"var(--rose)",border:"none",padding:"4px 10px",borderRadius:999,cursor:"pointer"}}>⚠ Not saved</button>}
-    {!saveError&&syncing&&<span className="tv-saving" style={{fontSize:12.5,color:"var(--text2, #B9B3AD)"}} title="Saving your Gantt changes">Saving…</span>}
-    {!saveError&&!syncing&&loaded&&<span style={{fontSize:12.5,color:"var(--text2, #B9B3AD)",opacity:0.75}} title="Your Gantt changes are saved">✓ Saved</span>}
+    {!saveError&&syncing&&<span className="tv-saving" style={{fontSize:12.5,color:"var(--text2, #B8C0C8)"}} title="Saving your Gantt changes">Saving…</span>}
+    {!saveError&&!syncing&&loaded&&<span style={{fontSize:12.5,color:"var(--text2, #B8C0C8)",opacity:0.75}} title="Your Gantt changes are saved">✓ Saved</span>}
     {currentUser&&<NotificationsBell user={currentUser} supabase={supabase} C={C} onNavigate={({tab,pieceId,taskId})=>{setActiveTab(tab||"powerman");if(pieceId)setJacuzziNav({layer:"marketing",marketingSub:"content",openCardId:pieceId,_t:Date.now()});if(taskId){setActiveView("list");setEditId(taskId)}}}/>}
     <button onClick={()=>setLightMode(p=>!p)} className="moon-btn" aria-label="theme" title={lightMode?"Switch to dark":"Switch to light"}>
       {lightMode
@@ -1137,7 +1137,7 @@ return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'
 {activeTab==="changes"&&<div className="tv-enter" style={PAGE}><ChangeRequests C={C} supabase={supabase} currentUser={currentUser}/></div>}
 {activeTab==="thisweek"&&<CompanyDashboard C={C} supabase={supabase} currentUser={currentUser} tasks={tasks} targets={targets} prodTargetDate={prodTargetDate} prodTentative={prodTentative} copackerName={copackerName} goTo={(tab,target)=>{setActiveTab(tab);if(tab==="powerman"&&target)setJacuzziNav({...target,_t:Date.now()});if(tab==="timeline"&&target?.view)setActiveView(target.view);if(tab==="timeline"&&target?.task)setEditId(target.task);}}/>}
 
-{activeTab==="timeline"&&activeView==="list"&&<div className="tv-enter" style={PAGE}><AlarmsBand C={C} supabase={supabase} currentUser={currentUser} viewer={ownerFilter} tasks={tasks} targets={targets} prodTargetDate={prodTargetDate} prodTentative={prodTentative} copackerName={copackerName} runOverrides={runOverrides} suppliers={suppliers} orderedVendors={orderedVendors} leadRisks={LEAD_RISKS} goTo={(tab,target)=>{setActiveTab(tab);if(tab==="powerman"&&target)setJacuzziNav({...target,_t:Date.now()});if(tab==="timeline"&&target?.view)setActiveView(target.view);if(tab==="timeline"&&target?.task)setEditId(target.task);}}/><TaskAgenda C={C} ws={WS} me={currentUser} work={taskWork.work} tasks={agendaTasks} viewer={ownerFilter} onEdit={id=>{setEditId(id);setSelected(null)}} onAdd={group=>setAdding({ws:currentUser==="joe"?"product":"brand",initial:addDefaults(group)})} allTasks={tasks} people={ownerFilter==="ann"||ownerFilter==="joe"?[ownerFilter]:PEOPLE} capacity={taskCapacity} onSetCapacity={(who,hours)=>{const next={...taskCapacity};if(hours==null)delete next[who];else next[who]=hours;setTaskCapacity(next);supabase.from("settings").upsert({key:CAPACITY_SETTING,value:JSON.stringify(next)},{onConflict:"key"}).then(({error})=>{if(error)console.error("task_capacity:",error.message)});}} onPatch={(id,patch)=>updateTask(id,patch)} onDelete={id=>deleteTask(id)} onRestore={task=>{pendingDeletes.current.delete(task.id);setTasks(p=>p.some(x=>x.id===task.id)?p.map(x=>x.id===task.id?stampRev(task):x):[...p,stampRev(task)])}} onSetStatus={(id,st)=>updateTask(id,{s:st})} onToggleSubtask={(id,idx)=>updateTask(id,{n:toggleCheck(tasks.find(t=>t.id===id)?.n,idx)})}/></div>}
+{activeTab==="timeline"&&activeView==="list"&&<div className="tv-enter" style={PAGE}><AlarmsBand C={C} supabase={supabase} currentUser={currentUser} viewer={ownerFilter} tasks={tasks} targets={targets} prodTargetDate={prodTargetDate} prodTentative={prodTentative} copackerName={copackerName} runOverrides={runOverrides} suppliers={suppliers} orderedVendors={orderedVendors} leadRisks={LEAD_RISKS} goTo={(tab,target)=>{setActiveTab(tab);if(tab==="powerman"&&target)setJacuzziNav({...target,_t:Date.now()});if(tab==="timeline"&&target?.view)setActiveView(target.view);if(tab==="timeline"&&target?.task)setEditId(target.task);}}/><TaskAgenda C={C} ws={WS} me={currentUser} work={taskWork.work} tasks={agendaTasks} viewer={ownerFilter} onEdit={id=>{setEditId(id);setSelected(null)}} onAdd={group=>setAdding({ws:currentUser==="hendra"?"product":"brand",initial:addDefaults(group)})} allTasks={tasks} people={ownerFilter==="dylan"||ownerFilter==="hendra"?[ownerFilter]:PEOPLE} capacity={taskCapacity} onSetCapacity={(who,hours)=>{const next={...taskCapacity};if(hours==null)delete next[who];else next[who]=hours;setTaskCapacity(next);supabase.from("settings").upsert({key:CAPACITY_SETTING,value:JSON.stringify(next)},{onConflict:"key"}).then(({error})=>{if(error)console.error("task_capacity:",error.message)});}} onPatch={(id,patch)=>updateTask(id,patch)} onDelete={id=>deleteTask(id)} onRestore={task=>{pendingDeletes.current.delete(task.id);setTasks(p=>p.some(x=>x.id===task.id)?p.map(x=>x.id===task.id?stampRev(task):x):[...p,stampRev(task)])}} onSetStatus={(id,st)=>updateTask(id,{s:st})} onToggleSubtask={(id,idx)=>updateTask(id,{n:toggleCheck(tasks.find(t=>t.id===id)?.n,idx)})}/></div>}
 {activeTab==="timeline"&&activeView==="formula"&&<div className="tv-enter" style={PAGE}><FormulaGate C={C} tasks={tasks} formula={formula} onSetFormula={setFormula} onSetTasks={setTasks} onEditTask={id=>{setEditId(id);setSelected(null)}}/></div>}
 {activeTab==="timeline"&&activeView==="done"&&<div className="tv-enter" style={PAGE}><DoneRecap C={C} tasks={tasks} ws={WS} summaryApi={doneSummaryApi} loadPosts={loadPostedContent} currentUser={currentUser} onToggle={(id,idx)=>updateTask(id,{n:toggleCheck(tasks.find(t=>t.id===id)?.n,idx)})} onEdit={id=>{setEditId(id);setSelected(null)}} onOpenList={()=>setActiveView("list")}/></div>}
 {activeTab==="timeline"&&activeView==="gantt"&&<Run1InboundSection supabase={supabase}/>}
@@ -1224,7 +1224,7 @@ return <div style={{position:"fixed",bottom:0,left:0,right:0,background:C.card,b
 <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}><SB status={task.s||"todo"} size={13}/><span style={{fontWeight:700,color:ws.color}}>{task.name}</span><OB owner={task.o||""} size={10}/></div>
 <div style={{color:C.muted}}>{fmtS(task.start)} → {fmtS(task.end)} · {st.label}{task.crit&&<span style={{color:C.accent,fontWeight:600,marginLeft:6}}>Critical</span>}</div>
 {(task.s||"todo")==="blocked"&&<div data-blocked-note style={{marginTop:3,fontSize:12.5,color:"#FF6B6B",fontWeight:700}}>⛔ {task.bn?"Blocked by: "+task.bn:"Blocked"}</div>}
-{task.n&&<div style={{color:C.muted,marginTop:3,fontSize:12,lineHeight:1.4,maxWidth:400}}>{(()=>{let ci=0;return task.n.split("\n").map((line,i)=>{const t2=line.trim();const isU=/^□\s/.test(t2),isC=/^[☑✓✅]\s/.test(t2);if(isU||isC){const idx=ci;ci++;const sp=splitSub(t2.replace(/^[□☑✓✅]\s*/,""));const txt=sp.text+(sp.due?" 📅 "+sp.due:"");return <div key={i} style={{display:"flex",alignItems:"flex-start",gap:4,cursor:"pointer"}} onClick={e=>{e.stopPropagation();updateTask(task.id,{n:toggleCheck(task.n,idx)})}}><span style={{color:isC?C.green:"#8A8A8A"}}>{isC?"☑":"☐"}</span><span style={{textDecoration:isC?"line-through":"none"}}>{txt}</span>{sp.owner&&<span style={{fontSize:11.5,fontWeight:700,padding:"0 6px",borderRadius:8,border:"1px solid "+C.borderLight,color:C.text,flexShrink:0}}>{sp.owner==="joe"?"Joe":"Ann"}</span>}</div>}return <div key={i}>{line}</div>})})()}</div>}
+{task.n&&<div style={{color:C.muted,marginTop:3,fontSize:12,lineHeight:1.4,maxWidth:400}}>{(()=>{let ci=0;return task.n.split("\n").map((line,i)=>{const t2=line.trim();const isU=/^□\s/.test(t2),isC=/^[☑✓✅]\s/.test(t2);if(isU||isC){const idx=ci;ci++;const sp=splitSub(t2.replace(/^[□☑✓✅]\s*/,""));const txt=sp.text+(sp.due?" 📅 "+sp.due:"");return <div key={i} style={{display:"flex",alignItems:"flex-start",gap:4,cursor:"pointer"}} onClick={e=>{e.stopPropagation();updateTask(task.id,{n:toggleCheck(task.n,idx)})}}><span style={{color:isC?C.green:"#8A8A8A"}}>{isC?"☑":"☐"}</span><span style={{textDecoration:isC?"line-through":"none"}}>{txt}</span>{sp.owner&&<span style={{fontSize:11.5,fontWeight:700,padding:"0 6px",borderRadius:8,border:"1px solid "+C.borderLight,color:C.text,flexShrink:0}}>{sp.owner==="hendra"?"Hendra":"Dylan"}</span>}</div>}return <div key={i}>{line}</div>})})()}</div>}
 {cs.length>0&&<div style={{marginTop:4,fontSize:12,color:"#FF6B6B"}}>↓ Blocking {cs.length} downstream: {cs.slice(0,3).map(x=>x.name.split(" ").slice(0,3).join(" ")).join(" → ")}{cs.length>3?"...":""}</div>}
 {(task.linked_content_ids||[]).length>0&&(()=>{const lc=(allContent||[]).filter(c=>(task.linked_content_ids||[]).includes(c.id));if(!lc.length)return null;const posted=lc.filter(c=>c.status==="posted").length;const allDone=posted===lc.length;return <div style={{marginTop:4,fontSize:12,color:allDone?C.green:C.muted}}>{allDone?"\u2713":"\u25cb"} Content: {posted}/{lc.length} posted \u00b7 {lc.slice(0,4).map(c=>(c.short_id||"?")+(c.status==="posted"?"\u2713":"")).join(" ")}{lc.length>4?` +${lc.length-4}`:""}</div>;})()}
 </div>
@@ -1236,7 +1236,7 @@ return <div style={{position:"fixed",bottom:0,left:0,right:0,background:C.card,b
 </div>})()}
 
 {editId&&editTask&&<EM task={editTask} currentUser={currentUser} work={taskWork.work} workMissing={taskWork.missing} onWorkChange={taskWork.reload} allTasks={tasks} allTargets={targets} allContent={allContent} formulaLines={lineList(formula)} onSave={patch=>updateTask(editId,patch)} onDelete={()=>{deleteTask(editId);setEditId(null);setSelected(null)}} onClose={()=>setEditId(null)}/>}
-{adding&&<AM currentUser={currentUser} wsKey={typeof adding==="string"?adding:adding.ws} initial={typeof adding==="string"?null:adding.initial} allTasks={tasks} defaultOwner={currentUser||"ann"} formulaLines={lineList(formula)} onAdd={(wsK,data)=>addTask(wsK,data)} onClose={()=>setAdding(null)}/>}
+{adding&&<AM currentUser={currentUser} wsKey={typeof adding==="string"?adding:adding.ws} initial={typeof adding==="string"?null:adding.initial} allTasks={tasks} defaultOwner={currentUser||"dylan"} formulaLines={lineList(formula)} onAdd={(wsK,data)=>addTask(wsK,data)} onClose={()=>setAdding(null)}/>}
 {editTarget&&<EditTargetModal
   target={editTarget==="new"?null:targets.find(t=>t.id===editTarget)}
   isNew={editTarget==="new"}
@@ -1300,12 +1300,12 @@ return <div style={{position:"fixed",bottom:0,left:0,right:0,background:C.card,b
 <UpdatePrompt C={C}/>
 
 {}
-{!copilotOpen&&<button onClick={()=>setCopilotOpen(true)} title="Ask ACME (⌘K)" style={{position:"fixed",right:18,bottom:18,zIndex:1499,width:48,height:48,borderRadius:"50%",border:"none",cursor:"pointer",background:"radial-gradient(circle at 30% 30%, #ff6196 0%, #E8175D 60%, #b3104a 100%)",color:"#fff",fontSize:18,fontWeight:700,boxShadow:"0 6px 24px rgba(232,23,93,0.5), inset 0 0 0 1px rgba(255,255,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit"}}>✦</button>}
+{!copilotOpen&&<button onClick={()=>setCopilotOpen(true)} title="Ask TenPlus (⌘K)" style={{position:"fixed",right:18,bottom:18,zIndex:1499,width:48,height:48,borderRadius:"50%",border:"none",cursor:"pointer",background:"radial-gradient(circle at 30% 30%, #ff6196 0%, #D7262B 60%, #b3104a 100%)",color:"#fff",fontSize:18,fontWeight:700,boxShadow:"0 6px 24px rgba(232,23,93,0.5), inset 0 0 0 1px rgba(255,255,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit"}}>✦</button>}
 <Copilot open={copilotOpen} onClose={()=>setCopilotOpen(false)} C={C} context={{
   tab: activeTab,
   view: activeView,
   user: currentUser,
-  label: activeTab==="timeline" ? `Gantt · ${activeView}` : activeTab==="powerman" ? "ACME OS" : activeTab==="mail" ? "Mail" : activeTab==="drive" ? "Files" : activeTab==="resources" ? "Company Resources" : activeTab==="whatsnew" ? "What's New" : activeTab==="changes" ? "Change Requests" : activeTab,
+  label: activeTab==="timeline" ? `Gantt · ${activeView}` : activeTab==="powerman" ? "TenPlus OS" : activeTab==="mail" ? "Mail" : activeTab==="drive" ? "Files" : activeTab==="resources" ? "Company Resources" : activeTab==="whatsnew" ? "What's New" : activeTab==="changes" ? "Change Requests" : activeTab,
 }}/>
 
 </div>

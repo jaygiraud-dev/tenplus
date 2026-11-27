@@ -2,15 +2,15 @@
 const isObj = (v) => v != null && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 
-export const PEOPLE = ["ann", "joe"];
+export const PEOPLE = ["dylan", "hendra"];
 export const TABS = ["write", "plan", "film", "approve", "post"];
 export const OLD_REEL_TABS = ["write", "film", "approve", "post"];
 export const CAROUSEL_TABS = ["reference", "slides", "make", "approve", "post"];
 export const LINKEDIN_TABS = ["idea", "format", "write", "post"];
 const ANY_TAB = new Set([...TABS, ...CAROUSEL_TABS, ...LINKEDIN_TABS]);
-export const nameOf = (p) => (p === "joe" ? "Joe" : p === "ann" ? "Ann" : "Someone");
-export const otherOf = (p) => (p === "joe" ? "ann" : "joe");
-export const holderOf = (card) => (str(card?.owner).toLowerCase() === "joe" ? "joe" : "ann");
+export const nameOf = (p) => (p === "hendra" ? "Hendra" : p === "dylan" ? "Dylan" : "Someone");
+export const otherOf = (p) => (p === "hendra" ? "dylan" : "hendra");
+export const holderOf = (card) => (str(card?.owner).toLowerCase() === "hendra" ? "hendra" : "dylan");
 
 export function handoffsOf(card) {
   const h = isObj(card?.plan) && Array.isArray(card.plan.handoffs) ? card.plan.handoffs : [];

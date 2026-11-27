@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN = process.env.URL || "https://acme-gtm.netlify.app";
+const ALLOWED_ORIGIN = process.env.URL || "https://tenplus-gtm.netlify.app";
 
 module.exports = function corsHeaders(origin) {
   const allow = origin && (

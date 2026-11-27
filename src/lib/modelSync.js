@@ -1,4 +1,4 @@
-const CHANNEL = "acme_model_sync";
+const CHANNEL = "tenplus_model_sync";
 
 let sendCh = null;
 export function pingModelSync() {
@@ -17,5 +17,5 @@ export function onModelSync(fn) {
 }
 
 export function openGeChartWindow() {
-  window.open(window.location.origin + window.location.pathname + "?popout=ge-chart", "acme_ge_chart", "width=1280,height=820");
+  window.open(window.location.origin + window.location.pathname + "?popout=ge-chart", "tenplus_ge_chart", "width=1280,height=820");
 }

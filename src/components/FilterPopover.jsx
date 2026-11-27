@@ -49,8 +49,8 @@ export default function FilterPopover({
   ];
   const OWNERS = [
     { k: "all",   l: "Anyone" },
-    { k: "ann", l: "Ann" },
-    { k: "joe",   l: "Joe" },
+    { k: "dylan", l: "Dylan" },
+    { k: "hendra",   l: "Hendra" },
   ];
 
   const applyQuick = (k) => {
@@ -92,7 +92,7 @@ export default function FilterPopover({
     chips.push({ label: lbl, onClear: () => setFilter("all") });
   }
   if (ownerFilter !== "all") {
-    chips.push({ label: ownerFilter === "ann" ? "Ann" : "Joe", onClear: () => setOwnerFilter("all") });
+    chips.push({ label: ownerFilter === "dylan" ? "Dylan" : "Hendra", onClear: () => setOwnerFilter("all") });
   }
   if (wsKey !== "all") {
     const ws = workstreams[wsKey];

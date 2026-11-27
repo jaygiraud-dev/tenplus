@@ -40,7 +40,7 @@ export default function CsvUploadModal({ C, files, onDone, onClose }) {
   useEffect(() => { if (file) start(); else onClose?.(); }, [file]);
 
   const next = () => { setSummary(null); setParsed(null); setCardSel(null); setStage("idle"); setQueue((q) => q.slice(1)); };
-  const btn = { padding: "8px 16px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit" };
+  const btn = { padding: "8px 16px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit" };
   const ghost = { ...btn, background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}` };
 
   if (stage === "mapping" && parsed) {
@@ -76,7 +76,7 @@ export default function CsvUploadModal({ C, files, onDone, onClose }) {
         {(stage === "idle" || stage === "importing") && <div style={{ fontSize: 13.5, color: C.muted, padding: "8px 0" }}>{stage === "importing" ? "Saving lines and matching against your receipts…" : "Reading file…"}</div>}
         {stage === "error" && (
           <>
-            <div style={{ fontSize: 13.5, color: "#E8175D", marginBottom: 12 }}>{error}</div>
+            <div style={{ fontSize: 13.5, color: "#D7262B", marginBottom: 12 }}>{error}</div>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}><button onClick={queue.length > 1 ? next : onClose} style={ghost}>{queue.length > 1 ? "Skip file" : "Close"}</button></div>
           </>
         )}
@@ -87,7 +87,7 @@ export default function CsvUploadModal({ C, files, onDone, onClose }) {
               {summary.imported} line{summary.imported === 1 ? "" : "s"} imported{summary.skipped ? `, ${summary.skipped} already captured` : ""}<br />
               {summary.credits ? <>{summary.credits} credit{summary.credits === 1 ? "" : "s"} (money in, ${Number(summary.creditsTotal || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}) recorded for the bank reconciliation<br /></> : null}
               {!summary.credits && summary.card?.id === US_BANK_ID ? <span style={{ color: C.muted }}>No money in on this file. A wire or deposit still pending at the bank isn't in the CSV until it posts.<br /></span> : null}
-              <span style={{ color: "#0A8B8F" }}>{summary.autoMatched} matched to receipts</span> · <span style={{ color: "#0A8B8F" }}>{summary.autoBooked} booked from rules</span> · {(summary.review || 0) + (summary.noReceipt || 0)} need you in To do
+              <span style={{ color: "#2F8F4E" }}>{summary.autoMatched} matched to receipts</span> · <span style={{ color: "#2F8F4E" }}>{summary.autoBooked} booked from rules</span> · {(summary.review || 0) + (summary.noReceipt || 0)} need you in To do
             </div>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
               <button onClick={queue.length > 1 ? next : onClose} style={btn}>{queue.length > 1 ? "Next file" : "Done"}</button>

@@ -53,7 +53,7 @@ const DEFAULTS = {
 };
 
 const GROUPS = [
-  { title: "Cash & horizon", tab: "Cash", tone: "#C9A96E", fields: [
+  { title: "Cash & horizon", tab: "Cash", tone: "#E2F74B", fields: [
     ["startCash", "Starting cash $"], ["monthlyOpex", "Fixed opex $/mo · 2026"], ["opex2027", "Fixed opex $/mo · 2027"], ["startMonth", "Start month (1=Jan26)"],
   ] },
   { title: "D2C — paid acquisition", tab: "D2C ads", tone: "#7B8CDE", fields: [
@@ -65,7 +65,7 @@ const GROUPS = [
     ["chTiktokPct", "TikTok % of orders"], ["chTiktokDiscPct", "TikTok disc off MSRP %"], ["chTiktokFeePct", "TikTok fee %"], ["chTiktokStart", "TikTok start month ▸"],
     ["chAmazonPct", "Amazon % of orders"], ["chAmazonDiscPct", "Amazon disc off MSRP %"], ["chAmazonFeePct", "Amazon fee %"], ["chAmazonStart", "Amazon start month ▸"],
   ] },
-  { title: "D2C — creators & halo", tab: "Creators", tone: "#E8175D", fields: [
+  { title: "D2C — creators & halo", tab: "Creators", tone: "#D7262B", fields: [
     ["creatorsPerMonth", "Creators seeded / mo"], ["hitRatePct", "Hit rate %"], ["custPerWinner", "Customers / winner"],
     ["affiliateStayPct", "Affiliates keep posting %/mo"], ["custPerAffiliateMo", "Customers / affiliate / mo"], ["restockCansPerAffiliate", "Restock cans / posting affiliate / mo"],
     ["seedCansPerCreator", "Cans / seed pack"], ["seedShipPerCreator", "Seed shipping / creator $"], ["tiktokAffiliatePct", "TikTok affiliate %"], ["haloPct", "Amazon halo %"], ["creatorStartMonth", "Creators start month ▸"],
@@ -165,7 +165,7 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
       supabase.from("vendor_prices").select("vendor_id,product_code,label,unit,min_qty,price_per_unit,cans_per_unit,sort_order"),
       supabase.from("raw_inventory").select("code,on_hand"),
       supabase.from("vendor_lead_times").select("vendor_id,payment_net_days,lead_days"),
-      supabase.from("acme").select("tasks").eq("id", 3).maybeSingle(),
+      supabase.from("tenplus").select("tasks").eq("id", 3).maybeSingle(),
       supabase.from("financing_events").select("*"),
       supabase.from("people").select("monthly_cost,start_date,end_date,active"),
       supabase.from("events").select("status,event_date,budget_mode,budget_forecast,cost_travel,cost_other,cost_materials,cost_shipping"),
@@ -652,10 +652,10 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
               );
               return (
                 <>
-                  <ScenarioSlider label="Creators" sub="· seeded/mo" value={seeded} min={0} max={300} step={1} color="#E8175D" fmt={(v) => `${Math.round(v)}/mo`} onChange={(v) => setField("creatorsPerMonth", v)} above={above} C={C} />
+                  <ScenarioSlider label="Creators" sub="· seeded/mo" value={seeded} min={0} max={300} step={1} color="#D7262B" fmt={(v) => `${Math.round(v)}/mo`} onChange={(v) => setField("creatorsPerMonth", v)} above={above} C={C} />
                   {}
                   <div style={{ fontSize: 12.5, color: C.muted, marginTop: 6, lineHeight: 1.5, minHeight: 32 }}>
-                    <span style={{ color: "#E8175D", fontFamily: MONO }}>{winners.toFixed(1)}</span> winners/mo →{" "}
+                    <span style={{ color: "#D7262B", fontFamily: MONO }}>{winners.toFixed(1)}</span> winners/mo →{" "}
                     <span style={{ color: C.text, fontFamily: MONO, fontWeight: 700 }}>{Math.round(hitCust)}</span> customers/mo
                     {affCust > 0 && <> + <span style={{ fontFamily: MONO }}>{Math.round(affCust)}</span> from{" "}
                       <span style={{ fontFamily: MONO }}>{Math.round(last?.posting || 0)}</span> affiliates still posting
@@ -665,7 +665,7 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
                 </>
               );
             })()}
-            {sliderDrivers(fieldsOf("Creators", ["creatorsPerMonth"]), "#E8175D")}
+            {sliderDrivers(fieldsOf("Creators", ["creatorsPerMonth"]), "#D7262B")}
           </div>
           <div>
             <ScenarioSlider label="D2C ads" sub="· peak $/mo" value={NN("adSpendCap")} min={0} max={50000} step={500} color="#7B8CDE" fmt={(v) => (v > 0 ? `$${Math.round(v / 1000)}k` : "off")} onChange={(v) => setField("adSpendCap", v)} C={C} />
@@ -753,12 +753,12 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
                     <td style={{ textAlign: "right", padding: "5px 10px", color: r.prodCash > 0 ? "#E8A217" : C.border, fontFamily: MONO }}
                       title={r.prodCash > 0 ? `materials ${money(r.matCash)} + co-pack ${money(r.copackCash)} · vendor payment terms applied` : undefined}>{r.prodCash > 0 ? money(r.prodCash) : "—"}</td>
                     <td style={{ textAlign: "right", padding: "5px 10px", color: "#4ECDC4", fontFamily: MONO }} title="Revenue cans sold this month (D2C + wholesale; excludes seeded giveaways)">{Math.round((r.d2cCans || 0) + (r.wsCans || 0)).toLocaleString()}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: r.shortCans > 0 ? "#E8175D" : r.canInv > 0 ? "#7B8CDE" : C.muted, fontFamily: MONO, fontWeight: r.shortCans > 0 ? 700 : 400 }}
+                    <td style={{ textAlign: "right", padding: "5px 10px", color: r.shortCans > 0 ? "#D7262B" : r.canInv > 0 ? "#7B8CDE" : C.muted, fontFamily: MONO, fontWeight: r.shortCans > 0 ? 700 : 400 }}
                       title={r.shortCans > 0 ? `Short ${Math.round(r.shortCans).toLocaleString()} cans — demand this month exceeds everything the plan has landed. Revenue still books these cans.` : "Projected finished cans on hand, end of month"}>
                       {r.shortCans > 0 ? `−${Math.round(r.shortCans).toLocaleString()}` : Math.round(r.canInv).toLocaleString()}</td>
                     <td style={{ textAlign: "right", padding: "5px 10px", color: r.rawMatInv > 0 ? "#E8A217" : C.border, fontFamily: MONO }} title="Raw materials on hand at cost — bought ahead for coming runs (inventory asset, expensed only as COGS at sale)">{r.rawMatInv > 0 ? money(r.rawMatInv) : "—"}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: nc >= 0 ? "#2ECC71" : "#E8175D", fontFamily: MONO }}>{money(nc)}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", fontWeight: 700, fontFamily: MONO, color: cb < 0 ? "#E8175D" : C.text }}>{money(cb)}</td>
+                    <td style={{ textAlign: "right", padding: "5px 10px", color: nc >= 0 ? "#2ECC71" : "#D7262B", fontFamily: MONO }}>{money(nc)}</td>
+                    <td style={{ textAlign: "right", padding: "5px 10px", fontWeight: 700, fontFamily: MONO, color: cb < 0 ? "#D7262B" : C.text }}>{money(cb)}</td>
                   </tr>
                   );
                 })}
@@ -833,7 +833,7 @@ function GECharts({ rows, runMonths, matBuys, C, monShort }) {
     <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px 6px", marginBottom: 18 }}>
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", marginBottom: 4 }}>
         <span style={{ fontSize: 13.5, fontWeight: 700, color: C.text }}>Cash runway, revenue &amp; inventory</span>
-        <Legend c={neg ? "#E8175D" : "#2ECC71"} label="Cash balance" C={C} />
+        <Legend c={neg ? "#D7262B" : "#2ECC71"} label="Cash balance" C={C} />
         <Legend c="#E8A217" label="Production run" C={C} shape="dash" />
         {buyPts.length > 0 && <Legend c="#B57BDE" label="Materials buy ($ out)" C={C} shape="tri" />}
         {raisePts.length > 0 && <Legend c="#7B8CDE" label="Raise ($ in)" C={C} shape="diamond" />}
@@ -842,9 +842,9 @@ function GECharts({ rows, runMonths, matBuys, C, monShort }) {
         <span title="Share of gross revenue across the shown horizon" style={{ marginLeft: "auto", fontSize: 13, fontWeight: 700, fontFamily: MONO, color: C.muted }}>
           Rev mix: <span style={{ color: "#7B8CDE" }}>DTC {dtcPct}%</span> · <span style={{ color: "#4ECDC4" }}>Wholesale {wsPct}%</span>
         </span>
-        <Legend c="#C9A96E" label="Cans sold (labels)" C={C} shape="num" />
+        <Legend c="#E2F74B" label="Cans sold (labels)" C={C} shape="num" />
         <Legend c="#4ECDC4" label="Quarterly revenue" C={C} shape="chip" />
-        {rows.some((r) => r.shortCans > 0) && <Legend c="#E8175D" label="Can't supply" C={C} />}
+        {rows.some((r) => r.shortCans > 0) && <Legend c="#D7262B" label="Can't supply" C={C} />}
       </div>
       <svg viewBox={`0 0 ${W} 352`} width="100%" style={{ display: "block", overflow: "visible" }}>
         {runIdx.map((i) => <line key={`r${i}`} x1={xAt(i)} y1={aT} x2={xAt(i)} y2={bB} stroke="#E8A217" strokeOpacity="0.28" strokeWidth="1.5" strokeDasharray="2 3" />)}
@@ -872,13 +872,13 @@ function GECharts({ rows, runMonths, matBuys, C, monShort }) {
           return (
             <g key={`ca${k}`}>
               <line x1={padL} y1={y} x2={W - padR} y2={y} stroke={isZero ? C.muted : grid} strokeOpacity={isZero ? 0.55 : 0.32} strokeDasharray={isZero ? "3 3" : "2 4"} />
-              <text x={padL - 7} y={y + 3} textAnchor="end" style={{ ...lbl, fill: t < -0.5 ? "#E8175D" : C.muted }}>{fmt$(t)}</text>
+              <text x={padL - 7} y={y + 3} textAnchor="end" style={{ ...lbl, fill: t < -0.5 ? "#D7262B" : C.muted }}>{fmt$(t)}</text>
             </g>
           );
         })}
-        <path d={cashArea} fill={neg ? "#E8175D" : "#2ECC71"} fillOpacity="0.10" />
-        <path d={cashLine} fill="none" stroke={neg ? "#E8175D" : "#2ECC71"} strokeWidth="2" />
-        {rows.map((r, i) => r.cash < 0 ? <circle key={`n${i}`} cx={xAt(i)} cy={yA(r.cash)} r="2.4" fill="#E8175D" /> : null)}
+        <path d={cashArea} fill={neg ? "#D7262B" : "#2ECC71"} fillOpacity="0.10" />
+        <path d={cashLine} fill="none" stroke={neg ? "#D7262B" : "#2ECC71"} strokeWidth="2" />
+        {rows.map((r, i) => r.cash < 0 ? <circle key={`n${i}`} cx={xAt(i)} cy={yA(r.cash)} r="2.4" fill="#D7262B" /> : null)}
         <text x={W - padR} y={aT - 5} textAnchor="end" style={{ ...lbl, fontSize: 8, fontWeight: 700 }}>Cash</text>
 
         {}
@@ -894,8 +894,8 @@ function GECharts({ rows, runMonths, matBuys, C, monShort }) {
         {}
         {rows.map((r, i) => (r.shortCans > 0 ? (
           <g key={`so${i}`}>
-            <rect x={xAt(i) - (W - padL - padR) / (n - 1) / 2} y={bT} width={(W - padL - padR) / (n - 1)} height={bB - bT} fill="#E8175D" fillOpacity="0.13" />
-            <text x={xAt(i)} y={bB - 4} textAnchor="middle" style={{ fontSize: 8, fill: "#E8175D", fontFamily: MONO, fontWeight: 700 }}>−{fmtK(r.shortCans)}</text>
+            <rect x={xAt(i) - (W - padL - padR) / (n - 1) / 2} y={bT} width={(W - padL - padR) / (n - 1)} height={bB - bT} fill="#D7262B" fillOpacity="0.13" />
+            <text x={xAt(i)} y={bB - 4} textAnchor="middle" style={{ fontSize: 8, fill: "#D7262B", fontFamily: MONO, fontWeight: 700 }}>−{fmtK(r.shortCans)}</text>
             <title>{`${monShort(r.m)}: short ${Math.round(r.shortCans).toLocaleString()} cans — demand the plan can't serve`}</title>
           </g>
         ) : null))}
@@ -906,7 +906,7 @@ function GECharts({ rows, runMonths, matBuys, C, monShort }) {
           return (
             <g key={`pt${i}`}>
               <circle cx={xAt(i)} cy={y} r="2.2" fill="#4ECDC4" />
-              {v > 0 && !flagAt.has(i) && <text x={xAt(i)} y={y - 6} textAnchor="middle" style={{ fontSize: 8.5, fill: "#C9A96E", fontFamily: MONO, fontWeight: 700 }}>{fmtK(v)}</text>}
+              {v > 0 && !flagAt.has(i) && <text x={xAt(i)} y={y - 6} textAnchor="middle" style={{ fontSize: 8.5, fill: "#E2F74B", fontFamily: MONO, fontWeight: 700 }}>{fmtK(v)}</text>}
             </g>
           );
         })}
@@ -940,10 +940,10 @@ function GECharts({ rows, runMonths, matBuys, C, monShort }) {
             [`Gross rev  ${fmt$(r.grossRev)}`, "#4ECDC4"],
             [`  DTC      ${fmt$(r.d2cRev)}`, C.muted],
             [`  Whlsl    ${fmt$(r.wsRev)}`, C.muted],
-            [`Cans sold  ${fmtK((r.d2cCans || 0) + (r.wsCans || 0))}`, "#C9A96E"],
+            [`Cans sold  ${fmtK((r.d2cCans || 0) + (r.wsCans || 0))}`, "#E2F74B"],
             [`Can inv    ${fmtK(r.canInv || 0)}`, "#7B8CDE"],
-            ...(r.shortCans > 0 ? [[`SHORT      ${fmtK(r.shortCans)}`, "#E8175D", true]] : []),
-            [`Cash bal   ${fmt$(r.cash)}`, r.cash < 0 ? "#E8175D" : "#2ECC71"],
+            ...(r.shortCans > 0 ? [[`SHORT      ${fmtK(r.shortCans)}`, "#D7262B", true]] : []),
+            [`Cash bal   ${fmt$(r.cash)}`, r.cash < 0 ? "#D7262B" : "#2ECC71"],
           ];
           const bw = 118, bh = lines.length * 11 + 8;
           const bx = x + 10 + bw > W - padR ? x - 10 - bw : x + 10;
@@ -951,7 +951,7 @@ function GECharts({ rows, runMonths, matBuys, C, monShort }) {
           return (
             <g style={{ pointerEvents: "none" }}>
               <line x1={x} y1={aT} x2={x} y2={bB} stroke={C.muted} strokeOpacity="0.55" strokeWidth="1" />
-              <circle cx={x} cy={yA(r.cash)} r="3.4" fill={neg ? "#E8175D" : "#2ECC71"} stroke={C.card} strokeWidth="1.5" />
+              <circle cx={x} cy={yA(r.cash)} r="3.4" fill={neg ? "#D7262B" : "#2ECC71"} stroke={C.card} strokeWidth="1.5" />
               <circle cx={x} cy={yRev(rev[hoverI])} r="3.4" fill="#4ECDC4" stroke={C.card} strokeWidth="1.5" />
               <rect x={bx} y={by} width={bw} height={bh} rx="4" fill={C.card} stroke={C.border} />
               {lines.map(([t, col, bold], k) => (

@@ -61,15 +61,15 @@ eq("a zero on-hand line is not dead stock", risk.lines.some((l) => l.code === "G
 eq("an explicitly kept code is excluded",
   materialsAtRisk({ invRows: inv, bom, priceOf: () => 3, keepCodes: ["ERYTH"] }).total, 0);
 
-const formula = setLine(normFormula(null), "unity", { rev: 2 });
+const formula = setLine(normFormula(null), "hydration", { rev: 2 });
 const tasks = [
-  { id: "pal",    name: "PAL",           flines: ["unity"], s: "todo", start: T, end: T + 20 * DAY },
-  { id: "labels", name: "Labels",        flines: ["unity"], s: "done", frevs: { unity: 2 }, start: T, end: T + 40 * DAY },
-  { id: "old",    name: "Website copy",  flines: ["unity"], s: "done", frevs: { unity: 1 }, start: T, end: T + 30 * DAY },
+  { id: "pal",    name: "PAL",           flines: ["hydration"], s: "todo", start: T, end: T + 20 * DAY },
+  { id: "labels", name: "Labels",        flines: ["hydration"], s: "done", frevs: { hydration: 2 }, start: T, end: T + 40 * DAY },
+  { id: "old",    name: "Website copy",  flines: ["hydration"], s: "done", frevs: { hydration: 1 }, start: T, end: T + 30 * DAY },
   { id: "upl",    name: "UPBEAT spec",   flines: ["upbeat"], s: "todo", start: T, end: T + 60 * DAY },
   { id: "ads",    name: "Ads",           s: "todo", start: T, end: T + 90 * DAY },
 ];
-const e = earliestProduction({ tasks, formula, line: "unity", from: T });
+const e = earliestProduction({ tasks, formula, line: "hydration", from: T });
 eq("the latest outstanding finish for this line sets the floor", (e.date - T) / DAY, 30);
 eq("work finished against the CURRENT revision does not gate", e.gating.some((t) => t.id === "labels"), false);
 eq("work finished against an older revision does gate", e.gating.some((t) => t.id === "old"), true);
@@ -78,7 +78,7 @@ eq("unrelated work does not gate", e.gating.some((t) => t.id === "ads"), false);
 eq("UPBEAT is gated by its own work",
   (earliestProduction({ tasks, formula, line: "upbeat", from: T }).date - T) / DAY, 60);
 eq("nothing outstanding means production could start today",
-  earliestProduction({ tasks: [{ id: "a", s: "done" }], formula, line: "unity", from: T }).date, T);
+  earliestProduction({ tasks: [{ id: "a", s: "done" }], formula, line: "hydration", from: T }).date, T);
 
 const prop = proposeRun({
   productionDate: T + 100 * DAY,

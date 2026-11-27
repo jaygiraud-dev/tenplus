@@ -8,8 +8,8 @@ export const KINDS = [
 export const KIND_KEYS = KINDS.map((k) => k.key);
 export const kindLabel = (k) => (KINDS.find((x) => x.key === k) || KINDS[2]).label;
 
-const OS_WORDS = /\b(ACME OS|the OS|OS|Gantt|Dashboard|Content Studio|content module|Scoreboard|PWA|phone app|Supabase|Netlify|Claude Code)\b/;
-const OS_WORDS_I = /\b(acme os|gantt|content studio|content module|scoreboard|pwa|phone app|supabase|netlify|claude code)\b/i;
+const OS_WORDS = /\b(TenPlus OS|the OS|OS|Gantt|Dashboard|Content Studio|content module|Scoreboard|PWA|phone app|Supabase|Netlify|Claude Code)\b/;
+const OS_WORDS_I = /\b(tenplus os|gantt|content studio|content module|scoreboard|pwa|phone app|supabase|netlify|claude code)\b/i;
 const CONTENT_WORDS = /\b(reels?|videos?|tiktoks?|tik tok|instagram|ig|linkedin post|youtube|shorts|posts?|caption|captions|shoot|film|filming|b-?roll|carousel|cover photo|thumbnail|vlog|episode|voice-?over|content)\b/i;
 
 export function guessKind(name) {

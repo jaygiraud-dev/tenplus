@@ -7,9 +7,9 @@ export const LOOK = {
   width: 1080, height: 1440,
   safe: { x0: 90, x1: 990, y0: 110, y1: 1330 },
   square: { y0: 180, y1: 1260 },
-  ink: "#111118", bone: "#F5F0EB", rose: "#E8175D",
+  ink: "#0B1F30", bone: "#FFFFFF", rose: "#D7262B",
   rule: { w: 120, h: 5 },
-  fonts: { title: "Fraunces", titleStyle: "italic", titleWeight: 600, line: "Manrope", lineWeight: 650, number: "JetBrains Mono" },
+  fonts: { title: "Inter", titleStyle: "italic", titleWeight: 600, line: "Inter", lineWeight: 650, number: "JetBrains Mono" },
   type: { cover: 112, title: 86, line: 54, last: 90, lineUnderTitle: true },
   grade: 0.5,
 };
@@ -152,6 +152,6 @@ export function toDrawText(cards) {
   const rows = (Array.isArray(cards) ? cards : []).filter((c) => !c?.archived && c?.format_id === "photo-carousel" && drawAsked(c)
     && !(c.versions || []).some((v) => String(v?.built_at || "") >= String(c.plan.build.at)));
   if (!rows.length) return "";
-  return ["Carousels to draw (Ann pressed Draw the slides; read claude/carousel-style.md, then from Tools/: ./os-run.sh node --no-warnings scripts/carousel-draw.mjs --card <id>, show her the phone proof, then --apply --label v<n>):",
+  return ["Carousels to draw (Dylan pressed Draw the slides; read claude/carousel-style.md, then from Tools/: ./os-run.sh node --no-warnings scripts/carousel-draw.mjs --card <id>, show her the phone proof, then --apply --label v<n>):",
     ...rows.map((c) => `  - "${c.title}" (${c.id}): asked ${String(c.plan.build.at).slice(0, 16).replace("T", " ")}${c.plan.build.again ? " (again)" : ""}`)].join("\n");
 }

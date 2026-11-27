@@ -2,7 +2,7 @@
 const DAY = 86400000;
 export const DUE_MARK = "📅";
 const DUE_TOKEN = /\s*📅\s*(\d{4}-\d{2}-\d{2})(?=\s|$)/u;
-const OWNER_END = /\s*@(joe|ann)\s*$/i;
+const OWNER_END = /\s*@(hendra|dylan)\s*$/i;
 const CHECK_DONE = /^[☑✓✅]\s/;
 const CHECK_TODO = /^[□☐]\s/;
 const BOX = /^[□☑✓✅☐]\s*/;
@@ -91,7 +91,7 @@ export function subtasksOf(n) {
   return out;
 }
 
-export const PEOPLE_ONLY = ["joe", "ann"];
+export const PEOPLE_ONLY = ["hendra", "dylan"];
 export function forViewer(subs, who) {
   if (!PEOPLE_ONLY.includes(who)) return subs;
   return subs.filter((s) => !s.assignee || s.assignee === who);

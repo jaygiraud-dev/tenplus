@@ -81,7 +81,7 @@ const ours = W.ourPerCan([{ cans: 4, price: 29.99 }, { cans: 8, price: 49.99 }, 
 assert.deepEqual([ours.low, ours.high], [5.83, 7.5]);
 assert.equal(ours.packs[2].per_can, 5.83);
 const table = W.priceTable(ours, [{ id: "a", name: "Lumo", grp: "direct" }, { id: "b", name: "Mitro", grp: "direct" }], { a: { summary: sum, observed_at: T0 }, b: { blocked: true, reason: "redirect" } });
-assert.deepEqual(table.map((r) => r.name), ["ACME", "Lumo", "Mitro"]);
+assert.deepEqual(table.map((r) => r.name), ["TenPlus", "Lumo", "Mitro"]);
 assert.equal(table[0].ours, true); assert.equal(table[2].blocked, "redirect");
 const facts = [{ flag: "price_move", observed_at: T1, created_at: T1 }, { flag: "reg", observed_at: T1, created_at: T1, dismissed_at: T1 }, { flag: "new_drink", observed_at: T1, created_at: T1 }, { flag: null, observed_at: T1, created_at: T1 }];
 assert.equal(W.openFlags(facts).length, 2);

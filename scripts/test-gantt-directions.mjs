@@ -30,7 +30,7 @@ eq("the mockup's Run 1 tasks land on its stations", [
   st("Order all materials for production"), st("Greenfield: quote in (2026-74027-00) — decide timing and send the PO"),
   st("Monk fruit: choose pack — conventional 20 kg"), st("Juice freight: chilled vs aseptic — decide per lane"),
   st("Sugar + citric from Quartz house stock — cancel US Sweet Co, decide WestWay"),
-  st("Commit to production"), st("Submit Dexter PA revision — both UNITY formulas"), st("UNITY supplement facts panels — get Kalani ingredient % ranges to Andrew"),
+  st("Commit to production"), st("Submit Dexter PA revision — both HYDRATION formulas"), st("HYDRATION supplement facts panels — get Kalani ingredient % ranges to Andrew"),
   st("Complete Kalani lab tests"), st("Finalize kava / supplement panel changes"),
   st("Finalize paperwork with MetroLogistics"), st("Order custom packing tape"), st("3pl & Tax Setup in Shopify", "finance"), st("Shipping Policies & Charges", "tech"),
 ], ["mat", "mat", "mat", "mat", "mat", "commit", "commit", "commit", "commit", "commit", "ship", "ship", "ship", "ship"]);

@@ -84,7 +84,7 @@ export default function ContentShoot({ C, supabase, cards, today, onOpen, onPatc
         <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginTop: 6 }}>
           <Pill C={C} tone={it.late ? "rose" : daysUntil(it.day, today) <= 2 ? "amber" : null}>Posts {dayLabel(it.day)} · {whenText(it.day, today)}</Pill>
           <span style={{ fontSize: 12.5, color: C.text2 }}>{destinationsText(it.card)}</span>
-          {it.needsJoe && <Pill C={C}>Needs Joe</Pill>}
+          {it.needsHendra && <Pill C={C}>Needs Hendra</Pill>}
         </div>
 
         {it.questions.length > 0 && (
@@ -112,10 +112,10 @@ export default function ContentShoot({ C, supabase, cards, today, onOpen, onPatc
             <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>{it.yours.map((l, i) => <li key={i} style={body}>{l}</li>)}</ul>
           </>
         )}
-        {it.joe.length > 0 && (
+        {it.hendra.length > 0 && (
           <>
-            <div style={lbl}>Joe{it.joeOptional ? " (optional)" : ""}</div>
-            <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>{it.joe.map((l, i) => <li key={i} style={body}>{l}</li>)}</ul>
+            <div style={lbl}>Hendra{it.hendraOptional ? " (optional)" : ""}</div>
+            <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4 }}>{it.hendra.map((l, i) => <li key={i} style={body}>{l}</li>)}</ul>
           </>
         )}
 
@@ -214,7 +214,7 @@ export default function ContentShoot({ C, supabase, cards, today, onOpen, onPatc
                     <div key={i} style={{ ...body, background: C.inset, border: "1px solid " + C.border, borderRadius: 10, padding: "8px 12px" }}>
                       {x.text}
                       <span style={{ display: "block", fontSize: 12.5, color: C.text2, marginTop: 2 }}>
-                        <button onClick={() => onOpen(x.card)} style={{ background: "none", border: "none", padding: 0, font: "inherit", color: C.text2, cursor: "pointer", textDecoration: "underline" }}>{x.card.title}</button> · {x.what} · {dayLabel(x.day)}{x.joe ? " · with Joe" : ""}
+                        <button onClick={() => onOpen(x.card)} style={{ background: "none", border: "none", padding: 0, font: "inherit", color: C.text2, cursor: "pointer", textDecoration: "underline" }}>{x.card.title}</button> · {x.what} · {dayLabel(x.day)}{x.hendra ? " · with Hendra" : ""}
                       </span>
                     </div>
                   ))}

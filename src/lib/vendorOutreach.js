@@ -1,7 +1,7 @@
 
 export const COMPANY = {
   legal: "Your Company Inc.",
-  dba: "ACME",
+  dba: "TenPlus",
   street: "",
   cityStateZip: "",
   country: "United States",
@@ -10,8 +10,8 @@ export const COMPANY = {
 };
 
 const SKU_LABEL = {
-  "pear-green-tea": "UNITY — Pear Green Tea",
-  "lime-hibiscus": "UNITY — Lime Hibiscus",
+  "pear-green-tea": "HYDRATION — Pear Green Tea",
+  "lime-hibiscus": "HYDRATION — Lime Hibiscus",
   "pear-green-tea-inspire": "INSPIRE — Pear Green Tea (kratom, R&D)",
   "lime-hibiscus-inspire": "INSPIRE — Lime Hibiscus (kratom, R&D)",
 };
@@ -73,7 +73,7 @@ export function buildBody({ contactName, items, sender, productionWhen }) {
     : "";
   return `Hi ${first},
 
-I'm ${sender.name} at ACME (${COMPANY.legal}), a canned kava beverage brand based in Springfield, WA. We're scheduling our first production run for ${productionWhen} at our co-packer in Denver, CO, and we'd like to place an order with you for the following:
+I'm ${sender.name} at TenPlus (${COMPANY.legal}), a canned kava beverage brand based in Springfield, WA. We're scheduling our first production run for ${productionWhen} at our co-packer in Denver, CO, and we'd like to place an order with you for the following:
 
 ${items.map(bulletFor).join("\n\n")}
 
@@ -99,7 +99,7 @@ ${COMPANY.site}
 Thanks very much,
 
 ${sender.name}
-ACME
+TenPlus
 ${sender.email}
 ${COMPANY.site}`;
 }
@@ -153,7 +153,7 @@ export function buildVendorEmails({ bom, prices, suppliers, documents, sender, s
         to: contact.order_email || contact.email || "",
         contactName: contact.name || "",
         items,
-        subject: "ACME — end of September production run: order + pricing/MOQ confirmation",
+        subject: "TenPlus — end of September production run: order + pricing/MOQ confirmation",
         body: buildBody({ contactName: contact.name, items, sender, productionWhen }),
       };
     })

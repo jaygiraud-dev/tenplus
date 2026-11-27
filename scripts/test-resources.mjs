@@ -10,7 +10,7 @@ const eq = (a, b, name) => ok(JSON.stringify(a) === JSON.stringify(b), `${name}\
 const t = R.newToken();
 ok(R.TOKEN_RE.test(t) && t.length === 24, "token is 24 base62 chars");
 ok(new Set(Array.from({ length: 200 }, () => R.newToken())).size === 200, "tokens don't repeat");
-eq(R.linkUrl("https://acme.example/", "abc"), "https://acme.example/r/abc", "link url");
+eq(R.linkUrl("https://mytenplus.com/", "abc"), "https://mytenplus.com/r/abc", "link url");
 ok(!R.TOKEN_RE.test("../etc") && !R.TOKEN_RE.test("short"), "bad tokens rejected");
 
 eq(["a.HTML", "b.md", "c.txt", "d.docx", "e.pdf", "f.pptx"].map(R.fileKind), ["html", "markdown", "text", "docx", "pdf", null], "file kinds");
@@ -143,12 +143,12 @@ const groups = R.groupShares([
 ], { b: views });
 eq(groups.map((g) => [g.batch_id, g.links.length, g.stats.opens, !!g.sent_at]), [["b1", 2, 2, true], ["b2", 1, 0, false]], "one row per email; opened first by last seen");
 
-eq(R.firstName("", "dana.smith@acme.com"), "Dana", "first name from address");
+eq(R.firstName("", "dana.smith@tenplus.com"), "Dana", "first name from address");
 eq(R.firstName("Lee Park", "x@y.z"), "Lee", "first name from name");
 eq(R.defaultSubject(["One"]), "One", "subject for one page");
-eq(R.defaultSubject(["a", "b"]), "2 documents from ACME", "subject for several");
-const mail = R.shareEmail({ name: "Dana Smith", email: "d@x.co", note: "Here <it> is.", items: [{ title: "Plan & Q4", url: "https://t/r/abc" }], signature: "<b>Joe</b>" });
-ok(mail.startsWith("<div>Hi Dana,</div>") && mail.includes("Here &lt;it&gt; is.") && mail.includes('<a href="https://t/r/abc">Plan &amp; Q4</a>') && mail.includes('<div class="gmail_signature"><b>Joe</b></div>'), "share email");
+eq(R.defaultSubject(["a", "b"]), "2 documents from TenPlus", "subject for several");
+const mail = R.shareEmail({ name: "Dana Smith", email: "d@x.co", note: "Here <it> is.", items: [{ title: "Plan & Q4", url: "https://t/r/abc" }], signature: "<b>Hendra</b>" });
+ok(mail.startsWith("<div>Hi Dana,</div>") && mail.includes("Here &lt;it&gt; is.") && mail.includes('<a href="https://t/r/abc">Plan &amp; Q4</a>') && mail.includes('<div class="gmail_signature"><b>Hendra</b></div>'), "share email");
 ok(!/\bneed\b/i.test(R.defaultNote(["a"]) + R.defaultNote(["a", "b"])), "default notes never say 'need'");
 
 process.env.SUPABASE_URL = "https://db.example";

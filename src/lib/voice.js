@@ -10,28 +10,28 @@ export const INTENT_SCHEMA = {
     task_id: { type: "string", description: "done / open: the id of the task from the list, else empty" },
     to: { type: "string", description: "email: the recipient's email address from the list if known, else the name as said, else empty" },
     subject: { type: "string", description: "email: a 2–6 word subject, else empty" },
-    body: { type: "string", description: "reply / email: the email text Joe dictated, cleaned up, in his voice, no sign-off, else empty" },
+    body: { type: "string", description: "reply / email: the email text Hendra dictated, cleaned up, in his voice, no sign-off, else empty" },
     task_name: { type: "string", description: "task: a short imperative name, else empty" },
     due: { type: "string", description: "task: YYYY-MM-DD when a day was said, else empty" },
-    owner: { type: "string", enum: ["joe", "ann", "both", ""] },
+    owner: { type: "string", enum: ["hendra", "dylan", "both", ""] },
     subtasks: { type: "array", items: { type: "string" } },
-    say: { type: "string", description: "One short sentence to read back to Joe, spoken style, no markdown" },
+    say: { type: "string", description: "One short sentence to read back to Hendra, spoken style, no markdown" },
   },
 };
 
-export const SYSTEM = `You turn what Joe Garner (COO of ACME, a kava drink company — legal name Evergreen Elixirs US Ltd.) said into his phone while driving into ONE action. He is speaking, so expect filler words, run-ons and speech-to-text mistakes; work out what he means.
+export const SYSTEM = `You turn what Hendra (COO of TenPlus, a kava drink company — legal name TenPlus) said into his phone while driving into ONE action. He is speaking, so expect filler words, run-ons and speech-to-text mistakes; work out what he means.
 
 Actions:
 - reply: he wants to answer someone. Pick the conversation from "conversations" whose person, company or subject matches; put its id in thread_id. body = the email he dictated, tidied into short plain sentences in his voice — keep every fact, number and date exactly as said, add none. Start with "Hi <first name>," when you know it.
 - email: a new email to someone (no matching conversation, or he says "new email"). to = their address from the conversations if you can match the person, else the name he said. subject: 2–6 words. body as for reply.
-- task: capture something to do. task_name: short and imperative ("Call Sully about pallet count"). due: YYYY-MM-DD only if he named a day (resolve "Thursday", "tomorrow", "end of week" from today's date). subtasks: separate steps he listed, else []. owner: "ann" if it's for Ann, "both" if for both, else "joe".
+- task: capture something to do. task_name: short and imperative ("Call Sully about pallet count"). due: YYYY-MM-DD only if he named a day (resolve "Thursday", "tomorrow", "end of week" from today's date). subtasks: separate steps he listed, else []. owner: "dylan" if it's for Dylan, "both" if for both, else "hendra".
 - done: he finished something on the task list — task_id from "tasks".
 - waiting: he asks who or what is waiting on him, or what came in.
 - agenda: he asks what's on his plate, due today, overdue, what to do next.
 - open: he wants to see a conversation (thread_id) or a task (task_id).
 - unknown: anything else, or you can't tell which conversation/task he means — say so in "say" and ask him to try again naming the person.
 
-Email rules (reply and email): never write the word "need" — use "we're looking for", "we'd like", "could you". The company in an email is Evergreen Elixirs US Ltd., never "ACME Beverage Co.". Never write a bank account, routing or card number. No sign-off or signature — his signature is added.
+Email rules (reply and email): never write the word "need" — use "we're looking for", "we'd like", "could you". The company in an email is TenPlus, never "TenPlus Beverage Co.". Never write a bank account, routing or card number. No sign-off or signature — his signature is added.
 
 say: one short spoken sentence confirming what you'll do ("Drafting a reply to Blake saying the wire goes out Friday."), or the question back. No markdown, no lists.
 Leave every field that doesn't apply empty ("" or []).`;
@@ -40,14 +40,14 @@ const clip = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(new Date(s + "T12:00:00").getTime());
 export const needWord = (s) => /\bneed(s|ed|ing)?\b/i.test(String(s || ""));
 
-export function voiceContext({ board = [], gantt = [], me = "joe", now = Date.now() } = {}) {
+export function voiceContext({ board = [], gantt = [], me = "hendra", now = Date.now() } = {}) {
   const d = new Date(now);
   return {
     today: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} (${d.toLocaleDateString("en-US", { weekday: "long" })})`,
     me,
     conversations: (board || []).filter((r) => r && r.thread_id && r.status !== "noise").slice(0, 60).map((r) => ({
       id: r.thread_id, person: clip(r.counterpart_name, 60), email: clip(r.counterpart_email, 80), company: clip(r.vendor_name, 60),
-      subject: clip(r.subject, 90), waiting_on: r.whose_turn === "us" ? "joe" : r.whose_turn === "them" ? "them" : "nobody", last_said: clip(r.last_said, 160),
+      subject: clip(r.subject, 90), waiting_on: r.whose_turn === "us" ? "hendra" : r.whose_turn === "them" ? "them" : "nobody", last_said: clip(r.last_said, 160),
     })),
     tasks: (gantt || []).filter((t) => t && t.id && (t.s || "todo") !== "done").slice(0, 200).map((t) => ({ id: t.id, name: clip(t.name, 110), owner: t.o || "" })),
   };
@@ -65,7 +65,7 @@ export function normalizeIntent(raw, ctx = {}) {
     to: clip(r.to, 200), subject: clip(r.subject, 120),
     body: String(r.body || "").trim().slice(0, 4000),
     task_name: clip(r.task_name, 140), due: isDay(r.due) ? r.due : "",
-    owner: ["joe", "ann", "both"].includes(r.owner) ? r.owner : "",
+    owner: ["hendra", "dylan", "both"].includes(r.owner) ? r.owner : "",
     subtasks: (Array.isArray(r.subtasks) ? r.subtasks : []).map((s) => clip(s, 140)).filter(Boolean).slice(0, 12),
     say: clip(r.say, 300),
     warnings: [],

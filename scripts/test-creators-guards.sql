@@ -9,7 +9,7 @@
 do $test$
 declare report text := ''; cid uuid; h jsonb; n int; a text;
 begin
-  perform set_config('acme.change_by', 'guard-test', true);
+  perform set_config('tenplus.change_by', 'guard-test', true);
   insert into public.creators (name, handle, stage, stage_why) values ('Guard Test', 'zz_guard_test', 'shortlist', 'test') returning id into cid;
   select stage_history into h from public.creators where id = cid;
   report := report || E'\n' || (case when jsonb_array_length(h) = 1 and h->0->>'to' = 'shortlist' then 'ok  ' else 'FAIL' end) || ' a new card starts its log (' || h::text || ')';

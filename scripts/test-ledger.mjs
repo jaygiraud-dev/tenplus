@@ -7,7 +7,7 @@ const eq = (name, got, want) => {
   if (!ok) { fails++; console.log("FAIL", name, "\n  got: ", JSON.stringify(got), "\n  want:", JSON.stringify(want)); }
   else console.log("ok  ", name);
 };
-const CASH = new Set(["us-bank", "default-1", "ann-2222"]);
+const CASH = new Set(["us-bank", "default-1", "dylan-2222"]);
 const line = (o) => ({ status: "confirmed", source: "csv", source_account_id: "us-bank", ...o });
 
 eq("categories debit the right account", [
@@ -18,7 +18,7 @@ eq("categories debit the right account", [
 
 const events = [
   { id: "loan", kind: "shareholder_cash_loan", status: "closed", closed_date: "2026-10-10", actual_amount: 50000, expected_amount: 50000, label: "Founder loan", terms: { rate_spread_pct: 3 } },
-  { id: "dj", kind: "founder_deferral", status: "closed", label: "Deferred salary — Joe 2026", terms: { from_ym: "2026-01", to_ym: "2026-12", monthly_amount: 10000, rate_spread_pct: 3 } },
+  { id: "dj", kind: "founder_deferral", status: "closed", label: "Deferred salary — Hendra 2026", terms: { from_ym: "2026-01", to_ym: "2026-12", monthly_amount: 10000, rate_spread_pct: 3 } },
 ];
 const credits = [
   { id: "c1", date: "2026-10-09", amount: 49980, kind: "financing", source_account_id: "us-bank", description: "WIRE TRANSFER DEPOSIT" },
@@ -49,14 +49,14 @@ const b = balances(J, { to: "2026-11-16" });
 eq("cash = deposit + credits − every statement debit − outstanding", b.cash / 100, Math.round((49980 + 9103.5 + 180.94 - 36 - 9103.5 - 9103.5 - 394.89 - 905 - 1398.43) * 100) / 100);
 eq("the ACH that came back nets to zero in suspense; the uncategorised $905 waits there", b.suspense / 100, 905);
 eq("inventory at cost: the wire, the open Fintons bill and the outstanding ACH", b.inventory / 100, 9103.5 + 1398.43 + 1183);
-eq("Joe's card is owed back; his own spending and unreviewed lines are not the company's", b.due_expenses / 100, -243.64);
+eq("Hendra's card is owed back; his own spending and unreviewed lines are not the company's", b.due_expenses / 100, -243.64);
 eq("an open invoice is owed to the vendor", b.ap / 100, -1183);
 eq("a refund lowers G&A", J.find((e) => e.ref === "c3").lines.map((l) => l.acct), ["cash", "ga"]);
 eq("ad syncs post nothing", J.some((e) => e.ref === "t9"), false);
 
 const bs = balanceSheetFrom(J, "2026-11-16");
 eq("the balance sheet ties by construction", bs.difference, 0);
-eq("owed to founders = the loan + Joe's card", bs.dueToShareholders, 50243.64);
+eq("owed to founders = the loan + Hendra's card", bs.dueToShareholders, 50243.64);
 const sal = bs.liabilities.find((l) => l.acct === "deferred_salaries").amount;
 eq("deferred salary through October's month-end (November not yet earned in full)", sal, 100000);
 const pnl = pnlFrom(J, { from: "2026-01-01", to: "2026-11-16" });

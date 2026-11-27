@@ -45,8 +45,8 @@ exports.handler = async (event) => {
     .from("settings")
     .select("key, value")
     .in("key", [
-      "gmail_refresh_token_joe", "gmail_email_joe",
-      "gmail_refresh_token_ann", "gmail_email_ann",
+      "gmail_refresh_token_hendra", "gmail_email_hendra",
+      "gmail_refresh_token_dylan", "gmail_email_dylan",
       "scan_watermark_ts", "scan_pending_newest_ts",
     ]);
   if (settingsErr) return resp(500, { error: "Could not read settings", detail: settingsErr.message });
@@ -55,16 +55,16 @@ exports.handler = async (event) => {
   (settingsRows || []).forEach((r) => { settings[r.key] = r.value; });
 
   let receiptsDriveClient = null;
-  const joeDriveToken = settings.gmail_refresh_token_joe;
-  if (joeDriveToken) {
+  const hendraDriveToken = settings.gmail_refresh_token_hendra;
+  if (hendraDriveToken) {
     const driveAuth = new google.auth.OAuth2(clientId, clientSecret);
-    driveAuth.setCredentials({ refresh_token: joeDriveToken });
+    driveAuth.setCredentials({ refresh_token: hendraDriveToken });
     receiptsDriveClient = google.drive({ version: "v3", auth: driveAuth });
   }
 
   const accounts = [
-    { handle: "joe",   refreshToken: settings.gmail_refresh_token_joe,   email: settings.gmail_email_joe   || "joe@acme.example"   },
-    { handle: "ann", refreshToken: settings.gmail_refresh_token_ann, email: settings.gmail_email_ann || "ann@acme.example" },
+    { handle: "hendra",   refreshToken: settings.gmail_refresh_token_hendra,   email: settings.gmail_email_hendra   || "hendra@mytenplus.com"   },
+    { handle: "dylan", refreshToken: settings.gmail_refresh_token_dylan, email: settings.gmail_email_dylan || "dylan@mytenplus.com" },
   ].filter((a) => !!a.refreshToken);
 
   if (accounts.length === 0) {
@@ -701,7 +701,7 @@ Rules:
   const chain = Number(body.chain) || 0;
   if (remainingAfterBatch > 0 && chain < 20 && body.driver !== "client") {
     try {
-      const base = process.env.URL || process.env.DEPLOY_PRIME_URL || "https://acme-gtm.netlify.app";
+      const base = process.env.URL || process.env.DEPLOY_PRIME_URL || "https://tenplus-gtm.netlify.app";
       fetch(`${base}/.netlify/functions/scan-inbox`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-scan-chain": "1", Authorization: `Bearer ${supabaseService}` },

@@ -81,7 +81,7 @@ async function check(query) {
     q(sb.from("raise_prospects").select("id,event_id,name,firm,email,eligibility_status,do_not_contact,do_not_contact_until").or(`name.ilike.${L},firm.ilike.${L},email.ilike.${L}`).limit(5)),
     q(sb.from("crm_accounts").select("id,name,stage,email,contact_name,email_opt_out_at,next_action,state,account_type").or(`name.ilike.${L},email.ilike.${L},contact_name.ilike.${L}`).limit(5)),
     q(sb.from("events").select("id,name,status,event_date,end_date,contact_email").or(`name.ilike.${L},contact_email.ilike.${L}`).limit(5)),
-    q(sb.from("acme").select("tasks").eq("id", 4)),
+    q(sb.from("tenplus").select("tasks").eq("id", 4)),
   ]);
   let doc = {};
   try { doc = JSON.parse(roster[0]?.tasks || "{}"); } catch {  }
@@ -181,7 +181,7 @@ try {
     } else {
       const arr = "prLog";
       for (let i = 0; i < 4; i++) {
-        const { data, error } = await sb.from("acme").select("tasks,updated_at").eq("id", 4).maybeSingle();
+        const { data, error } = await sb.from("tenplus").select("tasks,updated_at").eq("id", 4).maybeSingle();
         if (error) die(error.message);
         const doc = JSON.parse(data?.tasks || "{}");
         const list = doc[arr] || [];
@@ -190,7 +190,7 @@ try {
         const h = hits[0];
         if (h.status === to) { console.log(`Already ${to}.`); process.exit(0); }
         const next = { ...doc, [arr]: list.map((x) => (x.id === h.id ? { ...x, status: to } : x)) };
-        const { data: rows, error: wErr } = await sb.from("acme").update({ tasks: JSON.stringify(next) }).eq("id", 4).eq("updated_at", data.updated_at).select("id");
+        const { data: rows, error: wErr } = await sb.from("tenplus").update({ tasks: JSON.stringify(next) }).eq("id", 4).eq("updated_at", data.updated_at).select("id");
         if (wErr) die(wErr.message);
         if (rows?.length) { console.log(`${h.name || h.contact || h.outlet}: ${to}. Their conversations are closed; their new email won't reopen them.`); process.exit(0); }
       }

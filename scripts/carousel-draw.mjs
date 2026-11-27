@@ -6,18 +6,18 @@ import { LOOK, slidesOf, slideChecks, carouselChecks, lastSlideOf } from "../src
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..");
-const ACME = process.env.ACME_DIR || resolve(REPO, "../..");
+const TenPlus = process.env.TENPLUS_DIR || resolve(REPO, "../..");
 const args = process.argv.slice(2);
 const flag = (k) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : null; };
 const flags = (k) => args.flatMap((a, i) => (a === k && args[i + 1] ? [args[i + 1]] : []));
 const die = (m) => { console.error(m); process.exit(1); };
 const apply = args.includes("--apply");
 
-const fonts = flag("--fonts") || join(ACME, "Brand/fonts");
-const yunet = flag("--yunet") || join(ACME, "Claude outputs/video-pipeline/yunet.onnx");
-const grade = flag("--grade") || join(ACME, "Claude outputs/video-pipeline/grade.txt");
-const wordmark = flag("--wordmark") || join(ACME, "Brand/Logos/ACME-Logo-Bone.png");
-if (!existsSync(join(fonts, "Fraunces"))) die(`Brand fonts not found in ${fonts} (pass --fonts <dir>)`);
+const fonts = flag("--fonts") || join(TenPlus, "Brand/fonts");
+const yunet = flag("--yunet") || join(TenPlus, "Claude outputs/video-pipeline/yunet.onnx");
+const grade = flag("--grade") || join(TenPlus, "Claude outputs/video-pipeline/grade.txt");
+const wordmark = flag("--wordmark") || join(TenPlus, "Brand/Logos/TenPlus-Logo-Bone.png");
+if (!existsSync(join(fonts, "Inter"))) die(`Brand fonts not found in ${fonts} (pass --fonts <dir>)`);
 
 let card, db = null;
 if (flag("--fixture")) card = JSON.parse(readFileSync(flag("--fixture"), "utf8"));
@@ -37,7 +37,7 @@ if (!slides.length) die(`"${card.title}" has no slides yet (map them on Plan the
 
 const slug = String(card.title || "carousel").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 const day = new Date().toISOString().slice(0, 10);
-const out = resolve(flag("--out") || join(ACME, "Content/edits", `${day}_carousel_${slug}`));
+const out = resolve(flag("--out") || join(TenPlus, "Content/edits", `${day}_carousel_${slug}`));
 const work = join(out, "_photos");
 mkdirSync(work, { recursive: true });
 
@@ -46,7 +46,7 @@ async function localPhoto(s) {
   if (overrides[s.n]) return existsSync(overrides[s.n]) ? overrides[s.n] : die(`No file ${overrides[s.n]}`);
   const p = s.photo?.path;
   if (!p) return null;
-  for (const c of [p, join(ACME, p)]) if (existsSync(c)) return resolve(c);
+  for (const c of [p, join(TenPlus, p)]) if (existsSync(c)) return resolve(c);
   const file = join(work, `slide-${s.n}${extname(p.split("?")[0]) || ".jpg"}`);
   if (/^https?:\/\//i.test(p)) {
     const r = await fetch(p);

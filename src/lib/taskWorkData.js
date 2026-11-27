@@ -72,7 +72,7 @@ export function watchWork(supabase, onChange) {
   return () => { supabase.removeChannel(ch); };
 }
 
-export const NOTES_READ_EVENT = "acme:notes-read";
+export const NOTES_READ_EVENT = "tenplus:notes-read";
 export const announceNotesRead = () => { try { window.dispatchEvent(new CustomEvent(NOTES_READ_EVENT)); } catch {  } };
 export async function markTaskNotesRead(supabase, taskId, me) {
   if (!supabase || !taskId || !me) return { count: 0 };

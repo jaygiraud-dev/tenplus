@@ -26,20 +26,20 @@ exports.handler = async (event) => {
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
 
-  const handle = (body.account === "ann") ? "ann" : "joe";
+  const handle = (body.account === "dylan") ? "dylan" : "hendra";
   const { data: rows } = await supabase
     .from("settings")
     .select("key, value")
     .in("key", [
       `gmail_refresh_token_${handle}`,
-      "gmail_refresh_token_joe",
-      "gmail_refresh_token_ann",
+      "gmail_refresh_token_hendra",
+      "gmail_refresh_token_dylan",
     ]);
   const settings = {};
   (rows || []).forEach((r) => { settings[r.key] = r.value; });
   const refreshToken = settings[`gmail_refresh_token_${handle}`]
-                    || settings.gmail_refresh_token_joe
-                    || settings.gmail_refresh_token_ann;
+                    || settings.gmail_refresh_token_hendra
+                    || settings.gmail_refresh_token_dylan;
   if (!refreshToken) return resp(400, { error: "No Google account connected yet. Connect Gmail under Payables (the same OAuth grants Drive)." });
 
   const oauth = new google.auth.OAuth2(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET);
@@ -461,12 +461,12 @@ function renderPoHtml(po, lines) {
   <table style="width:100%;border-collapse:collapse;margin-bottom:24px">
     <tr>
       <td style="vertical-align:top">
-        <div style="font-size:30px;font-weight:800;letter-spacing:2px;color:#E8175D">ACME</div>
+        <div style="font-size:30px;font-weight:800;letter-spacing:2px;color:#D7262B">TenPlus</div>
         <div style="font-size:11px;color:#666;letter-spacing:1px;margin-top:2px">BEVERAGE CO.</div>
       </td>
       <td style="vertical-align:top;text-align:right">
         <div style="font-size:22px;font-weight:700;letter-spacing:1px">PURCHASE ORDER</div>
-        <div style="font-family:monospace;font-size:14px;color:#E8175D;font-weight:700;margin-top:4px">${esc(po.po_number)}</div>
+        <div style="font-family:monospace;font-size:14px;color:#D7262B;font-weight:700;margin-top:4px">${esc(po.po_number)}</div>
         <div style="font-size:12px;color:#666;margin-top:4px">Order date: ${esc(orderDate)}</div>
         ${po.delivery_by ? `<div style="font-size:12px;color:#666">Deliver by: ${esc(po.delivery_by)}</div>` : ""}
       </td>
@@ -502,7 +502,7 @@ function renderPoHtml(po, lines) {
     <tfoot>
       <tr>
         <td colspan="4" style="padding:12px 10px;text-align:right;font-weight:700;font-size:13px">Subtotal</td>
-        <td style="padding:12px 10px;text-align:right;font-weight:800;font-size:15px;color:#E8175D">${money(po.subtotal || subtotal)}</td>
+        <td style="padding:12px 10px;text-align:right;font-weight:800;font-size:15px;color:#D7262B">${money(po.subtotal || subtotal)}</td>
       </tr>
     </tfoot>
   </table>
@@ -510,7 +510,7 @@ function renderPoHtml(po, lines) {
   <div style="margin-top:28px;font-size:11px;color:#888;border-top:1px solid #eee;padding-top:12px;line-height:1.6">
     <div>Prices in ${esc(po.currency || "USD")}. This purchase order is a commitment to purchase the goods listed above at the stated prices. Please confirm receipt, pricing, and delivery date.</div>
     ${po.notes ? `<div style="margin-top:8px">${esc(po.notes)}</div>` : ""}
-    <div style="margin-top:12px">Questions: joe@acme.example</div>
+    <div style="margin-top:12px">Questions: hendra@mytenplus.com</div>
   </div>
 </body></html>`;
 }

@@ -7,7 +7,7 @@ import { isQrPath, qrRef } from "../src/lib/shopifyOrders.js";
 assert.equal(isQrPath("/qr-altbev"), true);
 assert.equal(isQrPath("/pages/qr-altbev?utm_source=x"), true);
 assert.equal(isQrPath("/QR/maya"), true);
-assert.equal(isQrPath("/products/unity"), false);
+assert.equal(isQrPath("/products/hydration"), false);
 assert.equal(isQrPath("/pages/qrious"), false);
 assert.equal(isQrPath(null), false);
 assert.equal(qrRef("/pages/qr-AltBev"), "altbev");
@@ -51,11 +51,11 @@ assert.ok(!("cart" in parseShopifyql(asObjects).rows[0]), "no funnel keys when S
 const rows = sessionRows(
   [{ day: "2026-12-13", sessions: 310 }, { day: "2026-12-14", sessions: 120 }],
   [{ day: "2026-12-13", path: "/", sessions: 200 }, { day: "2026-12-13", path: "/pages/QR-AltBev", sessions: 40 }, { day: "2026-12-13", path: "/qr-altbev", sessions: 5 },
-    { day: "2026-12-14", path: "/products/unity", sessions: 9 }, { day: "2026-12-14", path: "/qr/maya", sessions: 11 }],
+    { day: "2026-12-14", path: "/products/hydration", sessions: 9 }, { day: "2026-12-14", path: "/qr/maya", sessions: 11 }],
 );
 assert.deepEqual(rows.map((r) => [r.day, r.landing_path, r.sessions]), [
   ["2026-12-13", "", 310], ["2026-12-14", "", 120], ["2026-12-13", "/pages/qr-altbev", 40], ["2026-12-13", "/qr-altbev", 5], ["2026-12-14", "/qr/maya", 11],
-  ["2026-12-13", "/", 200], ["2026-12-14", "/products/unity", 9]]);
+  ["2026-12-13", "/", 200], ["2026-12-14", "/products/hydration", 9]]);
 assert.ok(rows.every((r) => !("cart_sessions" in r)), "no funnel columns when none were read");
 const many = Array.from({ length: 14 }, (_, i) => ({ day: "2026-12-13", path: `/p${String(i).padStart(2, "0")}`, sessions: 100 - i }));
 many.push({ day: "2026-12-13", path: "/P00", sessions: 1 }, { day: "2026-12-13", path: "/qr-x", sessions: 500 });
@@ -116,14 +116,14 @@ assert.equal(res.statusCode, 503);
 assert.equal((await call({}, {})).statusCode, 401);
 assert.equal(calls.length, 0);
 
-Object.assign(process.env, { SHOPIFY_SHOP: "acme", SHOPIFY_CLIENT_ID: "cid", SHOPIFY_CLIENT_SECRET: "csecret" });
+Object.assign(process.env, { SHOPIFY_SHOP: "tenplus", SHOPIFY_CLIENT_ID: "cid", SHOPIFY_CLIENT_SECRET: "csecret" });
 res = await call();
 let out = JSON.parse(res.body);
 assert.equal(res.statusCode, 200, res.body);
 assert.deepEqual([out.ok, out.days, out.rows, out.funnel, out.qr_pages, out.traffic, out.traffic_rows], [true, 2, 3, "read", "read", "read", 3]);
 const g = calls.filter((c) => c.kind === "graphql");
 assert.equal(g.length, 3);
-assert.ok(g.every((c) => c.token === "tok24h" && c.url.startsWith("https://acme.myshopify.com/admin/api/")));
+assert.ok(g.every((c) => c.token === "tok24h" && c.url.startsWith("https://tenplus.myshopify.com/admin/api/")));
 assert.deepEqual(g.map((c) => c.q), [funnelTotalsQuery(), pagesQuery(), trafficQuery()]);
 assert.deepEqual(db.store_traffic_daily.map((r) => [r.day, r.source, r.referrer, r.sessions]), [["2026-12-13", "social", "instagram", 65], ["2026-12-13", "direct", "", 90], ["2026-12-14", "search", "google", 33]]);
 assert.deepEqual(db.store_sessions_daily.map((r) => [r.day, r.landing_path, r.sessions, r.cart_sessions, r.checkout_sessions, r.completed_sessions]), [

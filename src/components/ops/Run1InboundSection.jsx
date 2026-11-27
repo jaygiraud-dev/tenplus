@@ -3,8 +3,8 @@ import "../../styles/gantt-directions.css";
 import InboundRoadmap from "./InboundRoadmap";
 import { loadRun1Inbound } from "../../lib/run1Inbound";
 
-const KEY = "acme_inbound_open";
-const OPEN_EVENT = "acme:run1-inbound";
+const KEY = "tenplus_inbound_open";
+const OPEN_EVENT = "tenplus:run1-inbound";
 export function openRun1Inbound() {
   try { localStorage.setItem(KEY, "1"); } catch {  }
   setTimeout(() => window.dispatchEvent(new Event(OPEN_EVENT)), 50);

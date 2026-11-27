@@ -5,7 +5,7 @@ import { derive } from "./cashOnHand.js";
 import { loadRun1Inbound } from "./run1Inbound.js";
 import { loadScoreboard } from "./scoreboardData.js";
 import { loadContent } from "./contentData.js";
-import { withoutJoe } from "./contentSpaces.js";
+import { withoutHendra } from "./contentSpaces.js";
 import { loadPlan } from "./contentPlanData.js";
 import { RANGES_SETTING, seenKey, pinsKey, ranges } from "./vitalSigns.js";
 import { campaignStatus } from "./outreach.js";
@@ -54,7 +54,7 @@ export async function loadDashboard(supabase, { account } = {}) {
     safe(loadScoreboard(supabase)),
     safe(loadContent(supabase)),
     safe(loadPlan(supabase)),
-    safe(supabase.from("acme").select("tasks").eq("id", 4).maybeSingle()),
+    safe(supabase.from("tenplus").select("tasks").eq("id", 4).maybeSingle()),
     safe(supabase.from("events").select("id, name, event_date, end_date, status, plan_key")),
     safe(supabase.from("receipts").select("id,vendor,amount,amount_usd,due_date,status,invoice_number").eq("type", "invoice")),
     safe(supabase.from("outreach_sends").select("vendor_id,series_step,status,scheduled_at,reply_at,outcome,outcome_suggested").not("vendor_id", "is", null)),
@@ -71,7 +71,7 @@ export async function loadDashboard(supabase, { account } = {}) {
     raise: raise.error ? { error: raise.error } : raise,
     run1: run1.error ? { error: run1.error } : run1,
     sales: sales.error ? { error: sales.error } : sales,
-    content: content.error ? { error: content.error } : { ...content, cards: withoutJoe(content.cards) },
+    content: content.error ? { error: content.error } : { ...content, cards: withoutHendra(content.cards) },
     plan: plan.error ? { error: plan.error } : plan,
     roster: { ...(json(roster.data?.tasks) || {}), creators: Array.isArray(creators.data) ? creators.data : null },
     events: Array.isArray(events.data) ? events.data : [],

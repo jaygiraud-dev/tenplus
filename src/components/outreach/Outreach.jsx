@@ -70,8 +70,8 @@ export default function Outreach({ C, supabase, audience = "raise", onOpenRaiseS
   const isCreator = audience === "creator";
   const isPitch = isPress || isCreator;
   const A = AUDIENCES[audience];
-  const [view, setView] = useState(() => ls.get(`acme_outreach_view_${audience}`) || "templates");
-  useEffect(() => ls.set(`acme_outreach_view_${audience}`, view), [view, audience]);
+  const [view, setView] = useState(() => ls.get(`tenplus_outreach_view_${audience}`) || "templates");
+  useEffect(() => ls.set(`tenplus_outreach_view_${audience}`, view), [view, audience]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
   const [note, setNote] = useState(null);
@@ -116,7 +116,7 @@ export default function Outreach({ C, supabase, audience = "raise", onOpenRaiseS
         setEvents(Object.fromEntries(evs.map((e) => [e.id, e])));
       } else if (isPitch) {
         const [doc, pp] = await Promise.all([
-          isCreator ? supabase.from("creators").select("*") : supabase.from("acme").select("tasks").eq("id", 4).maybeSingle(),
+          isCreator ? supabase.from("creators").select("*") : supabase.from("tenplus").select("tasks").eq("id", 4).maybeSingle(),
           pageAll(() => supabase.from("press_pitches").select("*").order("drafted_at")),
         ]);
         let list = [];
@@ -126,7 +126,7 @@ export default function Outreach({ C, supabase, audience = "raise", onOpenRaiseS
         setPitches(pp.filter((p) => pitchAudienceOf(p) === audience));
       } else if (isVendor) {
         const [doc, sn] = await Promise.all([
-          supabase.from("acme").select("tasks").eq("id", 3).maybeSingle(),
+          supabase.from("tenplus").select("tasks").eq("id", 3).maybeSingle(),
           pageAll(() => supabase.from("outreach_sends").select("*").not("vendor_id", "is", null).order("created_at")),
         ]);
         let list = [];
@@ -249,9 +249,9 @@ export default function Outreach({ C, supabase, audience = "raise", onOpenRaiseS
           {isRaise
             ? "Investor email goes out as Gmail drafts, one per investor, through every Raise check (approved facts only, no valuation or return language, never “need”, confirmed-eligible investors only, nothing while outreach is off). You press Send in Gmail. Each draft remembers its template and subject line; Check Gmail reads replies and Claude labels them for you to confirm."
             : isPress ? "Press pitches go to the press list (Creators & Press › Press): everyone with an email who hasn't declined or run coverage yet. Draft pitches puts one Gmail draft per person in the mailbox you pick — nothing is sent. Rewrite the line in brackets for each person, then press Send in Gmail or Mail. Each person gets a template once. Gmail is checked when this opens and every hour: a sent draft reads Pitched, a reply Replied (Claude labels it for you to confirm on Results), a deleted draft drops off."
-            : isCreator ? "Creator emails go to the creators on Creators & Press › Creators: everyone with an email who isn't Dropped — a Shortlist creator only once Ann has picked them. Draft emails puts one Gmail draft per person in the mailbox you pick — nothing is sent. Rewrite the line in brackets for each person, then press Send in Gmail or Mail. We ask for a post, nicely — never as a condition of the cans — and whoever posts tags it #gifted / #ad. Each person gets a template once. Gmail is checked when this opens and every hour: a sent draft reads Emailed and moves their card to Contacted; a reply reads Replied (Claude labels it for you to confirm on Results); a deleted draft drops off."
-            : isVendor ? `Every active vendor card with a contact email is on the list — a new card joins by itself, a retired one drops off. Start puts email 1 in Ann's Drafts for each vendor you pick, set to go the next morning at 6am Vancouver time; when it goes, the next one is drafted for ${SERIES.gapDays} days later at 6am (a Saturday or Sunday moves to Monday), as a reply in email 1's thread. Whatever Ann changes in a draft is what's sent. Each email carries ${A.company}'s address and an opt-out line. A reply, a bounce, a “no thanks” or retiring the vendor stops the rest.`
-            : `Retail email is sent from Ann's Gmail ${RETAIL_DELAY_DAYS} days after you press Send, from 6am Vancouver time on a weekday: ${SEND_RULES.dailyCap} a day at most, ${SEND_RULES.gapMinutes} minutes apart, one recipient per email, with ${A.company}'s address and an opt-out line. A “no thanks” reply opts the account out of all future email.`}
+            : isCreator ? "Creator emails go to the creators on Creators & Press › Creators: everyone with an email who isn't Dropped — a Shortlist creator only once Dylan has picked them. Draft emails puts one Gmail draft per person in the mailbox you pick — nothing is sent. Rewrite the line in brackets for each person, then press Send in Gmail or Mail. We ask for a post, nicely — never as a condition of the cans — and whoever posts tags it #gifted / #ad. Each person gets a template once. Gmail is checked when this opens and every hour: a sent draft reads Emailed and moves their card to Contacted; a reply reads Replied (Claude labels it for you to confirm on Results); a deleted draft drops off."
+            : isVendor ? `Every active vendor card with a contact email is on the list — a new card joins by itself, a retired one drops off. Start puts email 1 in Dylan's Drafts for each vendor you pick, set to go the next morning at 6am Vancouver time; when it goes, the next one is drafted for ${SERIES.gapDays} days later at 6am (a Saturday or Sunday moves to Monday), as a reply in email 1's thread. Whatever Dylan changes in a draft is what's sent. Each email carries ${A.company}'s address and an opt-out line. A reply, a bounce, a “no thanks” or retiring the vendor stops the rest.`
+            : `Retail email is sent from Dylan's Gmail ${RETAIL_DELAY_DAYS} days after you press Send, from 6am Vancouver time on a weekday: ${SEND_RULES.dailyCap} a day at most, ${SEND_RULES.gapMinutes} minutes apart, one recipient per email, with ${A.company}'s address and an opt-out line. A “no thanks” reply opts the account out of all future email.`}
         </MoreInfo>
       </div>
     </div>
@@ -280,7 +280,7 @@ function TemplatesView({ C, supabase, audience, templates, setTemplates, selId, 
   const statOf = (id) => lb.find((r) => r.template_id === id);
 
   const add = async () => {
-    const row = { audience, name: "New template", subjects: [{ key: "A", text: "" }], body_html: "<p>Hi {{first_name}},</p><p></p>", status: "draft", written_by: "joe" };
+    const row = { audience, name: "New template", subjects: [{ key: "A", text: "" }], body_html: "<p>Hi {{first_name}},</p><p></p>", status: "draft", written_by: "hendra" };
     const { data, error } = await supabase.from("outreach_templates").insert(row).select("*").single();
     if (error) return setErr(error.message);
     setTemplates((p) => [...p, data]); setSelId(data.id);
@@ -296,7 +296,7 @@ function TemplatesView({ C, supabase, audience, templates, setTemplates, selId, 
             const lead = s?.verdict === "leading";
             return (
               <button key={t.id} onClick={() => setSelId(t.id)}
-                style={{ textAlign: "left", font: "inherit", color: C.text, cursor: "pointer", background: on ? (C.accTint || C.inset) : C.inset, borderStyle: "solid", borderWidth: "1px 1px 1px 5px", borderColor: (() => { const side = on ? (C.accSolid || C.text) : C.border; return `${side} ${side} ${side} ${lead ? C.goldText : t.status === "active" ? C.tealDot : t.status === "draft" ? C.annDot : C.faint}`; })(), boxShadow: on ? `inset 0 0 0 1px ${C.accSolid || C.text}` : "none", borderRadius: 12, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6 }}>
+                style={{ textAlign: "left", font: "inherit", color: C.text, cursor: "pointer", background: on ? (C.accTint || C.inset) : C.inset, borderStyle: "solid", borderWidth: "1px 1px 1px 5px", borderColor: (() => { const side = on ? (C.accSolid || C.text) : C.border; return `${side} ${side} ${side} ${lead ? C.goldText : t.status === "active" ? C.tealDot : t.status === "draft" ? C.amberDot : C.faint}`; })(), boxShadow: on ? `inset 0 0 0 1px ${C.accSolid || C.text}` : "none", borderRadius: 12, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
                   <span style={{ fontSize: 15, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.name || "Untitled"}</span>
                   <Pill C={C} tone={lead ? "gold" : statusTone[t.status]} strong>{lead ? "Leading" : statusLabel[t.status]}</Pill>
@@ -361,7 +361,7 @@ function TemplateEditor({ C, supabase, audience, tpl, setTemplates, setSelId, ro
     setTemplates((p) => p.map((t) => (t.id === tpl.id ? { ...t, status } : t)));
   };
   const duplicate = async () => {
-    const { data, error } = await supabase.from("outreach_templates").insert({ audience, name: `${d.name} (copy)`, subjects: d.subjects, body_html: sanitizeHtml(d.body_html), status: "draft", based_on: tpl.id, angle: tpl.angle, series_step: d.series_step ?? null, line: d.line ?? null, written_by: "joe" }).select("*").single();
+    const { data, error } = await supabase.from("outreach_templates").insert({ audience, name: `${d.name} (copy)`, subjects: d.subjects, body_html: sanitizeHtml(d.body_html), status: "draft", based_on: tpl.id, angle: tpl.angle, series_step: d.series_step ?? null, line: d.line ?? null, written_by: "hendra" }).select("*").single();
     if (error) return setErr(error.message);
     setTemplates((p) => [...p, data]); setSelId(data.id);
   };
@@ -427,15 +427,15 @@ function TemplateEditor({ C, supabase, audience, tpl, setTemplates, setSelId, ro
           </div>
         </div>
         {audience === "retail" && (
-          <label style={{ fontSize: 12.5, color: C.text2, fontWeight: 700 }}>Promotes <MoreInfo inline>Which line the email sells. An INSPIRE email is held for an account in a state where INSPIRE can't be sold, and needs a tick where the state's rules ask for a check first; an UNITY email only where the state carries a kava note (NY). Rules: Retail › Accounts › an account's State rules card.</MoreInfo>
+          <label style={{ fontSize: 12.5, color: C.text2, fontWeight: 700 }}>Promotes <MoreInfo inline>Which line the email sells. An INSPIRE email is held for an account in a state where INSPIRE can't be sold, and needs a tick where the state's rules ask for a check first; an HYDRATION email only where the state carries a kava note (NY). Rules: Retail › Accounts › an account's State rules card.</MoreInfo>
             <select value={d.line ?? ""} disabled={locked} onChange={(e) => edit({ line: e.target.value || null })} style={{ display: "block", marginTop: 5, background: C.inset, color: C.text, border: "1px solid " + C.border, borderRadius: 10, padding: "9px 10px", font: "inherit", fontSize: 14 }}>
-              <option value="">UNITY</option>
+              <option value="">HYDRATION</option>
               <option value="inspire">INSPIRE</option>
             </select>
           </label>
         )}
         {audience === "raise" && (
-          <label style={{ fontSize: 12.5, color: C.text2, fontWeight: 700 }}>Sent as <MoreInfo inline>A first touch carries the deck link and starts the pitch sequence. A rapport series introduces ACME first: no deck link, email 1 before any pitch, each next email at least {RAPPORT_GAP_DAYS} days after the last was sent, stopped by a reply.</MoreInfo>
+          <label style={{ fontSize: 12.5, color: C.text2, fontWeight: 700 }}>Sent as <MoreInfo inline>A first touch carries the deck link and starts the pitch sequence. A rapport series introduces TenPlus first: no deck link, email 1 before any pitch, each next email at least {RAPPORT_GAP_DAYS} days after the last was sent, stopped by a reply.</MoreInfo>
             <select value={d.series_step ?? ""} disabled={locked} onChange={(e) => edit({ series_step: e.target.value ? Number(e.target.value) : null })} style={{ display: "block", marginTop: 5, background: C.inset, color: C.text, border: "1px solid " + C.border, borderRadius: 10, padding: "9px 10px", font: "inherit", fontSize: 14 }}>
               <option value="">First touch (with the deck link)</option>
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>Rapport series · email {n}</option>)}
@@ -485,7 +485,7 @@ function TemplateEditor({ C, supabase, audience, tpl, setTemplates, setSelId, ro
 
 function EmailPreview({ email, to, compact }) {
   return (
-    <div style={{ background: "#F7F5F2", color: "#1F1F24", borderRadius: 12, padding: compact ? "14px 16px" : "18px 22px", fontFamily: "Arial, Helvetica, sans-serif", fontSize: compact ? 13.5 : 14.5, lineHeight: 1.6 }}>
+    <div style={{ background: "#FAFAFA", color: "#1F1F24", borderRadius: 12, padding: compact ? "14px 16px" : "18px 22px", fontFamily: "Arial, Helvetica, sans-serif", fontSize: compact ? 13.5 : 14.5, lineHeight: 1.6 }}>
       <div style={{ fontSize: 12.5, color: "#6B6B72", borderBottom: "1px solid #E2DED8", paddingBottom: 8, marginBottom: 10 }}>
         {to ? <>To: <b>{to}</b> · </> : null}Subject: <b>{email.subject || "—"}</b>
       </div>
@@ -711,7 +711,7 @@ function SplitPreview({ C, tpl, assigned }) {
 }
 
 function RaiseSend({ C, supabase, templates, cfg, onOpenRaiseSettings, prospects, events, touches, paths, sentCountsFor, reload, setErr, setNote }) {
-  const box = cfg.outreach.gmail_account === "ann" ? "ann" : "joe";
+  const box = cfg.outreach.gmail_account === "dylan" ? "dylan" : "hendra";
   const waitingDrafts = touches.filter((t) => t.status === "drafted" && t.gmail_draft_id).length;
   const setBox = async (m) => {
     if (m === box || waitingDrafts) return;
@@ -794,7 +794,7 @@ function RaiseSend({ C, supabase, templates, cfg, onOpenRaiseSettings, prospects
   const go = async () => {
     if (!tpl || !ready.length) return;
     if (!cfg.outreach.enabled) return setErr("Outreach is off — turn it on in Raise › Settings first.");
-    if (starts && !window.confirm(`Start the Rapport series for ${ready.length} investor${ready.length === 1 ? "" : "s"}? Email 1 goes into ${cfg.outreach.gmail_account === "ann" ? "Ann's" : "Joe's"} Drafts now and sends itself ${when(plan[0], SERIES.tz)}; each next email is drafted and sent ${SERIES.gapDays} days later at 6am Vancouver time.`)) return;
+    if (starts && !window.confirm(`Start the Rapport series for ${ready.length} investor${ready.length === 1 ? "" : "s"}? Email 1 goes into ${cfg.outreach.gmail_account === "dylan" ? "Dylan's" : "Hendra's"} Drafts now and sends itself ${when(plan[0], SERIES.tz)}; each next email is drafted and sent ${SERIES.gapDays} days later at 6am Vancouver time.`)) return;
     setBusy({ done: 0, of: ready.length });
     const out = [];
     for (const x of ready) {
@@ -811,7 +811,7 @@ function RaiseSend({ C, supabase, templates, cfg, onOpenRaiseSettings, prospects
     setPicked(new Set());
     const made = out.filter((o) => o.ok).length;
     setNote(starts
-      ? `${made} investor${made === 1 ? "" : "s"} started — Rapport email 1 is in ${cfg.outreach.gmail_account === "ann" ? "Ann's" : "Joe's"} Drafts, sending ${when(plan[0], SERIES.tz)}; each next email is drafted ${SERIES.gapDays} days on.${out.length - made ? ` ${out.length - made} not started (below).` : ""}`
+      ? `${made} investor${made === 1 ? "" : "s"} started — Rapport email 1 is in ${cfg.outreach.gmail_account === "dylan" ? "Dylan's" : "Hendra's"} Drafts, sending ${when(plan[0], SERIES.tz)}; each next email is drafted ${SERIES.gapDays} days on.${out.length - made ? ` ${out.length - made} not started (below).` : ""}`
       : `${made} draft${made === 1 ? "" : "s"} in Gmail — open Gmail to read and send them.${out.length - made ? ` ${out.length - made} not drafted (below).` : ""}`);
     if (tpl.status === "draft" && made) await reload();
     reload();
@@ -832,8 +832,8 @@ function RaiseSend({ C, supabase, templates, cfg, onOpenRaiseSettings, prospects
             {tpl && sample && <EmailPreview compact to={`${raiseVars(sample).first_name}${sample.firm ? ` · ${sample.firm}` : ""}`} email={renderEmail(tpl, assigned[sample.id] || tpl.subjects?.[0]?.key, raiseVars(sample), "raise")} />}
             <FromPicker C={C} value={box} onChange={setBox} disabled={waitingDrafts > 0} why={waitingDrafts ? `${waitingDrafts} draft${waitingDrafts === 1 ? "" : "s"} waiting in ${MAILBOXES[box]} — switch once they've gone` : null} />
             {starts
-              ? <div style={{ fontSize: 13.5, color: C.text2 }}>Starts the Rapport series: email 1 goes into {cfg.outreach.gmail_account === "amber" ? "Ann's" : "Joe's"} Drafts now and sends itself {when(plan[0], SERIES.tz)}; emails 2–{SERIES.steps} are drafted one at a time, {SERIES.gapDays} days apart at 6am Vancouver time (weekends move to Monday) — {plan.slice(1).map((d) => shortDate(d)).join(" · ")}. Every Raise check runs on each one; a reply, a pass, do-not-contact or a deleted draft stops it.</div>
-              : <div style={{ fontSize: 13.5, color: C.text2 }}>One Gmail draft per investor in {cfg.outreach.gmail_account === "amber" ? "Ann's" : "Joe's"} mailbox — read and send each one. The deck link becomes their own tracked link.</div>}
+              ? <div style={{ fontSize: 13.5, color: C.text2 }}>Starts the Rapport series: email 1 goes into {cfg.outreach.gmail_account === "dylan" ? "Dylan's" : "Hendra's"} Drafts now and sends itself {when(plan[0], SERIES.tz)}; emails 2–{SERIES.steps} are drafted one at a time, {SERIES.gapDays} days apart at 6am Vancouver time (weekends move to Monday) — {plan.slice(1).map((d) => shortDate(d)).join(" · ")}. Every Raise check runs on each one; a reply, a pass, do-not-contact or a deleted draft stops it.</div>
+              : <div style={{ fontSize: 13.5, color: C.text2 }}>One Gmail draft per investor in {cfg.outreach.gmail_account === "dylan" ? "Dylan's" : "Hendra's"} mailbox — read and send each one. The deck link becomes their own tracked link.</div>}
             {}
             {!cfg.outreach.enabled && <div role="alert" style={{ fontSize: 14, color: C.amber, fontWeight: 700 }}>
               Outreach is off, so no drafts can be made.{onOpenRaiseSettings && <> <button onClick={onOpenRaiseSettings} style={{ background: "none", border: "none", padding: 0, font: "inherit", color: C.tealText, cursor: "pointer", textDecoration: "underline" }}>Turn it on in Raise › Settings</button></>}
@@ -864,7 +864,7 @@ function RetailSend({ C, supabase, templates, accounts, sends, stateRules, sentC
   const [picked, setPicked] = useState(() => new Set());
   const [busy, setBusy] = useState(false);
   const [skipped, setSkipped] = useState([]);
-  const [hidden, setHidden] = useState(() => new Set(JSON.parse(ls.get("acme_outreach_hidden_failed") || "[]")));
+  const [hidden, setHidden] = useState(() => new Set(JSON.parse(ls.get("tenplus_outreach_hidden_failed") || "[]")));
   const byAcct = useMemo(() => { const m = {}; for (const s of sends) (m[s.account_id] ||= []).push(s); return m; }, [sends]);
 
   const items = useMemo(() => accounts.map((a) => ({
@@ -907,7 +907,7 @@ function RetailSend({ C, supabase, templates, accounts, sends, stateRules, sentC
     if (error) return setErr(error.message);
     reload();
   };
-  const hideFailed = (id) => { const n = new Set(hidden); n.add(id); setHidden(n); ls.set("acme_outreach_hidden_failed", JSON.stringify([...n])); };
+  const hideFailed = (id) => { const n = new Set(hidden); n.add(id); setHidden(n); ls.set("tenplus_outreach_hidden_failed", JSON.stringify([...n])); };
   const acctName = (id) => accounts.find((a) => a.id === id)?.name || "";
 
   const lookupScope = (picked.size ? accounts.filter((a) => picked.has(a.id)) : accounts).filter((a) => retailNeedsLookup(a));
@@ -982,7 +982,7 @@ function RetailSend({ C, supabase, templates, accounts, sends, stateRules, sentC
 }
 
 function useMailbox(audience) {
-  const key = `acme_outreach_from_${audience}`;
+  const key = `tenplus_outreach_from_${audience}`;
   const [v, setV] = useState(() => normMailbox(ls.get(key)));
   return [v, (x) => { const m = normMailbox(x); setV(m); ls.set(key, m); }];
 }
@@ -990,7 +990,7 @@ function FromPicker({ C, value, onChange, disabled, why }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
       <span style={{ fontSize: 12.5, color: C.text2, fontWeight: 700 }}>From</span>
-      <Segmented C={C} label="Send from" value={value} onChange={disabled ? () => {} : onChange} options={[{ value: "amber", label: MAILBOXES.amber }, { value: "joe", label: MAILBOXES.joe }]} />
+      <Segmented C={C} label="Send from" value={value} onChange={disabled ? () => {} : onChange} options={[{ value: "dylan", label: MAILBOXES.dylan }, { value: "hendra", label: MAILBOXES.hendra }]} />
       {disabled && why && <span style={{ fontSize: 12.5, color: C.amber }}>{why}</span>}
     </div>
   );
@@ -1010,7 +1010,7 @@ function VendorSend({ C, supabase, templates, cards, sends, reload, setErr, setN
   const [busy, setBusy] = useState(false);
   const [skipped, setSkipped] = useState([]);
   const [step, setStep] = useState(1);
-  const [hidden, setHidden] = useState(() => new Set(JSON.parse(ls.get("acme_outreach_hidden_failed") || "[]")));
+  const [hidden, setHidden] = useState(() => new Set(JSON.parse(ls.get("tenplus_outreach_hidden_failed") || "[]")));
 
   const series = useMemo(() => seriesTemplates(templates), [templates]);
   const audienceCards = useMemo(() => vendorAudience(cards), [cards]);
@@ -1055,7 +1055,7 @@ function VendorSend({ C, supabase, templates, cards, sends, reload, setErr, setN
     if (error) return setErr(error.message);
     reload();
   };
-  const hideFailed = (id) => { const n = new Set(hidden); n.add(id); setHidden(n); ls.set("acme_outreach_hidden_failed", JSON.stringify([...n])); };
+  const hideFailed = (id) => { const n = new Set(hidden); n.add(id); setHidden(n); ls.set("tenplus_outreach_hidden_failed", JSON.stringify([...n])); };
   const queuedIds = (rows) => rows.filter((r) => r.status === "queued").map((r) => r.id);
 
   return (
@@ -1143,8 +1143,8 @@ function PressSend({ C, audience = "press", templates, prLog, pitches, reload, s
   const isC = audience === "creator";
   const word = isC ? "email" : "pitch";
   const words = isC ? "emails" : "pitches";
-  const [tplId, setTplId] = useState(() => ls.get(`acme_${audience}_tpl`) || "");
-  useEffect(() => ls.set(`acme_${audience}_tpl`, tplId || ""), [tplId, audience]);
+  const [tplId, setTplId] = useState(() => ls.get(`tenplus_${audience}_tpl`) || "");
+  useEffect(() => ls.set(`tenplus_${audience}_tpl`, tplId || ""), [tplId, audience]);
   const tpl = templates.find((t) => t.id === tplId && t.status !== "retired") || null;
   const [groupBy, setGroupBy] = useState(isC ? "roster" : "type");
   const [prio, setPrio] = useState("all");
@@ -1286,7 +1286,7 @@ function ResultsView({ C, supabase, audience, rows, templates, reload, setErr, s
   const since = period === "all" ? null : new Date(Date.now() - Number(period) * DAY);
   const lb = leaderboard(rows, templates, { by, since });
   const leader = lb.find((r) => r.verdict === "leading");
-  const ddKey = leader ? `acme_outreach_dd_${leader.key}_${leader.sent}` : null;
+  const ddKey = leader ? `tenplus_outreach_dd_${leader.key}_${leader.sent}` : null;
   const [ddHidden, setDdHidden] = useState(() => (ddKey ? !!ls.get(ddKey) : false));
   useEffect(() => setDdHidden(ddKey ? !!ls.get(ddKey) : false), [ddKey]);
   const gm = groupMatrix(since ? rows.filter((r) => Date.parse(r.sent_at) >= since.getTime()) : rows);
@@ -1298,7 +1298,7 @@ function ResultsView({ C, supabase, audience, rows, templates, reload, setErr, s
 
   const label = async (r, outcome) => {
     const { data: { user } = {} } = (await supabase.auth.getUser?.()) || {};
-    const { error } = await supabase.from(r.table).update({ outcome, outcome_by: user?.email || "joe", outcome_at: new Date().toISOString() }).eq("id", r.id);
+    const { error } = await supabase.from(r.table).update({ outcome, outcome_by: user?.email || "hendra", outcome_at: new Date().toISOString() }).eq("id", r.id);
     if (error) return setErr(error.message);
     reload();
   };

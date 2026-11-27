@@ -152,7 +152,7 @@ export default function InboundShipments({ C, supabase }) {
         <Button C={C} kind="primary" onClick={() => setAdding(true)}>+ Shipment</Button>
         </div>
       </div>
-      {err && <div style={{ fontSize: 13.5, color: "#f0506e", marginBottom: 8, display: "flex", gap: 8 }}><span>{err}</span><button onClick={() => setErr(null)} style={{ background: "none", border: "none", color: C.muted, cursor: "pointer" }}>✕</button></div>}
+      {err && <div style={{ fontSize: 13.5, color: "#E5484D", marginBottom: 8, display: "flex", gap: 8 }}><span>{err}</span><button onClick={() => setErr(null)} style={{ background: "none", border: "none", color: C.muted, cursor: "pointer" }}>✕</button></div>}
 
       {}
       <TileRow min={200}>
@@ -231,7 +231,7 @@ export default function InboundShipments({ C, supabase }) {
                 <tr key={r.id} style={{ borderTop: `1px solid ${C.border}` }}>
                   <td style={{ padding: "6px 12px", color: C.muted, whiteSpace: "nowrap" }}>{dFmt(r.occurred_on)}</td>
                   <td style={{ padding: "6px 12px", color: C.text }}>{r.description || r.code} <span style={{ color: C.muted, fontSize: 12 }}>{vname(r.vendor_id)}</span></td>
-                  <td style={{ padding: "6px 12px", textAlign: "right", fontFamily: "JetBrains Mono, monospace", color: Number(r.qty) < 0 ? "#f0506e" : C.text }}>{Number(r.qty) > 0 ? "+" : ""}{qtyFmt(r.qty)} {r.unit}</td>
+                  <td style={{ padding: "6px 12px", textAlign: "right", fontFamily: "JetBrains Mono, monospace", color: Number(r.qty) < 0 ? "#E5484D" : C.text }}>{Number(r.qty) > 0 ? "+" : ""}{qtyFmt(r.qty)} {r.unit}</td>
                   <td style={{ padding: "6px 12px", textAlign: "right", fontFamily: "JetBrains Mono, monospace" }}>{money(r.total_cost)}</td>
                   <td style={{ padding: "6px 12px", color: C.muted, fontSize: 12.5 }} title={r.note || ""}>{r.kind}{r.source_type === "po" ? " · PO" : ""}</td>
                 </tr>))}
@@ -287,7 +287,7 @@ function ShipmentCard({ s, items, C, card, inp, label, busy, onPatch, onReceive,
   const d = daysToEta(s);
   const url = trackingUrl(s);
   const val = itemsValue(items) + (Number(s.freight_cost) || 0);
-  const etaTone = s.status === "delivered" ? "#17b0a6" : d == null ? C.muted : d < 0 ? "#f0506e" : d <= 3 ? "#C9A96E" : C.muted;
+  const etaTone = s.status === "delivered" ? "#17b0a6" : d == null ? C.muted : d < 0 ? "#E5484D" : d <= 3 ? "#E2F74B" : C.muted;
   return (
     <div style={{ ...card, padding: "12px 14px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
@@ -309,7 +309,7 @@ function ShipmentCard({ s, items, C, card, inp, label, busy, onPatch, onReceive,
       <div style={{ display: "flex", gap: 4, margin: "12px 0 6px" }}>
         {STAGES.map((st, i) => (
           <div key={st.key} style={{ flex: 1 }}>
-            <div style={{ height: 6, borderRadius: 3, background: s.status === "exception" && i === Math.max(idx, 2) ? "#f0506e" : i <= idx ? "#17b0a6" : C.border }} />
+            <div style={{ height: 6, borderRadius: 3, background: s.status === "exception" && i === Math.max(idx, 2) ? "#E5484D" : i <= idx ? "#17b0a6" : C.border }} />
             <div style={{ fontSize: 12, color: i <= idx ? C.text : C.muted, marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.label}</div>
           </div>
         ))}
@@ -330,13 +330,13 @@ function ShipmentCard({ s, items, C, card, inp, label, busy, onPatch, onReceive,
             <span style={{ fontFamily: "JetBrains Mono, monospace", color: C.muted }}>{qtyFmt(i.qty)} {i.unit} × {money(i.unit_cost)} = <span style={{ color: C.text }}>{money(i.qty * i.unit_cost)}</span></span>
           </div>
         ))}
-        {items.length === 0 && <div style={{ fontSize: 13.5, color: "#C9A96E" }}>{s.po_id ? "No items yet — Receive takes them from its PO." : "No items — add them before receiving."}</div>}
+        {items.length === 0 && <div style={{ fontSize: 13.5, color: "#E2F74B" }}>{s.po_id ? "No items yet — Receive takes them from its PO." : "No items — add them before receiving."}</div>}
       </div>
       <TrackingLine s={s} carrier={carrier} C={C} details={details} onDetails={s.tracking_detail ? () => setDetails((v) => !v) : null} />
       {details && s.tracking_detail && <TrackingDetails d={s.tracking_detail} C={C} />}
       {find?.sender && <div style={{ fontSize: 12.5, color: C.muted, marginTop: 4 }}>Tracking number from email: {find.sender.replace(/\s*<.*>$/, "")}{find.subject ? ` — "${find.subject}"` : ""}{find.sent_at ? `, ${dFmt(find.sent_at)}` : ""}</div>}
       {s.receive_note && s.status === "delivered" && (
-        <div style={{ fontSize: 13.5, color: "#C9A96E", marginTop: 6, display: "flex", gap: 8, alignItems: "baseline" }}>
+        <div style={{ fontSize: 13.5, color: "#E2F74B", marginTop: 6, display: "flex", gap: 8, alignItems: "baseline" }}>
           <span>⚑ {s.receive_note}</span>
           <button onClick={() => onPatch({ receive_note: null, auto_receive: false })} title="Clear this note — the shipment then waits for Receive into inventory" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer" }}>✕</button>
         </div>
@@ -421,10 +421,10 @@ function Run1Table({ C, run1, open, openRow, setOpenRow, renderCards }) {
 function TrackingLine({ s, carrier, C, details = false, onDetails = null }) {
   const when = (t) => new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   let tone = C.muted, text;
-  if (!s.tracking_number) { tone = "#C9A96E"; text = "No tracking number yet — add it with ✎ Edit."; }
-  else if (!carrier) { tone = "#C9A96E"; text = "Carrier unknown — set it with ✎ Edit to track this."; }
+  if (!s.tracking_number) { tone = "#E2F74B"; text = "No tracking number yet — add it with ✎ Edit."; }
+  else if (!carrier) { tone = "#E2F74B"; text = "Carrier unknown — set it with ✎ Edit to track this."; }
   else if (!liveCarrierOf(s)) text = `${carrier}: no live tracking — updated from their emails${/echo/i.test(carrier) ? `; Track ↗ and enter ${s.tracking_number}` : "; Track ↗ for the latest"}.`;
-  else if (s.tracking_error) { tone = "#f0506e"; text = `${liveCarrierOf(s)} tracking isn't working: ${s.tracking_error}${s.tracked_at ? ` · tried ${when(s.tracked_at)}` : ""}`; }
+  else if (s.tracking_error) { tone = "#E5484D"; text = `${liveCarrierOf(s)} tracking isn't working: ${s.tracking_error}${s.tracked_at ? ` · tried ${when(s.tracked_at)}` : ""}`; }
   else if (s.carrier_status) text = `${liveCarrierOf(s)}: ${s.carrier_status}${s.last_scan ? ` — ${s.last_scan}` : ""}${s.tracked_at ? ` · checked ${when(s.tracked_at)}` : ""}`;
   else text = `${liveCarrierOf(s)} tracking: not checked yet — ↻ Check shipments, or it runs at 6am, 12pm and 6pm PT.`;
   const eta = s.tracking_detail?.window && s.status !== "delivered" && s.status !== "received" ? windowText(s.tracking_detail.window) : null;
@@ -469,7 +469,7 @@ function TrackingDetails({ d, C }) {
         {shown.map((e, i) => (
           <div key={i} style={{ display: "grid", gridTemplateColumns: "118px 1fr", gap: 10, padding: "2px 0", color: i === 0 ? C.text : C.text2 }}>
             <span style={{ color: C.muted, whiteSpace: "nowrap" }}>{at(e.at)}</span>
-            <span>{e.text}{e.place ? ` — ${e.place}` : ""}{e.exception ? <span style={{ color: "#f0506e" }}> · {e.exception}</span> : null}</span>
+            <span>{e.text}{e.place ? ` — ${e.place}` : ""}{e.exception ? <span style={{ color: "#E5484D" }}> · {e.exception}</span> : null}</span>
           </div>
         ))}
         {events.length > 6 && <button onClick={() => setAll((v) => !v)} style={{ background: "none", border: "none", color: C.accent, cursor: "pointer", fontSize: 13, padding: "4px 0 0" }}>{all ? "Fewer" : `All ${events.length} scans`}</button>}
@@ -487,7 +487,7 @@ function EmailFinds({ C, finds, vendors, onAssign, onDismiss }) {
   return (
     <Card C={C} flush style={{ marginBottom: 14 }}
       title={<div><h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: C.text }}>Tracking numbers found in email</h2><div style={{ fontSize: 13, color: C.text2, marginTop: 2 }}>{loud.length ? `${loud.length} to place` : "Nothing to place"}{quiet.length ? ` · ${quiet.length} other` : ""}</div></div>}
-      right={<MoreInfo style={{ fontSize: 12.5, color: C.muted }}>Read from Joe's and Ann's mail 3× a day and on ↻ Check shipments. A FedEx or UPS number its carrier knows goes onto its supplier's open shipment, or a new one on the supplier's open PO with the PO's items. These are the ones it couldn't place on its own: pick the supplier and Add as shipment, or ✕.</MoreInfo>}>
+      right={<MoreInfo style={{ fontSize: 12.5, color: C.muted }}>Read from Hendra's and Dylan's mail 3× a day and on ↻ Check shipments. A FedEx or UPS number its carrier knows goes onto its supplier's open shipment, or a new one on the supplier's open PO with the PO's items. These are the ones it couldn't place on its own: pick the supplier and Add as shipment, or ✕.</MoreInfo>}>
       {loud.map(row)}
       {quiet.length > 0 && (
         <div style={{ borderTop: `1px solid ${C.border}`, padding: "8px 20px" }}>
@@ -513,7 +513,7 @@ function FindRow({ f, C, vendors, onAssign, onDismiss }) {
       </div>
       <div style={{ fontSize: 13.5, minWidth: 0, flex: "2 1 240px" }}>
         <div style={{ color: C.text2 }}>{fedexSays || (f.state === "not_found" ? `${carrier} doesn't know this number yet` : "—")}</div>
-        {f.note && <div style={{ color: f.state === "unmatched" ? "#C9A96E" : C.muted, fontSize: 12.5 }}>{f.note}</div>}
+        {f.note && <div style={{ color: f.state === "unmatched" ? "#E2F74B" : C.muted, fontSize: 12.5 }}>{f.note}</div>}
       </div>
       <div style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "flex-end", flexWrap: "wrap", marginLeft: "auto" }}>
         <select data-find value={vendor} onChange={(e) => setVendor(e.target.value)} style={{ background: C.inset, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, padding: "5px 6px", fontSize: 13.5 }}>

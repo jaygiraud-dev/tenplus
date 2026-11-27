@@ -19,8 +19,8 @@ const near = (name, got, want, tol = 0.51) => {
 };
 
 const CONTRIB = { id: "c", kind: "contribution", status: "closed", closed_date: "2026-09-01", actual_amount: 100000, counterparty: "Founders" };
-const DEFER_J = { id: "dj", kind: "founder_deferral", status: "closed", counterparty: "Joe", terms: { monthly_amount: 10000, from_ym: "2026-01", to_ym: "2026-12", rate_spread_pct: 3 } };
-const DEFER_A = { ...DEFER_J, id: "da", counterparty: "Ann" };
+const DEFER_J = { id: "dj", kind: "founder_deferral", status: "closed", counterparty: "Hendra", terms: { monthly_amount: 10000, from_ym: "2026-01", to_ym: "2026-12", rate_spread_pct: 3 } };
+const DEFER_A = { ...DEFER_J, id: "da", counterparty: "Dylan" };
 const RAISE = { id: "r", kind: "safe", status: "committed", expected_date: "2026-12-15", expected_amount: 250000, terms: { valuation_cap: 5000000, discount_pct: 20 } };
 const MAYBE = { id: "m", kind: "priced_equity", status: "in_discussion", expected_date: "2027-03-01", expected_amount: 1000000, probability_pct: 25 };
 
@@ -80,13 +80,13 @@ eq("an unpaid invoice is a payable, not spend", isSpend({ type: "invoice", statu
 eq("an ignored receipt is nothing", isSpend({ type: "receipt", status: "ignored" }), false);
 
 const RECEIPTS = [
-  { type: "receipt", paid_from: "joe_personal",      amount_usd: 266.31, date: "2026-08-10", status: "booked" },
+  { type: "receipt", paid_from: "hendra_personal",      amount_usd: 266.31, date: "2026-08-10", status: "booked" },
   { type: "receipt", paid_from: "shareholder_loan",  amount_usd: 131.49, date: "2026-07-02", status: "matched" },
   { type: "receipt", paid_from: "business_checking", amount_usd: 999,    date: "2026-07-02", status: "booked" },
   { type: "invoice", paid_from: "wire",              amount_usd: 500,    date: "2026-07-15", status: "paid", paid_date: "2026-07-20" },
   { type: "invoice", paid_from: "wire",              amount_usd: 700,    date: "2026-07-15", status: "pending" },
-  { type: "receipt", paid_from: "joe_personal",      amount_usd: 50,     date: "2026-11-01", status: "booked" },
-  { type: "receipt", paid_from: "joe_personal",      amount_usd: 50,     date: "2026-08-01", status: "ignored" },
+  { type: "receipt", paid_from: "hendra_personal",      amount_usd: 50,     date: "2026-11-01", status: "booked" },
+  { type: "receipt", paid_from: "hendra_personal",      amount_usd: 50,     date: "2026-08-01", status: "ignored" },
 ];
 {
   const bs = balanceSheetFromFinancing([DEFER_J, DEFER_A, RAISE], { asOfMonth: 9, primePct: 7.5, receipts: RECEIPTS });

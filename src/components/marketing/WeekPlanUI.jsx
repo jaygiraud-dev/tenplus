@@ -32,7 +32,7 @@ export function PillarPicker({ C, card, onPick, phone, show = "both" }) {
   );
 }
 
-const readFolded = () => { try { return localStorage.getItem("acme_week_strip_folded") === "1"; } catch { return false; } };
+const readFolded = () => { try { return localStorage.getItem("tenplus_week_strip_folded") === "1"; } catch { return false; } };
 
 export function WeekStrip({ C, cards, cadenceRow, today, onOpen, phone, onMoveDay, alwaysOpen }) {
   const week = readWeek(cadenceRow);
@@ -41,7 +41,7 @@ export function WeekStrip({ C, cards, cadenceRow, today, onOpen, phone, onMoveDa
   const [start, setStart] = useState(opening);
   const [foldedRaw, setFoldedRaw] = useState(readFolded);
   const folded = alwaysOpen ? false : foldedRaw;
-  const setFolded = (v) => { setFoldedRaw(v); try { localStorage.setItem("acme_week_strip_folded", v ? "1" : "0"); } catch {  } };
+  const setFolded = (v) => { setFoldedRaw(v); try { localStorage.setItem("tenplus_week_strip_folded", v ? "1" : "0"); } catch {  } };
   const live = (cards || []).filter((c) => !["no", "later"].includes(approvalOf(c)?.state));
   const fit = weekFit(live.filter((c) => !needsApproval(c)), start, week, shownDate);
   const ideaFit = weekFit(live.filter(needsApproval), start, week, shownDate);

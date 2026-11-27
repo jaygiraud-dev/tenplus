@@ -7,7 +7,7 @@ import { ymd, parseYmd, addMinutes, weekDays, monthDays, shiftView, onDay, inAll
 import { Screen, Sheet, Toast, TAP, iconBtn, field } from "./kit";
 import { usePush, PushPrompt, PushRow } from "./PushReminders";
 
-const VIEW_KEY = "acme_pwa_cal_view";
+const VIEW_KEY = "tenplus_pwa_cal_view";
 const VIEWS = [{ id: "day", label: "Day" }, { id: "week", label: "Week" }, { id: "month", label: "Month" }];
 const HOUR = 52;
 const hourLabel = (h) => (h === 0 ? "" : h < 12 ? `${h} AM` : h === 12 ? "12 PM" : `${h - 12} PM`);
@@ -125,7 +125,7 @@ export default function PwaCalendar({ C, active }) {
     );
   };
 
-  if (bootErr) return <div role="alert" style={{ background: C.annTint, border: "1px solid " + C.annLine, color: C.amber, borderRadius: 12, padding: "12px 14px", fontSize: 14 }}>{bootErr}</div>;
+  if (bootErr) return <div role="alert" style={{ background: C.amberTint, border: "1px solid " + C.amberLine, color: C.amber, borderRadius: 12, padding: "12px 14px", fontSize: 14 }}>{bootErr}</div>;
 
   return (
     <div>
@@ -248,7 +248,7 @@ function DayGrid({ C, day, today, now, all, chip, onOpen, onNew }) {
 function CalendarsSheet({ C, cal, push, onClose }) {
   const { boot, data, cals, rows, isShown, showOs, toggle, toggleGroup, addToGroup, removeFromGroup, addCalendar, removeCalendar, setOsSync } = cal;
   const [adding, setAdding] = useState("");
-  const [hideScope, setHideScope] = useState(() => loadPref("acme_cal_scope_note", false));
+  const [hideScope, setHideScope] = useState(() => loadPref("tenplus_cal_scope_note", false));
   const row = { display: "flex", alignItems: "center", gap: 12, minHeight: TAP, cursor: "pointer", fontSize: 15.5, color: C.text, flex: 1, minWidth: 0 };
   const box = (color) => ({ width: 22, height: 22, accentColor: color, flex: "none", margin: 0 });
   return (
@@ -270,19 +270,19 @@ function CalendarsSheet({ C, cal, push, onClose }) {
         <label style={row}>
           <input type="checkbox" checked={showOs} onChange={(e) => toggle("os", e.target.checked)} style={box(C.violetDot)} />
           <span style={{ width: 12, height: 12, borderRadius: 4, background: C.violetDot, flex: "none" }} />
-          <span style={{ fontWeight: 600 }}>ACME Events</span>
+          <span style={{ fontWeight: 600 }}>TenPlus Events</span>
         </label>
       )}
       {Object.entries(data?.errors || {}).filter(([id]) => cals.some((c) => c.id === id)).map(([id, msg]) => (
-        <div key={id} role="alert" style={{ display: "flex", gap: 8, alignItems: "flex-start", background: C.annTint, border: "1px solid " + C.annLine, color: C.amber, borderRadius: 12, padding: "8px 4px 8px 12px", fontSize: 13.5, margin: "6px 0" }}>
+        <div key={id} role="alert" style={{ display: "flex", gap: 8, alignItems: "flex-start", background: C.amberTint, border: "1px solid " + C.amberLine, color: C.amber, borderRadius: 12, padding: "8px 4px 8px 12px", fontSize: 13.5, margin: "6px 0" }}>
           <span style={{ flex: 1 }}>{(boot?.calendars || []).find((c) => c.id === id)?.name || id}: {msg}</span>
           <button onClick={() => toggle(id, false)} aria-label="Hide this calendar" style={{ ...iconBtn(C), width: 32, height: 32, color: C.amber }}>✕</button>
         </div>
       ))}
       {boot && boot.listScope === false && !hideScope && (
-        <div role="alert" style={{ display: "flex", gap: 8, alignItems: "flex-start", background: C.annTint, border: "1px solid " + C.annLine, color: C.amber, borderRadius: 12, padding: "8px 4px 8px 12px", fontSize: 13.5, margin: "6px 0" }}>
+        <div role="alert" style={{ display: "flex", gap: 8, alignItems: "flex-start", background: C.amberTint, border: "1px solid " + C.amberLine, color: C.amber, borderRadius: 12, padding: "8px 4px 8px 12px", fontSize: 13.5, margin: "6px 0" }}>
           <span style={{ flex: 1 }}>Reconnect Google once on the desktop to list every calendar you subscribe to. Until then: your own, plus any you add by address.</span>
-          <button onClick={() => { setHideScope(true); keepPref("acme_cal_scope_note", true); }} aria-label="Dismiss" style={{ ...iconBtn(C), width: 32, height: 32, color: C.amber }}>✕</button>
+          <button onClick={() => { setHideScope(true); keepPref("tenplus_cal_scope_note", true); }} aria-label="Dismiss" style={{ ...iconBtn(C), width: 32, height: 32, color: C.amber }}>✕</button>
         </div>
       )}
       <form onSubmit={async (e) => { e.preventDefault(); if (await addCalendar(adding)) setAdding(""); }} style={{ display: "flex", gap: 8, margin: "10px 0 4px" }}>
@@ -304,7 +304,7 @@ function EventScreen({ C, ev, tz, onClose, onRsvp, onEdit, onAddClaude }) {
   const [adding, setAdding] = useState(false);
   const guests = ev.guests || [];
   const asGuest = ev.myAnswer && !ev.mine;
-  const pill = (a) => ({ accepted: [C.tealTint, C.tealText], declined: [C.roseTint, C.rose], tentative: [C.annTint, C.amber] }[a] || [C.inset, C.text2]);
+  const pill = (a) => ({ accepted: [C.tealTint, C.tealText], declined: [C.roseTint, C.rose], tentative: [C.amberTint, C.amber] }[a] || [C.inset, C.text2]);
   return (
     <Screen C={C} title="Event" label="Event" onBack={onClose}
       right={!ev.os && ev.mine && ev.editable ? <button onClick={onEdit} style={{ ...iconBtn(C), width: "auto", padding: "0 10px", color: C.rose, fontSize: 16, fontWeight: 700 }}>Edit</button> : null}>
@@ -314,7 +314,7 @@ function EventScreen({ C, ev, tz, onClose, onRsvp, onEdit, onAddClaude }) {
           <h2 style={{ margin: 0, fontSize: 21, lineHeight: 1.3, color: C.text }}>{ev.title}</h2>
           <div style={{ fontSize: 15, color: C.text2, marginTop: 4 }}>{whenText(ev, ev.allDay ? null : tz)}</div>
           {ev.series && <div style={{ fontSize: 13, color: C.text2, marginTop: 2 }}>↻ Repeating event</div>}
-          <div style={{ fontSize: 13.5, color: C.text2, marginTop: 4 }}>{ev.os ? "ACME Events (the OS)" : ev.calendar || "Your calendar"}{ev.organizer && !ev.mine ? ` · organized by ${ev.organizer}` : ""}</div>
+          <div style={{ fontSize: 13.5, color: C.text2, marginTop: 4 }}>{ev.os ? "TenPlus Events (the OS)" : ev.calendar || "Your calendar"}{ev.organizer && !ev.mine ? ` · organized by ${ev.organizer}` : ""}</div>
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 16, fontSize: 15, color: C.text }}>

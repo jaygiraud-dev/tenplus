@@ -9,11 +9,11 @@ const short = (list) => (list.length > 3 ? `${list.slice(0, 3).join(" · ")} +${
 
 async function q(p) { const { data, error } = await p; if (error) throw new Error(error.message); return data || []; }
 
-const VENDOR_OWNER = "joe";
+const VENDOR_OWNER = "hendra";
 
 async function loadRun1Pulse(sb, { account = VENDOR_OWNER, now = Date.now() } = {}) {
   const [doc, settings, bom, prices, pos, marks, invoices, shipments, threads, leads, flags, profile] = await Promise.all([
-    q(sb.from("acme").select("tasks").eq("id", 3)),
+    q(sb.from("tenplus").select("tasks").eq("id", 3)),
     q(sb.from("finance_settings").select("key,txt").in("key", ["production_mix", "production_target_date", P.COPACKER_SETTING])),
     loadBom(sb),
     q(sb.from("vendor_prices").select("vendor_id,product_code,note")),

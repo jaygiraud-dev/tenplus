@@ -36,7 +36,7 @@ export function distributorStack(pe, channel, { targetGmPct = DEFAULT_TARGET_GM 
   const target = readTargetGm(targetGmPct);
   const shelf = per(e.msrp);
   const retailerPays = per(e.retailerPrice);
-  const acmePrice = per(e.wholesale);
+  const tenplusPrice = per(e.wholesale);
   const net = per(e.netWholesale);
   const cogs = per(e.cogs);
   const floor = floorPricePerCan({ cogsPerCan: cogs, targetGmPct: target, commissionPct: commission });
@@ -44,12 +44,12 @@ export function distributorStack(pe, channel, { targetGmPct = DEFAULT_TARGET_GM 
   const shelfAtFloor = floor != null && !e.fixed && keep > 0 ? floor / keep : null;
   return {
     pack: channel?.pack || null, cans,
-    shelf, retailerPays, acmePrice, net, cogs,
+    shelf, retailerPays, tenplusPrice, net, cogs,
     retailerMarginPct: e.fixed && !e.twoTier ? e.storeMargin : retailM,
     distributorMarginPct: distM, commissionPct: commission,
-    acmeGmPct: e.gmP, acmeGmPerCan: per(e.gmD),
+    tenplusGmPct: e.gmP, tenplusGmPerCan: per(e.gmD),
     targetGmPct: target, floor, shelfAtFloor,
-    headroom: floor != null && acmePrice != null ? acmePrice - floor : null,
-    belowFloor: floor != null && acmePrice != null ? acmePrice < floor - 1e-9 : false,
+    headroom: floor != null && tenplusPrice != null ? tenplusPrice - floor : null,
+    belowFloor: floor != null && tenplusPrice != null ? tenplusPrice < floor - 1e-9 : false,
   };
 }

@@ -9,8 +9,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 const nextMonthFirst = () => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1); return d.toISOString().slice(0, 10); };
 const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString();
 const money2 = (n) => "$" + (Number(n) || 0).toFixed(2);
-const STATUS_TONE = { planned: "#C9A96E", ordered: "#7B8CDE", received: "#2ECC71", cancelled: "#8A8A8A" };
-const CAT_TONE = { swag: "#E8175D", print: "#7B8CDE", pos: "#4ECDC4", sampling: "#C9A96E", packaging: "#B57BDE", other: "#8A8A8A" };
+const STATUS_TONE = { planned: "#E2F74B", ordered: "#7B8CDE", received: "#2ECC71", cancelled: "#8A8A8A" };
+const CAT_TONE = { swag: "#D7262B", print: "#7B8CDE", pos: "#4ECDC4", sampling: "#E2F74B", packaging: "#B57BDE", other: "#8A8A8A" };
 
 const blankItem = () => ({ id: null, name: "", category: "swag", variant: "", vendor: "", vendor_url: "", unit_cost: 0, reorder_point: 0, notes: "" });
 
@@ -106,7 +106,7 @@ export default function PromoInventory({ C, supabase }) {
           <h1 style={{ fontSize: 22, fontWeight: 800, color: C.text, margin: 0 }}>Promo &amp; Swag</h1>
           <MoreInfo style={{ fontSize: 13, color: C.muted, marginTop: 3 }}>Plan it, order it, count it out at events. Open orders forecast into the Budget (Events &amp; Activations); the receipt that pays an order is the expense.</MoreInfo>
         </div>
-        <button onClick={() => setDrawer(blankItem())} style={{ fontSize: 13, fontWeight: 700, padding: "7px 14px", borderRadius: 6, cursor: "pointer", border: `1px solid #E8175D`, background: "#E8175D18", color: C.text, fontFamily: "inherit" }}>+ Item</button>
+        <button onClick={() => setDrawer(blankItem())} style={{ fontSize: 13, fontWeight: 700, padding: "7px 14px", borderRadius: 6, cursor: "pointer", border: `1px solid #D7262B`, background: "#E8175D18", color: C.text, fontFamily: "inherit" }}>+ Item</button>
       </div>
 
       {}
@@ -126,7 +126,7 @@ export default function PromoInventory({ C, supabase }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 14 }}>
           {lowRows.map((r) => (
             <div key={r.it.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", borderRadius: 8, border: "1px solid #E8175D55", background: "#E8175D10", fontSize: 13.5, color: C.text }}>
-              <span style={{ color: "#E8175D", fontWeight: 700 }}>⚠</span>
+              <span style={{ color: "#D7262B", fontWeight: 700 }}>⚠</span>
               <span style={{ flex: 1 }}><b>{r.it.name}</b> is at <span style={{ fontFamily: MONO }}>{r.onHand}</span> (reorder at {r.it.reorder_point}){r.onOrder > 0 ? <span style={{ color: C.muted }}> · {r.onOrder} on order</span> : ""}</span>
               <button onClick={() => { setDrawer(r.it); }} style={{ fontSize: 12.5, fontWeight: 700, padding: "4px 10px", borderRadius: 5, cursor: "pointer", border: `1px solid ${C.border}`, background: "transparent", color: C.text, fontFamily: "inherit" }}>Order</button>
               <button onClick={() => dismissLow(r)} title="Dismiss — comes back if it drops further" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 15, lineHeight: 1 }}>✕</button>
@@ -138,7 +138,7 @@ export default function PromoInventory({ C, supabase }) {
       {}
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
         {[["items", "Items"], ["orders", `Orders${openOrders.length ? ` · ${openOrders.length} open` : ""}`], ["usage", "Usage log"]].map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ fontSize: 12.5, fontWeight: tab === k ? 700 : 500, padding: "5px 10px", borderRadius: 6, cursor: "pointer", border: `1px solid ${tab === k ? "#E8175D" : C.border}`, background: tab === k ? "#E8175D1E" : "transparent", color: tab === k ? C.text : C.muted, fontFamily: "inherit" }}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} style={{ fontSize: 12.5, fontWeight: tab === k ? 700 : 500, padding: "5px 10px", borderRadius: 6, cursor: "pointer", border: `1px solid ${tab === k ? "#D7262B" : C.border}`, background: tab === k ? "#E8175D1E" : "transparent", color: tab === k ? C.text : C.muted, fontFamily: "inherit" }}>{l}</button>
         ))}
         {tab === "items" && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search items / vendors" style={{ ...inp, marginLeft: "auto", width: 200 }} />}
       </div>
@@ -158,8 +158,8 @@ export default function PromoInventory({ C, supabase }) {
                   <td style={td}>{pill(CAT_TONE[r.it.category] || "#8A8A8A", CATEGORY_LABEL[r.it.category] || r.it.category)}</td>
                   <td style={{ ...td, color: C.muted }}>{r.it.vendor || "—"}</td>
                   <td style={{ ...td, ...num }}>{money2(r.it.unit_cost)}</td>
-                  <td style={{ ...td, ...num, fontWeight: 700, color: r.low ? "#E8175D" : C.text }}>{r.onHand.toLocaleString()}{r.low && <span title="Low stock" style={{ marginLeft: 4 }}>⚠</span>}</td>
-                  <td style={{ ...td, ...num, color: r.onOrder ? "#C9A96E" : C.muted }}>{r.onOrder ? r.onOrder.toLocaleString() : "—"}</td>
+                  <td style={{ ...td, ...num, fontWeight: 700, color: r.low ? "#D7262B" : C.text }}>{r.onHand.toLocaleString()}{r.low && <span title="Low stock" style={{ marginLeft: 4 }}>⚠</span>}</td>
+                  <td style={{ ...td, ...num, color: r.onOrder ? "#E2F74B" : C.muted }}>{r.onOrder ? r.onOrder.toLocaleString() : "—"}</td>
                   <td style={{ ...td, ...num, color: C.muted }}>{Number(r.it.reorder_point) || "—"}</td>
                   <td style={{ ...td, ...num, color: C.muted }}>{r.used30 || "—"}</td>
                   <td style={{ ...td, ...num, color: C.muted }}>{money(r.value)}</td>
@@ -236,7 +236,7 @@ function ItemDrawer({ C, item, inp, td, events, orders, usage, save, del, addOrd
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {F("Name", <input value={d.name || ""} onChange={set("name")} placeholder="e.g. Koozies — black, UNITY logo" style={{ ...inp, width: "100%" }} autoFocus={isNew} />)}
+          {F("Name", <input value={d.name || ""} onChange={set("name")} placeholder="e.g. Koozies — black, HYDRATION logo" style={{ ...inp, width: "100%" }} autoFocus={isNew} />)}
           <div style={{ display: "flex", gap: 10 }}>
             {F("Category", <select value={d.category || "swag"} onChange={set("category")} style={{ ...inp, width: "100%" }}>{CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>)}
             {F("Variant / spec", <input value={d.variant || ""} onChange={set("variant")} placeholder="size · colour · finish" style={{ ...inp, width: "100%" }} />)}
@@ -278,7 +278,7 @@ function ItemDrawer({ C, item, inp, td, events, orders, usage, save, del, addOrd
         {!isNew && (
           <div style={{ marginTop: 28, paddingTop: 12, borderTop: `1px solid ${C.border}`, display: "flex", justifyContent: "flex-end" }}>
             <button onClick={() => { if (window.confirm(`Delete "${d.name}" and its orders and usage?`)) { cancel(); del(d.id); onClose(); } }}
-              style={{ ...btn, borderColor: "#E8175D55", color: "#E8175D" }}>Delete item</button>
+              style={{ ...btn, borderColor: "#E8175D55", color: "#D7262B" }}>Delete item</button>
           </div>
         )}
       </div>

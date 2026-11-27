@@ -7,7 +7,7 @@ import { saveSlidePhoto, saveLastSlide, askDraw, uploadSlidePhoto } from "../../
 import { authFetch } from "../../lib/authFetch";
 
 const when = (iso) => { const d = new Date(iso || ""); return Number.isFinite(d.getTime()) ? d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""; };
-const who = (p) => (p === "joe" ? "Joe" : p === "ann" ? "Ann" : p || "");
+const who = (p) => (p === "hendra" ? "Hendra" : p === "dylan" ? "Dylan" : p || "");
 
 export default function CarouselMakeIt({ C, card, phone, supabase, decide, busy, me, setError, cover }) {
   const slides = slidesOf(card);
@@ -16,7 +16,7 @@ export default function CarouselMakeIt({ C, card, phone, supabase, decide, busy,
   const set = slideSets(card)[0] || null;
   const asked = drawAsked(card);
   const [sheet, setSheet] = useState(null);
-  const by = me || "ann";
+  const by = me || "dylan";
   const h3 = { fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text, margin: 0 };
   const meta = { fontSize: FS.meta, color: C.text2, margin: 0, lineHeight: 1.45 };
   const box = { background: C.inset, border: "1px solid " + C.border, borderRadius: R.box, padding: phone ? 12 : 16, display: "grid", gap: 8 };
@@ -51,8 +51,8 @@ export default function CarouselMakeIt({ C, card, phone, supabase, decide, busy,
     const st = photoState(s, { lastSlide });
     const img = st === "in"
       ? <img src={s.photo.path} alt={`Photo for slide ${s.n}`} style={{ ...frame, padding: 0, objectFit: "cover", border: "1px solid " + C.border, display: "block" }} />
-      : st === "ink" ? <div aria-hidden="true" style={{ ...frame, background: "#111118", color: "#F5F0EB" }}>Ink</div>
-      : st === "plain" && ready.plain.includes(s.n) ? <div aria-hidden="true" style={{ ...frame, background: "#111118", color: "#F5F0EB" }}>Plain</div>
+      : st === "ink" ? <div aria-hidden="true" style={{ ...frame, background: "#0B1F30", color: "#FFFFFF" }}>Ink</div>
+      : st === "plain" && ready.plain.includes(s.n) ? <div aria-hidden="true" style={{ ...frame, background: "#0B1F30", color: "#FFFFFF" }}>Plain</div>
       : <div aria-hidden="true" style={{ ...frame, border: "2px dashed " + C.border, color: C.amber }}>No photo yet</div>;
     const plainOk = st === "plain" && ready.plain.includes(s.n);
     return (

@@ -17,17 +17,17 @@ const COLUMNS = [
 ];
 
 const TYPE_COLOR = {
-  reel:     "#E8175D",
-  carousel: "#C9A96E",
-  static:   "#0A8B8F",
+  reel:     "#D7262B",
+  carousel: "#E2F74B",
+  static:   "#2F8F4E",
   written:  "#8B5CF6",
 };
 
 const AUDIENCE_LABEL = { a: "Track A", b: "Track B", both: "All" };
 const AUDIENCE_COLOR = {
-  a:    { bg: "rgba(232,23,93,0.10)",  fg: "#E8175D" },
-  b:    { bg: "rgba(10,139,143,0.12)", fg: "#0A8B8F" },
-  both: { bg: "rgba(201,169,110,0.12)",fg: "#C9A96E" },
+  a:    { bg: "rgba(232,23,93,0.10)",  fg: "#D7262B" },
+  b:    { bg: "rgba(10,139,143,0.12)", fg: "#2F8F4E" },
+  both: { bg: "rgba(201,169,110,0.12)",fg: "#E2F74B" },
 };
 
 const TYPE_OPTIONS = [
@@ -51,7 +51,7 @@ const REF_CREATIVE = {
 };
 
 const REF_TRACKS = [
-  { code: "Track A", name: "[Audience]", color: "#0A8B8F", size: "[How many]", care: "[What they care about]", hook: "[The hook for them]", lines: [], meta: "" },
+  { code: "Track A", name: "[Audience]", color: "#2F8F4E", size: "[How many]", care: "[What they care about]", hook: "[The hook for them]", lines: [], meta: "" },
 ];
 
 const REF_PRODUCTION = {
@@ -74,9 +74,9 @@ const funnelLabel = (v) => FUNNEL_OPTIONS.find((o) => o.value === v)?.label.spli
 const PLATFORM_OPTIONS = ["IG", "TikTok", "LinkedIn", "Email"];
 
 const ID_LEGEND = [
-  { prefix: "V",  meaning: "Paid Video Ads",            count: "5 pieces (V1–V5)",  color: "#E8175D" },
-  { prefix: "S",  meaning: "Paid Static Ads",           count: "3 pieces (S1–S3)",  color: "#0A8B8F" },
-  { prefix: "O",  meaning: "Organic posts (any format)",count: "~29 pieces (O1–O28)", color: "#C9A96E" },
+  { prefix: "V",  meaning: "Paid Video Ads",            count: "5 pieces (V1–V5)",  color: "#D7262B" },
+  { prefix: "S",  meaning: "Paid Static Ads",           count: "3 pieces (S1–S3)",  color: "#2F8F4E" },
+  { prefix: "O",  meaning: "Organic posts (any format)",count: "~29 pieces (O1–O28)", color: "#E2F74B" },
   { prefix: "N",  meaning: "New pieces created here",    count: "auto-generated",     color: "#7A7A8A" },
 ];
 const idTooltipFor = (shortId) => {
@@ -95,7 +95,7 @@ const EMPTY_DRAFT = {
   paid: false,
   week: 1,
   status: "backlog",
-  owner: "Ann",
+  owner: "Dylan",
   caption: "",
   asset_url: "",
   scheduled_date: "",
@@ -104,7 +104,7 @@ const EMPTY_DRAFT = {
   platform: [],
 };
 
-const currentUser = () => (typeof window !== "undefined" && localStorage.getItem("acme_user")) || "anon";
+const currentUser = () => (typeof window !== "undefined" && localStorage.getItem("tenplus_user")) || "anon";
 
 export default function ContentBoard({ C, supabase = defaultSupabase }) {
   const [pieces, setPieces]   = useState([]);
@@ -211,7 +211,7 @@ export default function ContentBoard({ C, supabase = defaultSupabase }) {
   const requestReview = async (piece, targetUser) => {
     const me = currentUser();
     const shortId = piece.short_id || piece.id.slice(0, 6);
-    const targetLabel = targetUser === "both" ? "Ann + Joe" : targetUser.charAt(0).toUpperCase() + targetUser.slice(1);
+    const targetLabel = targetUser === "both" ? "Dylan + Hendra" : targetUser.charAt(0).toUpperCase() + targetUser.slice(1);
 
     const nowISO = new Date().toISOString();
     const reviewPatch = { review_requested_from: targetUser, review_requested_by: me, review_requested_at: nowISO };
@@ -322,7 +322,7 @@ export default function ContentBoard({ C, supabase = defaultSupabase }) {
       paid: !!draft.paid,
       week: draft.week != null && draft.week !== "" ? parseInt(draft.week, 10) : null,
       status: draft.status || "backlog",
-      owner: draft.owner || "Ann",
+      owner: draft.owner || "Dylan",
       caption: draft.caption?.trim() || null,
       asset_url: draft.asset_url?.trim() || null,
       scheduled_date: draft.scheduled_date || null,
@@ -398,7 +398,7 @@ export default function ContentBoard({ C, supabase = defaultSupabase }) {
   return (
     <div style={{ padding: "0 4px 80px" }}>
       {error && (
-        <div onClick={() => setError("")} style={{ padding: "8px 12px", background: "rgba(232,23,93,0.10)", color: "#E8175D", border: "1px solid rgba(232,23,93,0.4)", borderRadius: 4, marginBottom: 12, fontSize: 13.5, cursor: "pointer" }}>
+        <div onClick={() => setError("")} style={{ padding: "8px 12px", background: "rgba(232,23,93,0.10)", color: "#D7262B", border: "1px solid rgba(232,23,93,0.4)", borderRadius: 4, marginBottom: 12, fontSize: 13.5, cursor: "pointer" }}>
           {error} · click to dismiss
         </div>
       )}
@@ -414,7 +414,7 @@ export default function ContentBoard({ C, supabase = defaultSupabase }) {
         <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
           <button onClick={() => setLegendOpen(true)} title="What do the V/S/O/N prefixes mean?"
             style={{ background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}`, borderRadius: "50%", width: 26, height: 26, fontSize: 13.5, cursor: "pointer", lineHeight: 1 }}>?</button>
-          <button onClick={() => setEditing("new")} style={{ background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, padding: "7px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>+ New piece</button>
+          <button onClick={() => setEditing("new")} style={{ background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, padding: "7px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>+ New piece</button>
         </div>
       </div>
 
@@ -511,7 +511,7 @@ export default function ContentBoard({ C, supabase = defaultSupabase }) {
               <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: C.muted, margin: "14px 0 6px" }}>Static — 3 total</div>
               {REF_PRODUCTION.statics.map((v, i) => (
                 <div key={i} style={{ display: "flex", gap: 12, padding: "8px 0", borderBottom: `1px solid ${C.border}` }}>
-                  <div style={{ flex: "0 0 28px", fontFamily: "JetBrains Mono, monospace", fontSize: 13.5, fontWeight: 700, color: "#0A8B8F" }}>{v.id}</div>
+                  <div style={{ flex: "0 0 28px", fontFamily: "JetBrains Mono, monospace", fontSize: 13.5, fontWeight: 700, color: "#2F8F4E" }}>{v.id}</div>
                   <div style={{ flex: "0 0 140px", fontSize: 13.5, fontWeight: 600, color: C.text }}>{v.name}</div>
                   <div style={{ flex: 1, fontSize: 13.5, color: C.text, lineHeight: 1.5 }}>{v.note}</div>
                 </div>
@@ -604,7 +604,7 @@ function LegendModal({ C, onClose }) {
           </MoreInfo>
         </div>
         <div style={{ padding: "14px 22px", borderTop: `1px solid ${C.border}`, display: "flex", justifyContent: "flex-end" }}>
-          <button onClick={onClose} style={{ background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, padding: "7px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Got it</button>
+          <button onClick={onClose} style={{ background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, padding: "7px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Got it</button>
         </div>
       </div>
     </div>
@@ -634,15 +634,15 @@ function Card({ p, C, attachments = [], comments = [], reactions = [], onPreview
         transition: "border-color 0.15s, transform 0.15s",
       }}>
       {p.paid && (
-        <span title="Paid creative" style={{ position: "absolute", top: 8, right: 10, width: 16, height: 16, background: "#C9A96E", color: "#111118", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", fontFamily: "JetBrains Mono, monospace" }}>$</span>
+        <span title="Paid creative" style={{ position: "absolute", top: 8, right: 10, width: 16, height: 16, background: "#E2F74B", color: "#0B1F30", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "50%", fontFamily: "JetBrains Mono, monospace" }}>$</span>
       )}
       {p.short_id && (
-        <div title={idTooltipFor(p.short_id)} style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: "#C9A96E", marginBottom: 4, cursor: "help", display: "inline-block" }}>{p.short_id}</div>
+        <div title={idTooltipFor(p.short_id)} style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: "#E2F74B", marginBottom: 4, cursor: "help", display: "inline-block" }}>{p.short_id}</div>
       )}
       <div style={{ fontFamily: "inherit", fontSize: 14.5, fontWeight: 800, color: C.text, lineHeight: 1.3, marginBottom: 8, letterSpacing: "-0.005em", paddingRight: p.paid ? 14 : 0 }}>{p.title}</div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
         {p.week != null && (
-          <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, padding: "2px 6px", borderRadius: 2, fontWeight: 600, background: "rgba(232,23,93,0.12)", color: "#E8175D" }}>W {p.week}</span>
+          <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, padding: "2px 6px", borderRadius: 2, fontWeight: 600, background: "rgba(232,23,93,0.12)", color: "#D7262B" }}>W {p.week}</span>
         )}
         <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, padding: "2px 6px", borderRadius: 2, fontWeight: 600, background: aud.bg, color: aud.fg }}>
           {AUDIENCE_LABEL[p.audience] || p.audience}
@@ -656,7 +656,7 @@ function Card({ p, C, attachments = [], comments = [], reactions = [], onPreview
         {p.review_requested_from && (
           <span title={`Review requested${p.review_requested_by ? ` by ${p.review_requested_by}` : ""}`}
             style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, padding: "2px 6px", borderRadius: 2, fontWeight: 700, background: "rgba(245,158,11,0.18)", color: "#F59E0B", border: "1px solid rgba(245,158,11,0.3)" }}>
-            👁 Waiting on {p.review_requested_from === "both" ? "Ann + Joe" : p.review_requested_from.charAt(0).toUpperCase() + p.review_requested_from.slice(1)}
+            👁 Waiting on {p.review_requested_from === "both" ? "Dylan + Hendra" : p.review_requested_from.charAt(0).toUpperCase() + p.review_requested_from.slice(1)}
           </span>
         )}
       </div>
@@ -679,7 +679,7 @@ function Card({ p, C, attachments = [], comments = [], reactions = [], onPreview
           {attachments.length > 0 && <span title={`${attachments.length} file${attachments.length === 1 ? "" : "s"} attached`}>📎 {attachments.length}</span>}
           {comments.length > 0    && <span title={`${comments.length} comment${comments.length === 1 ? "" : "s"}`}>💬 {comments.length}</span>}
           {upCount > 0   && <span title="Thumbs up" style={{ color: "#34d399" }}>👍 {upCount}</span>}
-          {downCount > 0 && <span title="Thumbs down" style={{ color: "#E8175D" }}>👎 {downCount}</span>}
+          {downCount > 0 && <span title="Thumbs down" style={{ color: "#D7262B" }}>👎 {downCount}</span>}
         </div>
       ) : null}
     </div>
@@ -701,7 +701,7 @@ function PieceModal({ C, draft, livePiece, isNew, attachments = [], comments = [
       <div onClick={(e) => e.stopPropagation()} style={{ background: C.modalBg || C.card, border: `1px solid ${C.border}`, borderRadius: 8, width: 560, maxWidth: "100%", maxHeight: "88vh", overflowY: "auto" }}>
         <div style={{ padding: "18px 22px", borderBottom: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: "#C9A96E", marginBottom: 4 }}>{d.short_id || "NEW"}</div>
+            <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: "#E2F74B", marginBottom: 4 }}>{d.short_id || "NEW"}</div>
             <div style={{ fontFamily: "inherit", fontSize: 20, fontWeight: 800, color: C.text, lineHeight: 1.25 }}>{d.title || "New content piece"}</div>
             <MoreInfo style={{ fontSize: 12, color: C.muted, marginTop: 4 }}>{isNew ? ((d.title || "").trim() ? "Saved when you close this window" : "Give it a title and it's saved when you close this window") : "Changes save as you type · click outside or press Esc to close"}</MoreInfo>
           </div>
@@ -730,14 +730,14 @@ function PieceModal({ C, draft, livePiece, isNew, attachments = [], comments = [
           <ModalField C={C} label="Audience">
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {[{ v: "a", l: "Track A · Kava drinkers" }, { v: "b", l: "Track B · Sober-curious" }, { v: "both", l: "Both / All" }].map((opt) => (
-                <TagToggle key={opt.v} active={d.audience === opt.v} color="#E8175D" onClick={() => set("audience", opt.v)} C={C}>{opt.l}</TagToggle>
+                <TagToggle key={opt.v} active={d.audience === opt.v} color="#D7262B" onClick={() => set("audience", opt.v)} C={C}>{opt.l}</TagToggle>
               ))}
             </div>
           </ModalField>
           <ModalField C={C} label="Paid ad asset">
             <div style={{ display: "flex", gap: 6 }}>
-              <TagToggle active={d.paid} color="#C9A96E" onClick={() => set("paid", true)} C={C}>Yes — paid creative</TagToggle>
-              <TagToggle active={!d.paid} color="#0A8B8F" onClick={() => set("paid", false)} C={C}>No — organic only</TagToggle>
+              <TagToggle active={d.paid} color="#E2F74B" onClick={() => set("paid", true)} C={C}>Yes — paid creative</TagToggle>
+              <TagToggle active={!d.paid} color="#2F8F4E" onClick={() => set("paid", false)} C={C}>No — organic only</TagToggle>
             </div>
           </ModalField>
           <ModalField C={C} label="Funnel stage">
@@ -751,7 +751,7 @@ function PieceModal({ C, draft, livePiece, isNew, attachments = [], comments = [
                 const list = Array.isArray(d.platform) ? d.platform : [];
                 const active = list.includes(opt);
                 return (
-                  <TagToggle key={opt} active={active} color="#0A8B8F"
+                  <TagToggle key={opt} active={active} color="#2F8F4E"
                     onClick={() => set("platform", active ? list.filter((x) => x !== opt) : [...list, opt])}
                     C={C}>{opt}</TagToggle>
                 );
@@ -763,9 +763,9 @@ function PieceModal({ C, draft, livePiece, isNew, attachments = [], comments = [
           </ModalField>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <ModalField C={C} label="Owner">
-              <select value={d.owner || "Ann"} onChange={(e) => set("owner", e.target.value)} style={inputStyle(C)}>
-                <option>Ann</option>
-                <option>Joe</option>
+              <select value={d.owner || "Dylan"} onChange={(e) => set("owner", e.target.value)} style={inputStyle(C)}>
+                <option>Dylan</option>
+                <option>Hendra</option>
                 <option>Both</option>
               </select>
             </ModalField>
@@ -801,9 +801,9 @@ function PieceModal({ C, draft, livePiece, isNew, attachments = [], comments = [
 
         <div style={{ padding: "14px 22px", borderTop: `1px solid ${C.border}`, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: C.cardHover || "rgba(255,255,255,0.02)" }}>
           {!isNew
-            ? <button onClick={() => { auto.cancel(); onDelete(d.id); }} style={{ background: "transparent", color: "#E8175D", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Delete</button>
-            : <button onClick={() => { discard(); onClose(); }} style={{ background: "transparent", color: "#E8175D", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Discard</button>}
-          <button onClick={onClose} style={{ background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, padding: "7px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{isNew && (d.title || "").trim() ? "Done" : "Close"}</button>
+            ? <button onClick={() => { auto.cancel(); onDelete(d.id); }} style={{ background: "transparent", color: "#D7262B", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Delete</button>
+            : <button onClick={() => { discard(); onClose(); }} style={{ background: "transparent", color: "#D7262B", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Discard</button>}
+          <button onClick={onClose} style={{ background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, padding: "7px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{isNew && (d.title || "").trim() ? "Done" : "Close"}</button>
         </div>
       </div>
     </div>
@@ -857,17 +857,17 @@ function ContentFilterDropdown({ C, filters, toggleFilter, clearFilters }) {
   }));
   filters.audience.forEach((v) => chips.push({
     label: v === "both" ? "Both" : v === "a" ? "Track A" : "Track B",
-    color: v === "a" ? "#E8175D" : v === "b" ? "#0A8B8F" : "#C9A96E",
+    color: v === "a" ? "#D7262B" : v === "b" ? "#2F8F4E" : "#E2F74B",
     onClear: () => toggleFilter("audience", v),
   }));
   filters.platform.forEach((v) => chips.push({
     label: v,
-    color: "#0A8B8F",
+    color: "#2F8F4E",
     onClear: () => toggleFilter("platform", v),
   }));
   if (filters.paid) chips.push({
     label: "Paid only",
-    color: "#C9A96E",
+    color: "#E2F74B",
     onClear: () => toggleFilter("paid"),
   });
 
@@ -895,9 +895,9 @@ function ContentFilterDropdown({ C, filters, toggleFilter, clearFilters }) {
           padding: "4px 10px",
           fontSize: 12,
           fontWeight: 600,
-          color: active > 0 ? "#E8175D" : C.muted,
+          color: active > 0 ? "#D7262B" : C.muted,
           background: "transparent",
-          border: `1px solid ${active > 0 ? "#E8175D" : C.borderLight}`,
+          border: `1px solid ${active > 0 ? "#D7262B" : C.borderLight}`,
           borderRadius: 3,
           display: "inline-flex",
           alignItems: "center",
@@ -907,11 +907,11 @@ function ContentFilterDropdown({ C, filters, toggleFilter, clearFilters }) {
         }}
       >
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
-          <path d="M4 5h16l-6 8v6l-4-2v-4L4 5z" stroke={active > 0 ? "#E8175D" : C.muted} strokeWidth="2" strokeLinejoin="round"/>
+          <path d="M4 5h16l-6 8v6l-4-2v-4L4 5z" stroke={active > 0 ? "#D7262B" : C.muted} strokeWidth="2" strokeLinejoin="round"/>
         </svg>
         Filter
         {active > 0 && (
-          <span style={{ background: "#E8175D", color: "#fff", fontSize: 12, fontWeight: 800, padding: "1px 5px", borderRadius: 8, lineHeight: 1.2 }}>{active}</span>
+          <span style={{ background: "#D7262B", color: "#fff", fontSize: 12, fontWeight: 800, padding: "1px 5px", borderRadius: 8, lineHeight: 1.2 }}>{active}</span>
         )}
       </button>
 
@@ -951,35 +951,35 @@ function ContentFilterDropdown({ C, filters, toggleFilter, clearFilters }) {
 
           <FilterSection C={C} title="Audience">
             <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-              <FilterPill active={filters.audience.includes("a")}    color="#E8175D" onClick={() => toggleFilter("audience", "a")}    C={C}>{AUDIENCE_FULL_LABEL.a}</FilterPill>
-              <FilterPill active={filters.audience.includes("b")}    color="#0A8B8F" onClick={() => toggleFilter("audience", "b")}    C={C}>{AUDIENCE_FULL_LABEL.b}</FilterPill>
-              <FilterPill active={filters.audience.includes("both")} color="#C9A96E" onClick={() => toggleFilter("audience", "both")} C={C}>{AUDIENCE_FULL_LABEL.both}</FilterPill>
+              <FilterPill active={filters.audience.includes("a")}    color="#D7262B" onClick={() => toggleFilter("audience", "a")}    C={C}>{AUDIENCE_FULL_LABEL.a}</FilterPill>
+              <FilterPill active={filters.audience.includes("b")}    color="#2F8F4E" onClick={() => toggleFilter("audience", "b")}    C={C}>{AUDIENCE_FULL_LABEL.b}</FilterPill>
+              <FilterPill active={filters.audience.includes("both")} color="#E2F74B" onClick={() => toggleFilter("audience", "both")} C={C}>{AUDIENCE_FULL_LABEL.both}</FilterPill>
             </div>
           </FilterSection>
 
           <FilterSection C={C} title="Platform">
             <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
               {PLATFORM_OPTIONS.map((pl) => (
-                <FilterPill key={pl} active={filters.platform.includes(pl)} color="#0A8B8F" onClick={() => toggleFilter("platform", pl)} C={C}>{pl}</FilterPill>
+                <FilterPill key={pl} active={filters.platform.includes(pl)} color="#2F8F4E" onClick={() => toggleFilter("platform", pl)} C={C}>{pl}</FilterPill>
               ))}
             </div>
           </FilterSection>
 
           <FilterSection C={C} title="Other">
-            <FilterPill active={filters.paid} color="#C9A96E" onClick={() => toggleFilter("paid")} C={C}>Paid only</FilterPill>
+            <FilterPill active={filters.paid} color="#E2F74B" onClick={() => toggleFilter("paid")} C={C}>Paid only</FilterPill>
           </FilterSection>
 
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, paddingTop: 10, borderTop: `1px solid ${C.border}` }}>
             <button
               onClick={clearFilters}
               disabled={active === 0}
-              style={{ background: "none", border: "none", color: active === 0 ? C.muted : "#E8175D", cursor: active === 0 ? "default" : "pointer", fontSize: 13, fontWeight: 600, padding: 0, opacity: active === 0 ? 0.5 : 1 }}
+              style={{ background: "none", border: "none", color: active === 0 ? C.muted : "#D7262B", cursor: active === 0 ? "default" : "pointer", fontSize: 13, fontWeight: 600, padding: 0, opacity: active === 0 ? 0.5 : 1 }}
             >
               Clear all
             </button>
             <button
               onClick={() => setOpen(false)}
-              style={{ padding: "4px 12px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 3, cursor: "pointer", fontSize: 13, fontWeight: 700 }}
+              style={{ padding: "4px 12px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 3, cursor: "pointer", fontSize: 13, fontWeight: 700 }}
             >
               Done
             </button>
@@ -1039,7 +1039,7 @@ function CollabPanel({ C, livePiece, attachments, comments, reactions, onUpload,
   const reviewFrom = livePiece?.review_requested_from;
   const reviewBy   = livePiece?.review_requested_by;
   const reviewAt   = livePiece?.review_requested_at;
-  const reviewLabel = reviewFrom === "both" ? "Ann + Joe" : reviewFrom ? reviewFrom.charAt(0).toUpperCase() + reviewFrom.slice(1) : "";
+  const reviewLabel = reviewFrom === "both" ? "Dylan + Hendra" : reviewFrom ? reviewFrom.charAt(0).toUpperCase() + reviewFrom.slice(1) : "";
   const myReaction = reactions.find((r) => r.author === me)?.reaction || null;
   const upCount   = reactions.filter((r) => r.reaction === "up").length;
   const downCount = reactions.filter((r) => r.reaction === "down").length;
@@ -1084,18 +1084,18 @@ function CollabPanel({ C, livePiece, attachments, comments, reactions, onUpload,
           👍 <span>{upCount}</span>
         </button>
         <button onClick={() => onReact("down")}
-          style={{ padding: "5px 12px", border: `1px solid ${myReaction === "down" ? "#E8175D" : C.borderLight}`, background: myReaction === "down" ? "rgba(232,23,93,0.18)" : "transparent", color: myReaction === "down" ? "#E8175D" : C.muted, borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}>
+          style={{ padding: "5px 12px", border: `1px solid ${myReaction === "down" ? "#D7262B" : C.borderLight}`, background: myReaction === "down" ? "rgba(232,23,93,0.18)" : "transparent", color: myReaction === "down" ? "#D7262B" : C.muted, borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5 }}>
           👎 <span>{downCount}</span>
         </button>
         {onRequestReview && (
           <div style={{ position: "relative" }}>
             <button onClick={() => setReviewPickerOpen((o) => !o)}
-              style={{ padding: "5px 12px", border: `1px solid ${reviewPickerOpen ? "#E8175D" : C.borderLight}`, background: reviewPickerOpen ? "rgba(232,23,93,0.12)" : "transparent", color: reviewPickerOpen ? "#E8175D" : C.text, borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
+              style={{ padding: "5px 12px", border: `1px solid ${reviewPickerOpen ? "#D7262B" : C.borderLight}`, background: reviewPickerOpen ? "rgba(232,23,93,0.12)" : "transparent", color: reviewPickerOpen ? "#D7262B" : C.text, borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
               👁 Request review
             </button>
             {reviewPickerOpen && (
               <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, background: C.modalBg || C.card, border: `1px solid ${C.border}`, borderRadius: 6, padding: 6, display: "flex", flexDirection: "column", gap: 2, minWidth: 140, zIndex: 1200, boxShadow: "0 6px 24px rgba(0,0,0,0.4)" }}>
-                {["ann", "joe", "both"].map((t) => (
+                {["dylan", "hendra", "both"].map((t) => (
                   <button key={t}
                     onClick={() => { setReviewPickerOpen(false); onRequestReview(t); }}
                     style={{ background: "transparent", border: "none", color: C.text, textAlign: "left", padding: "7px 10px", borderRadius: 4, fontSize: 13.5, cursor: "pointer" }}
@@ -1149,7 +1149,7 @@ function CollabPanel({ C, livePiece, attachments, comments, reactions, onUpload,
             style={{ ...inputStyle(C), flex: 1 }}
           />
           <button onClick={submitComment} disabled={!newComment.trim()}
-            style={{ background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, padding: "0 14px", fontSize: 13, fontWeight: 700, cursor: newComment.trim() ? "pointer" : "default", opacity: newComment.trim() ? 1 : 0.5 }}>
+            style={{ background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, padding: "0 14px", fontSize: 13, fontWeight: 700, cursor: newComment.trim() ? "pointer" : "default", opacity: newComment.trim() ? 1 : 0.5 }}>
             POST
           </button>
         </div>
@@ -1172,7 +1172,7 @@ function AttachmentRow({ a, C, onPreview, onDelete }) {
     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 10px", background: C.bg, border: `1px solid ${C.border}`, borderRadius: 4 }}>
       {isImg
         ? <img src={a.file_url} alt="" onClick={handle} title={canPreview ? "Click to preview" : ""} style={{ width: 34, height: 34, objectFit: "cover", borderRadius: 3, flexShrink: 0, cursor: canPreview ? "zoom-in" : "default" }} />
-        : <div onClick={handle} title={canPreview ? "Click to preview" : ""} style={{ width: 34, height: 34, background: "#1A1A24", borderRadius: 3, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: "#C9A96E", flexShrink: 0, cursor: canPreview ? "zoom-in" : "default" }}>{isVid ? "▶" : ((a.content_type || "").split("/").pop() || "FILE").slice(0, 4).toUpperCase()}</div>}
+        : <div onClick={handle} title={canPreview ? "Click to preview" : ""} style={{ width: 34, height: 34, background: "#0F2840", borderRadius: 3, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: "#E2F74B", flexShrink: 0, cursor: canPreview ? "zoom-in" : "default" }}>{isVid ? "▶" : ((a.content_type || "").split("/").pop() || "FILE").slice(0, 4).toUpperCase()}</div>}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div onClick={handle} title={canPreview ? "Click to preview" : ""} style={{ fontSize: 13.5, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", cursor: canPreview ? "pointer" : "default" }}>{a.filename}</div>
         <div style={{ fontSize: 12, color: C.muted, fontFamily: "JetBrains Mono, monospace", marginTop: 1 }}>
@@ -1201,14 +1201,14 @@ function PreviewOverlay({ attachment, onClose }) {
         {isVid && <video src={attachment.file_url} controls autoPlay style={{ maxWidth: "94vw", maxHeight: "84vh", borderRadius: 4, background: "#000", boxShadow: "0 16px 48px rgba(0,0,0,0.6)" }} />}
         {isPdf && <iframe src={attachment.file_url} title={attachment.filename} style={{ width: "min(1000px, 94vw)", height: "84vh", border: "none", borderRadius: 4, background: "#fff", boxShadow: "0 16px 48px rgba(0,0,0,0.6)" }} />}
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 14, color: "#F5F0EB" }}>
-        <span style={{ fontSize: 13.5, fontFamily: "Manrope, sans-serif" }}>{attachment.filename}</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, color: "#FFFFFF" }}>
+        <span style={{ fontSize: 13.5, fontFamily: "Inter, sans-serif" }}>{attachment.filename}</span>
         <a href={attachment.file_url} download={attachment.filename} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
-          style={{ fontSize: 12, fontWeight: 700, color: "#F5F0EB", textDecoration: "none", border: "1px solid rgba(245,240,235,0.3)", borderRadius: 3, padding: "5px 12px" }}>
+          style={{ fontSize: 12, fontWeight: 700, color: "#FFFFFF", textDecoration: "none", border: "1px solid rgba(245,240,235,0.3)", borderRadius: 3, padding: "5px 12px" }}>
           DOWNLOAD
         </a>
         <button onClick={onClose}
-          style={{ background: "transparent", border: "1px solid rgba(245,240,235,0.3)", color: "#F5F0EB", borderRadius: 3, padding: "5px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+          style={{ background: "transparent", border: "1px solid rgba(245,240,235,0.3)", color: "#FFFFFF", borderRadius: 3, padding: "5px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
           CLOSE
         </button>
       </div>

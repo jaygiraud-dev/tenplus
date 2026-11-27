@@ -104,7 +104,7 @@ export function buildRecap(tasks = [], { period = "week", now = Date.now(), who 
   moved.sort((a, b) => b.subs.length - a.subs.length || b.subs[0].at - a.subs[0].at);
   const taskCount = finished.reduce((n, f) => n + f.subs.length, 0) + moved.reduce((n, m) => n + m.subs.length, 0);
   const postAt = (p) => dueDay(p.on);
-  const myPosts = who === "joe" ? [] : (posts || []).filter((p) => p && postAt(p) != null);
+  const myPosts = who === "hendra" ? [] : (posts || []).filter((p) => p && postAt(p) != null);
   const postsIn = myPosts.filter((p) => inWin(postAt(p))).map((p) => ({ ...p, at: postAt(p) })).sort((a, b) => b.at - a.at);
   prev.posts = myPosts.filter((p) => inPrev(postAt(p))).length;
   for (const p of postsIn) dayset.add(startOfDay(p.at));
@@ -151,8 +151,8 @@ export function recapDigest(R, { tasks = [], ws = {}, who = "everyone", now = Da
   const wsName = (k) => (ws[k] && ws[k].label) || k || "Other";
   const overdue = tasks.filter((t) => t && !isDone(t) && !isFolded(t) && !t.backlog && t.end != null && t.end < startOfDay(now) && (who === "everyone" || ownerMatches(t.o, who))).length;
   return {
-    company: "ACME — a kava-based sparkling drink, two founders (Ann: brand, content, marketing; Joe: product, supply, finance), pre-launch",
-    whose_work: who === "everyone" ? "Ann and Joe" : who === "ann" ? "Ann" : "Joe",
+    company: "TenPlus — a kava-based sparkling drink, two founders (Dylan: brand, content, marketing; Hendra: product, supply, finance), pre-launch",
+    whose_work: who === "everyone" ? "Dylan and Hendra" : who === "dylan" ? "Dylan" : "Hendra",
     period: R.period.label.toLowerCase(), days: R.period.days, from: dayIso(R.from), to: dayIso(R.to),
     projects_finished: R.counts.projects, tasks_ticked: R.counts.tasks, days_with_progress: R.days,
     period_before: { projects_finished: R.prev.projects, tasks_ticked: R.prev.tasks },

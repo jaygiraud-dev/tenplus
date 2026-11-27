@@ -21,7 +21,7 @@ async function codeBook(supabase) {
   const [ev, sc, roster, cr] = await Promise.all([
     supabase.from("events").select("name, discount_code"),
     supabase.from("seeding_campaigns").select("name, discount_code"),
-    supabase.from("acme").select("tasks").eq("id", 4).maybeSingle(),
+    supabase.from("tenplus").select("tasks").eq("id", 4).maybeSingle(),
     supabase.from("creators").select("name, handle, discount_code"),
   ]);
   let creators = Array.isArray(cr.data) ? cr.data : [];

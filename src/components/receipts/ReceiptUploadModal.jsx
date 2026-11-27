@@ -14,8 +14,8 @@ import { cardForVendor, historyNote } from "../../lib/vendorCard";
 import MoreInfo from "../MoreInfo";
 
 const UPLOADER_OPTIONS = [
-  { value: "joe",   label: "Joe" },
-  { value: "ann", label: "Ann" },
+  { value: "hendra",   label: "Hendra" },
+  { value: "dylan", label: "Dylan" },
 ];
 
 export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentUser }) {
@@ -158,7 +158,7 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
   };
 
   const conf = extracted?.confidence || "low";
-  const confColor = conf === "high" ? "#0A8B8F" : conf === "medium" ? "#C9A96E" : "#E8175D";
+  const confColor = conf === "high" ? "#2F8F4E" : conf === "medium" ? "#E2F74B" : "#D7262B";
   const iS = { width: "100%", padding: "8px 10px", background: C.inputBg, border: `1px solid ${C.borderLight}`, borderRadius: 4, color: C.text, fontSize: 14.5, fontFamily: "inherit", outline: "none", boxSizing: "border-box" };
   const pdf = isPdfFile(file);
 
@@ -181,9 +181,9 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
             {previewUrl && (pdf
               ? <PdfBadge filename={file?.name} C={C} dim />
               : <img src={previewUrl} alt="" style={{ maxWidth: "100%", maxHeight: 280, borderRadius: 6, border: `1px solid ${C.border}`, opacity: 0.5, marginBottom: 18 }} />)}
-            <div style={{ width: 36, height: 36, borderRadius: "50%", border: `3px solid ${C.borderLight}`, borderTopColor: C.accent, animation: "acmespin 0.9s linear infinite" }} />
+            <div style={{ width: 36, height: 36, borderRadius: "50%", border: `3px solid ${C.borderLight}`, borderTopColor: C.accent, animation: "tenplusspin 0.9s linear infinite" }} />
             <div style={{ fontSize: 14.5, color: C.text, marginTop: 14 }}>Reading {pdf ? "PDF" : "receipt"}…</div>
-            <style>{`@keyframes acmespin { to { transform: rotate(360deg) } }`}</style>
+            <style>{`@keyframes tenplusspin { to { transform: rotate(360deg) } }`}</style>
           </div>
         )}
 
@@ -217,14 +217,14 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
                 {detectedCard && (
                   <div style={{ marginBottom: 5, fontSize: 12, padding: "3px 8px", borderRadius: 3, display: "inline-flex", alignItems: "center", gap: 5,
                     background: detectedCard.label ? "rgba(10,139,143,0.12)" : "rgba(232,23,93,0.10)",
-                    color: detectedCard.label ? "#0A8B8F" : "#E8175D",
+                    color: detectedCard.label ? "#2F8F4E" : "#D7262B",
                     border: `1px solid ${detectedCard.label ? "rgba(10,139,143,0.3)" : "rgba(232,23,93,0.3)"}` }}>
                     {detectedCard.label ? `✓ Card ****${detectedCard.last4} → ${detectedCard.label}` : `⚠ Card ****${detectedCard.last4} not in registry`}
                   </div>
                 )}
                 {!detectedCard && fromHistory && paidFrom === fromHistory.paidFrom && (
                   <div style={{ marginBottom: 5, fontSize: 12, padding: "3px 8px", borderRadius: 3, display: "inline-flex", alignItems: "center", gap: 5,
-                    background: "rgba(10,139,143,0.12)", color: "#0A8B8F", border: "1px solid rgba(10,139,143,0.3)" }}>
+                    background: "rgba(10,139,143,0.12)", color: "#2F8F4E", border: "1px solid rgba(10,139,143,0.3)" }}>
                     ✓ {historyNote(fromHistory, findCardById(fromHistory.paidFrom)?.label)}
                   </div>
                 )}
@@ -235,7 +235,7 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
               </Field>
               {paidFrom === UNPAID && (
                 <>
-                  <MoreInfo style={{ fontSize: 12.5, color: "#C9A96E", margin: "-4px 0 8px", lineHeight: 1.45 }}>
+                  <MoreInfo style={{ fontSize: 12.5, color: "#E2F74B", margin: "-4px 0 8px", lineHeight: 1.45 }}>
                     Files as an invoice: it goes to To do › Invoices due, and the expense is booked when you mark it paid there.
                   </MoreInfo>
                   <Field C={C} label="Due date"><input type="date" value={extracted.due_date || ""} onChange={(e) => setF("due_date", e.target.value)} style={iS} /></Field>
@@ -252,9 +252,9 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
 
               {duplicates.length > 0 && (
                 <div style={{ background: "rgba(201,169,110,0.12)", border: "1px solid rgba(201,169,110,0.4)", borderRadius: 6, padding: "8px 12px", marginTop: 8, fontSize: 13 }}>
-                  <div style={{ fontWeight: 700, color: "#C9A96E", marginBottom: 4 }}>⚠ Possible duplicate{duplicates.length > 1 ? "s" : ""}</div>
+                  <div style={{ fontWeight: 700, color: "#E2F74B", marginBottom: 4 }}>⚠ Possible duplicate{duplicates.length > 1 ? "s" : ""}</div>
                   {duplicates.map((d) => (
-                    <div key={d.id} style={{ color: "#C9A96E", fontSize: 12, display: "flex", gap: 8 }}>
+                    <div key={d.id} style={{ color: "#E2F74B", fontSize: 12, display: "flex", gap: 8 }}>
                       <span>{d.date}</span>
                       <span>{d.vendor}</span>
                       <span style={{ fontFamily: "JetBrains Mono, monospace" }}>${parseFloat(d.amount).toFixed(2)}</span>
@@ -262,15 +262,15 @@ export default function ReceiptUploadModal({ C, file, onClose, onSaved, currentU
                       {d.reason === "number" && <span style={{ fontWeight: 700 }}>same number</span>}
                     </div>
                   ))}
-                  <div style={{ color: "#C9A96E", fontSize: 12, marginTop: 4 }}>Save anyway if this is a separate charge.</div>
+                  <div style={{ color: "#E2F74B", fontSize: 12, marginTop: 4 }}>Save anyway if this is a separate charge.</div>
                 </div>
               )}
 
-              {error && <div style={{ background: "rgba(232,23,93,0.12)", border: "1px solid #E8175D55", color: "#E8175D", padding: "8px 12px", borderRadius: 6, fontSize: 13.5, marginTop: 8 }}>{error}</div>}
+              {error && <div style={{ background: "rgba(232,23,93,0.12)", border: "1px solid #E8175D55", color: "#D7262B", padding: "8px 12px", borderRadius: 6, fontSize: 13.5, marginTop: 8 }}>{error}</div>}
 
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 14 }}>
                 <button onClick={onClose} disabled={saving} style={{ padding: "8px 14px", background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}`, borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Discard</button>
-                <button onClick={save} disabled={saving} style={{ padding: "8px 16px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, cursor: saving ? "wait" : "pointer", fontSize: 13.5, fontWeight: 700, opacity: saving ? 0.7 : 1 }}>
+                <button onClick={save} disabled={saving} style={{ padding: "8px 16px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, cursor: saving ? "wait" : "pointer", fontSize: 13.5, fontWeight: 700, opacity: saving ? 0.7 : 1 }}>
                   {saving ? "Saving…" : "Save"}
                 </button>
               </div>
@@ -294,7 +294,7 @@ function Field({ C, label, children }) {
 function PdfBadge({ filename, C, dim }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "20px 12px", marginBottom: 18, opacity: dim ? 0.5 : 1 }}>
-      <div style={{ width: 56, height: 72, borderRadius: 4, background: "#E8175D", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800 }}>PDF</div>
+      <div style={{ width: 56, height: 72, borderRadius: 4, background: "#D7262B", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800 }}>PDF</div>
       <div style={{ fontSize: 13, color: C.muted, maxWidth: 220, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{filename || "document.pdf"}</div>
     </div>
   );

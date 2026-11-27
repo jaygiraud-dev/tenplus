@@ -231,17 +231,17 @@ function runsOf(p) {
 export function wrapPage({ title, body }) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(title || "ACME")}</title>
+<title>${escapeHtml(title || "TenPlus")}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F5F0EB;--card:#FFFDFB;--ink:#111118;--ink2:#4A4650;--line:#E2DAD1;--accent:#B8722D;--gold:#C9A96E}
-@media (prefers-color-scheme:dark){:root{--bg:#111118;--card:#1A1A22;--ink:#F5F0EB;--ink2:#B9B3AC;--line:#2C2B34;--accent:#C9A96E}}
+:root{--bg:#FFFFFF;--card:#FFFDFB;--ink:#0B1F30;--ink2:#4A4650;--line:#E2DAD1;--accent:#B8722D;--gold:#E2F74B}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1F30;--card:#1A1A22;--ink:#FFFFFF;--ink2:#B9B3AC;--line:#2C2B34;--accent:#E2F74B}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Manrope,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
 main{max-width:780px;margin:0 auto;padding:48px 20px 80px}
-.brand{font:700 13px/1 Manrope,sans-serif;letter-spacing:.18em;color:var(--accent);margin-bottom:28px}
-h1,h2,h3,h4{font-family:'Playfair Display',Georgia,serif;line-height:1.2;margin:1.6em 0 .5em}
+.brand{font:700 13px/1 Inter,sans-serif;letter-spacing:.18em;color:var(--accent);margin-bottom:28px}
+h1,h2,h3,h4{font-family:'Inter',Georgia,serif;line-height:1.2;margin:1.6em 0 .5em}
 h1{font-size:clamp(30px,5vw,42px);margin-top:0}h2{font-size:26px}h3{font-size:21px}h4{font-size:18px}
 p,ul,ol,blockquote,table,pre{margin:0 0 1em}a{color:var(--accent)}
 li{margin:.25em 0}li.task{list-style:none;margin-left:-1.3em}
@@ -252,7 +252,7 @@ table{border-collapse:collapse;width:100%;display:block;overflow-x:auto;font-siz
 th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--card)}
 img{max-width:100%;height:auto}hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 </style></head>
-<body><main><div class="brand">ACME</div>
+<body><main><div class="brand">TenPlus</div>
 ${body}
 </main></body></html>`;
 }
@@ -427,7 +427,7 @@ export function firstName(name, email) {
   return local && /^[a-z]+$/i.test(local) && local.length > 1 ? local[0].toUpperCase() + local.slice(1).toLowerCase() : "";
 }
 export const defaultSubject = (titles = []) =>
-  titles.length === 1 ? titles[0] : `${titles.length} documents from ACME`;
+  titles.length === 1 ? titles[0] : `${titles.length} documents from TenPlus`;
 export const defaultNote = (titles = []) =>
   titles.length === 1 ? "Sharing this with you — the link below opens it in your browser." : "Sharing these with you — each link below opens in your browser.";
 

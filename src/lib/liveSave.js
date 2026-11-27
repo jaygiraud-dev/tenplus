@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 
-const PREFIX = "acme_cc:";
+const PREFIX = "tenplus_cc:";
 export const draftKey = (cardId, field) => `${PREFIX}${cardId}:${field}`;
 const storeOf = () => { try { return typeof window !== "undefined" ? window.localStorage : null; } catch { return null; } };
 

@@ -15,7 +15,7 @@ supply-chain
 !.claude/agents/
 !.claude/skills/
 supabase/.temp/
-ACME_CLAUDE_CODE_HANDOFF.md
+TENPLUS_CLAUDE_CODE_HANDOFF.md
 
 # rendered slide PNGs from scripts/shoot-deck-slides.mjs
 deck/review/

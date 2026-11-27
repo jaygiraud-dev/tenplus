@@ -27,7 +27,7 @@ export default function PlanCampaign({ C, supabase, campaigns = [], initial, onC
     setOff(new Set(CAMPAIGN_STEPS.filter((x) => !keep.has(x.key)).map((x) => x.key)));
   }, [campaign]);
 
-  const loadGantt = () => supabase.from("acme").select("tasks").eq("id", 2).maybeSingle().then(({ data }) => {
+  const loadGantt = () => supabase.from("tenplus").select("tasks").eq("id", 2).maybeSingle().then(({ data }) => {
     const doc = data?.tasks ? (typeof data.tasks === "string" ? JSON.parse(data.tasks) : data.tasks) : null;
     setGanttTasks(Array.isArray(doc) ? doc : doc?.tasks || []);
   });
@@ -54,7 +54,7 @@ export default function PlanCampaign({ C, supabase, campaigns = [], initial, onC
       await changeGanttDoc(supabase, (raw) => {
         const doc = typeof raw === "string" ? JSON.parse(raw) : raw;
         const list = Array.isArray(doc) ? doc : doc?.tasks || [];
-        const res = addCampaignSteps(list, { campaign, label: opt?.label, launch, close: close || launch, steps: toAdd.map((r) => r.step.key), owner: "ann" });
+        const res = addCampaignSteps(list, { campaign, label: opt?.label, launch, close: close || launch, steps: toAdd.map((r) => r.step.key), owner: "dylan" });
         if (!res.added.length && !res.created) return null;
         return JSON.stringify(Array.isArray(doc) ? res.tasks : { ...doc, tasks: res.tasks });
       });
@@ -74,7 +74,7 @@ export default function PlanCampaign({ C, supabase, campaigns = [], initial, onC
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ fontSize: 22, fontWeight: 800, color: C.text, flex: 1 }}>
             Plan a campaign
-            <MoreInfo inline style={{ marginLeft: 8 }}>Each step is dated back from the launch date by its lead time. The campaign is one task on the Gantt, owned by Ann; the ticked steps go inside it as subtasks, each dated by when it's due. A step whose lead time has already passed is due no earlier than today. Adding a step that's already in the campaign adds nothing.</MoreInfo>
+            <MoreInfo inline style={{ marginLeft: 8 }}>Each step is dated back from the launch date by its lead time. The campaign is one task on the Gantt, owned by Dylan; the ticked steps go inside it as subtasks, each dated by when it's due. A step whose lead time has already passed is due no earlier than today. Adding a step that's already in the campaign adds nothing.</MoreInfo>
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: C.inset, border: `1px solid ${C.border}`, color: C.text2, cursor: "pointer", fontSize: 16, width: 36, height: 36, borderRadius: 10 }}>✕</button>
         </div>

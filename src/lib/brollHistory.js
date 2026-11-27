@@ -2,7 +2,7 @@
 const isObj = (v) => v != null && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 export const HISTORY_MAX = 25;
-const PEOPLE = ["ann", "joe"];
+const PEOPLE = ["dylan", "hendra"];
 
 export function brollEdit(script, index, text, by, now = new Date().toISOString()) {
   const sc = isObj(script) ? script : {};
@@ -32,7 +32,7 @@ export const brollHistoryOf = (script, index) => {
   return l.filter((x) => isObj(x) && str(x.text)).slice().reverse();
 };
 
-const NAME = { ann: "Ann", joe: "Joe" };
+const NAME = { dylan: "Dylan", hendra: "Hendra" };
 const when = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); };
 export function editedLine(meta) {
   if (!isObj(meta) || !meta.at) return "";

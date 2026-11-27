@@ -23,10 +23,10 @@ export default function RnDLab({ C, supabase, tasks = [], setTasks, formula: raw
   const formula = normFormula(rawFormula);
   const lines = lineList(formula);
   const [activeKey, setActiveKey] = useState(() => {
-    try { return localStorage.getItem("acme_rnd_line") || "unity"; } catch { return "unity"; }
+    try { return localStorage.getItem("tenplus_rnd_line") || "hydration"; } catch { return "hydration"; }
   });
   const line = formula.lines[activeKey] || lines[0];
-  const pickLine = (k) => { setActiveKey(k); try { localStorage.setItem("acme_rnd_line", k); } catch {  } };
+  const pickLine = (k) => { setActiveKey(k); try { localStorage.setItem("tenplus_rnd_line", k); } catch {  } };
   const cycles = line.cycles || [];
 
   const [skus, setSkus] = useState([]);
@@ -56,7 +56,7 @@ export default function RnDLab({ C, supabase, tasks = [], setTasks, formula: raw
         supabase.from("raw_inventory").select("code,vendor_id,ingredient,unit,on_hand"),
         supabase.from("vendor_lead_times").select("vendor_id,lead_days"),
         supabase.from("finance_settings").select("key,txt,num"),
-        supabase.from("acme").select("tasks").eq("id", 3).maybeSingle(),
+        supabase.from("tenplus").select("tasks").eq("id", 3).maybeSingle(),
       ]);
       if (sb.error) throw sb.error;
       setSkus(sb.skus.filter((x) => x.active !== false));

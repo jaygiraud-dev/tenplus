@@ -82,7 +82,7 @@ export default function DoneSummary({ C, digest, period, who, periodLabel, api }
       <div data-summary={S ? (note ? "stale" : "ready") : state.error ? "error" : "loading"} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {note && (
           <div data-stale style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", background: C.inset, borderRadius: 10, padding: "8px 12px", fontSize: 13.5, color: C.text2 }}>
-            <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: C.annDot }} />
+            <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: C.amberDot }} />
             <span style={{ flex: 1, minWidth: 160 }}>{note}</span>
             <button onClick={write} style={{ background: C.accSolid || C.text, color: C.accOn || C.bg, border: "none", borderRadius: 8, padding: "6px 12px", font: "inherit", fontSize: 13, fontWeight: 800, cursor: "pointer" }}>Update summary</button>
           </div>
@@ -111,7 +111,7 @@ export default function DoneSummary({ C, digest, period, who, periodLabel, api }
                 <Pill C={C} tone={pace.tone}>{pace.text(periodLabel)}</Pill><span>{S.pace_line}</span>
               </span>
             </Line>
-            <Line C={C} label="Keep an eye on" dot={C.annDot}>{S.watch}</Line>
+            <Line C={C} label="Keep an eye on" dot={C.amberDot}>{S.watch}</Line>
             <Line C={C} label="Coming up">{S.next}</Line>
           </div>
           {state.error && <div style={{ fontSize: 13, color: C.text2 }}>Couldn't update: {state.error}</div>}

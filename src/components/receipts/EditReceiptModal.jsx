@@ -4,14 +4,14 @@ import { DocView } from "./DocView";
 import MoreInfo from "../MoreInfo";
 
 const UPLOADER_OPTIONS = [
-  { value: "joe",   label: "Joe" },
-  { value: "ann", label: "Ann" },
+  { value: "hendra",   label: "Hendra" },
+  { value: "dylan", label: "Dylan" },
 ];
 
 function uploaderFromScannedFrom(scannedFrom) {
   if (!scannedFrom) return "";
-  if (/ann/i.test(scannedFrom)) return "ann";
-  if (/joe/i.test(scannedFrom)) return "joe";
+  if (/dylan/i.test(scannedFrom)) return "dylan";
+  if (/hendra/i.test(scannedFrom)) return "hendra";
   return "";
 }
 
@@ -126,7 +126,7 @@ export default function EditReceiptModal({ r, C, onClose, onSave }) {
         <Lbl C={C} text="Notes"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} style={{ ...iS, resize: "vertical" }} /></Lbl>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 14 }}>
           <MoreInfo inline style={{ fontSize: 12, color: C.muted, alignSelf: "center", marginRight: "auto" }}>Saved when you close — click outside or press Esc</MoreInfo>
-          <button onClick={onClose} title="Close without keeping these edits" style={{ padding: "6px 14px", background: "transparent", color: "#E8175D", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Discard edits</button>
+          <button onClick={onClose} title="Close without keeping these edits" style={{ padding: "6px 14px", background: "transparent", color: "#D7262B", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Discard edits</button>
           <button onClick={save} disabled={saving} style={{ padding: "6px 16px", background: C.accent, color: C.bg, border: "none", borderRadius: 4, cursor: saving ? "wait" : "pointer", fontSize: 13.5, fontWeight: 600, opacity: saving ? 0.7 : 1 }}>{saving ? "Saving…" : "Close"}</button>
         </div>
       </div>

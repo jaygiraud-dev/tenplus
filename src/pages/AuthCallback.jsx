@@ -48,9 +48,9 @@ export default function AuthCallback() {
 
   return (
     <div style={S.page}>
-      <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       <div style={S.card}>
-        <div style={S.wordmark}>ACME</div>
+        <div style={S.wordmark}>TenPlus</div>
         <div style={S.title}>
           {status === "exchanging" && "Connecting Gmail…"}
           {status === "ok" && "Gmail connected"}
@@ -58,13 +58,13 @@ export default function AuthCallback() {
         </div>
         {account && (
           <div style={S.subtitle}>
-            {account === "joe" ? "Joe's inbox" : account === "ann" ? "Ann's inbox" : `Account: ${account}`}
+            {account === "hendra" ? "Hendra's inbox" : account === "dylan" ? "Dylan's inbox" : `Account: ${account}`}
           </div>
         )}
         {status === "exchanging" && <div style={S.spinner} />}
         {status === "ok" && (
           <>
-            <div style={{ ...S.detail, color: "#0A8B8F" }}>
+            <div style={{ ...S.detail, color: "#2F8F4E" }}>
               {email || "Connection saved."}
             </div>
             <button style={S.btn} onClick={tryClose}>Done</button>
@@ -72,23 +72,23 @@ export default function AuthCallback() {
         )}
         {status === "error" && (
           <>
-            <div style={{ ...S.detail, color: "#E8175D" }}>{detail}</div>
+            <div style={{ ...S.detail, color: "#D7262B" }}>{detail}</div>
             <button style={S.btn} onClick={tryClose}>Close</button>
           </>
         )}
       </div>
-      <style>{`@keyframes acmespin { to { transform: rotate(360deg) } }`}</style>
+      <style>{`@keyframes tenplusspin { to { transform: rotate(360deg) } }`}</style>
     </div>
   );
 }
 
 const S = {
-  page: { minHeight: "100vh", background: "#0B0B10", color: "#F5F0EB", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Manrope', system-ui, sans-serif", padding: 24 },
-  card: { width: "min(420px, 100%)", background: "#1A1A24", border: "1px solid #2A2A36", borderRadius: 16, boxShadow: "0 10px 28px rgba(0,0,0,0.35)", padding: 32, textAlign: "center" },
-  wordmark: { fontFamily: "'Fraunces', Georgia, serif", fontSize: 26, fontWeight: 700, letterSpacing: "-0.04em", color: "#E8175D", marginBottom: 18 },
+  page: { minHeight: "100vh", background: "#071624", color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Inter', system-ui, sans-serif", padding: 24 },
+  card: { width: "min(420px, 100%)", background: "#0F2840", border: "1px solid #1E4562", borderRadius: 16, boxShadow: "0 10px 28px rgba(0,0,0,0.35)", padding: 32, textAlign: "center" },
+  wordmark: { fontFamily: "'Inter', Georgia, serif", fontSize: 26, fontWeight: 700, letterSpacing: "-0.04em", color: "#D7262B", marginBottom: 18 },
   title: { fontSize: 18, fontWeight: 600, letterSpacing: "0.01em", marginBottom: 6 },
-  subtitle: { fontSize: 13.5, color: "#8a857f", marginBottom: 20 },
+  subtitle: { fontSize: 13.5, color: "#86909A", marginBottom: 20 },
   detail: { fontSize: 14.5, marginBottom: 18 },
-  spinner: { width: 28, height: 28, borderRadius: "50%", border: "2px solid rgba(245,240,235,0.18)", borderTopColor: "#E8175D", margin: "20px auto", animation: "acmespin 0.8s linear infinite" },
-  btn: { padding: "9px 22px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 13.5, fontWeight: 700 },
+  spinner: { width: 28, height: 28, borderRadius: "50%", border: "2px solid rgba(245,240,235,0.18)", borderTopColor: "#D7262B", margin: "20px auto", animation: "tenplusspin 0.8s linear infinite" },
+  btn: { padding: "9px 22px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 13.5, fontWeight: 700 },
 };

@@ -17,7 +17,7 @@ const th = (o) => ({ thread_id: o.id || "t", status: "open", whose_turn: "them",
 eq("ball: any thread on us → you", P.ballOf([th({ whose_turn: "them" }), th({ id: "u", whose_turn: "us", last_message_at: ago(2) })], NOW).kind, "you");
 eq("ball: their turn, 3 days → still moving", P.ballOf([th({ last_message_at: ago(3) })], NOW).kind, "them");
 eq("ball: their turn, 4 days → quiet (stalled)", P.ballOf([th({ last_message_at: ago(4) })], NOW).kind, "quiet");
-const promisedBall = P.ballOf([th({ promised: [{ who: "joe", what: "Confirm the ginger pails", by_date: "2026-10-16" }], last_message_at: ago(5) })], NOW);
+const promisedBall = P.ballOf([th({ promised: [{ who: "hendra", what: "Confirm the ginger pails", by_date: "2026-10-16" }], last_message_at: ago(5) })], NOW);
 eq("ball: our own dated promise → you, with what and when", [promisedBall.kind, promisedBall.promise], ["you", { what: "Confirm the ginger pails", by_date: "2026-10-16" }]);
 eq("ball: their dated promise → them until that day", P.ballOf([th({ promised: [{ who: "Matt", what: "ship date", by_date: "2026-10-20" }], last_message_at: ago(5) })], NOW).kind, "them");
 eq("ball: our undated promise doesn't take the ball", P.ballOf([th({ promised: [{ who: "us", what: "pay once invoiced", by_date: "" }] })], NOW).kind, "them");
@@ -54,7 +54,7 @@ eq("open account naming a card → account done, not prepay", [ks(gw)[1], gw.ste
 const nwn = row({ po: { po_number: "PO-6", status: "confirmed" }, card: { payment_terms: "Net 30 on credit approval; prepay otherwise", documents: [{ type: "credit_application", status: "ready_to_sign" }] } });
 eq("net 30 pending approval → prepay or sign the form", [ks(nwn)[1], nwn.steps[4].tip, nwn.next.text, nwn.group], ["p", "Prepay — no invoice yet", "Prepay the order, or sign and send the account form", "you"]);
 eq("a price note's history isn't its status", ks(row({ prices: [{ product_code: "A", note: "Wendy quote: $36.60/gal. Previous: $7.13/kg drum-rate estimate." }] }))[0], "d");
-const gwPromise = row({ po: { po_number: "PO-7", status: "confirmed" }, threads: [th({ promised: [{ who: "joe", what: "Confirm the ginger pails", by_date: "2026-10-16" }] })] });
+const gwPromise = row({ po: { po_number: "PO-7", status: "confirmed" }, threads: [th({ promised: [{ who: "hendra", what: "Confirm the ginger pails", by_date: "2026-10-16" }] })] });
 eq("our promise → next move is it, by its date, needs you", [gwPromise.next.text, gwPromise.next.by, gwPromise.next.rule, gwPromise.group], ["Confirm the ginger pails", "You said by Fri, Oct 16", "reply", "you"]);
 eq("credit application ready to sign → in progress", ks(row({ card: { documents: [{ type: "credit_application", status: "ready_to_sign" }] } }))[1], "p");
 const nwnForm = { card: { payment_terms: "Net 30 on credit approval; prepay otherwise.", documents: [{ type: "credit_application", status: "ready_to_sign" }] }, po: { po_number: "PO-1028", status: "confirmed" } };
@@ -68,8 +68,8 @@ const nn = row({ mark: { kind: "not_needed" } });
 eq("no PO needed → every later step not needed", ks(nn).slice(2), "nnnnn");
 eq("the co-packer never ships or lands", ks(row({ isCopacker: true, po: { po_number: "PO-Q", status: "confirmed" } })).slice(5), "nn");
 const SITE = siteOf({ shipto_name: "Good Spring Bev Co", shipto_address: "200 Industrial Way, Unit 100", shipto_city: "Lakeside", shipto_state: "FL", shipto_zip: "33000" });
-const QUARTZ_TO = "Quartz Canning C/O Acme, 1 Example Way Drive, Riverton, CO 80000";
-const GL_TO = "Good Spring Bev Co, Attn: House of Acme, 200 Industrial Way, Unit 100, Lakeside, FL 33000";
+const QUARTZ_TO = "Quartz Canning C/O TenPlus, 1 Example Way Drive, Riverton, CO 80000";
+const GL_TO = "Good Spring Bev Co, Attn: TenPlus, 200 Industrial Way, Unit 100, Lakeside, FL 33000";
 const transit = row({ site: SITE, po: { po_number: "PO-3", status: "confirmed" }, shipments: [{ status: "in_transit", carrier: "FedEx", eta: "2026-10-16", ship_to: GL_TO }] });
 eq("in transit → shipped, landing in progress, to the site", [ks(transit).slice(5), transit.next.text, transit.next.by], ["dp", "In transit to Good Spring", "ETA Fri, Oct 16 (est.)"]);
 const landed = row({ po: { po_number: "PO-4", status: "received" }, card: { documents: [{ type: "credit_application", status: "ready_to_sign" }] } });
@@ -156,7 +156,7 @@ const moved = P.run1Pulse({
   pos: [{ vendor_id: "quartz", po_number: "PO-2026-1042", status: "confirmed", order_date: "2026-10-07", created_at: "2026-10-07" }],
   marks: [], shipments: [],
   invoices: [{ vendor: "Good Spring Bev Co", status: "pending", amount: 6578.02, currency: "USD", due_date: "2026-11-30", invoice_number: "GS-1042" }],
-  threads: [th({ id: "q", vendor_id: "quartz", whose_turn: "us", subject: "ACME materials at Quartz — sending them out" })],
+  threads: [th({ id: "q", vendor_id: "quartz", whose_turn: "us", subject: "TenPlus materials at Quartz — sending them out" })],
   leads: [{ vendor_id: "quartz", lead_days: 14 }], target: "2026-11-20", now: NOW, copackerId: "good_spring", site: SITE,
 });
 const mv = Object.fromEntries(moved.rows.map((r) => [r.id, r]));
@@ -183,17 +183,17 @@ const inbox = (threads, extra = {}) => P.run1Pulse({
   invoices: [{ vendor: "Beta", vendor_id: "b", status: "pending", amount: 900, currency: "USD", due_date: "2026-10-09" }],
   threads, leads: [{ vendor_id: "a", lead_days: 45 }, { vendor_id: "b", lead_days: 45 }], target: "2026-11-20", now: NOW, inboxOnly: true, ...extra,
 });
-const ann = inbox([th({ id: "m", vendor_id: "b", whose_turn: "them", last_message_at: ago(1) })]);
-eq("someone else's Status: only suppliers in their own mail", ann.rows.map((r) => r.id), ["b"]);
-eq("…next move from their email, not the overdue invoice or the missing PO", [ann.rows[0].next.rule, ann.rows[0].group], ["wait_them", "moving"]);
-eq("…nothing 'to pay this week', scope says inbox", [ann.toPay, ann.scope, pulse.scope], [[], "inbox", "all"]);
+const dylan = inbox([th({ id: "m", vendor_id: "b", whose_turn: "them", last_message_at: ago(1) })]);
+eq("someone else's Status: only suppliers in their own mail", dylan.rows.map((r) => r.id), ["b"]);
+eq("…next move from their email, not the overdue invoice or the missing PO", [dylan.rows[0].next.rule, dylan.rows[0].group], ["wait_them", "moving"]);
+eq("…nothing 'to pay this week', scope says inbox", [dylan.toPay, dylan.scope, pulse.scope], [[], "inbox", "all"]);
 eq("…no conversations → no rows", inbox([]).rows.length, 0);
-const annAsked = inbox([th({ id: "m", vendor_id: "b", whose_turn: "us", tasks: [task()] })]);
-eq("…a pay ask in their own email still needs them", [annAsked.rows[0].next.rule, annAsked.rows[0].group], ["pay_asked", "you"]);
+const dylanAsked = inbox([th({ id: "m", vendor_id: "b", whose_turn: "us", tasks: [task()] })]);
+eq("…a pay ask in their own email still needs them", [dylanAsked.rows[0].next.rule, dylanAsked.rows[0].group], ["pay_asked", "you"]);
 eq("every 'from your email' rule exists, and the catch-all is one", P.NEXT_RULES.filter((r) => r.mail).map((r) => r.key), ["bank_check", "pay_no_invoice", "pay_asked", "task", "reply", "nudge", "wait_them", "nothing"]);
 eq("both scopes are explained", [P.SCOPE_RULES.all.length > 10, P.SCOPE_RULES.inbox.length > 10], [true, true]);
 eq("brief lines", P.briefLines(pulse)[0], "RUN 1 PULSE: 1 need you · 1 stalled · 1 moving · 0 landed");
-eq("nudge text names the ask and signs off as Joe", P.nudgeText(quiet), "Hi Rita,\n\nJust checking in on ship date — could you let us know where this stands?\n\nThanks,\nJoe");
+eq("nudge text names the ask and signs off as Hendra", P.nudgeText(quiet), "Hi Rita,\n\nJust checking in on ship date — could you let us know where this stands?\n\nThanks,\nHendra");
 eq("nudge text never says 'need'", /\bneed/i.test(P.nudgeText(quiet)), false);
 
 const keys = P.NEXT_RULES.map((r) => r.key);

@@ -59,7 +59,7 @@ export default function ContentPlan({ C, supabase, phone }) {
 
       {}
       <Card C={C} flush title={<CardTitle C={C} dot={C.violet}>The plan</CardTitle>}
-        right={<MoreInfo style={meta}>The plan Claude and Ann work to when shooting and planning content. Click Edit on a section to change it. It saves when you click away, and the change is added to the log below with your reason if you give one.</MoreInfo>}>
+        right={<MoreInfo style={meta}>The plan Claude and Dylan work to when shooting and planning content. Click Edit on a section to change it. It saves when you click away, and the change is added to the log below with your reason if you give one.</MoreInfo>}>
         {data.sections.length === 0 && <div style={{ padding: 20, color: C.text2, fontSize: 14 }}>No plan sections yet.</div>}
         {data.sections.map((s, i) => <PlanSection key={s.key} C={C} s={s} first={i === 0} fld={fld} meta={meta} onSave={saveBody} />)}
       </Card>

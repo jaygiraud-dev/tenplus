@@ -107,7 +107,7 @@ async function track(numbers, fetchImpl = fetch) {
   for (const raw of numbers) {
     const n = String(raw).replace(/\s+/g, "").toUpperCase();
     const res = await fetchImpl(`${BASE()}/api/track/v1/details/${encodeURIComponent(n)}?locale=en_US&returnSignature=false&returnMilestones=false&returnPOD=false`, {
-      headers: { Authorization: `Bearer ${bearer}`, transId: `acme${Date.now()}`.slice(0, 32), transactionSrc: "acme-os", Accept: "application/json" },
+      headers: { Authorization: `Bearer ${bearer}`, transId: `tenplus${Date.now()}`.slice(0, 32), transactionSrc: "tenplus-os", Accept: "application/json" },
     });
     const json = await res.json().catch(() => ({}));
     if (res.status === 401 || res.status === 403 || res.status >= 500) throw new Error(`UPS tracking failed (${res.status}): ${json.response?.errors?.[0]?.message || "no detail"}`);

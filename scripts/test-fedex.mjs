@@ -54,7 +54,7 @@ const SHIPS = [
   { id: "s4", carrier: "UPS", tracking_number: "1Z", status: "shipped" },
   { id: "s5", carrier: null, tracking_number: "384112965250", status: "shipped", eta: "2026-10-16", delivered_on: null },
 ];
-const db = { shipments: SHIPS, settings: [], acme: [], tracking_finds: [], shipment_items: [], purchase_orders: [], po_line_items: [], inventory_ledger: [] };
+const db = { shipments: SHIPS, settings: [], tenplus: [], tracking_finds: [], shipment_items: [], purchase_orders: [], po_line_items: [], inventory_ledger: [] };
 const updates = [];
 const mem = memSupabase(db);
 const supabaseStub = { createClient: () => ({ ...mem, from: (t) => {
@@ -84,7 +84,7 @@ const r = await post({ authorization: "Bearer svc-key" });
 const b = JSON.parse(r.body);
 eq("checks the FedEx and UPS shipments, incl. a blank carrier with a FedEx number", [r.statusCode, b.checked, b.updated, b.failed], [200, 5, 2, 3]);
 eq("a UPS shipment with no UPS keys set says so on its card (FedEx still runs)", updates.find((u) => u.id === "s4")?.tracking_error, "UPS tracking isn't set up — add UPS_CLIENT_ID and UPS_CLIENT_SECRET in Netlify's environment settings");
-eq("the email step ran (no Gmail connected here: each mailbox says so)", Object.keys(b.mail.accounts).sort(), ["ann", "joe"]);
+eq("the email step ran (no Gmail connected here: each mailbox says so)", Object.keys(b.mail.accounts).sort(), ["dylan", "hendra"]);
 eq("one token + one track call", calls.map((u) => u.replace("https://apis.fedex.com", "")), ["/oauth/token", "/track/v1/trackingnumbers"]);
 const u1 = updates.find((u) => u.id === "s1");
 eq("writes FedEx's ETA as the carrier's", [u1.eta, u1.eta_source, u1.status, u1.last_scan], ["2026-10-14", "carrier", "in_transit", "MEMPHIS, TN"]);

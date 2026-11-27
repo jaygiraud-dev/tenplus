@@ -6,7 +6,7 @@ import MoreInfo from "../MoreInfo";
 
 
 const US_BOUNDS = [[24.0, -125.5], [49.5, -66.5]];
-const LS_LAYERS = "acme_usmap_layers", LS_RADIUS = "acme_usmap_radius";
+const LS_LAYERS = "tenplus_usmap_layers", LS_RADIUS = "tenplus_usmap_radius";
 const RADII = [50, 100, 150, 250, 400];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const loadLS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } };
@@ -135,7 +135,7 @@ export default function USMap({ C, supabase }) {
     m.eachLayer((l) => { if (l instanceof L.TileLayer) l.setUrl(`https://{s}.basemaps.cartocdn.com/${isLight ? "light_all" : "dark_all"}/{z}/{x}/{y}{r}.png`); });
   }, [isLight]);
 
-  const popupHtml = (p) => `<div style="font:12px/1.45 Manrope,Inter,sans-serif;min-width:180px">
+  const popupHtml = (p) => `<div style="font:12px/1.45 Inter,Inter,sans-serif;min-width:180px">
       <div style="font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${LAYERS[p.layer].color}">${esc(LAYERS[p.layer].label)} · ${esc(STATUSES[p.status])}</div>
       <div style="font-weight:700;font-size:13px;margin:2px 0">${esc(p.name)}</div>
       <div style="opacity:.75">${esc([p.city, p.state].filter(Boolean).join(", "))}</div>
@@ -166,7 +166,7 @@ export default function USMap({ C, supabase }) {
     if (!showClusters) return;
     clusters.slice(0, 12).forEach((c, i) => {
       L.circle([c.lat, c.lng], { radius: Math.max(c.radiusMiles, 15) * 1609.34, color: C.accent, weight: 1, opacity: 0.6, fillColor: C.accent, fillOpacity: 0.06, interactive: false }).addTo(g);
-      L.marker([c.lat, c.lng], { interactive: false, icon: L.divIcon({ className: "", html: `<div style="font:700 10px Manrope,Inter,sans-serif;color:${C.accent};text-shadow:0 0 3px ${isLight ? "#fff" : "#000"};white-space:nowrap;transform:translate(-50%,-50%)">#${i + 1} · ${c.members.length}</div>`, iconSize: [0, 0] }) }).addTo(g);
+      L.marker([c.lat, c.lng], { interactive: false, icon: L.divIcon({ className: "", html: `<div style="font:700 10px Inter,Inter,sans-serif;color:${C.accent};text-shadow:0 0 3px ${isLight ? "#fff" : "#000"};white-space:nowrap;transform:translate(-50%,-50%)">#${i + 1} · ${c.members.length}</div>`, iconSize: [0, 0] }) }).addTo(g);
     });
   }, [clusters, showClusters, C.accent, isLight]);
 

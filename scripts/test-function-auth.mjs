@@ -15,7 +15,7 @@ Object.assign(process.env, {
   SUPABASE_SERVICE_KEY: SERVICE_KEY,
   ANTHROPIC_API_KEY: "anthropic",
   SLACK_WEBHOOK_URL: "https://hooks.slack.example/T000",
-  URL: "https://acme.example",
+  URL: "https://mytenplus.com",
 });
 for (const k of Object.keys(process.env)) if (/^(META_|GOOGLE_ADS_|KLAVIYO_|SHOPIFY_|METRICOOL_)/.test(k)) delete process.env[k];
 
@@ -48,8 +48,8 @@ const googleStub = {
 };
 
 const SETTINGS = [
-  { key: "gmail_refresh_token_joe", value: "refresh" },
-  { key: "gmail_email_joe", value: "joe@acme.example" },
+  { key: "gmail_refresh_token_hendra", value: "refresh" },
+  { key: "gmail_email_hendra", value: "hendra@mytenplus.com" },
 ];
 const query = (table) => {
   let op = "select";
@@ -73,7 +73,7 @@ const supabaseStub = {
   createClient: () => ({
     auth: {
       getUser: async (token) => token === USER_TOKEN
-        ? { data: { user: { id: "u1", email: "joe@acme.example" } }, error: null }
+        ? { data: { user: { id: "u1", email: "hendra@mytenplus.com" } }, error: null }
         : { data: { user: null }, error: { message: "invalid JWT" } },
     },
     from: (table) => query(table),
@@ -173,19 +173,19 @@ eq("… one Drive call", googleCalls, ["drive.drives.list"]);
 await corsAllowsAuth("drive", drive);
 
 console.log("\ngmail-status");
-await run("disconnect Joe with no header", () => post(gmailStatus, { action: "disconnect", account: "joe" }), 401);
+await run("disconnect Hendra with no header", () => post(gmailStatus, { action: "disconnect", account: "hendra" }), 401);
 nothingReached("disconnect with no header");
-await run("disconnect Ann with no header", () => post(gmailStatus, { action: "disconnect", account: "ann" }), 401);
-nothingReached("disconnect Ann with no header");
+await run("disconnect Dylan with no header", () => post(gmailStatus, { action: "disconnect", account: "dylan" }), 401);
+nothingReached("disconnect Dylan with no header");
 await run("status GET with no header", () => get(gmailStatus), 401);
 nothingReached("status GET with no header");
-await run("disconnect with a forged token", () => post(gmailStatus, { action: "disconnect", account: "joe" }, { authorization: "Bearer forged" }), 401);
+await run("disconnect with a forged token", () => post(gmailStatus, { action: "disconnect", account: "hendra" }, { authorization: "Bearer forged" }), 401);
 nothingReached("disconnect with a forged token");
 await run("PUT is not a method it serves", () => gmailStatus({ httpMethod: "PUT", headers: USER, body: "{}" }), 405);
 
 const st = await run("signed-in user reads status (profile menu)", () => get(gmailStatus, USER), 200);
-eq("… Joe shows connected", JSON.parse(st.body).joe.connected, true);
-await run("signed-in user disconnects Joe (profile menu)", () => post(gmailStatus, { action: "disconnect", account: "joe" }, USER), 200);
+eq("… Hendra shows connected", JSON.parse(st.body).hendra.connected, true);
+await run("signed-in user disconnects Hendra (profile menu)", () => post(gmailStatus, { action: "disconnect", account: "hendra" }, USER), 200);
 eq("… the four settings rows are deleted", dbWrites, ["delete:settings"]);
 await corsAllowsAuth("gmail-status", gmailStatus);
 
@@ -263,7 +263,7 @@ console.log("\nshopify-orders");
 await run("sync with no header", () => post(shopifyOrders, {}), 401);
 nothingReached("sync with no header");
 await run("signed-in user before Shopify is connected", () => post(shopifyOrders, {}, USER), 503);
-process.env.SHOPIFY_SHOP = "acme.myshopify.com"; process.env.SHOPIFY_ACCESS_TOKEN = "shpat_test";
+process.env.SHOPIFY_SHOP = "tenplus.myshopify.com"; process.env.SHOPIFY_ACCESS_TOKEN = "shpat_test";
 const sTick = await run("Netlify schedule tick", () => post(shopifyOrders, { action: "backfill" }, TICK_HEADERS), 200);
 eq("… answers ok only", Object.keys(JSON.parse(sTick.body)), ["ok"]);
 const sUser = await run("signed-in user", () => post(shopifyOrders, {}, USER), 200);
@@ -378,7 +378,7 @@ nothingReached("sync with no header");
 await run("sync with the service key (not accepted)", () => post(shopifySessions, {}, SERVICE), 401);
 await run("GET is not a method it serves", () => get(shopifySessions, USER), 405);
 await run("signed-in user before Shopify is connected", () => post(shopifySessions, {}, USER), 503);
-process.env.SHOPIFY_SHOP = "acme.myshopify.com"; process.env.SHOPIFY_ACCESS_TOKEN = "shpat_test";
+process.env.SHOPIFY_SHOP = "tenplus.myshopify.com"; process.env.SHOPIFY_ACCESS_TOKEN = "shpat_test";
 const ssTick = await run("Netlify schedule tick", () => post(shopifySessions, TICK_BODY, TICK_HEADERS), 200);
 eq("… answers ok only", Object.keys(JSON.parse(ssTick.body)), ["ok"]);
 const ssUser = await run("signed-in user (analytics scope not granted)", () => post(shopifySessions, {}, USER), 200);
@@ -391,9 +391,9 @@ await run("queue with no header", () => post(outreachSend, { action: "queue", te
 nothingReached("queue with no header");
 await run("queue with the service key", () => post(outreachSend, { action: "queue", template_id: "t", account_ids: ["a"] }, SERVICE), 401);
 nothingReached("queue with the service key");
-process.env.ACME_AGENT_KEY = "a".repeat(40);
+process.env.TENPLUS_AGENT_KEY = "a".repeat(40);
 await run("queue with the agent key", () => post(outreachSend, { action: "queue" }, { authorization: `Bearer ${"a".repeat(40)}` }), 401);
-delete process.env.ACME_AGENT_KEY;
+delete process.env.TENPLUS_AGENT_KEY;
 const RealDate = Date;
 globalThis.Date = class extends RealDate {
   constructor(...a) { super(...(a.length ? a : [RealDate.parse("2026-10-12T14:07:00Z")])); }
@@ -439,9 +439,9 @@ await run("send with no header", () => post(mailFn, { action: "send", to: "a@b.c
 nothingReached("mail send with no header");
 await run("send with the service key", () => post(mailFn, { action: "send", to: "a@b.com", subject: "x", text: "y" }, SERVICE), 401);
 nothingReached("mail send with the service key");
-process.env.ACME_AGENT_KEY = "a".repeat(40);
+process.env.TENPLUS_AGENT_KEY = "a".repeat(40);
 await run("send with the agent key", () => post(mailFn, { action: "send", to: "a@b.com" }, { authorization: `Bearer ${"a".repeat(40)}` }), 401);
-delete process.env.ACME_AGENT_KEY;
+delete process.env.TENPLUS_AGENT_KEY;
 reset();
 await run("Netlify schedule tick", () => post(mailFn, { next_run: "2026-10-13T14:05:00.000Z", action: "send", to: "a@b.com", subject: "x", text: "y" }, TICK_HEADERS), 200);
 eq("… the tick sends nothing", googleCalls.filter((c) => /send(?!As)/.test(c)), []);
@@ -453,9 +453,9 @@ await run("files with no header", () => post(mailFilesFn, { action: "upload", to
 nothingReached("mail-files with no header");
 await run("files with the service key", () => post(mailFilesFn, { action: "to_drive", messageId: "m1" }, SERVICE), 401);
 nothingReached("mail-files with the service key");
-process.env.ACME_AGENT_KEY = "a".repeat(40);
+process.env.TENPLUS_AGENT_KEY = "a".repeat(40);
 await run("files with the agent key", () => post(mailFilesFn, { action: "attach", draftId: "d1" }, { authorization: `Bearer ${"a".repeat(40)}` }), 401);
-delete process.env.ACME_AGENT_KEY;
+delete process.env.TENPLUS_AGENT_KEY;
 await run("files from a Netlify schedule tick", () => post(mailFilesFn, { next_run: "2026-10-14T14:05:00.000Z", action: "to_drive", messageId: "m1" }, TICK_HEADERS), 401);
 nothingReached("mail-files from a schedule tick");
 await corsAllowsAuth("mail-files", mailFilesFn);
@@ -464,9 +464,9 @@ console.log("\nforms-background");
 reset();
 await run("forms with no header", () => post(formsFn, { action: "fill" }), 401);
 nothingReached("forms with no header");
-process.env.ACME_AGENT_KEY = "a".repeat(40);
+process.env.TENPLUS_AGENT_KEY = "a".repeat(40);
 await run("forms with the agent key", () => post(formsFn, { action: "fill" }, { authorization: `Bearer ${"a".repeat(40)}` }), 401);
-delete process.env.ACME_AGENT_KEY;
+delete process.env.TENPLUS_AGENT_KEY;
 await run("profile import with the service key", () => post(formsFn, { action: "import_profile" }, SERVICE), 403);
 nothingReached("profile import with the service key");
 eq("… the form filler never sends", googleCalls.filter((c) => /send(?!As)/.test(c)), []);

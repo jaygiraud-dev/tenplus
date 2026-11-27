@@ -90,7 +90,7 @@ if (ONLY.includes("data")) {
       catch (e) { results.push({ id: c.id, level: "watch", title: c.title, error: e.message }); }
     }
     try {
-      const docs = await sql(`select id, tasks from acme where id in (2, 3)`);
+      const docs = await sql(`select id, tasks from tenplus where id in (2, 3)`);
       const gantt = JSON.parse(docs.find((d) => d.id === 2)?.tasks || "{}");
       const ganttIds = new Set((gantt.tasks || []).map((t) => t && t.id).filter(Boolean));
       const retired = H.retiredVendorIds(JSON.parse(docs.find((d) => d.id === 3)?.tasks || "{}").suppliers || []);

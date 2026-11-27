@@ -6,11 +6,11 @@ import { pressName, pressOrg } from "./pressLookup.js";
 const DAY = 86400000;
 
 export const AUDIENCES = {
-  raise:  { key: "raise",  label: "Investor",  company: "Evergreen Elixirs Inc" },
-  retail: { key: "retail", label: "Retail",    company: "Evergreen Elixirs US Ltd." },
-  vendor: { key: "vendor", label: "Vendor",    company: "Evergreen Elixirs US Ltd." },
-  press:  { key: "press",  label: "Press",     company: "Evergreen Elixirs US Ltd." },
-  creator: { key: "creator", label: "Creator", company: "Evergreen Elixirs US Ltd." },
+  raise:  { key: "raise",  label: "Investor",  company: "TenPlus" },
+  retail: { key: "retail", label: "Retail",    company: "TenPlus" },
+  vendor: { key: "vendor", label: "Vendor",    company: "TenPlus" },
+  press:  { key: "press",  label: "Press",     company: "TenPlus" },
+  creator: { key: "creator", label: "Creator", company: "TenPlus" },
 };
 export const SENT_BY_APP = new Set(["retail", "vendor"]);
 export const COMPANY_ADDRESS = "100 Main St Ste 101, Springfield, WA 98000";
@@ -52,9 +52,9 @@ export const OUTCOMES = {
 export const OUTCOME_KEYS = Object.keys(OUTCOMES);
 export const NO_REPLY_DAYS = 10;
 
-export const OUTREACH_MAILBOX = "ann";
-export const MAILBOXES = { ann: "Ann's Gmail", joe: "Joe's Gmail" };
-export const normMailbox = (m) => (m === "joe" || m === "ann" ? m : OUTREACH_MAILBOX);
+export const OUTREACH_MAILBOX = "dylan";
+export const MAILBOXES = { dylan: "Dylan's Gmail", hendra: "Hendra's Gmail" };
+export const normMailbox = (m) => (m === "hendra" || m === "dylan" ? m : OUTREACH_MAILBOX);
 export const SERIES = { steps: 5, firstDays: 1, gapDays: 4, hour: 6, tz: "America/Vancouver" };
 export const VENDOR_SERIES = SERIES;
 export const RETAIL_DELAY_DAYS = 2;
@@ -263,7 +263,7 @@ export function retailBlock(a, { sent = [], templateId = null, rules = null, lin
   if (a?.email_opt_out_at) return { code: "opted_out", label: "Opted out", tone: "grey" };
   if (a?.stage === "passed") return { code: "passed", label: "Passed", tone: "grey" };
   if (!EMAIL_RE.test(String(a?.email || "").trim())) return { code: "no_email", label: "No email", tone: "amber" };
-  const st = outreachBlock(ruleFor(rules, a?.state), { line: line || "UNITY", accountType: a?.account_type });
+  const st = outreachBlock(ruleFor(rules, a?.state), { line: line || "HYDRATION", accountType: a?.account_type });
   if (st) return st;
   const live = sent.filter((s) => ["queued", "sending", "sent"].includes(s.status));
   if (live.some((s) => s.status !== "sent")) return { code: "queued", label: "Already queued", tone: "grey" };
@@ -525,7 +525,7 @@ export function copyChecks(audience, { subjects = [], body_html = "", cfg = null
     const words = [...new Set(holds.map((h) => (h.category === "number" ? `the number ${h.match}` : h.category === "link" ? `the link ${h.match}` : `“${h.match}”`)))];
     if (holds.length) push("hold", `Held for review: ${words.slice(0, 4).join(", ")}${words.length > 4 ? "…" : ""}`, "Investor email states only approved facts (Raise › Settings), no valuation, projection, return or health language, and no link but the deck link or a site an approved fact names");
     else push("ok", "Every number is an approved fact; no blocked claims");
-    if (series_step) push("ok", `Rapport series · email ${series_step}`, "No deck link needed — it introduces ACME before any pitch");
+    if (series_step) push("ok", `Rapport series · email ${series_step}`, "No deck link needed — it introduces TenPlus before any pitch");
     else if (!text.includes(DECK_LINK) && !String(body_html).includes(DECK_LINK)) push("hold", "No {{deck_link}}", "A first email carries the investor's own tracked deck link");
     else push("ok", "Carries {{deck_link}}");
   } else if (audience === "press" || audience === "creator") {
@@ -534,9 +534,9 @@ export function copyChecks(audience, { subjects = [], body_html = "", cfg = null
     const effect = audience === "creator" ? all.match(EFFECT_WORDS) : null;
     if (health.length || dose || effect) push("hold", `Claim to cut: ${[...new Set([...health.map((h) => h.match), ...(dose ? [dose[0]] : []), ...(effect ? [effect[0]] : [])].map((m) => `“${m}”`))].slice(0, 3).join(", ")}`, audience === "creator" ? "Creator copy talks about the drink and the moment — never what kava does or treats, and never “dose”" : "Press copy states the label facts only — never what kava treats, and never “dose”");
     else push("ok", "No health claims, no “dose”");
-    if (/\balcohol alternative\b/i.test(all)) push("warn", "Says “alcohol alternative”", "ACME is a kava social tonic; “alcohol alternative” is never the main description");
+    if (/\balcohol alternative\b/i.test(all)) push("warn", "Says “alcohol alternative”", "TenPlus is a kava social tonic; “alcohol alternative” is never the main description");
     const note = all.match(/\[[^\]\n]{3,}\]/);
-    if (note && !/\[[A-Z][A-Z0-9 _-]{2,}\]/.test(note[0])) push("warn", `Rewrite ${note[0]} in each draft`, "A line in brackets is Ann's to write per person — the draft keeps it until she does");
+    if (note && !/\[[A-Z][A-Z0-9 _-]{2,}\]/.test(note[0])) push("warn", `Rewrite ${note[0]} in each draft`, "A line in brackets is Dylan's to write per person — the draft keeps it until she does");
     if (audience === "creator") for (const c of creatorAskChecks(all)) push(c.level, c.title, c.detail);
     push("ok", "Drafted in Gmail for a person to finish and send — the app never sends a pitch");
   } else if (audience === "vendor") {
@@ -544,7 +544,7 @@ export function copyChecks(audience, { subjects = [], body_html = "", cfg = null
     if (health.length) push("hold", `Health claim: ${[...new Set(health.map((h) => `“${h.match}”`))].slice(0, 3).join(", ")}`, "This email sells a pre-order — never say what kava treats or prevents");
     else push("ok", "No health claims");
     if (PREORDER_RE.test(all)) push("ok", "Invites them to pre-order");
-    else push("warn", "No pre-order invite", "Every vendor email asks them to back the launch with a pre-order at acme.example");
+    else push("warn", "No pre-order invite", "Every vendor email asks them to back the launch with a pre-order at mytenplus.com");
     if (series_step) push("ok", `Vendor series · email ${series_step}`, `Sent ${VENDOR_SERIES.gapDays} days after email ${Math.max(1, series_step - 1)}${series_step > 1 ? ", as a reply in email 1's thread" : ""}`);
     else push("warn", "Not in the series", "Set “Sent as” to the email's place in the series (1–5)");
     push("ok", "Company address and opt-out line added to every email");
@@ -604,10 +604,10 @@ export const COPY_PLAYBOOK = {
 };
 COPY_PLAYBOOK.vendor = {
   structure: [
-    "One email of a five-part story (Rapport 1–5): why ACME exists, the market, the drink, the build, where it's going.",
+    "One email of a five-part story (Rapport 1–5): why TenPlus exists, the market, the drink, the build, where it's going.",
     "One question about their experience — vendors have seen many brands launch.",
-    "A short P.S. inviting a pre-order at acme.example to back the launch.",
-    "Signed by Ann; the company address and opt-out line are added on send.",
+    "A short P.S. inviting a pre-order at mytenplus.com to back the launch.",
+    "Signed by Dylan; the company address and opt-out line are added on send.",
   ],
   subject: { idealMax: 5, maxWords: 7, maxChars: 45 },
   body: { minWords: 50, idealMax: 140, maxWords: 170 },
@@ -627,7 +627,7 @@ COPY_PLAYBOOK.press = {
     "What it is and why it fits their beat now, in a sentence or two.",
     "The label facts only: 200 mg kavalactones and 100 mg L-theanine per can, felt in about 15 minutes, no alcohol so no hangover. Never what kava treats.",
     "One ask: can we send cans before they file?",
-    "Signed by Ann.",
+    "Signed by Dylan.",
   ],
   subject: { idealMax: 5, maxWords: 7, maxChars: 45 },
   body: { minWords: 60, idealMax: 160, maxWords: 200 },
@@ -644,10 +644,10 @@ COPY_PLAYBOOK.creator = {
   structure: [
     "Subject: short and warm, 2–4 words (e.g. “Cans for you?”).",
     "One line about their content — rewritten by hand in every draft.",
-    "Who we are in a sentence, in Ann's voice: ACME, a kava social tonic, two flavours.",
+    "Who we are in a sentence, in Dylan's voice: TenPlus, a kava social tonic, two flavours.",
     "The offer: a 4-pack, sent free.",
     "One question: would you like to try it?",
-    "Signed by Ann.",
+    "Signed by Dylan.",
   ],
   subject: { idealMax: 4, maxWords: 6, maxChars: 40 },
   body: { minWords: 40, idealMax: 110, maxWords: 150 },
@@ -713,7 +713,7 @@ export function playbookChecks(audience, { subjects = [], text = "" }) {
   for (const s of subjects.filter((x) => String(x.text || "").trim())) {
     const w = wordCount(s.text);
     if (w > pb.subject.maxWords || s.text.length > pb.subject.maxChars) push("warn", `Subject ${s.key}: ${w} words, ${s.text.length} characters`, `2–${pb.subject.idealMax} words and under 30 characters get the most replies; phones cut at about 30`);
-    if (/!/.test(s.text) || /\b[A-Z]{4,}\b/.test(s.text.replace(/\b(ACME|UNITY|INSPIRE|UPBEAT|SAFE)\b/g, ""))) push("warn", `Subject ${s.key} shouts`, "No exclamation marks or capitals");
+    if (/!/.test(s.text) || /\b[A-Z]{4,}\b/.test(s.text.replace(/\b(TenPlus|HYDRATION|INSPIRE|UPBEAT|SAFE)\b/g, ""))) push("warn", `Subject ${s.key} shouts`, "No exclamation marks or capitals");
   }
   const w = wordCount(text);
   if (w > pb.body.maxWords) push("warn", `${w} words — long for a cold email`, `${pb.body.minWords}–${pb.body.idealMax} words get the most replies; past ${pb.body.maxWords} they fall off`);

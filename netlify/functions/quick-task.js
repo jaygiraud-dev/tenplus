@@ -19,7 +19,7 @@ exports.handler = async (event) => {
   if (!text) return resp(400, { error: "Nothing was typed" }, cors);
   const c = body.context || {};
   const ctx = {
-    today: String(c.today || "").slice(0, 40), me: ["ann", "joe"].includes(c.me) ? c.me : "ann",
+    today: String(c.today || "").slice(0, 40), me: ["dylan", "hendra"].includes(c.me) ? c.me : "dylan",
     workstreams: c.workstreams && typeof c.workstreams === "object" ? c.workstreams : {},
     projects: (Array.isArray(c.projects) ? c.projects : []).slice(0, 160),
   };

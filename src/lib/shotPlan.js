@@ -3,7 +3,7 @@ import { scriptBeats, mainRef, FILMING_RULES } from "./contentView.js";
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 
-export const SHOT_SYSTEM = `You write the shot plan for one short vertical video (9:16) for ACME, a kava-based non-alc sparkling drink. Ann Sutton, the co-founder, is the subject; she films on her phone, mostly alone.
+export const SHOT_SYSTEM = `You write the shot plan for one short vertical video (9:16) for TenPlus, a kava-based non-alc sparkling drink. Dylan, the co-founder, is the subject; she films on her phone, mostly alone.
 
 You get her FINAL script — one line per beat, in order — the main reference video she is copying (its link, her notes on it and what it does in each beat) and the card's rules.
 
@@ -15,18 +15,18 @@ Where she wrote B-roll for a beat (her_broll), that is the B-roll for that beat:
 
 Then:
 - summary: one sentence on the look (where, light, wardrobe, energy).
-- needs_from_ann: things she has to get or set up before filming (a prop, a place, a person), each a short line. Empty if none.
+- needs_from_dylan: things she has to get or set up before filming (a prop, a place, a person), each a short line. Empty if none.
 
 No health or effect claims about kava ("gives you a buzz" is fine). Be brief: she reads it on her phone.`;
 
 export const SHOT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["summary", "shots", "needs_from_ann"],
+  required: ["summary", "shots", "needs_from_dylan"],
   properties: {
     summary: { type: "string" },
     shots: { type: "array", items: { type: "object", additionalProperties: false, required: ["clip", "text", "audio"], properties: { clip: { type: "string" }, text: { type: "string" }, audio: { type: "string" } } } },
-    needs_from_ann: { type: "array", items: { type: "string" } },
+    needs_from_dylan: { type: "array", items: { type: "string" } },
   },
 };
 
@@ -58,7 +58,7 @@ export function normalizeShots(raw) {
   return {
     shots,
     summary: str(raw.summary) || null,
-    needs_from_ann: (Array.isArray(raw.needs_from_ann) ? raw.needs_from_ann : []).map(str).filter(Boolean).slice(0, 8),
+    needs_from_dylan: (Array.isArray(raw.needs_from_dylan) ? raw.needs_from_dylan : []).map(str).filter(Boolean).slice(0, 8),
   };
 }
 
@@ -69,7 +69,7 @@ export function shotPlanPatch(card, out, now = new Date()) {
     ...plan,
     shots: out.shots,
     ...(plan.summary ? {} : { summary: out.summary }),
-    ...(plan.needs_from_ann || !out.needs_from_ann.length ? {} : { needs_from_ann: out.needs_from_ann }),
+    ...(plan.needs_from_dylan || !out.needs_from_dylan.length ? {} : { needs_from_dylan: out.needs_from_dylan }),
     shot_plan_by: "claude",
     shot_plan_at: new Date(now).toISOString(),
   };
@@ -97,7 +97,7 @@ export function reviseInput(card, ask) {
 export function proposalPatch(card, out, { ask = "", note = "" } = {}, now = new Date()) {
   const plan = isObj(card?.plan) ? card.plan : {};
   if (!out) return null;
-  return { ...plan, shot_proposal: { shots: out.shots, summary: out.summary, needs_from_ann: out.needs_from_ann, note: str(note) || null, ask: str(ask) || null, at: new Date(now).toISOString() } };
+  return { ...plan, shot_proposal: { shots: out.shots, summary: out.summary, needs_from_dylan: out.needs_from_dylan, note: str(note) || null, ask: str(ask) || null, at: new Date(now).toISOString() } };
 }
 
 export function takeProposalPatch(card) {
@@ -105,7 +105,7 @@ export function takeProposalPatch(card) {
   const p = isObj(plan.shot_proposal) ? plan.shot_proposal : null;
   if (!p || !Array.isArray(p.shots) || !p.shots.length) return null;
   const { shot_proposal: _drop, ...rest } = plan;
-  return { ...rest, shots: p.shots, summary: p.summary || plan.summary || null, ...(p.needs_from_ann?.length ? { needs_from_ann: p.needs_from_ann } : {}), shots_prev: plan.shots || [], shots_updated_at: new Date().toISOString() };
+  return { ...rest, shots: p.shots, summary: p.summary || plan.summary || null, ...(p.needs_from_dylan?.length ? { needs_from_dylan: p.needs_from_dylan } : {}), shots_prev: plan.shots || [], shots_updated_at: new Date().toISOString() };
 }
 
 export function shotsPatch(card, shots) {

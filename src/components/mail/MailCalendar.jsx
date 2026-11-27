@@ -7,7 +7,7 @@ import useCalendar, { loadPref as load, keepPref as keep } from "./useCalendar";
 import { mailCall } from "../../lib/mailApi";
 import { DAY, ymd, parseYmd, addMinutes, weekDays, monthDays, shiftAnchor, onDay, inAllDayLane, allDayBars, dayLayout, defaultSlot, whenText, headline, doneText, ANSWERS, claudeAddable, canMove, moveTimed, shiftTimed, shiftAllDay, moveBody, otherGuests, movedEvent } from "../../lib/calendar";
 
-const VIEW_KEY = "acme_cal_view";
+const VIEW_KEY = "tenplus_cal_view";
 const HOUR = 48;
 const hourLabel = (h) => (h === 0 ? "" : h < 12 ? `${h} AM` : h === 12 ? "12 PM" : `${h - 12} PM`);
 const dragged = { at: 0 };
@@ -40,7 +40,7 @@ export default function MailCalendar({ C, notify }) {
   const [open, setOpen] = useState(null);
   const [form, setForm] = useState(null);
   const [adding, setAdding] = useState("");
-  const [hideScopeNote, setHideScopeNote] = useState(() => load("acme_cal_scope_note", false));
+  const [hideScopeNote, setHideScopeNote] = useState(() => load("tenplus_cal_scope_note", false));
   const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.innerWidth < 760);
   const [wide, setWide] = useState(() => typeof window === "undefined" || window.innerWidth >= 1100);
   const [now, setNow] = useState(Date.now());
@@ -228,7 +228,7 @@ export default function MailCalendar({ C, notify }) {
         {boot && <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 34, cursor: "pointer", fontSize: 14 }}>
           <input type="checkbox" checked={showOs} onChange={(e) => toggle("os", e.target.checked)} style={{ accentColor: C.violetDot }} />
           <span style={{ width: 10, height: 10, borderRadius: 3, background: C.violetDot, flex: "none" }} />
-          <span>ACME Events</span>
+          <span>TenPlus Events</span>
         </label>}
         {Object.entries(data?.errors || {}).filter(([id]) => cals.some((c) => c.id === id)).map(([id, msg]) => (
           <Flag key={id} C={C} tone="amber" onDismiss={() => toggle(id, false)} style={{ marginTop: 6 }}>{(boot?.calendars || []).find((c) => c.id === id)?.name || id}: {msg}</Flag>
@@ -237,7 +237,7 @@ export default function MailCalendar({ C, notify }) {
           <input value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="+ Add a calendar (email)" aria-label="Add a calendar by its address"
             style={{ width: "100%", boxSizing: "border-box", background: "transparent", border: "none", borderBottom: "1px solid " + C.border, color: C.text, font: "inherit", fontSize: 13.5, padding: "6px 0" }} />
         </form>
-        <MoreInfo style={{ fontSize: 12.5, color: C.text2, marginTop: 6 }}>Add anyone's calendar by their address (ann@acme.example) — it shows once they've shared it with you. Ticks are remembered in this browser. A group (▸) is several calendars as one row: its tick is kept in the OS, so your phone follows it; unfold it to tick its calendars one by one or add another.</MoreInfo>
+        <MoreInfo style={{ fontSize: 12.5, color: C.text2, marginTop: 6 }}>Add anyone's calendar by their address (dylan@mytenplus.com) — it shows once they've shared it with you. Ticks are remembered in this browser. A group (▸) is several calendars as one row: its tick is kept in the OS, so your phone follows it; unfold it to tick its calendars one by one or add another.</MoreInfo>
         {boot && <label style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 12, paddingTop: 12, borderTop: "1px solid " + C.border, cursor: "pointer", fontSize: 13.5, lineHeight: 1.4 }}>
           <input type="checkbox" checked={!!boot.osEvents} onChange={(e) => setOsSync(e.target.checked)} style={{ marginTop: 3 }} />
           <span>Put the OS's Events on my Google Calendar</span>
@@ -253,10 +253,10 @@ export default function MailCalendar({ C, notify }) {
         <Tile C={C} value={data ? todays.length : "–"} label="Today" sub={todays.slice(0, 3).map((e) => e.title).join(" · ") || "Nothing on"} onClick={() => setAnchor(today)} />
         <Tile C={C} value={next ? timeOf(next.start) : "–"} label={next ? `Next: ${next.title}` : "Next up"} sub={next ? `${parseYmd(ymd(next.start)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}${next.meet ? " · Meet" : ""}` : "Nothing coming in this view"} tone="teal" onClick={() => next && setOpen(next)} />
         <Tile C={C} value={data ? meetings : "–"} label={view === "week" ? "Meetings this week" : "Meetings this month"} />
-        <Tile C={C} value={data ? osIn : "–"} label="ACME events in view" tone="violet" sub={boot?.osEvents ? "On your Google Calendar too" : "Shown here only"} />
+        <Tile C={C} value={data ? osIn : "–"} label="TenPlus events in view" tone="violet" sub={boot?.osEvents ? "On your Google Calendar too" : "Shown here only"} />
       </TileRow>
       {boot && boot.listScope === false && !hideScopeNote && (
-        <Flag C={C} tone="amber" onDismiss={() => { setHideScopeNote(true); keep("acme_cal_scope_note", true); }}>Reconnect Google once (profile menu, top right) to list every calendar you subscribe to. Until then: your own, plus any you add by address.</Flag>
+        <Flag C={C} tone="amber" onDismiss={() => { setHideScopeNote(true); keep("tenplus_cal_scope_note", true); }}>Reconnect Google once (profile menu, top right) to list every calendar you subscribe to. Until then: your own, plus any you add by address.</Flag>
       )}
       <div style={{ display: "grid", gridTemplateColumns: wide ? "minmax(0, 1fr) 240px" : "minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
         <Card C={C} flush title={toolbar} style={{ minWidth: 0 }}>
@@ -437,7 +437,7 @@ export function EventDetail({ C, ev, tz, onClose, onRsvp, onEdit, onAddClaude })
           )}
           {ev.meet && <span style={{ fontSize: 12.5, color: C.text2, marginTop: -4 }}>{ev.meet.replace(/^https?:\/\//, "")}</span>}
           {ev.location && <div>📍 {ev.location}</div>}
-          <div style={{ fontSize: 13, color: C.text2 }}>{ev.os ? "ACME Events (the OS)" : ev.calendar || "Your calendar"}{ev.organizer && !ev.mine ? ` · organized by ${ev.organizer}` : ""}</div>
+          <div style={{ fontSize: 13, color: C.text2 }}>{ev.os ? "TenPlus Events (the OS)" : ev.calendar || "Your calendar"}{ev.organizer && !ev.mine ? ` · organized by ${ev.organizer}` : ""}</div>
           {guests.length > 0 && (
             <div>
               <div style={{ fontSize: 12.5, color: C.faint, fontWeight: 700, marginBottom: 4 }}>{guests.length} {guests.length === 1 ? "guest" : "guests"}</div>

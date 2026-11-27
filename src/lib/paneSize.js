@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 export const PANES = {
-  list:    { key: "acme_mail_list_w", def: 400, min: 260, max: 720 },
-  compose: { key: "acme_compose_size", def: { w: 680, h: null }, min: { w: 420, h: 360 } },
+  list:    { key: "tenplus_mail_list_w", def: 400, min: 260, max: 720 },
+  compose: { key: "tenplus_compose_size", def: { w: 680, h: null }, min: { w: 420, h: 360 } },
 };
 
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
@@ -17,7 +17,7 @@ export function composeBox(size, vw, vh) {
   return { w, h, right };
 }
 
-const EVT = "acme-pane-size";
+const EVT = "tenplus-pane-size";
 export function readPane(name) {
   const p = PANES[name];
   try {

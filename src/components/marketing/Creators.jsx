@@ -25,8 +25,8 @@ export default function Creators({ C, supabase }) {
   const [showDropped, setShowDropped] = useState(false);
   const [templates, setTemplates] = useState([]);
   const [gifts, setGifts] = useState([]);
-  const [view, setView] = useState(() => { try { return localStorage.getItem("acme_creators_view") || "pipeline"; } catch { return "pipeline"; } });
-  useEffect(() => { try { localStorage.setItem("acme_creators_view", view); } catch {  } }, [view]);
+  const [view, setView] = useState(() => { try { return localStorage.getItem("tenplus_creators_view") || "pipeline"; } catch { return "pipeline"; } });
+  useEffect(() => { try { localStorage.setItem("tenplus_creators_view", view); } catch {  } }, [view]);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -45,7 +45,7 @@ export default function Creators({ C, supabase }) {
   }, [supabase]);
 
   useEffect(() => {
-    try { const id = localStorage.getItem("acme_creators_open"); if (id) { localStorage.removeItem("acme_creators_open"); setOpenId(id); setView("pipeline"); } } catch {  }
+    try { const id = localStorage.getItem("tenplus_creators_open"); if (id) { localStorage.removeItem("tenplus_creators_open"); setOpenId(id); setView("pipeline"); } } catch {  }
   }, []);
   useEffect(() => {
     if (!supabase) return;
@@ -234,9 +234,9 @@ function CreatorCard({ C, c, pitch, me, onClose, save, move, draftInvite, gifts 
   const addPost = () => {
     const u = link.trim();
     if (!/^https?:\/\//.test(u)) return;
-    const posts = [...(c.posts || []).filter((p) => p.url !== u), { url: u, at: new Date().toISOString(), found_by: me || "Ann" }];
+    const posts = [...(c.posts || []).filter((p) => p.url !== u), { url: u, at: new Date().toISOString(), found_by: me || "Dylan" }];
     const early = ["shortlist", "contacted", "said_yes", "kit_sent"].includes(c.stage);
-    save(c.id, { posts, ...(early ? { stage: "posted", stage_why: "Posted about ACME (link pasted)" } : {}) });
+    save(c.id, { posts, ...(early ? { stage: "posted", stage_why: "Posted about TenPlus (link pasted)" } : {}) });
     setLink("");
   };
 

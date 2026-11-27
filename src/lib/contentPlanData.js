@@ -1,4 +1,4 @@
-import { withoutJoe } from "./contentSpaces.js";
+import { withoutHendra } from "./contentSpaces.js";
 import { loadResults, loadContent } from "./contentData.js";
 import { normExperiment } from "./contentPlan.js";
 
@@ -20,14 +20,14 @@ export async function loadPlan(supabase) {
     sections: sections.data || [], experiments: experiments.data || [], log: log.data || [],
     notSetUp: gone(sections.error) || gone(experiments.error),
     error: [sections, experiments, log].map((r) => r?.error).find((e) => e && !gone(e)) || null,
-    social: social.data || [], results: Array.isArray(results) ? results : [], cards: withoutJoe(cards.data),
+    social: social.data || [], results: Array.isArray(results) ? results : [], cards: withoutHendra(cards.data),
   };
 }
 
 export async function loadIdeaCards(supabase, fallback = []) {
   try {
     const r = await loadContent(supabase);
-    if (!r.error && Array.isArray(r.cards)) return withoutJoe(r.cards);
+    if (!r.error && Array.isArray(r.cards)) return withoutHendra(r.cards);
   } catch {  }
   return fallback;
 }

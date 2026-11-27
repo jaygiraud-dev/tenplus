@@ -44,9 +44,9 @@ assert.deepEqual([m.who, m.move, m.stuck], ["you", "Film it, then Approve & buil
 m = whoseMove({ plan: { shots: [{}], approved_at: "x" }, review: { status: "review" } }, V, NOW);
 assert.deepEqual([m.who, m.move], ["you", "Watch the cut"]);
 assert.equal(whoseMove({}, V, NOW).move, "Watch the cut");
-m = whoseMove({ plan: { shots: [{}], approved_at: "x", needs_from_ann: ["voice-over"] }, review: { status: "approved" } }, V, NOW);
+m = whoseMove({ plan: { shots: [{}], approved_at: "x", needs_from_dylan: ["voice-over"] }, review: { status: "approved" } }, V, NOW);
 assert.deepEqual([m.who, m.move], ["you", "Film this"]);
-assert.notEqual(whoseMove({ plan: { shots: [{}], approved_at: "x", needs_from_ann: ["vo"], needs_done: true } }, [], NOW).move, "Film this");
+assert.notEqual(whoseMove({ plan: { shots: [{}], approved_at: "x", needs_from_dylan: ["vo"], needs_done: true } }, [], NOW).move, "Film this");
 assert.equal(whoseMove({ plan: { shots: [{}] }, review: { status: "approved" } }, V, NOW).move, "Film it, then Approve & build");
 
 const soon = "2026-11-10", far = "2026-12-20";
@@ -76,27 +76,27 @@ assert.equal(whoseMove({ plan: { shots: [{}] }, updated_at: ago(9) }, [], NOW).s
 m = whoseMove({ archived: true, publish_date: soon }, [], NOW);
 assert.equal(m.who, "done");
 
-const both = ["@itsannsworld_", "@houseofacme"];
-assert.deepEqual(destinationsFrom(["Instagram (collab post)"], both), [{ platform: "instagram", account: "itsannsworld_", collab: true }]);
-assert.deepEqual(destinationsFrom(["Instagram"], both), [{ platform: "instagram", account: "itsannsworld_", collab: true }]);
-assert.deepEqual(destinationsFrom(["Instagram"], ["@itsannsworld_"]), [{ platform: "instagram", account: "itsannsworld_", collab: false }]);
-assert.deepEqual(destinationsFrom(["Instagram"], ["@houseofacme"]), [{ platform: "instagram", account: "houseofacme", collab: false }]);
-assert.deepEqual(destinationsFrom(["TikTok", "TikTok (@houseofacme)"], ["@itsannsworld_"]), [{ platform: "tiktok", account: "houseofacme" }]);
-assert.deepEqual(destinationsFrom(["LinkedIn", "YouTube"], []), [{ platform: "linkedin", account: null }, { platform: "youtube", account: "houseofacme" }]);
+const both = ["@dylan", "@wearetenplus"];
+assert.deepEqual(destinationsFrom(["Instagram (collab post)"], both), [{ platform: "instagram", account: "dylan", collab: true }]);
+assert.deepEqual(destinationsFrom(["Instagram"], both), [{ platform: "instagram", account: "dylan", collab: true }]);
+assert.deepEqual(destinationsFrom(["Instagram"], ["@dylan"]), [{ platform: "instagram", account: "dylan", collab: false }]);
+assert.deepEqual(destinationsFrom(["Instagram"], ["@wearetenplus"]), [{ platform: "instagram", account: "wearetenplus", collab: false }]);
+assert.deepEqual(destinationsFrom(["TikTok", "TikTok (@wearetenplus)"], ["@dylan"]), [{ platform: "tiktok", account: "wearetenplus" }]);
+assert.deepEqual(destinationsFrom(["LinkedIn", "YouTube"], []), [{ platform: "linkedin", account: null }, { platform: "youtube", account: "wearetenplus" }]);
 assert.deepEqual(destinationsFrom(undefined, undefined), []);
 
 assert.deepEqual(["rejected", "pending", "review", "approved", "changes", "declined", "weird", null].map(reviewStatus),
   ["declined", "review", "review", "approved", "changes", "declined", null, null]);
 
-const post = { id: "x1", title: "T", date: "2026-11-09", stage: "Idea", platforms: ["Instagram (collab post)", "TikTok"], accounts: ["@itsannsworld_", "@houseofacme"], format_id: "dry-comedy", shelf: "timely", window_end: "2026-11-12",
+const post = { id: "x1", title: "T", date: "2026-11-09", stage: "Idea", platforms: ["Instagram (collab post)", "TikTok"], accounts: ["@dylan", "@wearetenplus"], format_id: "dry-comedy", shelf: "timely", window_end: "2026-11-12",
   review: { status: "rejected", at: "z" }, schedule: { ig: { status: "scheduled", when: "w", note: "n", mode: "reminder" }, youtube: { status: "scheduled" } }, versions: [{ label: "v1", url: "/_blob/a", poster: "/_blob/p", built_at: "2026-11-01" }],
   result: null, caption: "c", hashtags: "#h", pinned: "p", archived: false, week: "2026-11-09", brief: { what: "W", how: ["a", "b"], shots: [], focus: [{ lesson: "L2", text: "t" }] }, plan: null, hypothesis: null, reference: null, audio: { ig: [] }, cover: null };
 const r = studioToCard(post);
-assert.equal(r.card.studio_id, "x1"); assert.equal(r.card.publish_date, "2026-11-09"); assert.deepEqual(r.card.accounts, ["itsannsworld_", "houseofacme"]);
+assert.equal(r.card.studio_id, "x1"); assert.equal(r.card.publish_date, "2026-11-09"); assert.deepEqual(r.card.accounts, ["dylan", "wearetenplus"]);
 assert.deepEqual(r.card.destinations.map((d) => d.platform), ["instagram", "tiktok", "youtube"]);
 assert.equal(r.card.review.status, "declined"); assert.deepEqual(Object.keys(r.card.schedule), ["instagram", "youtube"]);
 assert.deepEqual(r.card.schedule.instagram, { status: "scheduled", when: "w", note: "n", mode: "reminder" });
-assert.equal(r.card.verdict, null); assert.equal(r.card.plan, null); assert.equal("week" in r.card, false); assert.equal(r.card.owner, "ann");
+assert.equal(r.card.verdict, null); assert.equal(r.card.plan, null); assert.equal("week" in r.card, false); assert.equal(r.card.owner, "dylan");
 assert.equal(r.card.status, "scheduled"); assert.equal(r.versions.length, 1); assert.equal(r.versions[0].url, "/_blob/a");
 assert.match(r.card.brief, /\*\*What\*\*\nW/); assert.match(r.card.brief, /- a\n- b/); assert.match(r.card.brief, /L2: t/); assert.doesNotMatch(r.card.brief, /Shots/);
 assert.deepEqual(studioToCard({ ...post, result: { views: 5 } }).card.verdict, { result: { views: 5 } });
@@ -117,7 +117,7 @@ assert.deepEqual([plan.cards.insert.length, plan.cards.update.length, plan.rules
 assert.deepEqual(plan.cards.update[0].card.studio_id, "x1");
 assert.deepEqual(plan.stageDiffs.map((d) => [d.studio_id, d.studio, d.computed]), [["x1", "Idea", "Scheduled"], ["x2", "Built", "Idea"]]);
 
-const BACKUP = "/mnt/user-data/uploads/ACME/Content/content-engine/studio-db-backup-2026-11-05.json";
+const BACKUP = "/mnt/user-data/uploads/TenPlus/Content/content-engine/studio-db-backup-2026-11-05.json";
 if (fs.existsSync(BACKUP)) {
   const studioReal = JSON.parse(fs.readFileSync(BACKUP, "utf8"));
   const real = planImport({ studio: studioReal, existing: {} });
@@ -139,11 +139,11 @@ if (fs.existsSync(BACKUP)) {
 console.log("content-cards: all ok");
 
 {
-  const collab = { destinations: [{ platform: "instagram", account: "itsannsworld_", collab: true }, { platform: "tiktok", account: "houseofacme" }] };
-  const tt = { destinations: [{ platform: "tiktok", account: "houseofacme" }] };
-  assert.deepEqual(accountsOf(collab).sort(), ["houseofacme", "itsannsworld_"]);
+  const collab = { destinations: [{ platform: "instagram", account: "dylan", collab: true }, { platform: "tiktok", account: "wearetenplus" }] };
+  const tt = { destinations: [{ platform: "tiktok", account: "wearetenplus" }] };
+  assert.deepEqual(accountsOf(collab).sort(), ["dylan", "wearetenplus"]);
   const c = cadenceFor([{ card: collab, on: "2026-11-02" }, { card: collab, on: "2026-11-03" }, { card: tt, on: "2026-11-04" }, { card: tt, on: "2026-11-09" }], "2026-11-02", { aim_per_week: 7, min_per_week: 3 });
-  assert.deepEqual(c.map((x) => [x.account, x.posted, x.met]), [["itsannsworld_", 2, false], ["houseofacme", 3, true]]);
+  assert.deepEqual(c.map((x) => [x.account, x.posted, x.met]), [["dylan", 2, false], ["wearetenplus", 3, true]]);
   console.log("cadence: ok");
 }
 
@@ -157,14 +157,14 @@ console.log("content-cards: all ok");
   assert.equal(moveOf(cut, now).move, "Watch the cut");
   assert.equal(moveOf({ ...cut, review: { status: "approved" } }, now).who, "claude");
   const old = { ...cut, id: "o", review: { status: "approved" }, updated_at: "2026-11-01T10:00:00Z" };
-  const sched = { id: "s", versions: [{}], destinations: [{ platform: "tiktok", account: "houseofacme" }], schedule: { tiktok: { status: "scheduled", when: "2026-11-07T01:00:00Z" } } };
-  const posted = { id: "d", destinations: [{ platform: "instagram", account: "itsannsworld_", collab: true }], schedule: { instagram: { status: "posted", url: "u", posted_at: "2026-11-04T20:00:00Z" } }, publish_date: "2026-11-04" };
+  const sched = { id: "s", versions: [{}], destinations: [{ platform: "tiktok", account: "wearetenplus" }], schedule: { tiktok: { status: "scheduled", when: "2026-11-07T01:00:00Z" } } };
+  const posted = { id: "d", destinations: [{ platform: "instagram", account: "dylan", collab: true }], schedule: { instagram: { status: "posted", url: "u", posted_at: "2026-11-04T20:00:00Z" } }, publish_date: "2026-11-04" };
   const far = { id: "f", versions: [{}], schedule: { tiktok: { status: "scheduled", when: "2026-12-20" } } };
   const sum = contentSummary([cut, old, sched, posted, far, { id: "x", archived: true, versions: [{}] }], now, { aim_per_week: 7, min_per_week: 3 });
   assert.deepEqual([sum.yours.length, sum.claude.length, sum.stuck.length, sum.going.map((c) => c.id).sort(), sum.nextOut], [1, 1, 1, ["d", "s"], "2026-11-07"]);
   assert.equal(goingOutSoon(far, now), false);
   assert.equal(sum.posted.length, 1);
-  assert.deepEqual(sum.cadence.map((a) => [a.account, a.posted, a.canReach]), [["itsannsworld_", 1, true], ["houseofacme", 1, true]]);
+  assert.deepEqual(sum.cadence.map((a) => [a.account, a.posted, a.canReach]), [["dylan", 1, true], ["wearetenplus", 1, true]]);
   assert.equal(weekStartOf("2026-11-05"), "2026-11-02"); assert.equal(weekStartOf("2026-11-08"), "2026-11-02");
   assert.equal(destinationsText(posted), "IG collab");
   assert.deepEqual(flagsOf({ plan: { flags: ["a", " "] }, review: { flags: ["b"] } }), [{ src: "plan", i: 0, text: "a" }, { src: "review", i: 0, text: "b" }]);
@@ -176,7 +176,7 @@ console.log("content-cards: all ok");
 }
 
 {
-  const { card } = studioToCard({ id: "r1", title: "x", platforms: ["Instagram (collab post)"], accounts: ["@itsannsworld_", "@houseofacme"], schedule: { ig: { status: "posted" } }, result: { url: "https://www.instagram.com/reel/ABC/", views: 1 } });
+  const { card } = studioToCard({ id: "r1", title: "x", platforms: ["Instagram (collab post)"], accounts: ["@dylan", "@wearetenplus"], schedule: { ig: { status: "posted" } }, result: { url: "https://www.instagram.com/reel/ABC/", views: 1 } });
   assert.equal(card.schedule.instagram.url, "https://www.instagram.com/reel/ABC/");
   console.log("live url: ok");
 }
@@ -217,15 +217,15 @@ console.log("content-cards: all ok");
   const am = V6.attachMedia(mc, { "covers/m.jpg": "https://pub/covers/m.jpg", "cuts/m1.mp4": "https://pub/cuts/m1.mp4" })[0];
   assert.deepEqual([am.coverSrc, am.versions.map((v) => v.src), am.versions.map((v) => v.posterSrc)], ["https://pub/covers/m.jpg", [null, "https://pub/cuts/m1.mp4", "https://x/y.mp4"], [null, null, "https://x/y.jpg"]]);
   assert.equal(V6.attachMedia(mc, null)[0].coverSrc, null);
-  const bc = [{ id: "b1", studio_id: "ep4", title: "Ep 4", studio_extra: { files: { full: "ACME folder › Content › edits › acme-ep4-v7.mp4 (cover: acme-ep4-cover.jpg)" } },
-    versions: [{ label: "v7 · 34.6s", url: "/_blob/aaa" }, { label: "v6 (before)", url: "/_blob/bbb" }, { label: "v5", url: "https://proj.supabase.co/storage/v1/object/public/content-media/ep4/acme-ep4-v5.mp4" }, { label: "v4", url: "/_blob/ccc", storage_path: "ep4/acme-ep4-v4.mp4" }, { label: "v3", url: null }] }];
-  const bm = V6.attachMedia(bc, { "ep4/acme-ep4-v4.mp4": "https://pub/ep4/acme-ep4-v4.mp4" })[0];
-  assert.deepEqual(bm.versions.map((v) => [!!v.src, v.needsUpload, v.expects]), [[false, true, "acme-ep4-v7.mp4"], [false, true, "acme-ep4-v6.mp4"], [true, false, null], [true, false, null], [false, false, null]]);
-  assert.deepEqual(V6.needsReupload(bm), [{ label: "v7 · 34.6s", expects: "acme-ep4-v7.mp4" }, { label: "v6 (before)", expects: "acme-ep4-v6.mp4" }]);
+  const bc = [{ id: "b1", studio_id: "ep4", title: "Ep 4", studio_extra: { files: { full: "TenPlus folder › Content › edits › tenplus-ep4-v7.mp4 (cover: tenplus-ep4-cover.jpg)" } },
+    versions: [{ label: "v7 · 34.6s", url: "/_blob/aaa" }, { label: "v6 (before)", url: "/_blob/bbb" }, { label: "v5", url: "https://proj.supabase.co/storage/v1/object/public/content-media/ep4/tenplus-ep4-v5.mp4" }, { label: "v4", url: "/_blob/ccc", storage_path: "ep4/tenplus-ep4-v4.mp4" }, { label: "v3", url: null }] }];
+  const bm = V6.attachMedia(bc, { "ep4/tenplus-ep4-v4.mp4": "https://pub/ep4/tenplus-ep4-v4.mp4" })[0];
+  assert.deepEqual(bm.versions.map((v) => [!!v.src, v.needsUpload, v.expects]), [[false, true, "tenplus-ep4-v7.mp4"], [false, true, "tenplus-ep4-v6.mp4"], [true, false, null], [true, false, null], [false, false, null]]);
+  assert.deepEqual(V6.needsReupload(bm), [{ label: "v7 · 34.6s", expects: "tenplus-ep4-v7.mp4" }, { label: "v6 (before)", expects: "tenplus-ep4-v6.mp4" }]);
   assert.equal(V6.expectedFile({}, { label: "v1" }, 0), null);
-  assert.equal(V6.expectedFile({ studio_extra: { files: { full: "Mac: Content/edits/acme-ss-small-talk-v1.mp4 (+ -cover.jpg)" } } }, { label: "v1 · x" }, 0), "acme-ss-small-talk-v1.mp4");
-  assert.equal(V6.expectedFile({}, { label: "final acme-x-v2.mp4" }, 1), "acme-x-v2.mp4");
-  assert.deepEqual(V6.missingCuts([{ ...bc[0], versions: bc[0].versions }]).map((x) => [x.studio_id, x.label, x.expects]), [["ep4", "v7 · 34.6s", "acme-ep4-v7.mp4"], ["ep4", "v6 (before)", "acme-ep4-v6.mp4"]]);
+  assert.equal(V6.expectedFile({ studio_extra: { files: { full: "Mac: Content/edits/tenplus-ss-small-talk-v1.mp4 (+ -cover.jpg)" } } }, { label: "v1 · x" }, 0), "tenplus-ss-small-talk-v1.mp4");
+  assert.equal(V6.expectedFile({}, { label: "final tenplus-x-v2.mp4" }, 1), "tenplus-x-v2.mp4");
+  assert.deepEqual(V6.missingCuts([{ ...bc[0], versions: bc[0].versions }]).map((x) => [x.studio_id, x.label, x.expects]), [["ep4", "v7 · 34.6s", "tenplus-ep4-v7.mp4"], ["ep4", "v6 (before)", "tenplus-ep4-v6.mp4"]]);
   assert.equal(V6.exampleUrl("DUqYC0ZEsZt"), "https://www.instagram.com/reel/DUqYC0ZEsZt/");
   assert.equal(V6.exampleUrl("tt-getsauz-7614607428198723"), "https://www.tiktok.com/@getsauz/video/7614607428198723");
   assert.equal(V6.soundLists({ tiktok: [{ name: "I Run" }], ig: [{ name: "I Run" }] }).instagram.length, 1);
@@ -234,8 +234,8 @@ console.log("card page (PR 6): ok");
 {
   const V = await import("../src/lib/contentView.js");
   assert.equal(V.postKey("https://www.instagram.com/reel/DfCvuhYhJT7/?igsh=x"), V.postKey("https://instagram.com/reel/DfCvuhYhJT7"));
-  const card = { schedule: { tiktok: { status: "posted", posted_at: "2026-10-31T09:24:00-07:00", url: "https://www.tiktok.com/@houseofacme/video/1" }, instagram: { status: "posted", posted_at: "2026-10-28", url: "https://www.instagram.com/reel/A/" } },
-    liveResults: [{ platform: "tiktok", views: 396, view_rate_3s: null, posted_on: "2026-10-31", post_url: "https://www.tiktok.com/@houseofacme/video/1" }, { platform: "instagram", views: 962, view_rate_3s: 61.8, posted_on: "2026-10-28", post_url: "https://www.instagram.com/reel/A/" }] };
+  const card = { schedule: { tiktok: { status: "posted", posted_at: "2026-10-31T09:24:00-07:00", url: "https://www.tiktok.com/@wearetenplus/video/1" }, instagram: { status: "posted", posted_at: "2026-10-28", url: "https://www.instagram.com/reel/A/" } },
+    liveResults: [{ platform: "tiktok", views: 396, view_rate_3s: null, posted_on: "2026-10-31", post_url: "https://www.tiktok.com/@wearetenplus/video/1" }, { platform: "instagram", views: 962, view_rate_3s: 61.8, posted_on: "2026-10-28", post_url: "https://www.instagram.com/reel/A/" }] };
   const rs = V.resultsOf(card);
   assert.equal(rs.length, 2);
   assert.equal(rs[0].platform, "instagram");
@@ -249,7 +249,7 @@ console.log("live results: ok");
 {
   const V = await import("../src/lib/contentView.js");
   const vo = { id: "v", title: "16 rounds (voice-over)", publish_date: "2026-11-12", versions: [], workspace: { how: ["Record this on your phone in a quiet room.", 'VO: "This was round one." / "June: [what that day was]."', "Fill the [bracket] for me: test run or first real run?", "Claude cuts it to your voice."] } };
-  const cam = { id: "c", title: "Two founders", publish_date: "2026-11-09", versions: [], plan: { shot_ticks: { "Joe to camera, 10 sec": true } }, workspace: { shots: ["Ann to camera, 10 sec", "Joe to camera, 10 sec"], how: ["Ann: ask Joe for his one thing.", "Joe: film Ann first, then swap.", "Claude: writes the edit plan.", "You: approve the edit, add a trending sound."] } };
+  const cam = { id: "c", title: "Two founders", publish_date: "2026-11-09", versions: [], plan: { shot_ticks: { "Hendra to camera, 10 sec": true } }, workspace: { shots: ["Dylan to camera, 10 sec", "Hendra to camera, 10 sec"], how: ["Dylan: ask Hendra for his one thing.", "Hendra: film Dylan first, then swap.", "Claude: writes the edit plan.", "You: approve the edit, add a trending sound."] } };
   const later = { id: "l", title: "Pre-orders ship first", publish_date: "2026-11-10", versions: [], workspace: { how: ["Claude: about 2 weeks ahead, finds posts that worked.", "You: film what the shot list asks for, then approve the edit."] } };
   const far = { ...cam, id: "f", publish_date: "2026-12-20" };
   const cut = { ...cam, id: "x", versions: [{ id: 1 }] };
@@ -264,16 +264,16 @@ console.log("live results: ok");
   assert.deepEqual(v.script, ["This was round one.", "June: [what that day was]."]);
   assert.equal(v.questions.length, 1, "the brief's own question, not the [blank] again");
   const c = p.camera[0];
-  assert.deepEqual(c.yours, ["Ask Joe for his one thing."]);
-  assert.deepEqual(c.joe, ["Film Ann first, then swap."]);
-  assert.equal(c.needsJoe, true);
+  assert.deepEqual(c.yours, ["Ask Hendra for his one thing."]);
+  assert.deepEqual(c.hendra, ["Film Dylan first, then swap."]);
+  assert.equal(c.needsHendra, true);
   assert.deepEqual(c.shots.map((s) => s.done), [false, true]);
   assert.equal(V.shootPlan([{ ...cam, publish_date: "2026-10-20" }], "2026-11-06").camera.length, 0, "over 10 days late drops off");
   assert.equal(V.shootPlan([{ ...cam, publish_date: "2026-11-01" }], "2026-11-06").camera[0].late, true);
 }
 {
   const V = await import("../src/lib/contentView.js");
-  const reel = (id, day) => ({ id, title: id, publish_date: day, versions: [], workspace: { shots: ["Ann to camera"] } });
+  const reel = (id, day) => ({ id, title: id, publish_date: day, versions: [], workspace: { shots: ["Dylan to camera"] } });
   const car = { id: "car", title: "My week", format_id: "photo-carousel", destinations: [{ platform: "instagram" }], publish_date: "2026-11-28", versions: [],
     reference: { structure: [{ beat: "Cover", move: "who we are" }, { beat: "Win", move: "the milestone" }] },
     plan: { script: { lines: { 0: "hi from us" }, broll: { 0: "Us at the whiteboard, can in hand" } } } };
@@ -288,12 +288,12 @@ console.log("live results: ok");
   const q = V.shootPlan([li("w1", "2026-11-25"), li("w2", "2026-12-03", { approval: { state: "yes" } }), li("done", "2026-11-26", { script: { final_at: "2026-11-24T10:00:00Z" } })], "2026-11-24");
   assert.deepEqual(q.write.map((i) => [i.card.id, i.week, i.started]), [["w1", "this", false], ["w2", "next", true]]);
   assert.deepEqual([q.thisWeek, q.nextWeek], [1, 1]);
-  const car2 = { ...car, id: "car2", plan: { script: { lines: {}, review: { broll: { 0: "PHOTO, COVER: you and Joe, a sample can in your hand", 1: "PHOTO: the sample cans in your fridge" } } } } };
+  const car2 = { ...car, id: "car2", plan: { script: { lines: {}, review: { broll: { 0: "PHOTO, COVER: you and Hendra, a sample can in your hand", 1: "PHOTO: the sample cans in your fridge" } } } } };
   const r = V.shootPlan([car2, reel("a", "2026-11-26")], "2026-11-24");
-  assert.deepEqual(r.photos[0].slides.map((x) => [x.photo, x.suggested]), [["you and Joe, a sample can in your hand", true], ["the sample cans in your fridge", true]]);
+  assert.deepEqual(r.photos[0].slides.map((x) => [x.photo, x.suggested]), [["you and Hendra, a sample can in your hand", true], ["the sample cans in your fridge", true]]);
   const places = Object.fromEntries(r.collect.map((g) => [g.place, g.list.map((x) => x.text)]));
   assert.deepEqual(places["At home"], ["the sample cans in your fridge"]);
-  assert.ok(r.collect.some((g) => g.list.some((x) => x.joe)), "a Joe line is marked with Joe");
+  assert.ok(r.collect.some((g) => g.list.some((x) => x.hendra)), "a Hendra line is marked with Hendra");
   assert.deepEqual(V.shootPlan([reel("b", "2026-12-06")], "2026-11-29").camera.map((i) => i.week), ["next"]);
 }
 console.log("shoot view: ok");
@@ -561,7 +561,7 @@ console.log("ok: one click went out");
   assert.equal(scriptSeconds(base), 0);
   assert.ok(FILMING_RULES.length === 3 && PHONE_CHECK.length === 4);
 }
-assert.equal(embedUrl("https://www.tiktok.com/@ann/video/7301234567890123456?is_from_webapp=1"), "https://www.tiktok.com/embed/v2/7301234567890123456");
+assert.equal(embedUrl("https://www.tiktok.com/@dylan/video/7301234567890123456?is_from_webapp=1"), "https://www.tiktok.com/embed/v2/7301234567890123456");
 assert.equal(embedUrl("https://www.instagram.com/reel/C-abc_123/"), "https://www.instagram.com/reel/C-abc_123/embed");
 assert.equal(embedUrl("https://www.instagram.com/reel/C-abc_123/?igsh=xyz"), "https://www.instagram.com/reel/C-abc_123/embed");
 assert.equal(embedUrl("https://www.instagram.com/p/Cxyz789/"), "https://www.instagram.com/reel/Cxyz789/embed");
@@ -579,7 +579,7 @@ assert.equal(shownDate({ publish_date: "2026-11-20", schedule: { tiktok: { statu
   const v2card = { id: "b", title: "Trade show", publish_date: "2026-11-12", versions: [],
     reference: { structure: [{ beat: "Hook", move: "Ask" }, { beat: "Middle", move: "Tell" }, { beat: "Close", move: "Ask" }] },
     plan: { script: { lines: { 2: "Follow for more.", 0: "Who else hates trade shows?" } }, cover_shot: { type: "face", title: "Trade show truth", shot: "You, can in hand" } } };
-  const old = { id: "o", title: "Old", publish_date: "2026-11-12", versions: [], workspace: { shots: ["Ann to camera"] } };
+  const old = { id: "o", title: "Old", publish_date: "2026-11-12", versions: [], workspace: { shots: ["Dylan to camera"] } };
   const p = V.shootPlan([v2card, old], "2026-11-09");
   assert.deepEqual(p.camera.map((i) => i.card.id).sort(), ["b", "o"]);
   const it = p.camera.find((i) => i.card.id === "b");
@@ -654,7 +654,7 @@ console.log("ok: live saving");
   const card = { reference: { refs: [{ url: "https://www.tiktok.com/@a/video/1", creator: "@a" }, { url: "https://www.tiktok.com/@b/video/2", creator: "@b" }] } };
   let ref = refsPatch(card, { add: { url: " https://www.tiktok.com/@cool/video/9 ", notes: "copy the cuts", main: true } }, now);
   assert.equal(ref.refs.length, 3);
-  assert.deepEqual([ref.refs[2].creator, ref.refs[2].platform, ref.refs[2].notes, ref.refs[2].added_by, ref.refs[2].main], ["@cool", "TikTok", "copy the cuts", "ann", true]);
+  assert.deepEqual([ref.refs[2].creator, ref.refs[2].platform, ref.refs[2].notes, ref.refs[2].added_by, ref.refs[2].main], ["@cool", "TikTok", "copy the cuts", "dylan", true]);
   assert.equal(refsPatch({ reference: ref }, { add: { url: "https://www.tiktok.com/@cool/video/9" } }, now), null, "same link twice");
   assert.equal(refsPatch(card, { add: { url: "not a link" } }, now), null);
   let c2 = { reference: ref };
@@ -682,7 +682,7 @@ console.log("ok: her references");
 {
   const cards = [{ id: "c1", title: "8 photos", reference: { refs: [
     { creator: "@pix", platform: "TikTok", style: "A seamless panorama carousel", dropped: "2026-11-14T10:00:00Z", dropped_why: "nothing to do with the content", replace: true },
-    { creator: "@me", main: true, notes: "this pace", added_by: "ann", added_at: "2026-11-14T11:00:00Z" },
+    { creator: "@me", main: true, notes: "this pace", added_by: "dylan", added_at: "2026-11-14T11:00:00Z" },
     { creator: "@plain" },
   ] } }];
   const t = refFeedback(cards);
@@ -696,21 +696,21 @@ console.log("ok: reference feedback");
 
 {
   const card = { reference: { structure: [{ beat: "Who" }, { beat: "What" }, { beat: "Nephew" }] },
-    plan: { pillar: "x", script: { lines: { 0: "I'm Ann", 1: "drinks", 2: "a niece" }, accepted: { 2: true }, review: { at: "t", lines: { 1: "r1", 2: "r2" } } } } };
+    plan: { pillar: "x", script: { lines: { 0: "I'm Dylan", 1: "drinks", 2: "a niece" }, accepted: { 2: true }, review: { at: "t", lines: { 1: "r1", 2: "r2" } } } } };
   const n = insertBeat(card, 1, { beat: " So what do you do? ", words: "\"So what do you do?\"" });
   assert.deepEqual(n.reference.structure.map((b) => b.beat), ["Who", "What", "So what do you do?", "Nephew"]);
-  assert.equal(n.reference.structure[2].added_by, "ann");
-  assert.deepEqual(n.plan.script.lines, { 0: "I'm Ann", 1: "drinks", 3: "a niece" });
+  assert.equal(n.reference.structure[2].added_by, "dylan");
+  assert.deepEqual(n.plan.script.lines, { 0: "I'm Dylan", 1: "drinks", 3: "a niece" });
   assert.deepEqual(n.plan.script.accepted, { 3: true });
   assert.deepEqual(n.plan.script.review.lines, { 1: "r1", 3: "r2" });
   assert.equal(n.plan.pillar, "x");
   const first = insertBeat(card, -1, { beat: "Cold open" });
   assert.equal(first.reference.structure[0].beat, "Cold open");
-  assert.deepEqual(first.plan.script.lines, { 1: "I'm Ann", 2: "drinks", 3: "a niece" });
+  assert.deepEqual(first.plan.script.lines, { 1: "I'm Dylan", 2: "drinks", 3: "a niece" });
   assert.equal(insertBeat(card, 0, { beat: "  " }), null);
   const bare = insertBeat({ reference: { structure: [{ beat: "A" }] } }, 0, { beat: "B" });
   assert.deepEqual(bare.plan, {});
-  assert.deepEqual(scriptBeats({ ...card, ...n }).map((b) => b.mine), ["I'm Ann", "drinks", "", "a niece"]);
+  assert.deepEqual(scriptBeats({ ...card, ...n }).map((b) => b.mine), ["I'm Dylan", "drinks", "", "a niece"]);
 }
 console.log("ok: add a beat");
 
@@ -827,9 +827,9 @@ console.log("ok: drag on the Board");
   const { isTextPost, textProgress, accountsOf: accOf, cadenceFor: cadFor } = await import("../src/lib/contentCards.js");
   const { LINKEDIN_TEMPLATES, templateReference, templateCardRow, templateById } = await import("../src/lib/linkedinTemplates.js");
   const { shootPlan } = await import("../src/lib/contentView.js");
-  const li = [{ platform: "linkedin", account: "annlsutton" }];
+  const li = [{ platform: "linkedin", account: "dylan-tenplus" }];
   assert.equal(isTextPost({ destinations: li }), true);
-  assert.equal(isTextPost({ destinations: [...li, { platform: "instagram", account: "houseofacme" }] }), false);
+  assert.equal(isTextPost({ destinations: [...li, { platform: "instagram", account: "wearetenplus" }] }), false);
   assert.equal(isTextPost({ destinations: [{ platform: "tiktok" }] }), false);
   assert.equal(isTextPost({ destinations: [], format_id: "linkedin-text" }), true);
   assert.equal(isTextPost({ format_id: "linkedin-text" }), true);
@@ -841,7 +841,7 @@ console.log("ok: drag on the Board");
   assert.deepEqual(LINKEDIN_TEMPLATES.map((t) => t.publish_date), ["2026-11-24", null, "2026-12-01", "2026-11-26", null, null]);
   const t0 = templateById("tasting-round");
   const row = templateCardRow(t0);
-  assert.deepEqual([row.title, row.status, row.owner, row.destinations, row.accounts, row.format_id, row.publish_date], ["The tasting round (LinkedIn)", "not_started", "ann", li, ["annlsutton"], "linkedin-text", null]);
+  assert.deepEqual([row.title, row.status, row.owner, row.destinations, row.accounts, row.format_id, row.publish_date], ["The tasting round (LinkedIn)", "not_started", "dylan", li, ["dylan-tenplus"], "linkedin-text", null]);
   assert.equal(isTextPost(row), true);
   assert.equal(row.reference.structure.length, 8);
   assert.equal(scriptBeats(row).length, 8);
@@ -882,14 +882,14 @@ console.log("ok: drag on the Board");
   assert.equal(textProgress({ ...blank, plan: { script: { lines: { 0: "   " } } } }).filled, 0);
 
   const today = "2026-11-24";
-  const video = { id: "v", title: "Reel", destinations: [{ platform: "instagram", account: "houseofacme" }], publish_date: "2026-11-25", workspace: { how: ["Ann: say the hook to camera"] } };
+  const video = { id: "v", title: "Reel", destinations: [{ platform: "instagram", account: "wearetenplus" }], publish_date: "2026-11-25", workspace: { how: ["Dylan: say the hook to camera"] } };
   const sp = shootPlan([{ ...ready, publish_date: "2026-11-25" }, { ...dated, id: "d" }, video], today);
   const listed = [...sp.voice, ...sp.camera, ...sp.later, ...sp.filmed].map((x) => x.card.id);
   assert.deepEqual(listed, ["v"]);
 
-  assert.deepEqual(accOf(out), ["annlsutton"]);
+  assert.deepEqual(accOf(out), ["dylan-tenplus"]);
   const wk = cadFor([{ card: out, on: "2026-11-03" }], "2026-11-02", { aim_per_week: 7, min_per_week: 3 });
-  assert.deepEqual(wk.map((a) => [a.account, a.posted]), [["itsannsworld_", 0], ["houseofacme", 0]]);
+  assert.deepEqual(wk.map((a) => [a.account, a.posted]), [["dylan", 0], ["wearetenplus", 0]]);
 }
 console.log("ok: LinkedIn text posts");
 
@@ -938,12 +938,12 @@ console.log("ok: LinkedIn text posts");
 
 {
   const card = { reference: { structure: [{ beat: "A", move: "a" }, { beat: "B", move: "b" }] },
-    plan: { script: { lines: {}, broll: { 1: "board" }, broll_meta: { 1: { by: "joe", at: "x" } }, broll_history: { 1: [{ text: "old", by: "ann", at: "y" }] } } } };
+    plan: { script: { lines: {}, broll: { 1: "board" }, broll_meta: { 1: { by: "hendra", at: "x" } }, broll_history: { 1: [{ text: "old", by: "dylan", at: "y" }] } } } };
   const ins = insertBeat(card, -1, { beat: "New" });
   assert.deepEqual(Object.keys(ins.plan.script.broll_meta), ["2"]);
   assert.deepEqual(Object.keys(ins.plan.script.broll_history), ["2"]);
   const rm = removeBeat(card, 0);
-  assert.equal(rm.plan.script.broll_meta[0].by, "joe");
+  assert.equal(rm.plan.script.broll_meta[0].by, "hendra");
   assert.equal(rm.plan.script.broll_history[0][0].text, "old");
   console.log("ok   B-roll history moves with its beat");
 }
@@ -970,7 +970,7 @@ console.log("ok: LinkedIn text posts");
   assert.equal(wm(car({ plan: { script: { final_at: "2026-11-20" }, build: { at: "2026-11-21" } } })).move, "Build the slides");
   const v = [{ label: "v1 · slide 1" }];
   assert.deepEqual([wm(car({ plan: { script: { final_at: "x" } } }), v).who, wm(car({ plan: { script: { final_at: "x" } } }), v).move], ["you", "Check the slides"]);
-  assert.equal(wm(car({ review: { status: "changes" }, plan: { script: { final_at: "x" } } }), v).move, "Make Ann's changes");
+  assert.equal(wm(car({ review: { status: "changes" }, plan: { script: { final_at: "x" } } }), v).move, "Make Dylan's changes");
   assert.deepEqual(drop(car(), [], "Shot Plan").jump, ["cc-photos", "cc-beats"]);
   assert.match(drop(car(), [], "Shot Plan").msg, /Approve slides/);
   assert.match(drop(car({ plan: { script: { final_at: "x" } } }), [], "Build").msg, /Claude uploads the finished slides/);
@@ -1013,8 +1013,8 @@ console.log("ok: LinkedIn text posts");
 
 {
   const { normGaps, gapsPatch, dismissGapPatch, openGaps, gapText, gapKey } = await import("../src/lib/brollGaps.js");
-  const brief = { gaps: [{ n: 5, line: "barcode line", wanted: "A barcode label next to a can.", from: "claude" }, { n: 4, line: "board line", wanted: "hand writing on a whiteboard", from: "ann" }, { n: 4, line: "dup" }, { n: 0 }, "x"] };
-  assert.deepEqual(normGaps(brief).map((g) => [g.n, g.from]), [[4, "ann"], [5, "claude"]], "by line, each once, bad rows out");
+  const brief = { gaps: [{ n: 5, line: "barcode line", wanted: "A barcode label next to a can.", from: "claude" }, { n: 4, line: "board line", wanted: "hand writing on a whiteboard", from: "dylan" }, { n: 4, line: "dup" }, { n: 0 }, "x"] };
+  assert.deepEqual(normGaps(brief).map((g) => [g.n, g.from]), [[4, "dylan"], [5, "claude"]], "by line, each once, bad rows out");
   assert.equal(normGaps([{ n: 2, from: "who" }])[0].from, "line");
   const plan = { script: { lines: { 0: "hers" }, broll: { 0: "NONE" } }, build: { at: "x", takes: [{ clip_id: "a" }] } };
   const p1 = gapsPatch(plan, brief, "2026-11-24T10:00:00Z");

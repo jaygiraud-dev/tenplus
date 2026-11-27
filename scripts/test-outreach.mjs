@@ -24,8 +24,8 @@ eq("sanitize keeps basic tags, drops script, style and attributes",
   sanitizeHtml('<p class="x" onclick="y">Hi <b>there</b><script>alert(1)</script><img src=x></p><style>p{}</style>'),
   "<p>Hi <b>there</b></p>");
 eq("sanitize: links only http(s), mailto, or the deck link",
-  sanitizeHtml('<a href="https://acme.com">a</a> <a href="javascript:alert(1)">b</a> <a href="{{deck_link}}">deck</a>'),
-  '<a href="https://acme.com">a</a> b <a href="{{deck_link}}">deck</a>');
+  sanitizeHtml('<a href="https://tenplus.com">a</a> <a href="javascript:alert(1)">b</a> <a href="{{deck_link}}">deck</a>'),
+  '<a href="https://tenplus.com">a</a> b <a href="{{deck_link}}">deck</a>');
 eq("sanitize closes what it opened, and divs become paragraphs", sanitizeHtml("<div><b>open"), "<p><b>open</b></p>");
 eq("sanitize escapes a stray <", sanitizeHtml("<p>3 < 4</p>"), "<p>3 &lt; 4</p>");
 eq("html → text: paragraphs, breaks, lists, links",
@@ -42,7 +42,7 @@ eq("raise vars", raiseVars({ name: "Jeff Carter", firm: "Lantern Ventures" }), {
 const tpl = { audience: "retail", subjects: [{ key: "A", text: "Samples for {{bar}}?" }, { key: "B", text: "{{bar}} + kava" }], body_html: "<p>Hi {{first_name}},</p><p>Could we drop off a few cans?</p>" };
 const r = renderEmail(tpl, "B", retailVars({ name: "Kava Culture", contact_name: "Dana Lee" }));
 eq("render: subject line B, merge filled", [r.subject_key, r.subject], ["B", "Kava Culture + kava"]);
-eq("render: retail footer carries the company, address and opt-out", [r.text.includes("Evergreen Elixirs US Ltd."), r.text.includes("100 Main St"), /no thanks/.test(r.text), r.html.includes("Springfield")], [true, true, true, true]);
+eq("render: retail footer carries the company, address and opt-out", [r.text.includes("TenPlus"), r.text.includes("100 Main St"), /no thanks/.test(r.text), r.html.includes("Springfield")], [true, true, true, true]);
 eq("render: investor email has no footer", renderEmail({ ...tpl, audience: "raise" }, "A", { bar: "x", first_name: "y" }).text.includes("Springfield"), false);
 
 eq("next subject: least-sent first", nextSubjectKey(tpl, { A: 3, B: 1 }), "B");
@@ -103,25 +103,25 @@ eq("group matrix", [gm.groups, gm.cells["t1|Angels"]], [["Angels", "CPG funds"],
 
 eq("bounce", classifyHeuristic({ headers: { from: "Mail Delivery Subsystem <mailer-daemon@googlemail.com>", subject: "Delivery Status Notification (Failure)" } })?.label, "bounced");
 eq("auto-reply", classifyHeuristic({ headers: { from: "a@b.co", subject: "Out of office" } })?.label, "auto_reply");
-eq("opt-out", classifyHeuristic({ headers: { from: "a@b.co", subject: "Re: x" } }, "No thanks, not for us.\n\nOn Mon Joe wrote: ...")?.label, "negative");
-eq("…but not from the quoted email", classifyHeuristic({ headers: { from: "a@b.co", subject: "Re: x" } }, "Sounds great, send some over!\n\nOn Mon Joe wrote:\n> Not for you? Reply no thanks"), null);
-eq("snippet drops the quote", replySnippet("Love it — send samples.\n\nOn Tue, Oct 6, Joe wrote:\n> Hi"), "Love it — send samples.");
+eq("opt-out", classifyHeuristic({ headers: { from: "a@b.co", subject: "Re: x" } }, "No thanks, not for us.\n\nOn Mon Hendra wrote: ...")?.label, "negative");
+eq("…but not from the quoted email", classifyHeuristic({ headers: { from: "a@b.co", subject: "Re: x" } }, "Sounds great, send some over!\n\nOn Mon Hendra wrote:\n> Not for you? Reply no thanks"), null);
+eq("snippet drops the quote", replySnippet("Love it — send samples.\n\nOn Tue, Oct 6, Hendra wrote:\n> Hi"), "Love it — send samples.");
 
 const cfg = normConfig({ approved_facts: ["Run 1 at Quartz Canning on Nov 20, 2026", "Raising $1M on a SAFE"], blocked_terms: [] });
-const good = { subjects: [{ key: "A", text: "Kava soda, first run Nov" }], body_html: textToHtml("Hi {{first_name}},\n\nYour bet on functional drinks at {{firm}} is why I'm writing. UNITY is a sparkling kava drink in a can, for evenings without alcohol.\n\nOur first run is at Quartz Canning on Nov 20. We're raising $1M on a SAFE to launch it. The deck is here: {{deck_link}}\n\nWorth a look?\n\nJoe Garner, COO") };
+const good = { subjects: [{ key: "A", text: "Kava soda, first run Nov" }], body_html: textToHtml("Hi {{first_name}},\n\nYour bet on functional drinks at {{firm}} is why I'm writing. HYDRATION is a sparkling kava drink in a can, for evenings without alcohol.\n\nOur first run is at Quartz Canning on Nov 20. We're raising $1M on a SAFE to launch it. The deck is here: {{deck_link}}\n\nWorth a look?\n\nHendra, COO") };
 const gc = copyChecks("raise", { ...good, cfg });
 eq("investor copy that follows the rules: no holds", gc.filter((c) => c.level === "hold").map((c) => c.title), []);
 const bad = copyChecks("raise", { subjects: [{ key: "A", text: "AMAZING opportunity to get a 10x return on our game-changing drink!!" }], body_html: "<p>Hope this finds you well. We need investors. We project $5M. Can we book a 30 minute call? Any thoughts? See https://x.co</p>", cfg });
 eq("investor copy: holds for need, projection, link, no deck link", ["need", "Held for review", "No {{deck_link}}"].map((w) => bad.some((c) => c.level === "hold" && c.title.includes(w))), [true, true, true]);
 eq("playbook warns: long shouty subject, meeting ask, two questions, mass-mail phrase", ["Subject A:", "shouts", "Asks for a meeting", "2 questions", "Reads as mass mail"].map((w) => bad.some((c) => c.title.includes(w))), [true, true, true, true, true]);
-const rapportBody = { subjects: [{ key: "A", text: "The third option" }], body_html: textToHtml("Hi {{first_name}},\n\nNobody asks why you're drinking. We made a third option. It's called ACME.\n\nJoe") };
+const rapportBody = { subjects: [{ key: "A", text: "The third option" }], body_html: textToHtml("Hi {{first_name}},\n\nNobody asks why you're drinking. We made a third option. It's called TenPlus.\n\nHendra") };
 eq("rapport series email: no deck-link hold", copyChecks("raise", { ...rapportBody, cfg, series_step: 2 }).some((c) => c.title.includes("deck_link")), false);
 eq("…the same copy as a first touch is held for it", copyChecks("raise", { ...rapportBody, cfg }).some((c) => c.level === "hold" && c.title.includes("deck_link")), true);
 eq("score: holds cost more than warnings", copyScore(bad) < copyScore(gc), true);
 const retail = copyChecks("retail", { subjects: [{ key: "A", text: "Samples for {{bar}}?" }], body_html: "<p>Hi {{first_name}}, our kava helps you relax and sleep. It's $2.99 a can.</p>", facts: DEFAULT_RETAIL_FACTS });
 eq("retail: effect words hold; a price not in the facts warns", [retail.some((c) => c.level === "hold" && /relax/.test(c.title)), retail.some((c) => c.level === "warn" && /2\.99/.test(c.title))], [true, true]);
 eq("reading grade: plain is low, dense is high", [readingGrade("We make a kava soda. It comes in a can. Want to try a few cans this week?") < 5, readingGrade("Our proprietary emulsification methodology demonstrates unprecedented bioavailability characteristics, establishing differentiated positioning within functional beverage categories.") > 12], [true, true]);
-eq("opener about us is flagged", playbookChecks("retail", { subjects: [], text: "Hi team,\n\nWe make UNITY. It is kava in a can and we think it is great for bars like yours. Could we drop off a few cans next week for the staff to try out?" }).some((c) => c.title === "Opens on us"), true);
+eq("opener about us is flagged", playbookChecks("retail", { subjects: [], text: "Hi team,\n\nWe make HYDRATION. It is kava in a can and we think it is great for bars like yours. Could we drop off a few cans next week for the staff to try out?" }).some((c) => c.title === "Opens on us"), true);
 eq("playbook has a structure and angles for both", [COPY_PLAYBOOK.raise.structure.length >= 5, COPY_PLAYBOOK.retail.structure.length >= 5, ANGLES.raise.length >= 5, ANGLES.retail.length >= 5], [true, true, true, true]);
 
 const cards = [
@@ -156,7 +156,7 @@ eq("vendor block: retired, no email, in the series, replied, had it", [
 ], ["retired", "no_email", "running", "replied", "had_series", null]);
 eq("…an auto-reply doesn't block it", vendorBlock(cards[0], { sent: [row(1, "sent", { reply_at: "x", outcome_suggested: "auto_reply" }), row(2, "queued")] })?.code, "running");
 const vanHour = (iso) => new Date(iso).toLocaleString("en-US", { timeZone: "America/Vancouver", hour: "numeric", hourCycle: "h23", weekday: "short" }).replace(",", "");
-eq("every outreach email goes from Ann's Gmail", OUTREACH_MAILBOX, "ann");
+eq("every outreach email goes from Dylan's Gmail", OUTREACH_MAILBOX, "dylan");
 eq("series: email 1 the next morning at 6am Vancouver time (a Tuesday afternoon Start → Wednesday 6am)", vanHour(firstSendAt(new Date("2026-11-10T22:00:00Z"))), "Wed 06");
 eq("…a Friday Start → Monday 6am, never a weekend", vanHour(firstSendAt(new Date("2026-11-13T20:00:00Z"))), "Mon 06");
 eq("…each next email 4 days later at 6am (Wed → Sun → Monday)", vanHour(nextSendAt(firstSendAt(new Date("2026-11-10T22:00:00Z")))), "Mon 06");
@@ -173,7 +173,7 @@ eq("investor series: none with nothing sent or drafted; running with one waiting
   investorSeriesState([it("sent", { send_at: "2026-11-11T13:00:00Z" }), it("drafted", { send_at: "2026-11-15T13:00:00Z" })]).state,
   investorSeriesState([1, 2, 3, 4, 5].map(() => it("sent", { send_at: "x" }))).state,
 ], ["none", "running", "done"]);
-eq("…a reply stops it; a note says why otherwise", [investorSeriesState([it("sent", { send_at: "x" }), { prospect_id: "p1", kind: "reply_in", status: "received" }]).why, investorSeriesState([it("sent", { send_at: "x", auto_note: "Ann deleted the draft" })]).why], ["Replied — you have the thread", "Ann deleted the draft"]);
+eq("…a reply stops it; a note says why otherwise", [investorSeriesState([it("sent", { send_at: "x" }), { prospect_id: "p1", kind: "reply_in", status: "received" }]).why, investorSeriesState([it("sent", { send_at: "x", auto_note: "Dylan deleted the draft" })]).why], ["Replied — you have the thread", "Dylan deleted the draft"]);
 const camps = campaignStatus({
   vendorSends: [{ ...row(1, "sent"), vendor_id: "a" }, { ...row(2, "queued"), vendor_id: "a", scheduled_at: "2026-11-16T14:00:00Z" }, { ...row(1, "queued"), vendor_id: "b", scheduled_at: "2026-11-16T14:00:00Z" }, { ...row(1, "sent", { reply_at: "x" }), vendor_id: "c" }, { account_id: "r1", status: "sent" }],
   investorTouches: [it("discarded")],
@@ -197,7 +197,7 @@ eq("…the Dashboard counts it: 3 running, 2 stopped, 5 sent, 2 drafts of email 
   hc.map((c) => [c.key, c.running, c.stopped, c.sentEmails, c.handDrafts, c.handSteps, c.next, c.stops]),
   [["raise", 3, 2, 5, 2, [2], null, { "No email in 21 days": 1, "Replied — you have the thread": 1 }]]);
 eq("…nothing running → no campaigns", campaignStatus({}), []);
-eq("mailbox: Ann's unless Joe's is picked", [normMailbox("joe"), normMailbox("ann"), normMailbox(undefined), normMailbox("bob"), MAILBOXES.joe], ["joe", "ann", "ann", "ann", "Joe's Gmail"]);
+eq("mailbox: Dylan's unless Hendra's is picked", [normMailbox("hendra"), normMailbox("dylan"), normMailbox(undefined), normMailbox("bob"), MAILBOXES.hendra], ["hendra", "dylan", "dylan", "dylan", "Hendra's Gmail"]);
 eq("zones: Tampa Bay & Samesota 1, Orlando·Daytona·Melbourne 2, South Florida 3, the rest of Florida 4, then NY, CO, CA, others", [
   ["Tampa", "FL"], ["Samesota", "FL"], ["St. Petersburg", "FL"], ["Orlando", "FL"], ["Daytona Beach", "FL"], ["Melbourne", "FL"], ["Miami", "FL"], ["Fort Lauderdale", "FL"], ["Jacksonville", "FL"], ["Gainesville", "FL"], ["Brooklyn", "NY"], ["Denver", "CO"], ["Los Angeles", "CA"], ["Austin", "TX"],
 ].map(([city, state]) => retailZone({ city, state }).rank), [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 9]);
@@ -306,13 +306,13 @@ eq("creators: the invite — a post ask warns, a condition warns, just the offer
   ccc("<p>You must post a reel in exchange for the cans.</p>").includes("warn:Sounds like the cans come with a condition"),
   ccc("<p>I'd love to send you a 4-pack to try, on us.</p>").filter((x) => /post|cans/.test(x)),
 ], [true, true, ["ok:Just offers the cans — the post ask comes later"]]);
-eq("creators: a Shortlist creator Ann hasn't picked isn't drafted; picked is", [
+eq("creators: a Shortlist creator Dylan hasn't picked isn't drafted; picked is", [
   creatorBlock({ id: 1, name: "A", email: "a@x.co", status: "Shortlist", stage: "shortlist", picked: false })?.code,
   creatorBlock({ id: 1, name: "A", email: "a@x.co", status: "Shortlist", stage: "shortlist", picked: true }),
 ], ["not_picked", null]);
-const seeded = "<p>Hi {{first_name}},</p><p>[One line about their content]</p><p>I'm Ann, co-founder of ACME. We make a kava social tonic in a can, in two flavours: Pear Green Tea and Lime Hibiscus. The first sip has a little tingle. That's the kava.</p><p>I'd love to send you a few cans. They're on us, and there's nothing you have to do in return.</p><p>Would you like to try it? Reply with where to send them and they'll be on the way.</p><p>Ann</p>";
+const seeded = "<p>Hi {{first_name}},</p><p>[One line about their content]</p><p>I'm Dylan, co-founder of TenPlus. We make a kava social tonic in a can, in two flavours: Pear Green Tea and Lime Hibiscus. The first sip has a little tingle. That's the kava.</p><p>I'd love to send you a few cans. They're on us, and there's nothing you have to do in return.</p><p>Would you like to try it? Reply with where to send them and they'll be on the way.</p><p>Dylan</p>";
 eq("creators: the seeded template has no hold (migration 20261118200000)", ccc(seeded).filter((x) => x.startsWith("hold")), []);
-const seeded2 = "<p>Hi {{first_name}},</p><p>[One line about their content]</p><p>I'm Ann, co-founder of ACME. We make a kava social tonic in a can, in two flavours: Pear Green Tea and Lime Hibiscus. The first sip has a little tingle. That's the kava.</p><p>I'd love to send you a 4-pack to try, on us. If you love it, a post or story would mean a lot (tag it #gifted), and no pressure if not.</p><p>Would you like to try it? Reply with where to send them and I'll get them on the way.</p><p>Ann</p>";
+const seeded2 = "<p>Hi {{first_name}},</p><p>[One line about their content]</p><p>I'm Dylan, co-founder of TenPlus. We make a kava social tonic in a can, in two flavours: Pear Green Tea and Lime Hibiscus. The first sip has a little tingle. That's the kava.</p><p>I'd love to send you a 4-pack to try, on us. If you love it, a post or story would mean a lot (tag it #gifted), and no pressure if not.</p><p>Would you like to try it? Reply with where to send them and I'll get them on the way.</p><p>Dylan</p>";
 eq("creators: the template's post ask is warned (migration 20261126190000 takes it out)", ccc(seeded2).includes("warn:Asks for a post in the first invite"), true);
 eq("creators: the invite as it is now (migration 20261126190000) has no hold and no warning on the ask", ccc(seeded2.replace(" If you love it, a post or story would mean a lot (tag it #gifted), and no pressure if not.", "")).filter((x) => x.startsWith("hold") || /post|condition/i.test(x) && x.startsWith("warn")), []);
 eq("creators: no retail footer (a person sends them)", /no thanks/i.test(renderEmail({ subjects: [{ key: "A", text: "Hi" }], body_html: seeded }, "A", creatorVars(roster[0]), "creator").text), false);

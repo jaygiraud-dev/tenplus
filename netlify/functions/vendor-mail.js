@@ -21,7 +21,7 @@ exports.handler = async (event) => {
 
   let body = {};
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }); }
-  const account = body.account === "ann" ? "ann" : "joe";
+  const account = body.account === "dylan" ? "dylan" : "hendra";
   const ackKey = `vendor_mail_ack_ts_${account}`;
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
 
@@ -43,7 +43,7 @@ exports.handler = async (event) => {
   if (!refreshToken) return resp(400, { error: `No Gmail connection for ${account}. Connect Google from the profile menu.` });
   const mailbox = s[`gmail_email_${account}`] || null;
 
-  const { data: doc } = await supabase.from("acme").select("tasks").eq("id", 3).maybeSingle();
+  const { data: doc } = await supabase.from("tenplus").select("tasks").eq("id", 3).maybeSingle();
   let suppliers = [];
   try { suppliers = JSON.parse(doc?.tasks || "{}").suppliers || []; } catch {  }
   const book = vendorAddressBook(suppliers);

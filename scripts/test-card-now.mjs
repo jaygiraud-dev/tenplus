@@ -8,14 +8,14 @@ const ago = (h) => new Date(NOW - h * 3600000).toISOString();
 const STRUCT = [{ beat: "Hook", move: "Say the number" }, { beat: "Turn", move: "The twist" }, { beat: "Ask", move: "One job for the comments" }];
 const REFS = [{ url: "https://www.tiktok.com/@a/video/1", main: true, creator: "@a" }];
 const base = (x = {}) => ({
-  id: "c1", title: "7 days", owner: "ann", versions: [],
+  id: "c1", title: "7 days", owner: "dylan", versions: [],
   reference: { url: REFS[0].url, refs: REFS, structure: STRUCT },
   ...x,
   plan: { approval: { state: "yes" }, ...(x.plan || {}) },
 });
 const lines3 = { 0: "In 7 days our first cans get made.", 1: "Two people. Absolutely not under control.", 2: "Stick around." };
 const reviewed = (extra = {}) => ({ at: ago(1), by: "claude", verdict: "Good.", notes: {}, lines: {}, broll: {}, missing: [], reviewed: lines3, reviewed_broll: {}, ...extra });
-const run = (card, o = {}) => nowOf(card, { viewer: "ann", now: NOW, ...o });
+const run = (card, o = {}) => nowOf(card, { viewer: "dylan", now: NOW, ...o });
 const check = (name, card, want, o) => {
   const n = run(card, o);
   for (const [k, v] of Object.entries(want)) {
@@ -106,41 +106,41 @@ n = check("23 cut", base({ archived: true, cut_reason: "Not true to how it went"
   { row: 23, pill: "Cut", line: "Cut on Nov 12: Not true to how it went.", action: "Bring it back", tab: "approve" });
 assert.equal(n.action.do, "restore");
 
-const old = (x = {}) => ({ id: "o1", title: "Being your own boss", owner: "ann", versions: [], reference: { url: REFS[0].url }, plan: {}, ...x });
+const old = (x = {}) => ({ id: "o1", title: "Being your own boss", owner: "dylan", versions: [], reference: { url: REFS[0].url }, plan: {}, ...x });
 check("old · cut waiting for her", old({ versions: cut }), { row: 14, line: "Your cut is ready.", action: "Watch the cut", tab: "approve" });
 check("old · posted, a slot passed", old({ versions: cut, review: { status: "approved" }, schedule: { tiktok: { status: "scheduled", when: ago(30) } } }), { row: 19, tab: "post", action: "Yes, posted" });
 n = check("11o old · plan approved, nothing cut", old({ plan: { approved_at: ago(48), shots } }), { row: "11o", tab: "film", line: "Your plan is approved. Film it from the shot plan.", action: "Open the shot plan" });
 assert.equal(n.action.jump, "cc-plan");
 assert.deepEqual(tabsOf(old({ versions: cut })), ["write", "film", "approve", "post"]);
 
-const passed = base({ owner: "joe", plan: { script: final, handoffs: [
-  { from: "joe", to: "ann", note: "Lines 3-5 rewritten", at: ago(30) },
-  { from: "ann", to: "joe", note: "Film me tomorrow at 10. Whiteboard needs writing first.", at: ago(2) },
+const passed = base({ owner: "hendra", plan: { script: final, handoffs: [
+  { from: "hendra", to: "dylan", note: "Lines 3-5 rewritten", at: ago(30) },
+  { from: "dylan", to: "hendra", note: "Film me tomorrow at 10. Whiteboard needs writing first.", at: ago(2) },
 ] }, workspace: { shots: ["Whiteboard"] } });
-n = run(passed, { viewer: "joe" });
-assert.equal(n.pill, "With you", "Joe opens it: with you");
+n = run(passed, { viewer: "hendra" });
+assert.equal(n.pill, "With you", "Hendra opens it: with you");
 assert.equal(n.noteIsLine, true, "the note is the instruction");
 assert.equal(n.line, "Film me tomorrow at 10. Whiteboard needs writing first.");
-assert.match(n.from, /^From Ann · \w{3} \d{1,2}:\d{2} [AP]M$/);
+assert.match(n.from, /^From Dylan · \w{3} \d{1,2}:\d{2} [AP]M$/);
 assert.equal(n.action.label, "Start filming", "with the step's button under it (PR 6: the filming view)");
 assert.deepEqual(n.earlier.map((h) => h.note), ["Lines 3-5 rewritten"], "the rest are Earlier notes");
-n = run(passed, { viewer: "ann" });
-assert.deepEqual([n.pill, n.tone, n.action, n.more], ["With Joe", null, null, null], "Ann opens Joe's post: with Joe, no main button");
+n = run(passed, { viewer: "dylan" });
+assert.deepEqual([n.pill, n.tone, n.action, n.more], ["With Hendra", null, null, null], "Dylan opens Hendra's post: with Hendra, no main button");
 assert.match(n.from, /^Since /);
 assert.equal(n.line, "Film me tomorrow at 10. Whiteboard needs writing first.", "her own note under it");
-const moved = base({ owner: "joe", plan: { script: final, shots, build, handoffs: [{ from: "ann", to: "joe", note: "Write lines 2 and 3", at: ago(5), tab: "write" }] }, versions: cut });
-n = run(moved, { viewer: "joe" });
+const moved = base({ owner: "hendra", plan: { script: final, shots, build, handoffs: [{ from: "dylan", to: "hendra", note: "Write lines 2 and 3", at: ago(5), tab: "write" }] }, versions: cut });
+n = run(moved, { viewer: "hendra" });
 assert.deepEqual([n.row, n.line, n.noteIsLine, n.note.text], [14, "Your cut is ready.", false, "Write lines 2 and 3"], "an older step's note moves under the sentence");
-const ahead = base({ owner: "joe", plan: { script: { lines: lines3 }, handoffs: [{ from: "ann", to: "joe", note: "Film it tomorrow", at: ago(1), tab: "film" }] } });
-n = run(ahead, { viewer: "joe" });
+const ahead = base({ owner: "hendra", plan: { script: { lines: lines3 }, handoffs: [{ from: "dylan", to: "hendra", note: "Film it tomorrow", at: ago(1), tab: "film" }] } });
+n = run(ahead, { viewer: "hendra" });
 assert.deepEqual([n.tab, n.noteIsLine, n.line, n.action.label, n.action.do], ["write", true, "Film it tomorrow", "Start filming", "film"], "a note from a tab ahead of the step: Start filming once a line is written");
 assert.ok(actionAllowed(ahead, n.action, NOW));
-n = run(base({ owner: "joe", plan: { script: {}, handoffs: [{ from: "ann", to: "joe", note: "Film it tomorrow", at: ago(1), tab: "film" }] } }), { viewer: "joe" });
+n = run(base({ owner: "hendra", plan: { script: {}, handoffs: [{ from: "dylan", to: "hendra", note: "Film it tomorrow", at: ago(1), tab: "film" }] } }), { viewer: "hendra" });
 assert.deepEqual([n.action.label, n.action.jump], ["Open the shot list", "cc-before"]);
-assert.equal(run(base({ plan: { script: { lines: lines3, sent_at: ago(0.01) } } }), { viewer: "joe" }).pill, "With Claude");
+assert.equal(run(base({ plan: { script: { lines: lines3, sent_at: ago(0.01) } } }), { viewer: "hendra" }).pill, "With Claude");
 n = run(base(), { viewer: null });
-assert.deepEqual([n.pill, n.action.label], ["With Ann", "Write my lines"]);
-assert.deepEqual([run(base(), { viewer: "joe" }).line, run(base(), { viewer: "joe" }).action], ["Ann has this post.", null]);
+assert.deepEqual([n.pill, n.action.label], ["With Dylan", "Write my lines"]);
+assert.deepEqual([run(base(), { viewer: "hendra" }).line, run(base(), { viewer: "hendra" }).action], ["Dylan has this post.", null]);
 assert.notEqual(nowOf({ format_id: "linkedin-text", destinations: [{ platform: "linkedin" }], reference: { structure: STRUCT } }), null);
 
 assert.equal(actionAllowed(base({ plan: { script: { lines: { 0: "a" } } } }), { do: "send" }, NOW), false, "Send needs every line");
@@ -186,19 +186,19 @@ assert.match(shortWhen("2026-11-21T03:05:00Z"), /^\w{3} \d{1,2}:\d{2} [AP]M$/);
   check("carousel: changes asked (no edit job, no session link)", car({ plan: { script: fin }, versions: slides, review: { status: "changes", asks: ["a", "b"] } }), { row: "c11", who: "claude", action: null, link: null });
   check("carousel: approved → scheduling", car({ plan: { script: fin }, versions: slides, review: { status: "approved" } }), { row: "c13", tab: "post" });
   check("carousel: scheduled reads like a reel", car({ plan: { script: fin }, versions: slides, review: { status: "approved" }, schedule: { instagram: { status: "scheduled", when: "2026-11-26T09:30", mode: "reminder" } } }), { row: 18, tab: "post" });
-  const passed = car({ owner: "joe", plan: { script: fin, handoffs: [{ from: "ann", to: "joe", note: "Take the photos at the warehouse", at: ago(1), tab: "make" }] } });
-  check("carousel: passed from Make it, the note is the instruction", passed, { noteIsLine: true, line: "Take the photos at the warehouse", action: "Add the next photo" }, { viewer: "joe" });
-  const ahead = car({ owner: "joe", plan: { script: { lines: { 0: "a" } }, handoffs: [{ from: "ann", to: "joe", note: "Find me the photos", at: ago(1), tab: "make" }] } });
-  check("carousel: passed from a tab ahead of the step opens that tab", ahead, { noteIsLine: true, action: "Open the photo list" }, { viewer: "joe" });
+  const passed = car({ owner: "hendra", plan: { script: fin, handoffs: [{ from: "dylan", to: "hendra", note: "Take the photos at the warehouse", at: ago(1), tab: "make" }] } });
+  check("carousel: passed from Make it, the note is the instruction", passed, { noteIsLine: true, line: "Take the photos at the warehouse", action: "Add the next photo" }, { viewer: "hendra" });
+  const ahead = car({ owner: "hendra", plan: { script: { lines: { 0: "a" } }, handoffs: [{ from: "dylan", to: "hendra", note: "Find me the photos", at: ago(1), tab: "make" }] } });
+  check("carousel: passed from a tab ahead of the step opens that tab", ahead, { noteIsLine: true, action: "Open the photo list" }, { viewer: "hendra" });
   for (const d of ["film", "shot_plan", "edit"]) assert.equal(actionAllowed(car({ plan: { script: { ...fin, lines: { 0: "a" } }, build: { at: ago(1) } }, versions: slides }), { do: d }, NOW), false, `a carousel never offers ${d}`);
   assert.equal(actionAllowed(car({ plan: { script: { lines: { 0: "a" } } } }), { do: "approve_script" }, NOW), true, "Approve slides is the same write as Approve script");
 }
 
 {
   const LREF = { url: "https://www.linkedin.com/posts/anna-dear-diary", creator: "Ana Cole (Okro)", hook: "Dear Diary,", metrics_text: "532 reactions · 209 comments", proven: true };
-  const li = (x = {}) => base({ format_id: "linkedin-text", destinations: [{ platform: "linkedin", account: "annlsutton" }], reference: { ...LREF, structure: STRUCT }, ...x });
+  const li = (x = {}) => base({ format_id: "linkedin-text", destinations: [{ platform: "linkedin", account: "dylan-tenplus" }], reference: { ...LREF, structure: STRUCT }, ...x });
   const yes = { approval: { state: "yes" } };
-  const story = { ...yes, format: { pick: "story", by: "ann", at: ago(3) } };
+  const story = { ...yes, format: { pick: "story", by: "dylan", at: ago(3) } };
   assert.deepEqual(tabsOf(li()), ["idea", "format", "write", "post"]);
   let n = check("li: idea, no yes yet", li({ plan: { approval: null } }), { row: "l1", tab: "idea", line: "This idea is waiting for your yes.", action: "Yes, make it" });
   assert.equal(n.action.do, "idea_yes"); allowed(li({ plan: { approval: null } }), n);
@@ -227,8 +227,8 @@ assert.match(shortWhen("2026-11-21T03:05:00Z"), /^\w{3} \d{1,2}:\d{2} [AP]M$/);
   check("li: its day has come", li({ plan: fin, publish_date: "2026-11-22" }), { row: "l7b", line: "Did you post it on LinkedIn?", action: "I posted it" });
   check("li: posted", li({ plan: fin, schedule: { linkedin: { status: "posted", posted_at: "2026-11-21T17:00:00Z" } } }), { row: "l9", pill: "Posted", tab: "post", line: /^Posted \w{3}, Nov 21\. LinkedIn's numbers aren't pulled into the OS yet\.$/, action: null });
   check("li: cut", li({ archived: true, cut_reason: "No proven reference" }), { row: "l0", pill: "Cut", tab: "idea", action: "Bring it back" });
-  const passed = li({ owner: "joe", plan: { approval: null, handoffs: [{ from: "ann", to: "joe", note: "Pick the format with me", at: ago(1), tab: "format" }] } });
-  check("li: passed from Format", passed, { noteIsLine: true, line: "Pick the format with me", action: "Open the format" }, { viewer: "joe" });
+  const passed = li({ owner: "hendra", plan: { approval: null, handoffs: [{ from: "dylan", to: "hendra", note: "Pick the format with me", at: ago(1), tab: "format" }] } });
+  check("li: passed from Format", passed, { noteIsLine: true, line: "Pick the format with me", action: "Open the format" }, { viewer: "hendra" });
   for (const d of ["film", "shot_plan", "edit"]) assert.equal(actionAllowed(li({ plan: { script: { lines: { 0: "a" } } } }), { do: d }, NOW), false, `a LinkedIn post never offers ${d}`);
   assert.equal(actionAllowed(li({ plan: yes }), { do: "idea_yes" }, NOW), false, "yes once");
   assert.equal(actionAllowed(li({ plan: story }), { do: "approve_post" }, NOW), false, "nothing written, nothing to approve");

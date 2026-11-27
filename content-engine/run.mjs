@@ -64,7 +64,7 @@ if (cmd === "next") {
   else {
     const { data } = await s.from("content_cards").select("*").eq("archived", false).limit(500);
     const { data: vs } = await s.from("content_versions").select("card_id,label,gemini,built_at").order("built_at", { ascending: false });
-    cards = (data || []).filter((c) => !(c.accounts || []).includes("joegarner")).map((c) => ({ ...c, versions: (vs || []).filter((v) => v.card_id === c.id) }));
+    cards = (data || []).filter((c) => !(c.accounts || []).includes("hendra")).map((c) => ({ ...c, versions: (vs || []).filter((v) => v.card_id === c.id) }));
   }
   for (const c of cards) {
     const j = nextJob(c), tag = buildTag(c);
@@ -77,7 +77,7 @@ if (cmd === "due") {
   const s = await supa();
   const { data } = await s.from("content_cards").select("*").eq("archived", false).limit(500);
   const { data: vs } = await s.from("content_versions").select("card_id,label,gemini,built_at").order("built_at", { ascending: false });
-  const cards = (data || []).filter((c) => !(c.accounts || []).includes("joegarner")).map((c) => ({ ...c, versions: (vs || []).filter((v) => v.card_id === c.id) }));
+  const cards = (data || []).filter((c) => !(c.accounts || []).includes("hendra")).map((c) => ({ ...c, versions: (vs || []).filter((v) => v.card_id === c.id) }));
   const due = cards.map((c) => ({ c, j: nextJob(c) })).filter(({ j }) => j && j.ready && (j.job === "post_check" || j.job === "score"));
   if (!due.length) { console.log("Nothing to check or score today."); process.exit(0); }
   for (const { c, j } of due) console.log(`${j.label.padEnd(20)} ${(c.title || "Untitled").slice(0, 50).padEnd(50)} card ${c.studio_id || c.id} · ${j.why}`);
@@ -112,7 +112,7 @@ if (cmd === "claim" || cmd === "finish") {
     const status = flag("--status");
     if (!["done", "failed"].includes(status)) die("--status done|failed required");
     const note = flag("--note");
-    if (status === "failed" && !note) die("--note required: say what stopped it, in a line Ann can read");
+    if (status === "failed" && !note) die("--note required: say what stopped it, in a line Dylan can read");
     if (job.status !== "running" && job.status !== "queued") die(`It's already ${job.status}`);
     patch = { status, note: note ? note.slice(0, 300) : null, finished_at: new Date().toISOString() }; from = job.status;
   }

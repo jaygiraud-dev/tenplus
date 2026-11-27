@@ -21,7 +21,7 @@ export function JacuzziIcon({ size = 12, color = "currentColor" }) {
   );
 }
 
-export function GDriveIcon({ size = 14, color = "#E8175D" }) {
+export function GDriveIcon({ size = 14, color = "#D7262B" }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0 }} aria-hidden>
       <path d="M9 2 L2 14 L6.5 14 L13 2 Z"             fill={color} opacity="1"   />

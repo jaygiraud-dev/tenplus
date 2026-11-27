@@ -25,7 +25,7 @@ export default function LinkedInPostPicker({ C, phone = false, busy = false, err
             const chk = barCheck(t.reference, bar);
             const tag = chk.below ? "Below the bar" : t.reference.checked === false ? "Reference not checked here yet" : chk.passes ? "Passes the bar" : "Numbers not checked";
             const ok = !chk.below && t.reference.checked !== false && chk.passes;
-            return <span data-template-bar style={{ justifySelf: "start", fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "2px 10px", background: ok ? C.tealTint : C.annTint, color: ok ? C.tealText : C.amber, border: "1px solid " + (ok ? C.tealLine : C.annLine) }}>{tag}</span>;
+            return <span data-template-bar style={{ justifySelf: "start", fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "2px 10px", background: ok ? C.tealTint : C.amberTint, color: ok ? C.tealText : C.amber, border: "1px solid " + (ok ? C.tealLine : C.amberLine) }}>{tag}</span>;
           })()}
         </button>
       ))}

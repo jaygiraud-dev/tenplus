@@ -152,7 +152,7 @@ export function ourPerCan(packs) {
 }
 
 export function priceTable(ours, competitors, snapshots) {
-  const rows = [{ name: "ACME", ours: true, summary: ours, checked: null, blocked: null }];
+  const rows = [{ name: "TenPlus", ours: true, summary: ours, checked: null, blocked: null }];
   for (const c of competitors) {
     const s = snapshots?.[c.id];
     rows.push({ id: c.id, name: c.name, group: c.grp, ours: false, summary: s?.summary || null, checked: s?.observed_at || null, blocked: s?.blocked ? s.reason || "blocked" : null });

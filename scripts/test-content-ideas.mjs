@@ -22,22 +22,22 @@ assert.equal(mayWorkOn(idea({ versions: [{ id: 1 }] })), true);
 assert.equal(mayWorkOn(idea({ archived: true, plan: { approval: { state: "yes" } } })), false);
 
 const at = new Date("2026-11-14T18:00:00Z");
-const p1 = approvalPatch({ pillar: "building" }, "no", "  too salesy ", "ann", at);
-assert.deepEqual(p1, { pillar: "building", approval: { state: "no", by: "ann", at: at.toISOString(), why: "too salesy" } });
-assert.equal("why" in approvalPatch({}, "yes", "", "ann", at).approval, false);
-assert.equal("approval" in approvalPatch(p1, "", "", "ann", at), false);
-assert.equal(approvalPatch(p1, "", "", "ann", at).pillar, "building");
-assert.equal("approval" in approvalPatch({}, "maybe", "", "ann", at), false);
-assert.equal(approvalPatch(null, "yes", "", "", at).approval.by, "ann");
+const p1 = approvalPatch({ pillar: "building" }, "no", "  too salesy ", "dylan", at);
+assert.deepEqual(p1, { pillar: "building", approval: { state: "no", by: "dylan", at: at.toISOString(), why: "too salesy" } });
+assert.equal("why" in approvalPatch({}, "yes", "", "dylan", at).approval, false);
+assert.equal("approval" in approvalPatch(p1, "", "", "dylan", at), false);
+assert.equal(approvalPatch(p1, "", "", "dylan", at).pillar, "building");
+assert.equal("approval" in approvalPatch({}, "maybe", "", "dylan", at), false);
+assert.equal(approvalPatch(null, "yes", "", "", at).approval.by, "dylan");
 assert.equal(approvalOf(idea({ plan: p1 })).why, "too salesy");
 
 assert.equal(ideaSource(idea()), "Claude");
-assert.equal(ideaSource(idea({ reference: { added_by: "ann", url: tt } })), "you");
-assert.equal(ideaSource(idea({ reference: { refs: [{ url: tt, added_by: "ann" }] } })), "you");
-assert.equal(ideaSource(idea({ reference: { refs: [{ url: tt }, { url: tt + "1", added_by: "ann", main: true }] } })), "you");
+assert.equal(ideaSource(idea({ reference: { added_by: "dylan", url: tt } })), "you");
+assert.equal(ideaSource(idea({ reference: { refs: [{ url: tt, added_by: "dylan" }] } })), "you");
+assert.equal(ideaSource(idea({ reference: { refs: [{ url: tt }, { url: tt + "1", added_by: "dylan", main: true }] } })), "you");
 assert.equal(ideaSource(idea({ reference: { refs: [{ url: tt }] } })), "Claude");
-assert.equal(ideaSource(idea({ plan: { idea_by: "ann" } })), "you");
-assert.equal(ideaSource(idea({ reference: { source: "ann-chat" } })), "you");
+assert.equal(ideaSource(idea({ plan: { idea_by: "dylan" } })), "you");
+assert.equal(ideaSource(idea({ reference: { source: "dylan-chat" } })), "you");
 
 assert.equal(previewOf(idea()).kind, "none");
 assert.equal(previewOf(idea({ reference: { refs: [{ url: tt }] } })).kind, "embed");
@@ -59,8 +59,8 @@ assert.equal(slotFit(dry("2026-11-18"), DEFAULT_WEEK), "off its day");
 assert.equal(slotFit(idea({ plan: { pillar: "dry_truths" } }), DEFAULT_WEEK), "");
 assert.equal(slotFit(idea({ publish_date: "2026-11-17" }), DEFAULT_WEEK), "");
 
-const a = idea({ title: "a", plan: { pillar: "the_drink" } }), b = idea({ title: "b", plan: { pillar: "building" }, reference: { added_by: "ann" } }), c = idea({ title: "c" });
-assert.deepEqual(groupByPillar([a, b, c]).map((g) => g.label), ["Building ACME", "The drink", "No pillar"]);
+const a = idea({ title: "a", plan: { pillar: "the_drink" } }), b = idea({ title: "b", plan: { pillar: "building" }, reference: { added_by: "dylan" } }), c = idea({ title: "c" });
+assert.deepEqual(groupByPillar([a, b, c]).map((g) => g.label), ["Building TenPlus", "The drink", "No pillar"]);
 assert.deepEqual(bySource([a, b, c], "you").map((x) => x.title), ["b"]);
 assert.deepEqual(bySource([a, b, c], "claude").map((x) => x.title), ["a", "c"]);
 assert.equal(bySource([a, b, c], "all").length, 3);
@@ -77,7 +77,7 @@ assert.equal(saidNo(all).length, 2);
 
 assert.deepEqual(ideasLearning(all), ["“salesy one” [The drink]: too salesy", "“meh”: no reason given"]);
 const t = ideasText(all);
-assert.match(t, /Waiting for Ann's yes[\s\S]*- a\n {2}- b\n {2}- c/);
+assert.match(t, /Waiting for Dylan's yes[\s\S]*- a\n {2}- b\n {2}- c/);
 assert.match(t, /said No to[\s\S]*too salesy/);
 assert.match(ideasText([yes]), /nothing: every idea has an answer/);
 console.log("test:content-ideas ok");

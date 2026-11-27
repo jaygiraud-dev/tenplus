@@ -29,11 +29,11 @@ const [settings, pos, flags, invoices, ships, gantt, lines, board, synced, cards
   q(sb.from("vendor_flags").select("vendor_id,message,created_at").order("created_at", { ascending: false })),
   q(sb.from("receipts").select("vendor,amount,currency,due_date,invoice_number").in("type", ["invoice", "quote"]).eq("status", "pending").order("due_date", { ascending: true, nullsFirst: false })),
   q(sb.from("shipments").select("vendor_id,carrier,status,eta,eta_source,tracking_number,carrier_status,ship_to,delivered_on").not("status", "in", "(received,cancelled)")),
-  q(sb.from("acme").select("tasks").eq("id", 2)),
+  q(sb.from("tenplus").select("tasks").eq("id", 2)),
   q(sb.from("transactions").select("status").eq("source", "csv").is("receipt_id", null).in("status", ["imported", "confirmed"])),
   q(sb.from("mail_threads").select("thread_id,counterpart_name,counterpart_email,vendor_id,vendor_name,relationship_kind,relationship_id,subject,whose_turn,last_said,last_message_at,open_asks,status,tasks").eq("account", ME.key).or(`status.eq.open,and(status.eq.done,last_message_at.gte.${new Date(Date.now() - 120 * 86400000).toISOString()})`).order("last_message_at", { ascending: true })).catch(() => []),
   q(sb.from("settings").select("value").eq("key", `mail_crm_synced_at_${ME.key}`)).catch(() => []),
-  q(sb.from("acme").select("tasks").eq("id", 3)).catch(() => []),
+  q(sb.from("tenplus").select("tasks").eq("id", 3)).catch(() => []),
   q(sb.from("company_profile").select("key,value").in("key", SITE_KEYS)).catch(() => []),
 ]);
 const site = siteOf(Object.fromEntries(profile.map((r) => [r.key, r.value])));

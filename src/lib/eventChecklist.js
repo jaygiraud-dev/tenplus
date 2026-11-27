@@ -14,7 +14,7 @@ export const tasksForEvent = (tasks = [], eventId) =>
   tasks.filter((t) => isEventChecklistTask(t) && String(t.eventId) === String(eventId))
     .sort((a, b) => ((a.s === "done") - (b.s === "done")) || ((a.end ?? Infinity) - (b.end ?? Infinity)));
 
-export function newEventTask({ id, event, name, due = null, owner = "joe", now = Date.now() }) {
+export function newEventTask({ id, event, name, due = null, owner = "hendra", now = Date.now() }) {
   const day = due || event?.event_date || null;
   const t = newGanttTask({ id, name, due: day, owner, ws: "events", now });
   if (t.end != null && t.start >= t.end) t.start = t.end - DAY;

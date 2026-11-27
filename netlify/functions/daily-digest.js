@@ -9,7 +9,7 @@ exports.handler = async (event) => {
   if (!user && !tick) return resp(401, { error: "Not signed in" });
 
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY, SLACK_WEBHOOK_URL, URL: SITE_URL } = process.env;
-  const siteUrl = SITE_URL || "https://acme-gtm.netlify.app";
+  const siteUrl = SITE_URL || "https://tenplus-gtm.netlify.app";
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return resp(500, { error: "Supabase env vars missing" });
   if (!SLACK_WEBHOOK_URL) return resp(200, { skipped: "SLACK_WEBHOOK_URL not configured" });
@@ -41,7 +41,7 @@ exports.handler = async (event) => {
 
   const lines = [];
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-  lines.push(`*ACME Daily Digest · ${today}*`);
+  lines.push(`*TenPlus Daily Digest · ${today}*`);
 
   if (overdue.length === 0 && dueWeek.length === 0 && reviews.length === 0 && lowConf.length === 0) {
     lines.push("Inbox clear — nothing needs you today. ✨");
@@ -71,7 +71,7 @@ exports.handler = async (event) => {
       lines.push("");
       lines.push(`👁 *${reviews.length} content review${reviews.length === 1 ? "" : "s"} waiting*`);
       for (const p of reviews.slice(0, 5)) {
-        const target = p.review_requested_from === "both" ? "Ann + Joe" : (p.review_requested_from || "").charAt(0).toUpperCase() + (p.review_requested_from || "").slice(1);
+        const target = p.review_requested_from === "both" ? "Dylan + Hendra" : (p.review_requested_from || "").charAt(0).toUpperCase() + (p.review_requested_from || "").slice(1);
         lines.push(`  • <${siteUrl}/?card=${p.id}|${p.short_id || "card"} · ${p.title}> → ${target}`);
       }
       if (reviews.length > 5) lines.push(`  …and ${reviews.length - 5} more`);

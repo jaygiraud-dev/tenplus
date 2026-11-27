@@ -21,7 +21,7 @@ exports.handler = async (event) => {
 
   const c = body.context || {};
   const ctx = {
-    today: String(c.today || "").slice(0, 40), me: String(c.me || "joe").slice(0, 20),
+    today: String(c.today || "").slice(0, 40), me: String(c.me || "hendra").slice(0, 20),
     conversations: (Array.isArray(c.conversations) ? c.conversations : []).slice(0, 60),
     tasks: (Array.isArray(c.tasks) ? c.tasks : []).slice(0, 200),
   };
@@ -31,7 +31,7 @@ exports.handler = async (event) => {
     const r = await anthropic.messages.create({
       model: MODEL, max_tokens: 3000, system: V.SYSTEM,
       output_config: { effort: "low", format: { type: "json_schema", schema: V.INTENT_SCHEMA } },
-      messages: [{ role: "user", content: JSON.stringify({ ...ctx, joe_said: transcript }) }],
+      messages: [{ role: "user", content: JSON.stringify({ ...ctx, hendra_said: transcript }) }],
     });
     if (r.stop_reason === "refusal") return resp(200, { intent: V.normalizeIntent({ action: "unknown", say: "I can't help with that one." }, ctx) }, cors);
     const text = (r.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");

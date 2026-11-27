@@ -24,9 +24,9 @@ const T = [
   { id: "f", plan: "open-decisions", name: "Someday", backlog: true, start: null, end: null },
   { id: "g", plan: "programs", name: "Old", s: "done", end: d(2026, 11, 1), n: 'Merged into "Signup"' },
   { id: "h", name: "Not the plan", end: d(2026, 11, 1) },
-  { id: "bf", campaign_parent: "black_friday", name: "Black Friday campaign", start: d(2026, 10, 23), end: d(2026, 12, 1), n: "Concept\n☑ Concept and copy 📅 2026-11-06 @ann\n□ Email 📅 2026-11-25 @ann\n□ Organic 📅 2026-12-01 @ann" },
-  { id: "nye", campaign_parent: "nye", name: "NYE campaign", start: d(2026, 11, 21), end: d(2026, 12, 31), n: "□ Concept and copy 📅 2026-12-05 @ann" },
-  { id: "late", campaign_parent: "holidays", name: "Holidays campaign", start: d(2026, 11, 3), end: d(2026, 12, 24), n: "□ Concept and copy 📅 2026-11-03 @ann\n□ Visuals 📅 2026-11-22" },
+  { id: "bf", campaign_parent: "black_friday", name: "Black Friday campaign", start: d(2026, 10, 23), end: d(2026, 12, 1), n: "Concept\n☑ Concept and copy 📅 2026-11-06 @dylan\n□ Email 📅 2026-11-25 @dylan\n□ Organic 📅 2026-12-01 @dylan" },
+  { id: "nye", campaign_parent: "nye", name: "NYE campaign", start: d(2026, 11, 21), end: d(2026, 12, 31), n: "□ Concept and copy 📅 2026-12-05 @dylan" },
+  { id: "late", campaign_parent: "holidays", name: "Holidays campaign", start: d(2026, 11, 3), end: d(2026, 12, 24), n: "□ Concept and copy 📅 2026-11-03 @dylan\n□ Visuals 📅 2026-11-22" },
 ];
 const P = planProgress(T, NOW);
 assert.equal(P.tasks.length, 8, "plan tasks, folded and non-plan left out");

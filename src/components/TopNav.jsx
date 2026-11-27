@@ -113,7 +113,7 @@ const groupsOf = (section) => {
   for (const s of section?.subs || []) if (s.g && !out.includes(s.g)) out.push(s.g);
   return out;
 };
-const lastKey = (layer, g) => `acme_nav_last_${layer}_${g}`;
+const lastKey = (layer, g) => `tenplus_nav_last_${layer}_${g}`;
 const rememberSub = (layer, sub) => { if (sub?.g && !sub.hidden && !MOVED[sub.k]) { try { localStorage.setItem(lastKey(layer, sub.g), sub.k); } catch {  } } };
 const pageTarget = (section, g) => {
   let k = null; try { k = localStorage.getItem(lastKey(section.layer, g)); } catch {  }
@@ -195,7 +195,7 @@ export default function TopNav({ C, activeTab, setActiveTab, activeView, setActi
   return (
     <div style={{ background: C.nav, borderBottom: "1px solid " + C.border }}>
       <nav aria-label="Sections" style={{ display: "flex", alignItems: "center", gap: 18, padding: "10px 20px", flexWrap: "wrap" }}>
-        <button onClick={() => setActiveTab("thisweek")} aria-label="ACME — Dashboard" style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex" }}>
+        <button onClick={() => setActiveTab("thisweek")} aria-label="TenPlus — Dashboard" style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex" }}>
           <Wordmark size={18} />
         </button>
         <div className="tn-subs" style={{ display: "flex", gap: 4, overflowX: "auto", flex: "1 1 360px", minWidth: 0 }}>

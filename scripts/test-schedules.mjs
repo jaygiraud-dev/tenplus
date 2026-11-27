@@ -20,7 +20,7 @@ for (const fn of JOBS) {
   assert.ok(schedules[`${fn}-tick`], `${fn} has no schedule in netlify.toml (it goes on [functions."${fn}-tick"])`);
   assert.ok(!schedules[fn], `${fn} itself is scheduled — Netlify then refuses the app's calls to it with a 403; put the schedule on ${fn}-tick`);
 }
-for (const fn of ["daily-digest", "daily-digest-tick"]) assert.ok(!schedules[fn], `${fn} is scheduled — it stays off until Joe says yes`);
+for (const fn of ["daily-digest", "daily-digest-tick"]) assert.ok(!schedules[fn], `${fn} is scheduled — it stays off until Hendra says yes`);
 
 for (const [fn, cron] of Object.entries(schedules)) {
   assert.equal(cron.trim().split(/\s+/).length, 5, `${fn}: "${cron}" isn't a 5-field cron`);

@@ -58,7 +58,7 @@ const node = {
   legacyResourceId: "501", name: "#1020", createdAt: "2026-12-08T10:00:00Z", processedAt: "2026-12-08T10:00:00Z", updatedAt: "2026-12-09T15:00:00Z", cancelledAt: null, test: false,
   displayFinancialStatus: "PAID", displayFulfillmentStatus: "FULFILLED", tags: [], discountCodes: [], customAttributes: [], customer: { legacyResourceId: "9" },
   totalPriceSet: { shopMoney: { amount: "29.99" } }, totalShippingPriceSet: { shopMoney: { amount: "0" } }, totalRefundedSet: { shopMoney: { amount: "0" } },
-  lineItems: { nodes: [{ title: "UNITY", variantTitle: "4-Pack", quantity: 1, originalUnitPriceSet: { shopMoney: { amount: "29.99" } } }] },
+  lineItems: { nodes: [{ title: "HYDRATION", variantTitle: "4-Pack", quantity: 1, originalUnitPriceSet: { shopMoney: { amount: "29.99" } } }] },
   fulfillments: [{ createdAt: "2026-12-09T15:00:00Z", deliveredAt: null, displayStatus: "IN_TRANSIT", estimatedDeliveryAt: "2026-12-12T00:00:00Z", inTransitAt: "2026-12-09T20:00:00Z", status: "SUCCESS", trackingInfo: [{ company: "UPS", number: "1Z9", url: "https://ups.com/1Z9" }] }],
 };
 const row = orderRow(fromGraphql(node));

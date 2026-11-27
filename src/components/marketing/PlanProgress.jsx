@@ -8,13 +8,13 @@ import { firstTimeBuyers, pace, TARGET } from "../../lib/scoreboard.js";
 import { openApp } from "../../lib/appNav.js";
 import { useProductionDate } from "../../lib/productionDateData.js";
 
-const OWNER = { ann: "Ann", joe: "Joe", both: "Both" };
+const OWNER = { dylan: "Dylan", hendra: "Hendra", both: "Both" };
 const pct = (x) => Math.round(x * 100) + "%";
 const short = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
 const toList = () => openApp({ tab: "timeline", view: "list" });
 
 function PaceBar({ C, progress, elapsed, tone }) {
-  const fill = tone === "rose" ? C.roseFill : tone === "amber" ? C.annDot : tone === "teal" ? C.teal : C.faint;
+  const fill = tone === "rose" ? C.roseFill : tone === "amber" ? C.amberDot : tone === "teal" ? C.teal : C.faint;
   return (
     <div aria-hidden="true" style={{ position: "relative", height: 10, borderRadius: 6, background: C.inset, flex: 1, minWidth: 120 }}>
       <div style={{ width: pct(progress), height: "100%", borderRadius: 6, background: fill, transition: "width 500ms" }} />
@@ -95,7 +95,7 @@ export default function PlanProgress({ C, supabase }) {
 
   useEffect(() => {
     let alive = true;
-    const load = () => supabase.from("acme").select("tasks").eq("id", 2).maybeSingle().then(({ data, error }) => {
+    const load = () => supabase.from("tenplus").select("tasks").eq("id", 2).maybeSingle().then(({ data, error }) => {
       if (!alive) return;
       if (error) { setErr(error.message); return; }
       const doc = data?.tasks ? (typeof data.tasks === "string" ? JSON.parse(data.tasks) : data.tasks) : null;
@@ -105,7 +105,7 @@ export default function PlanProgress({ C, supabase }) {
     load();
     supabase.from("events").select("id, name, event_date, end_date, status, plan_key").then(({ data }) => { if (alive && Array.isArray(data)) setEvents(data); });
     loadScoreboard(supabase).then((d) => { if (alive && !d?.error) setSales(d); }).catch(() => {});
-    const ch = supabase.channel("plan_progress").on("postgres_changes", { event: "*", schema: "public", table: "acme", filter: "id=eq.2" }, load).subscribe();
+    const ch = supabase.channel("plan_progress").on("postgres_changes", { event: "*", schema: "public", table: "tenplus", filter: "id=eq.2" }, load).subscribe();
     return () => { alive = false; supabase.removeChannel(ch); };
   }, [supabase]);
 

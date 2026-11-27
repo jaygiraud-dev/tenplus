@@ -72,21 +72,21 @@ begin
   select status || '/' || coalesce(closed_reason, '') into s from mail_threads where account = 'guard' and thread_id = 'g-evt';
   report := report || case when s like 'done/Guard Fest cancelled%' then E'\nok   12. a cancelled event closes its organiser''s conversation' else E'\nFAIL 12. ' || s end;
 
-  -- creators and press (the roster document, acme row 4)
-  select tasks::jsonb into doc from acme where id = 4;
+  -- creators and press (the roster document, tenplus row 4)
+  select tasks::jsonb into doc from tenplus where id = 4;
   doc := jsonb_set(doc, '{influencers}', coalesce(doc->'influencers', '[]'::jsonb) || jsonb_build_array(jsonb_build_object('id', 990001, 'name', 'Guard Creator', 'status', 'Active')));
   doc := jsonb_set(doc, '{prLog}', coalesce(doc->'prLog', '[]'::jsonb) || jsonb_build_array(jsonb_build_object('id', 990002, 'contact', 'Guard Writer', 'outlet', 'Guard Daily', 'status', 'Pitched')));
-  update acme set tasks = doc::text where id = 4;
+  update tenplus set tasks = doc::text where id = 4;
   select count(*) into n from relationship_log where ref_id in ('990001', '990002');
   report := report || case when n = 0 then E'\nok   13. adding a creator or a pitch logs nothing' else E'\nFAIL 13. log rows ' || n end;
   insert into mail_threads (account, thread_id, subject, status, whose_turn, relationship_kind, relationship_id) values
     ('guard', 'g-cre', 'Collab', 'open', 'us', 'creator', '990001'), ('guard', 'g-pr', 'Pitch', 'open', 'them', 'press', '990002');
   doc := jsonb_set(doc, '{influencers}', (select jsonb_agg(case when x->>'id' = '990001' then x || '{"status":"Dropped"}' else x end) from jsonb_array_elements(doc->'influencers') x));
   doc := jsonb_set(doc, '{prLog}', (select jsonb_agg(case when x->>'id' = '990002' then x || '{"status":"Declined"}' else x end) from jsonb_array_elements(doc->'prLog') x));
-  update acme set tasks = doc::text where id = 4;
+  update tenplus set tasks = doc::text where id = 4;
   select string_agg(thread_id || '=' || status || ':' || coalesce(closed_reason, ''), ' ' order by thread_id) into s from mail_threads where account = 'guard' and thread_id in ('g-cre', 'g-pr');
   report := report || case when s like 'g-cre=done:Guard Creator dropped% g-pr=done:Guard Writer (Guard Daily) declined%' then E'\nok   14. Dropped / Declined close the creator''s and the writer''s conversations' else E'\nFAIL 14. ' || s end;
-  update acme set tasks = doc::text where id = 4;
+  update tenplus set tasks = doc::text where id = 4;
   select count(*) into n from relationship_log where ref_id in ('990001', '990002');
   report := report || case when n = 2 then E'\nok   15. saving the roster again logs nothing new' else E'\nFAIL 15. log rows ' || n end;
 

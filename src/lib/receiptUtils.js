@@ -6,17 +6,17 @@ import { bucketFromCategory } from "./categories";
 import { splitStatement } from "./cashActuals.js";
 
 export const BRAND = {
-  ink:    "#0B0B10",
-  rose:   "#E8175D",
-  gold:   "#E0C48A",
-  bone:   "#F5F0EB",
-  teal:   "#2DB8BD",
-  card:   "#1A1A24",
-  border: "#2A2A36",
-  muted:  "#A8A29C",
-  green:  "#2DB8BD",
-  yellow: "#E0C48A",
-  red:    "#FF6B9A",
+  ink:    "#071624",
+  rose:   "#D7262B",
+  gold:   "#EDFF70",
+  bone:   "#FFFFFF",
+  teal:   "#3FB86A",
+  card:   "#0F2840",
+  border: "#1E4562",
+  muted:  "#A0A9B2",
+  green:  "#3FB86A",
+  yellow: "#EDFF70",
+  red:    "#FF7A7D",
 };
 
 export { CATEGORIES, bucketFromCategory, isKnownCategory } from "./categories";
@@ -60,10 +60,10 @@ export const paidFromLabel = (v) => {
   return opts.find((o) => o.value === v)?.label || v || "";
 };
 
-export const SHAREHOLDER_PAID_FROM = ["shareholder_loan", "joe_personal", "ann_personal"];
+export const SHAREHOLDER_PAID_FROM = ["shareholder_loan", "hendra_personal", "dylan_personal"];
 export const shareholderOwner = (paidFrom) =>
-  paidFrom === "joe_personal" ? "Joe" :
-  paidFrom === "ann_personal" ? "Ann" :
+  paidFrom === "hendra_personal" ? "Hendra" :
+  paidFrom === "dylan_personal" ? "Dylan" :
   paidFrom === "shareholder_loan" ? "Unknown" : null;
 
 export const loadVendors = async () => {

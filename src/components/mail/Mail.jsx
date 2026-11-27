@@ -21,9 +21,9 @@ import { authFetch } from "../../lib/authFetch";
 import { supabase } from "../../lib/supabase";
 import { FOLDERS, SORTS, SORT_IDS, sortRows, listSource, replyInit, parseAddresses, displayName, listDate } from "../../lib/mailbox";
 
-const VIEW_KEY = "acme_mail_view";
-const FOLDER_KEY = "acme_mail_folder";
-const SORT_KEY = "acme_mail_sort";
+const VIEW_KEY = "tenplus_mail_view";
+const FOLDER_KEY = "tenplus_mail_folder";
+const SORT_KEY = "tenplus_mail_sort";
 const savedFolder = () => { try { return localStorage.getItem(FOLDER_KEY) || "INBOX"; } catch { return "INBOX"; } };
 const SYNC_EVERY = 120000;
 

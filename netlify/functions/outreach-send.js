@@ -47,12 +47,12 @@ exports.handler = async (event) => {
           investorOut = { sent: r.sent, failed: r.failed, stopped: r.stopped };
         } catch (err) { console.error("outreach-send tick: investors:", err?.message || err); }
       }
-      const dueBoxes = new Set((due || []).map((r) => r.mailbox || "joe"));
+      const dueBoxes = new Set((due || []).map((r) => r.mailbox || "hendra"));
       let boxes = [...dueBoxes];
       if (hourly) {
         const since = new Date(now.getTime() - 30 * 86400000).toISOString();
         const { data: out } = await sb.from("outreach_sends").select("*").eq("status", "sent").gte("sent_at", since).is("reply_at", null).limit(500);
-        boxes = [...new Set([...boxes, O.OUTREACH_MAILBOX, ...(out || []).map((r) => r.mailbox || "joe"), ...pressBoxes])];
+        boxes = [...new Set([...boxes, O.OUTREACH_MAILBOX, ...(out || []).map((r) => r.mailbox || "hendra"), ...pressBoxes])];
       }
       let delivered = null, swept = null;
       for (const box of boxes) {
@@ -81,7 +81,7 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }, cors); }
   if (body.action === "queue_series") {
     try {
-      if (!(await ownMailbox(sb, user))) return resp(403, { error: "Start the vendor series signed in as Joe or Ann" }, cors);
+      if (!(await ownMailbox(sb, user))) return resp(403, { error: "Start the vendor series signed in as Hendra or Dylan" }, cors);
       return resp(200, await queueSeries(sb, body, String(user.email || "").toLowerCase(), O.normMailbox(body.mailbox)), cors);
     } catch (err) {
       return resp(500, { error: err?.message || String(err) }, cors);
@@ -94,17 +94,17 @@ exports.handler = async (event) => {
   const approvers = cfg.eligibility.approvers.map((a) => String(a).toLowerCase());
   const approver = !approvers.length || approvers.includes(who);
   if (body.action === "press_sync") {
-    if (!approver && !(await ownMailbox(sb, user))) return resp(403, { error: "Sign in as Joe or Ann to check the press pitches" }, cors);
+    if (!approver && !(await ownMailbox(sb, user))) return resp(403, { error: "Sign in as Hendra or Dylan to check the press pitches" }, cors);
     try { return resp(200, await pressSync(sb), cors); }
     catch (err) { return resp(500, { error: err?.message || String(err) }, cors); }
   }
   if (body.action === "draft_press" && body.audience === "creator" && !approver) {
     const box = await ownMailbox(sb, user);
-    if (!box) return resp(403, { error: "Sign in as Joe or Ann to draft creator invites" }, cors);
+    if (!box) return resp(403, { error: "Sign in as Hendra or Dylan to draft creator invites" }, cors);
     try { return resp(200, await draftPress(sb, { ...body, mailbox: box }, who), cors); }
     catch (err) { return resp(500, { error: err?.message || String(err) }, cors); }
   }
-  if (!approver) return resp(403, { error: body.action === "draft_press" ? "Only Joe drafts pitches from Outreach" : "Only Joe sends outreach" }, cors);
+  if (!approver) return resp(403, { error: body.action === "draft_press" ? "Only Hendra drafts pitches from Outreach" : "Only Hendra sends outreach" }, cors);
   if (body.action === "draft_press") {
     try { return resp(200, await draftPress(sb, body, who), cors); }
     catch (err) { return resp(500, { error: err?.message || String(err) }, cors); }
@@ -177,7 +177,7 @@ async function queue(sb, body, who) {
 async function ownMailbox(sb, user) {
   const me = String(user?.email || "").toLowerCase();
   if (!me) return null;
-  const { data } = await sb.from("settings").select("key,value").in("key", ["gmail_email_joe", "gmail_email_ann"]);
+  const { data } = await sb.from("settings").select("key,value").in("key", ["gmail_email_hendra", "gmail_email_dylan"]);
   const hit = (data || []).find((r) => String(r.value || "").trim().toLowerCase() === me);
   return hit ? hit.key.replace("gmail_email_", "") : null;
 }
@@ -198,7 +198,7 @@ async function queueSeries(sb, body, who, mailbox) {
     if (held.length) return { status: 400, error: `“${t.name}” is held: ${held.map((h) => h.title).join("; ")} — fix it on Templates` };
   }
 
-  const { data: doc } = await sb.from("acme").select("tasks").eq("id", 3).maybeSingle();
+  const { data: doc } = await sb.from("tenplus").select("tasks").eq("id", 3).maybeSingle();
   let cards = [];
   try { cards = JSON.parse(doc?.tasks || "{}").suppliers || []; } catch { cards = []; }
   const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
@@ -220,7 +220,7 @@ async function queueSeries(sb, body, who, mailbox) {
   for (const d of dupes) skipped.push({ vendor_id: d.id, reason: "Same inbox as another vendor — sent once" });
 
   if (!keep.length) return { queued: [], skipped };
-  if (keep.length > SERIES_START_MAX) return { status: 400, error: `Start at most ${SERIES_START_MAX} vendors at a time — each one's email 1 is drafted in Ann's Gmail now` };
+  if (keep.length > SERIES_START_MAX) return { status: 400, error: `Start at most ${SERIES_START_MAX} vendors at a time — each one's email 1 is drafted in Dylan's Gmail now` };
 
   const g = await gmailFor(sb, mailbox);
   const scheduled_at = O.firstSendAt(new Date());

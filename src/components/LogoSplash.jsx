@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const KEY = "acme_last_active";
+const KEY = "tenplus_last_active";
 const THRESHOLD_MS = 2 * 60 * 60 * 1000;
 const DURATION_MS = 4500;
 
@@ -34,7 +34,7 @@ export default function LogoSplash() {
   return (
     <div className="logo-splash" onClick={() => setShow(false)}>
       <div className="logo-splash-glow" />
-      <div className="logo-splash-lockup" role="img" aria-label="ACME OS">
+      <div className="logo-splash-lockup" role="img" aria-label="TenPlus OS">
         <div className="logo-splash-mark" />
         <div className="logo-splash-os" aria-hidden="true">OS</div>
       </div>

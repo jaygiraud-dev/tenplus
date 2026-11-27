@@ -154,12 +154,12 @@ async function q(p) { const { data, error } = await p; if (error) throw new Erro
 
 export async function patchCards(sb, change, tries = 4) {
   for (let i = 0; i < tries; i++) {
-    const { data, error } = await sb.from("acme").select("tasks, updated_at").eq("id", 3).maybeSingle();
+    const { data, error } = await sb.from("tenplus").select("tasks, updated_at").eq("id", 3).maybeSingle();
     if (error) throw new Error(error.message);
     const doc = JSON.parse(data?.tasks || "{}");
     const next = change(doc);
     if (!next) return null;
-    const { data: rows, error: wErr } = await sb.from("acme").update({ tasks: JSON.stringify(next) }).eq("id", 3).eq("updated_at", data.updated_at).select("id");
+    const { data: rows, error: wErr } = await sb.from("tenplus").update({ tasks: JSON.stringify(next) }).eq("id", 3).eq("updated_at", data.updated_at).select("id");
     if (wErr) throw new Error(wErr.message);
     if (rows && rows.length) return next;
   }
@@ -167,7 +167,7 @@ export async function patchCards(sb, change, tries = 4) {
 }
 
 export async function loadCards(sb) {
-  const rows = await q(sb.from("acme").select("tasks").eq("id", 3));
+  const rows = await q(sb.from("tenplus").select("tasks").eq("id", 3));
   try { return JSON.parse(rows[0]?.tasks || "{}").suppliers || []; } catch { return []; }
 }
 
@@ -202,7 +202,7 @@ async function loadVendorWorld(sb, card) {
     q(sb.from("skus").select("id,name,stage,active")),
     q(sb.from("purchase_orders").select("id,po_number,status,vendor_id").in("vendor_id", ids)),
     threadsOf(sb, card),
-    q(sb.from("acme").select("tasks").eq("id", 2)),
+    q(sb.from("tenplus").select("tasks").eq("id", 2)),
   ]);
   let g = [];
   try { const d = JSON.parse(gantt[0]?.tasks || "{}"); g = Array.isArray(d) ? d : d.tasks || []; } catch {  }
@@ -215,7 +215,7 @@ export async function previewRetireVendor(sb, cardId) {
   return planVendorRetire({ card, ...(await loadVendorWorld(sb, card)) });
 }
 
-export async function retireVendor(sb, cardId, { reason = "", by = "Joe", via = "chat", now = Date.now(), skipCard = false } = {}) {
+export async function retireVendor(sb, cardId, { reason = "", by = "Hendra", via = "chat", now = Date.now(), skipCard = false } = {}) {
   const plan = await previewRetireVendor(sb, cardId);
   if (plan.blockers.length) return { plan, blocked: true, lines: planLines(plan) };
   const day = ymd(now), at = new Date(now).toISOString();
@@ -256,7 +256,7 @@ export async function retireVendor(sb, cardId, { reason = "", by = "Joe", via = 
   return { plan, blocked: false, lines: planLines(plan, { done: true }) };
 }
 
-export async function reactivateVendor(sb, cardId, { as = "alternate", reason = "", by = "Joe", via = "chat", now = Date.now(), skipCard = false } = {}) {
+export async function reactivateVendor(sb, cardId, { as = "alternate", reason = "", by = "Hendra", via = "chat", now = Date.now(), skipCard = false } = {}) {
   const card = (await loadCards(sb)).find((c) => c.id === cardId);
   if (!card) throw new Error(`No vendor card "${cardId}".`);
   if (!skipCard) {
@@ -275,7 +275,7 @@ export async function reactivateVendor(sb, cardId, { as = "alternate", reason = 
   return { lines: [`${card.name}: back as ${as}. Cancelled POs stay cancelled; its email shows on the Board again from the next message.`] };
 }
 
-export async function addNote(sb, { kind, ref_id, name, note, said_by = "Joe", source = "chat", now = Date.now() }) {
+export async function addNote(sb, { kind, ref_id, name, note, said_by = "Hendra", source = "chat", now = Date.now() }) {
   if (!KINDS[kind]) throw new Error(`Unknown relationship type "${kind}".`);
   if (!String(note || "").trim()) throw new Error("Empty note.");
   const { error } = await sb.from("relationship_notes").insert({ kind, ref_id, name, note: note.trim(), said_by, source });

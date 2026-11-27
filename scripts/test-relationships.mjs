@@ -15,7 +15,7 @@ const eq = (name, got, want) => {
 const westway = { id: "jungwald", name: "WestWay", website: "westway.example", contact: { email: "NDavis@westway.example", order_email: "jlowe@westway.example" } };
 const quartz = { id: "quartz", name: "Quartz Canning", contact: { email: "scott@quartzcanning.example" } };
 const skus = [
-  { id: "pear-green-tea", name: "Pear UNITY", stage: "production" },
+  { id: "pear-green-tea", name: "Pear HYDRATION", stage: "production" },
   { id: "rnd-1", name: "Mango UPBEAT", stage: "rnd" },
 ];
 
@@ -29,14 +29,14 @@ const world = {
     { id: "d", po_number: "PO-2026-1040", status: "sent", vendor_id: "quartz" },
   ],
   threads: [
-    { account: "joe", thread_id: "t1", subject: "PO-2026-1037", vendor_id: null, counterpart_email: "jlowe@westway.example", counterpart_domain: "westway.example", status: "open",
-      tasks: [{ id: "k1", kind: "pay", what: "Pay WestWay proforma", gantt_id: "mail_joe_t1_k1" }, { id: "k2", kind: "send", what: "old", done_at: "2026-10-01" }] },
-    { account: "joe", thread_id: "t2", subject: "old order", vendor_id: "jungwald", status: "done", tasks: [] },
-    { account: "joe", thread_id: "t3", subject: "Quartz", vendor_id: "quartz", status: "open", tasks: [] },
-    { account: "joe", thread_id: "t4", subject: "someone at gmail", vendor_id: null, counterpart_email: "x@gmail.com", counterpart_domain: "gmail.com", status: "open", tasks: [] },
+    { account: "hendra", thread_id: "t1", subject: "PO-2026-1037", vendor_id: null, counterpart_email: "jlowe@westway.example", counterpart_domain: "westway.example", status: "open",
+      tasks: [{ id: "k1", kind: "pay", what: "Pay WestWay proforma", gantt_id: "mail_hendra_t1_k1" }, { id: "k2", kind: "send", what: "old", done_at: "2026-10-01" }] },
+    { account: "hendra", thread_id: "t2", subject: "old order", vendor_id: "jungwald", status: "done", tasks: [] },
+    { account: "hendra", thread_id: "t3", subject: "Quartz", vendor_id: "quartz", status: "open", tasks: [] },
+    { account: "hendra", thread_id: "t4", subject: "someone at gmail", vendor_id: null, counterpart_email: "x@gmail.com", counterpart_domain: "gmail.com", status: "open", tasks: [] },
   ],
   gantt: [
-    { id: "mail_joe_t1_k1", name: "Pay WestWay — proforma", s: "todo", src: "mail", mail: { account: "joe", thread_id: "t1", task_id: "k1" } },
+    { id: "mail_hendra_t1_k1", name: "Pay WestWay — proforma", s: "todo", src: "mail", mail: { account: "hendra", thread_id: "t1", task_id: "k1" } },
     { id: "g2", name: "Decide WestWay vs Quartz citric", s: "todo" },
     { id: "g3", name: "Confirm cans", s: "todo", vendor: "CanSupply" },
     { id: "g4", name: "WestWay sample", s: "done" },
@@ -48,10 +48,10 @@ eq("no production BOM line → not blocked; R&D line noted", [plan.blockers, pla
 eq("only open POs are cancelled (draft/sent/confirmed), only theirs", plan.pos.map((p) => p.po_number), ["PO-2026-1037"]);
 eq("open conversations found by tag OR by their address when untagged", plan.threads.map((t) => t.thread_id), ["t1"]);
 eq("only open task tags are dismissed", plan.tasks.map((t) => t.task_id), ["k1"]);
-eq("Mail's Gantt task removed; hand-made ones naming the vendor closed", [plan.gantt.remove.map((g) => g.id), plan.gantt.close.map((g) => g.id)], [["mail_joe_t1_k1"], ["g2", "g5"]]);
+eq("Mail's Gantt task removed; hand-made ones naming the vendor closed", [plan.gantt.remove.map((g) => g.id), plan.gantt.close.map((g) => g.id)], [["mail_hendra_t1_k1"], ["g2", "g5"]]);
 
 const blocked = R.planVendorRetire({ ...world, bom: [...world.bom, { sku_id: "pear-green-tea", vendor_id: "jungwald", ingredient: "Citric acid", cost_code: "201-069-1" }] });
-eq("a production SKU still buying from it blocks", blocked.blockers.map((b) => `${b.ingredient} in ${b.sku}`), ["Citric acid in Pear UNITY"]);
+eq("a production SKU still buying from it blocks", blocked.blockers.map((b) => `${b.ingredient} in ${b.sku}`), ["Citric acid in Pear HYDRATION"]);
 eq("blocked lines say what to move", R.planLines(blocked)[0], "Can't retire WestWay yet — the recipe still buys from it:");
 eq("plan lines in plain words", R.planLines(plan).slice(0, 2), ["WestWay: will be marked Ruled out on its vendor card.", "POs to cancel: PO-2026-1037 (sent)"]);
 eq("done lines in the past tense", R.planLines(plan, { done: true })[1], "POs cancelled: PO-2026-1037 (sent)");
@@ -64,8 +64,8 @@ const cards = [westway, quartz, { id: "greenfield", name: "Greenfield Associates
 eq("find by name, id, email or domain", [R.findCards(cards, "westway"), R.findCards(cards, "jungwald"), R.findCards(cards, "jlowe@westway.example"), R.findCards(cards, "westway.example"), R.findCards(cards, "greenfield associates")].map((h) => h.map((c) => c.id)), [["jungwald"], ["jungwald"], ["jungwald"], ["jungwald"], ["greenfield"]]);
 
 const notes = "Product: citric\nStatus: PO out\n\n2026-10-09 · Judith: one bag";
-eq("a lifecycle line goes first", R.withCardNote(notes, "Retired 2026-10-16 — x (Joe)").split("\n")[0], "Retired 2026-10-16 — x (Joe)");
-eq("a settled note goes first in the history", R.withCardNote(notes, "2026-10-16 · Joe: citric from Quartz", { atTop: false }).split("\n\n")[1].split("\n")[0], "2026-10-16 · Joe: citric from Quartz");
+eq("a lifecycle line goes first", R.withCardNote(notes, "Retired 2026-10-16 — x (Hendra)").split("\n")[0], "Retired 2026-10-16 — x (Hendra)");
+eq("a settled note goes first in the history", R.withCardNote(notes, "2026-10-16 · Hendra: citric from Quartz", { atTop: false }).split("\n\n")[1].split("\n")[0], "2026-10-16 · Hendra: citric from Quartz");
 
 const doc = JSON.stringify({ v: 2, tasks: [{ id: "g2", name: "Decide WestWay", s: "todo", n: "old note" }, { id: "g9", name: "x", s: "todo" }] });
 const after = JSON.parse(applyTaskOps(doc, { close: [{ id: "g2", line: "Closed 2026-10-16 — WestWay retired" }] })).tasks;
@@ -106,10 +106,10 @@ eq("no email → never matched", R.relationshipFor(cb, "x", ""), null);
 
 const { reconcileRow } = await import("../src/lib/mailTasks.js");
 const rr = reconcileRow(
-  { thread_id: "t9", tasks: [{ id: "k9", kind: "send", what: "Send deck", gantt_id: "mail_joe_t9_k9", dismissed_at: "2026-10-16", done_via: "relationship" }] },
-  { gantt: [{ id: "mail_joe_t9_k9", s: "todo", src: "mail", mail: { account: "joe", thread_id: "t9", task_id: "k9" } }], invoices: [], pos: [], marks: [], card: null },
-  { account: "joe", newId: () => "x" });
-eq("relationship-closed tag → its Mail Gantt task is removed", rr.ops.remove, ["mail_joe_t9_k9"]);
+  { thread_id: "t9", tasks: [{ id: "k9", kind: "send", what: "Send deck", gantt_id: "mail_hendra_t9_k9", dismissed_at: "2026-10-16", done_via: "relationship" }] },
+  { gantt: [{ id: "mail_hendra_t9_k9", s: "todo", src: "mail", mail: { account: "hendra", thread_id: "t9", task_id: "k9" } }], invoices: [], pos: [], marks: [], card: null },
+  { account: "hendra", newId: () => "x" });
+eq("relationship-closed tag → its Mail Gantt task is removed", rr.ops.remove, ["mail_hendra_t9_k9"]);
 
 if (fails) { console.log(`\n${fails} failed`); process.exit(1); }
 console.log("\nall passed");

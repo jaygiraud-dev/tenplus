@@ -53,8 +53,8 @@ export function whoLabel(x) {
   if (l === "seed") return "the starting plan";
   if (l === "the os") return "the OS";
   const local = l.split("@")[0];
-  if (local.startsWith("ann")) return "Ann";
-  if (local.startsWith("joe")) return "Joe";
+  if (local.startsWith("dylan")) return "Dylan";
+  if (local.startsWith("hendra")) return "Hendra";
   return local.replace(/^./, (c) => c.toUpperCase());
 }
 export const lastChanged = (row) => (row?.updated_at ? `Last changed ${dayText(row.updated_at)} by ${whoLabel(row.updated_by)}` : "");

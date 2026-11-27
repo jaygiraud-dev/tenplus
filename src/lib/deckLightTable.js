@@ -28,30 +28,30 @@ const OVERLAY_CSS = `
     padding:13px 20px;background:rgba(14,14,20,0.94);border-bottom:1px solid rgba(245,240,235,0.1);
     backdrop-filter:blur(6px);font-size:12.5px;color:rgba(245,240,235,0.6);}
   #lt-bar .t{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;
-    text-transform:uppercase;color:#C9A96E;}
+    text-transform:uppercase;color:#E2F74B;}
   #lt-bar .grow{flex:1;}
   #lt-bar button{appearance:none;font-family:inherit;font-size:12px;font-weight:600;padding:6px 13px;
-    border-radius:6px;cursor:pointer;border:1px solid rgba(245,240,235,0.22);background:transparent;color:#F5F0EB;}
-  #lt-bar button.primary{border:none;background:#E8175D;color:#fff;}
+    border-radius:6px;cursor:pointer;border:1px solid rgba(245,240,235,0.22);background:transparent;color:#FFFFFF;}
+  #lt-bar button.primary{border:none;background:#D7262B;color:#fff;}
   #lt-bar button:disabled{opacity:.35;cursor:default;}
   #lt-status{font-size:11.5px;}
-  #lt-status.warn{color:#C9A96E;} #lt-status.ok{color:#4ECDC4;} #lt-status.bad{color:#E8175D;}
+  #lt-status.warn{color:#E2F74B;} #lt-status.ok{color:#4ECDC4;} #lt-status.bad{color:#D7262B;}
   #lt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:22px 18px;padding:20px;}
   .cell{cursor:grab;user-select:none;}
   .cell.dragging{opacity:.35;}
   .cell:focus-visible{outline:none;}
-  .cell:focus-visible .frame,.cell.here .frame{outline:2px solid #C9A96E;outline-offset:2px;}
+  .cell:focus-visible .frame,.cell.here .frame{outline:2px solid #E2F74B;outline-offset:2px;}
   .frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:9px;
-    border:1px solid rgba(245,240,235,0.16);background:#111118;}
+    border:1px solid rgba(245,240,235,0.16);background:#0B1F30;}
   /* The slide paints at its full 1920x1080 and is scaled down. Pointer events are
      off so a drag starting on slide content is still a drag on the cell. */
   .fit{position:absolute;top:0;left:0;transform-origin:top left;pointer-events:none;}
   .meta{display:flex;align-items:baseline;gap:8px;padding:7px 2px 0;font-size:11.5px;
     color:rgba(245,240,235,0.55);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-  .meta .pos{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:#C9A96E;}
-  #lt-toggle{position:fixed;right:20px;bottom:12px;z-index:21;appearance:none;font-family:'Manrope',system-ui,sans-serif;
+  .meta .pos{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:#E2F74B;}
+  #lt-toggle{position:fixed;right:20px;bottom:12px;z-index:21;appearance:none;font-family:'Inter',system-ui,sans-serif;
     font-size:12px;font-weight:600;padding:7px 14px;border-radius:16px;cursor:pointer;
-    border:1px solid rgba(245,240,235,0.22);background:rgba(17,17,24,0.8);color:#F5F0EB;}
+    border:1px solid rgba(245,240,235,0.22);background:rgba(17,17,24,0.8);color:#FFFFFF;}
 `;
 
 const OVERLAY_JS = `
@@ -255,7 +255,7 @@ const OVERLAY_JS = `
   function notify(o) {
     try {
       if (window.opener && !window.opener.closed) {
-        window.opener.postMessage({ source: "acme-deck-window", type: "changed", order: o }, window.location.origin);
+        window.opener.postMessage({ source: "tenplus-deck-window", type: "changed", order: o }, window.location.origin);
       }
     } catch (err) { /* opener navigated away */ }
   }
@@ -379,6 +379,6 @@ export function buildDeckWindowDoc(deckHtml, slideIds, cfg) {
     OVERLAY_JS;
   doc.body.appendChild(script);
 
-  doc.title = "ACME — deck";
+  doc.title = "TenPlus — deck";
   return "<!doctype html>\n" + doc.documentElement.outerHTML;
 }

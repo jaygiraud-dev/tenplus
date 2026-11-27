@@ -19,8 +19,8 @@ export function Avatars({ o }) {
   if (!o) return null;
   return (
     <span className="avs">
-      {(o === "joe" || o === "both") && <span className="av j">J</span>}
-      {(o === "ann" || o === "both") && <span className="av a">A</span>}
+      {(o === "hendra" || o === "both") && <span className="av j">H</span>}
+      {(o === "dylan" || o === "both") && <span className="av a">D</span>}
     </span>
   );
 }
@@ -34,7 +34,7 @@ export function Badge({ v }) {
 export function Ring({ v }) {
   if (!v.subs) return null;
   const r = 19, c = 2 * Math.PI * r, p = v.sub / v.subs;
-  const col = v.st === "late" || v.st === "block" ? "var(--roseFill)" : v.st === "wait" ? "var(--annDot)" : "var(--tealDot)";
+  const col = v.st === "late" || v.st === "block" ? "var(--roseFill)" : v.st === "wait" ? "var(--amberDot)" : "var(--tealDot)";
   return (
     <span className="ring">
       <svg viewBox="0 0 46 46">
@@ -47,7 +47,7 @@ export function Ring({ v }) {
 }
 
 let ctx = null;
-export function textWidth(s, font = "800 14px Manrope, system-ui, sans-serif") {
+export function textWidth(s, font = "800 14px Inter, system-ui, sans-serif") {
   if (typeof document === "undefined") return String(s).length * 8;
   if (!ctx) ctx = document.createElement("canvas").getContext("2d");
   ctx.font = font;

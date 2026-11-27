@@ -10,7 +10,7 @@ do $test$
 declare report text := ''; a uuid; b uuid; n int; s text;
 begin
   -- a change to a rule is logged with who, why and what changed
-  perform set_config('acme.change_reason', 'guard test', true);
+  perform set_config('tenplus.change_reason', 'guard test', true);
   update public.state_rules set watch = coalesce(watch, '') || ' (guard)' where state = 'FL';
   select summary into s from public.state_rule_log where state = 'FL' order by created_at desc limit 1;
   report := report || E'\n' || (case when s = 'guard test — changed watch' then 'ok  ' else 'FAIL' end) || ' a change logs why and which field (' || coalesce(s, '—') || ')';
@@ -28,7 +28,7 @@ begin
   report := report || E'\n' || (case when (select count(*) from public.crm_activities where account_id = a and summary like '%after the state changed from FL%banned%') = 1 then 'ok  ' else 'FAIL' end) || ' moving it to TN stamps the ban';
   insert into public.crm_accounts (name, account_type, state) values ('Guard shop', 'na_bottle_shop', 'NY') returning id into b;
   select summary into s from public.crm_activities where account_id = b;
-  report := report || E'\n' || (case when s like '%UNITY: New York reportedly%' and s not like '%on-premise%' then 'ok  ' else 'FAIL' end) || ' a NY bottle shop carries the kava note, no on-premise line';
+  report := report || E'\n' || (case when s like '%HYDRATION: New York reportedly%' and s not like '%on-premise%' then 'ok  ' else 'FAIL' end) || ' a NY bottle shop carries the kava note, no on-premise line';
   insert into public.crm_accounts (name, account_type, state) values ('Guard nowhere', 'bar', null) returning id into b;
   report := report || E'\n' || (case when (select count(*) from public.crm_activities where account_id = b) = 0 then 'ok  ' else 'FAIL' end) || ' no state, no note';
   report := report || E'\n' || (case when public.state_rules_note('US', 'bar') is null then 'ok  ' else 'FAIL' end) || ' the federal row is never a state';

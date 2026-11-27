@@ -9,8 +9,8 @@ import { dueLabel as subDueLabel, DUE_MARK, setSubtaskOwner, dueDay as dueDayOf,
 import { forSub, forProject, summary as workSummary } from "../../lib/taskWork.js";
 import { WORKSTREAMS } from "../../lib/taskList.js";
 
-const OWNER = { ann: "Ann", joe: "Joe", both: "Ann + Joe" };
-const FOLD_KEY = "acme_agenda_folded";
+const OWNER = { dylan: "Dylan", hendra: "Hendra", both: "Dylan + Hendra" };
+const FOLD_KEY = "tenplus_agenda_folded";
 const DEFAULT_FOLDED = ["later", "nodate", "low", "inprogress"];
 const NEAR = new Set(["overdue", "today", "tomorrow", "week"]);
 
@@ -288,8 +288,8 @@ function SearchResults({ C, q, hits, rowProps, onEdit, onClear }) {
   );
 }
 
-const DEFER_KEY = "acme_defer_weeks";
-const BY_KEY = "acme_agenda_by";
+const DEFER_KEY = "tenplus_defer_weeks";
+const BY_KEY = "tenplus_agenda_by";
 
 export default function TaskAgenda({ C, tasks, ws, viewer, onEdit, onSetStatus, onToggleSubtask, onAdd, allTasks, people, capacity, onSetCapacity, onPatch, onDelete, onRestore, me, work = [] }) {
   const now = Date.now();

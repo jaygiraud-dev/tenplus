@@ -19,7 +19,7 @@ const TOOLTIPS = {
   code_redemptions: "Shopify → Discounts → the wave code → Usage count.",
   dtc_orders_7d: "Shopify → Analytics → Sales over time → 7 days post-drop minus baseline.",
   dtc_orders_30d: "Shopify → Analytics → Sales over time → 30 days post-drop minus baseline.",
-  branded_search_lift: "Google Search Console → query contains 'acme' → week before vs after.",
+  branded_search_lift: "Google Search Console → query contains 'tenplus' → week before vs after.",
 };
 
 const DEFAULT_STATUSES = [
@@ -31,7 +31,7 @@ const DEFAULT_STATUSES = [
 ];
 function loadStatuses() {
   try {
-    const s = JSON.parse(localStorage.getItem("acme_event_statuses_v2"));
+    const s = JSON.parse(localStorage.getItem("tenplus_event_statuses_v2"));
     if (Array.isArray(s) && s.length) return s.map(x => ({ ...x, budget: x.budget || (x.forecast ? "forecast" : "off") }));
   } catch {  }
   return DEFAULT_STATUSES;
@@ -359,7 +359,7 @@ export default function SeedingCampaigns({ C, supabase, influencers = [] }) {
               <NumField k="dtc_orders_7d" label="DTC orders 7d" />
               <NumField k="dtc_orders_30d" label="DTC orders 30d" />
             </div>
-            <div style={{ marginBottom: 18 }}><label style={lbl}>Branded search lift</label><input value={drawer.branded_search_lift || ""} onChange={e => set({ branded_search_lift: e.target.value })} placeholder="ACME queries +30% in GSC" style={iS} /></div>
+            <div style={{ marginBottom: 18 }}><label style={lbl}>Branded search lift</label><input value={drawer.branded_search_lift || ""} onChange={e => set({ branded_search_lift: e.target.value })} placeholder="TenPlus queries +30% in GSC" style={iS} /></div>
 
             <div style={{ marginBottom: 18 }}><label style={lbl}>Notes</label><textarea value={drawer.notes || ""} onChange={e => set({ notes: e.target.value })} rows={3} style={{ ...iS, resize: "vertical" }} /></div>
 

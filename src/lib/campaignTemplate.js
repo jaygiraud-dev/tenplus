@@ -18,10 +18,10 @@ export const CAMPAIGN_STEPS = [
 ];
 
 export const CAMPAIGN_DATES = {
-  black_friday: { label: "Black Friday", color: "#E8175D", launch: "2026-11-27", close: "2026-12-01", steps: ["concept", "email", "organic"] },
-  holidays: { label: "Holidays", color: "#C9A96E", launch: "2026-12-02", close: "2026-12-24" },
+  black_friday: { label: "Black Friday", color: "#D7262B", launch: "2026-11-27", close: "2026-12-01", steps: ["concept", "email", "organic"] },
+  holidays: { label: "Holidays", color: "#E2F74B", launch: "2026-12-02", close: "2026-12-24" },
   nye: { label: "NYE", color: "#7B61FF", launch: "2026-12-26", close: "2026-12-31" },
-  dry_january: { label: "Dry January", color: "#0A8B8F", launch: "2027-01-01", close: "2027-01-31" },
+  dry_january: { label: "Dry January", color: "#2F8F4E", launch: "2027-01-01", close: "2027-01-31" },
   default_is_back: { label: "February push", color: "#6A6A7A", launch: "2027-02-01", close: "2027-02-05" },
   valentines: { label: "Valentine's", color: "#FF6B6B", launch: "2027-02-07", close: "2027-02-14" },
   spring_break: { label: "Spring break", color: "#4A9EFF", launch: "2027-03-01", close: "2027-03-31" },
@@ -37,7 +37,7 @@ const shift = (ms, days) => { const d = new Date(ms); d.setDate(d.getDate() + da
 
 export const campaignTaskId = (campaign, launch, step) => `camp_${campaign}_${String(launch).replace(/-/g, "")}_${step}`;
 
-export function campaignTasks({ campaign, label, launch, close, steps = defaultSteps(campaign), owner = "ann", today = Date.now() }) {
+export function campaignTasks({ campaign, label, launch, close, steps = defaultSteps(campaign), owner = "dylan", today = Date.now() }) {
   if (!campaign || !launch) return [];
   const L = dayMs(launch), E = close ? Math.max(dayMs(close), L) : L;
   const t0 = new Date(today); const T = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime();

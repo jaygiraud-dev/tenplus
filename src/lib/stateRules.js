@@ -1,5 +1,5 @@
 
-export const LINES = ["UNITY", "INSPIRE"];
+export const LINES = ["HYDRATION", "INSPIRE"];
 export const CHANNELS = {
   onprem: "on-premise",
   retail: "retail shelf",
@@ -53,10 +53,10 @@ export function complianceFor(rule, { line = "INSPIRE", channel = "retail", toda
   if (!rule) return { tone: "grey", headline: `No state rules on file`, bullets: [], stale: false, verifiedAt: null, level: null };
   const stale = isStale(rule, today);
   const base = { stale, verifiedAt: iso(rule.verified_at) || null, state: up(rule.state) };
-  if (L === "UNITY") {
+  if (L === "HYDRATION") {
     const r = rule.kava_note
-      ? { tone: "amber", headline: `UNITY in ${base.state}: check the kava rules`, bullets: [rule.kava_note], level: "caution" }
-      : { tone: "teal", headline: `UNITY in ${base.state}: no state kava restriction on file`, bullets: [], level: "ok" };
+      ? { tone: "amber", headline: `HYDRATION in ${base.state}: check the kava rules`, bullets: [rule.kava_note], level: "caution" }
+      : { tone: "teal", headline: `HYDRATION in ${base.state}: no state kava restriction on file`, bullets: [], level: "ok" };
     return { ...base, ...r, tone: stale && r.tone === "teal" ? "amber" : r.tone };
   }
   const level = rule[CHANNEL_COLUMN[channel] || "kratom_retail"] || "caution";
@@ -71,15 +71,15 @@ export function complianceFor(rule, { line = "INSPIRE", channel = "retail", toda
 }
 
 export function accountCompliance(rule, accountType, today = new Date()) {
-  const unity = { line: "UNITY", ...complianceFor(rule, { line: "UNITY", today }) };
+  const hydration = { line: "HYDRATION", ...complianceFor(rule, { line: "HYDRATION", today }) };
   const parts = channelsFor(accountType).map((ch) => ({ ch, ...complianceFor(rule, { line: "INSPIRE", channel: ch, today }) }));
-  if (!rule || !parts.length) return [unity, { line: "INSPIRE", ...complianceFor(rule, { line: "INSPIRE", today }) }];
+  if (!rule || !parts.length) return [hydration, { line: "INSPIRE", ...complianceFor(rule, { line: "INSPIRE", today }) }];
   const worst = parts.reduce((a, b) => (TONE_RANK[b.tone] > TONE_RANK[a.tone] || LEVEL_RANK[b.level] > LEVEL_RANK[a.level] ? b : a));
   const headline = rule.kratom_status === "banned" || parts.length === 1
     ? worst.headline
     : `INSPIRE in ${up(rule.state)}: ${parts.map((p) => `${CHANNELS[p.ch]} ${p.level}`).join(" · ")}`;
   const bullets = [...new Set(parts.flatMap((p) => p.bullets))];
-  return [unity, { line: "INSPIRE", ...worst, headline, bullets }];
+  return [hydration, { line: "INSPIRE", ...worst, headline, bullets }];
 }
 
 export function shipBlocked(rule, place = {}) {
@@ -103,7 +103,7 @@ export function footerText(rules = []) {
     + "These statements have not been evaluated by the FDA. This product is not intended to diagnose, treat, cure or prevent any disease.";
 }
 
-export function outreachBlock(rule, { line = "UNITY", accountType = null, today = new Date() } = {}) {
+export function outreachBlock(rule, { line = "HYDRATION", accountType = null, today = new Date() } = {}) {
   if (!rule) return null;
   const st = up(rule.state);
   if (up(line) === "INSPIRE") {
@@ -122,7 +122,7 @@ export const dueForReview = (rules = [], today = new Date()) =>
 export function stateLine(rule, accountType) {
   if (!rule) return null;
   const [u, k] = accountCompliance(rule, accountType);
-  return `  State rules (${up(rule.state)}, verified ${iso(rule.verified_at)}${isStale(rule) ? " — RE-VERIFY" : ""}): ${k.headline}; ${u.headline.replace(/^UNITY in \w+: /, "UNITY: ")}`;
+  return `  State rules (${up(rule.state)}, verified ${iso(rule.verified_at)}${isStale(rule) ? " — RE-VERIFY" : ""}): ${k.headline}; ${u.headline.replace(/^HYDRATION in \w+: /, "HYDRATION: ")}`;
 }
 
 export const RISK_GROUPS = [
@@ -152,7 +152,7 @@ export const DISTRIBUTOR_GROUPS = [
   { key: "reverify", label: "re-verify", tone: "amber" },
 ];
 export function distributorStates(line, rules = [], today = new Date()) {
-  const L = up(line) === "INSPIRE" ? "INSPIRE" : "UNITY";
+  const L = up(line) === "INSPIRE" ? "INSPIRE" : "HYDRATION";
   const rows = (Array.isArray(rules) ? rules : Object.values(rules || {})).filter((r) => r && up(r.state) && up(r.state) !== "US");
   const groups = { ok: [], caution: [], blocked: [], reverify: [] };
   for (const r of rows) {

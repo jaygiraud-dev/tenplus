@@ -21,7 +21,7 @@ const rows = [
   { month: 10, date: "2026-10-10", bucket: "R&D - New Product Trials", amount: 2272.67, vendor: "Native Development", source: "invoice" },
   { month: 10, date: "2026-10-03", bucket: "G&A", amount: 100, source: "csv" },
   { month: 10, date: "2026-10-09", bucket: "Revenue", amount: 40, source: "csv" },
-  { month: 10, date: "2026-10-05", bucket: "GTM", amount: 30, source_account_id: "joe-card" },
+  { month: 10, date: "2026-10-05", bucket: "GTM", amount: 30, source_account_id: "hendra-card" },
   { month: 9, date: "2026-09-20", bucket: "G&A", amount: 7 },
   { month: 10, date: "2026-10-04", bucket: "Ignore", amount: 999 },
 ];
@@ -37,13 +37,13 @@ eq("cash accounts from the registry", [...CASH], ["default-1"]);
 eq("1111, the bank's own static methods and no account lower cash",
   ["default-1", "business_checking", "wire", "business_visa", null, ""].map((a) => isCashAccount(a, CASH)), [true, true, true, true, true, true]);
 eq("every other card or account is a shareholder's money",
-  ["default-2", "default-3", "default-4", "cibc-chequing", "joe_personal", "ann_personal", "shareholder_loan", "credit union_visa", "other"].map((a) => isCashAccount(a, CASH)), Array(9).fill(false));
+  ["default-2", "default-3", "default-4", "cibc-chequing", "hendra_personal", "dylan_personal", "shareholder_loan", "credit union_visa", "other"].map((a) => isCashAccount(a, CASH)), Array(9).fill(false));
 const mixed = cashActualsFrom([
   { month: 10, date: "2026-10-12", bucket: "G&A", amount: 50, source: "receipt", source_account_id: "default-1" },
   { month: 10, date: "2026-10-12", bucket: "G&A", amount: 80, source: "receipt", source_account_id: "default-3" },
   { month: 10, date: "2026-10-12", bucket: "G&A", amount: 20, source: "receipt", source_account_id: "default-2" },
 ], { cashAccounts: CASH, reading: { as_of: "2026-10-09", month: 10 } });
-eq("a receipt on Joe's card is still an expense…", mixed.byMonth[10].gaTotal, 150);
+eq("a receipt on Hendra's card is still an expense…", mixed.byMonth[10].gaTotal, 150);
 eq("…but only the 1111 one comes off cash (the rest is handed back as shareholder-paid)", mixed.byMonth[10].gaTotal - mixed.founderPaid[10], 50);
 eq("a shareholder-paid line is never 'in the reading'", cashActualsFrom([{ month: 10, date: "2026-10-01", bucket: "G&A", amount: 9, source: "csv", source_account_id: "default-3" }], { cashAccounts: CASH, reading: { as_of: "2026-10-09", month: 10 } }).preReading, {});
 
@@ -64,7 +64,7 @@ eq("a recent date is left alone", fixReadYear({ date: "2026-03-01" }, T).date, "
 eq("a misread late-December date goes to last year, never the future", fixReadYear({ date: "2024-12-25" }, T).date, "2025-12-25");
 
 eq("Inventory Build is inventory, not G&A", fkeyFor({ bucket: "Inventory Build", category: "Inventory Build" }, MAP), "inventoryPO");
-const BANK = new Set(["us-bank", "default-1", "ann-2222"]);
+const BANK = new Set(["us-bank", "default-1", "dylan-2222"]);
 const RD = { as_of: "2026-10-09", month: 10 };
 const stmt = [
   { month: 10, date: "2026-10-07", source: "csv", status: "confirmed", bucket: "G&A", amount: 36, source_account_id: "us-bank" },

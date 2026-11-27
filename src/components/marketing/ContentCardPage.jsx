@@ -7,7 +7,7 @@ import { SaveMark, GrowArea } from "./LiveBits";
 import { flagsOf, stageOf, isTextPost, isCarousel } from "../../lib/contentCards";
 import { PillarPicker } from "./WeekPlanUI";
 import { pillarInfo, pillarOf } from "../../lib/weekPlan";
-import { isJoeCard } from "../../lib/contentSpaces";
+import { isHendraCard } from "../../lib/contentSpaces";
 import { geminiOf, roundsOf, cutStats } from "../../lib/cutRounds";
 import { coverShotOf, coverDefinition, coverTitleFor, titleWords, titleLengthOk, titleAimed, COVER_TYPES, COVER_TAKE_TIP, CANDID_FALLBACK } from "../../lib/coverShot";
 import {
@@ -164,10 +164,10 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
     if (res?.error) { setError(res.error.message || "Could not save the pillar"); onPatched?.(card.id, { plan: before }); }
     else onPatched?.(card.id, res.patch);
   };
-  const jays = isJoeCard(card);
-  const pickSpace = async (toJoe) => {
-    if (toJoe === jays) return;
-    const res = await saveSpace(supabase, card.id, toJoe, card);
+  const jays = isHendraCard(card);
+  const pickSpace = async (toHendra) => {
+    if (toHendra === jays) return;
+    const res = await saveSpace(supabase, card.id, toHendra, card);
     if (res?.error) setError(res.error.message || "Could not move the card");
     else onPatched?.(card.id, res.patch);
   };
@@ -226,7 +226,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
     }
   };
   const answerIdea = (state, why = "") => decide({ yes: "Yes, make it", no: "Said no", later: "Parked under Not now" }[state] || "Answer saved",
-    () => saveApproval(supabase, card.id, state, why, me || "ann", card));
+    () => saveApproval(supabase, card.id, state, why, me || "dylan", card));
   const copyPost = async () => {
     const text = postText(scriptBeats(card).map((b) => (liveLines && liveLines[String(b.index)] != null ? liveLines[String(b.index)] : b.mine)));
     try { await navigator.clipboard.writeText(text); setInfo("Copied. Paste it into LinkedIn, then say so under Post it."); }
@@ -330,7 +330,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
     <div>
       {sound.note && <p style={{ ...note, marginTop: 0 }}>{sound.note}</p>}
       <div style={{ display: "grid", gridTemplateColumns: phone ? "1fr" : "1fr 1fr", gap: 16, marginTop: 10 }}>
-        {[["TikTok · @houseofacme (commercial sounds only)", sound.tiktok], ["Instagram", sound.instagram]].map(([t, list]) => (
+        {[["TikTok · @wearetenplus (commercial sounds only)", sound.tiktok], ["Instagram", sound.instagram]].map(([t, list]) => (
           <div key={t}>
             <p style={{ ...lbl, color: C.text }}>{t}</p>
             {list.length === 0 && <div style={{ ...body, color: C.text2 }}>—</div>}
@@ -1090,10 +1090,10 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
   });
   const pickDate = (d) => decide(d ? "Date moved to " + dayLabel(d) : "Date cleared", () => saveField(supabase, card.id, "publish_date", d, card));
   const whoseSelect = (style) => (
-    <select aria-label="Whose post" value={jays ? "joe" : "ann"} onChange={(e) => pickSpace(e.target.value === "joe")}
+    <select aria-label="Whose post" value={jays ? "hendra" : "dylan"} onChange={(e) => pickSpace(e.target.value === "hendra")}
       style={{ font: "inherit", fontSize: FS.meta, fontWeight: 700, color: C.text, background: C.inset, border: `1px solid ${C.border}`, borderRadius: 999, padding: "2px 10px", minHeight: btnH(phone), ...style }}>
-      <option value="ann">For Ann + ACME</option>
-      <option value="joe">For Joe · @joegarner</option>
+      <option value="dylan">For Dylan + TenPlus</option>
+      <option value="hendra">For Hendra · @hendra</option>
     </select>
   );
 
@@ -1578,7 +1578,7 @@ function PostPreview({ C, phone, text, setError, cut = false }) {
       {!text ? <div style={{ fontSize: FS.body, color: C.text2, lineHeight: 1.5 }}>Your post shows here as you write each part.</div>
         : !cut ? <div style={shownText}>{text}</div>
         : (
-          <div style={{ background: C.mode === "dark" ? C.card : "#FFFDFA", border: "1px solid " + C.border, borderRadius: R.control, padding: "10px 12px", display: "grid", gap: 8 }}>
+          <div style={{ background: C.mode === "dark" ? C.card : "#FFFFFF", border: "1px solid " + C.border, borderRadius: R.control, padding: "10px 12px", display: "grid", gap: 8 }}>
             <div data-testid="see-more-shown" style={shownText}>{parts.shown}</div>
             {parts.rest ? <>
               <div data-testid="see-more" style={{ borderTop: "1px dashed " + C.text2, paddingTop: 6, fontSize: FS.meta, fontWeight: 700, color: C.text2 }}>LinkedIn cuts here with “…see more”</div>
@@ -1636,7 +1636,7 @@ function FormatStep({ C, card, phone, supabase, decide, busy, me, s }) {
   const rv = f.review && typeof f.review === "object" ? f.review : null;
   const [note, setNote] = useState(f.note || "");
   useEffect(() => { setNote(f.note || ""); }, [f.note]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const by = me || "ann";
+  const by = me || "dylan";
   const pick = (id) => decide(formatInfo(id) ? "Format: " + formatInfo(id).label : "Format cleared", () => saveFormat(supabase, card.id, { pick: id }, by, card));
   const saveNote = () => { if ((note.trim() || "") !== (f.note || "")) decide("Note saved", () => saveFormat(supabase, card.id, { note }, by, card)); };
   const ask = () => decide("Asked Claude for a format", async () => {
@@ -1673,7 +1673,7 @@ function FormatStep({ C, card, phone, supabase, decide, busy, me, s }) {
           {LI_FORMATS.map((o) => {
             const on = f.pick === o.id;
             return (
-              <label key={o.id} data-format={o.id} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, border: "1px solid " + (on ? (C.accSolid || C.violet) : C.border), borderRadius: 12, padding: "6px 14px", background: on ? (C.mode === "dark" ? C.card : "#FFFDFA") : "transparent", cursor: busy ? "default" : "pointer" }}>
+              <label key={o.id} data-format={o.id} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, border: "1px solid " + (on ? (C.accSolid || C.violet) : C.border), borderRadius: 12, padding: "6px 14px", background: on ? (C.mode === "dark" ? C.card : "#FFFFFF") : "transparent", cursor: busy ? "default" : "pointer" }}>
                 <input type="radio" name={"cc-format-" + card.id} checked={on} disabled={busy || !supabase} onChange={() => pick(o.id)} style={{ width: 18, height: 18, accentColor: C.accSolid || C.violetDot, flex: "none" }} />
                 <span style={{ fontSize: FS.body, color: C.text, lineHeight: 1.4 }}><b>{o.label}</b> <span style={{ color: C.text2 }}>· {o.hint}{recInfo && recInfo.id === o.id && st !== "error" ? " · Claude's pick" : ""}</span></span>
               </label>
@@ -1708,7 +1708,7 @@ function PostedBox({ C, phone, busy, onPosted }) {
   );
 }
 
-const cvKey = (cardId, beat) => "acme_cc_cv:" + cardId + ":" + beat;
+const cvKey = (cardId, beat) => "tenplus_cc_cv:" + cardId + ":" + beat;
 const cvRead = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const cvWrite = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {  } };
 function ClaudeVersion({ C, phone, box, n, text, onUse, cardId, beat, mine = "", what = "line" }) {
@@ -1737,7 +1737,7 @@ function ClaudeVersion({ C, phone, box, n, text, onUse, cardId, beat, mine = "",
   );
 }
 
-const PERSON = { ann: "Ann", joe: "Joe" };
+const PERSON = { dylan: "Dylan", hendra: "Hendra" };
 function TrialHooks({ C, phone, box, card, supabase, onPatched, setError, me, mainText, onMakeMain, locked, canSwap = true }) {
   const cardId = card.id;
   const list = hooksOf(card.plan?.script);
@@ -1840,15 +1840,15 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
   if (!camAtStart.current) camAtStart.current = new Set(beats.filter((b) => cameraOf(card, b.index).text).map((b) => String(b.index)));
   const valsKey = JSON.stringify(vals);
   useEffect(() => { onLive?.(vals); }, [valsKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [showRef, setShowRef] = useState(() => { try { return localStorage.getItem("acme_cc_show_ref") === "on"; } catch { return false; } });
-  const setShowRefPref = (on) => { setShowRef(on); try { localStorage.setItem("acme_cc_show_ref", on ? "on" : "off"); } catch {  } };
-  const [showAll, setShowAll] = useState(() => { try { return localStorage.getItem("acme_cc_show_all") === "on"; } catch { return false; } });
-  const setShowAllPref = (on) => { setShowAll(on); try { localStorage.setItem("acme_cc_show_all", on ? "on" : "off"); } catch {  } };
+  const [showRef, setShowRef] = useState(() => { try { return localStorage.getItem("tenplus_cc_show_ref") === "on"; } catch { return false; } });
+  const setShowRefPref = (on) => { setShowRef(on); try { localStorage.setItem("tenplus_cc_show_ref", on ? "on" : "off"); } catch {  } };
+  const [showAll, setShowAll] = useState(() => { try { return localStorage.getItem("tenplus_cc_show_all") === "on"; } catch { return false; } });
+  const setShowAllPref = (on) => { setShowAll(on); try { localStorage.setItem("tenplus_cc_show_all", on ? "on" : "off"); } catch {  } };
   const [picks, setPicks] = useState({});
   const brollAtStart = useRef(null);
   if (!brollAtStart.current) brollAtStart.current = new Set(beats.filter((b) => String(b.broll ?? "").trim()).map((b) => String(b.index)));
   const rvAt = card.plan?.script?.review?.at || null;
-  const seenKey = "acme_cc_seen_review:" + cardId;
+  const seenKey = "tenplus_cc_seen_review:" + cardId;
   const seenRead = () => { try { return localStorage.getItem(seenKey); } catch { return null; } };
   const [freshAt, setFreshAt] = useState(() => (rvAt && seenRead() !== rvAt ? rvAt : null));
   useEffect(() => {
@@ -2017,7 +2017,7 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
                         ? <div style={{ fontSize: FS.row, color: C.text, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{camNow || "—"}</div>
                         : <GrowArea id={"cc-c-" + b.index} aria-label={"Camera while you say line " + b.n} rows={1} value={cams.vals["c" + k] ?? ""} placeholder="Where you are, how it's framed, what you do" autoCapitalize="sentences" spellCheck
                             onChange={(e) => cams.set("c" + k, e.target.value)} onBlur={() => cams.flush("c" + k)} style={{ ...box, fontSize: fieldFs(phone, FS.row), minHeight: 44 }} />}
-                      <span data-testid="camera-from" style={{ fontSize: FS.meta, color: C.text2 }}>{cam.from === "claude" ? "Claude's suggestion" : cam.from === "you" ? "Edited" + (cam.by === "joe" ? " by Joe" : cam.by === "amber" ? " by Ann" : "") : ""}</span>
+                      <span data-testid="camera-from" style={{ fontSize: FS.meta, color: C.text2 }}>{cam.from === "claude" ? "Claude's suggestion" : cam.from === "you" ? "Edited" + (cam.by === "hendra" ? " by Hendra" : cam.by === "dylan" ? " by Dylan" : "") : ""}</span>
                     </>, { padding: 0 })}
                     {cell("transparent", <div id={rowId("broll")} data-testid="beat-broll" style={{ display: "grid", gap: 6 }}>{brollField}</div>, { padding: 0 })}
                   </div>
@@ -2028,7 +2028,7 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
             return (
               <li key={b.index} data-beat={b.index} style={liStyle}>
                 {head}
-                {b.move && <div style={{ fontSize: FS.meta, color: C.text2, lineHeight: 1.5 }}>{blankParts(b.move).map((p, j) => p.blank ? <mark key={j} style={{ background: C.annTint, color: C.amber, border: "1px solid " + C.annLine, borderRadius: 6, padding: "0 4px" }}>{p.t}</mark> : <span key={j}>{p.t}</span>)}</div>}
+                {b.move && <div style={{ fontSize: FS.meta, color: C.text2, lineHeight: 1.5 }}>{blankParts(b.move).map((p, j) => p.blank ? <mark key={j} style={{ background: C.amberTint, color: C.amber, border: "1px solid " + C.amberLine, borderRadius: 6, padding: "0 4px" }}>{p.t}</mark> : <span key={j}>{p.t}</span>)}</div>}
                 <div style={{ display: "grid", gridTemplateColumns: cols, gap: 10 }}>
                   {cell(C.inset, <div data-testid="beat-ref" style={{ display: "grid", gap: 6 }}>
                     <p style={cellLbl}>Reference said</p>
@@ -2047,7 +2047,7 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
                       ? <div style={{ fontSize: FS.line, color: C.text, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{vals[k] || "—"}</div>
                       : <GrowArea id={"cc-s-" + b.index} aria-label={"Your line for beat " + b.n + ", " + b.beat} rows={2} value={vals[k] ?? ""} placeholder={phone ? "Type or tap the mic to talk" : "Your line"}
                           autoCapitalize="sentences" spellCheck onChange={(e) => lines.set(k, e.target.value)} onBlur={() => lines.flush(k)}
-                          style={{ ...box, background: C.mode === "dark" ? C.inset : "#FFFDFA", fontSize: FS.line, minHeight: 64, fontWeight: 600 }} />}
+                          style={{ ...box, background: C.mode === "dark" ? C.inset : "#FFFFFF", fontSize: FS.line, minHeight: 64, fontWeight: 600 }} />}
                     {warns.map((w, j) => <div key={j} data-testid="beat-warn" style={{ fontSize: FS.meta, fontWeight: 600, color: C.amber, lineHeight: 1.45 }}>! {w}</div>)}
                   </>, { padding: 0, ...(phone ? { order: 1 } : {}) })}
                 </div>
@@ -2091,7 +2091,7 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
                     })()}
                   </span>
                 </div>
-                {b.move && <div style={{ fontSize: FS.meta, color: C.text2, lineHeight: 1.5 }}>{blankParts(b.move).map((p, j) => p.blank ? <mark key={j} style={{ background: C.annTint, color: C.amber, border: "1px solid " + C.annLine, borderRadius: 6, padding: "0 4px" }}>{p.t}</mark> : <span key={j}>{p.t}</span>)}</div>}
+                {b.move && <div style={{ fontSize: FS.meta, color: C.text2, lineHeight: 1.5 }}>{blankParts(b.move).map((p, j) => p.blank ? <mark key={j} style={{ background: C.amberTint, color: C.amber, border: "1px solid " + C.amberLine, borderRadius: 6, padding: "0 4px" }}>{p.t}</mark> : <span key={j}>{p.t}</span>)}</div>}
                 {textPost && b.question && <div data-testid="part-ask" style={{ fontSize: FS.body, color: C.text, lineHeight: 1.5 }}><b>Ask yourself:</b> {b.question}</div>}
                 <span style={{ fontSize: FS.meta, fontWeight: 800, color: C.text }}>{textPost ? "Your words" : slides ? "Words on the slide" : "Your line · said to camera"}</span>
                 {slides && !locked && <span data-testid="slide-words-hint" style={{ fontSize: FS.meta, color: C.text2 }}>First line: the headline. Next line: the small line under it (optional).</span>}
@@ -2099,7 +2099,7 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
                   ? <div style={{ fontSize: FS.line, color: C.text, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{vals[k] || "—"}</div>
                   : <GrowArea id={"cc-s-" + b.index} aria-label={(textPost ? "Your words for part " : slides ? "Words on slide " : "Your line for beat ") + b.n + ", " + b.beat} rows={2} value={vals[k] ?? ""} placeholder={slides ? "The headline\nThe small line under it" : textPost ? "Your words" : phone ? "Type or tap the mic to talk" : "Your line"}
                       autoCapitalize="sentences" spellCheck onChange={(e) => lines.set(k, e.target.value)} onBlur={() => lines.flush(k)}
-                      style={{ ...box, background: C.mode === "dark" ? C.inset : "#FFFDFA", fontSize: FS.line, minHeight: 64 }} />}
+                      style={{ ...box, background: C.mode === "dark" ? C.inset : "#FFFFFF", fontSize: FS.line, minHeight: 64 }} />}
                 {warns.map((w, j) => <div key={j} data-testid="beat-warn" style={{ fontSize: FS.meta, fontWeight: 600, color: C.amber, lineHeight: 1.45 }}>! {w}</div>)}
                 {!textPost && !slides && b.index === beats[0].index && (
                   <TrialHooks C={C} phone={phone} box={box} card={card} supabase={supabase} onPatched={onPatched} setError={setError} me={me} locked={shotsLocked} canSwap={!locked}
@@ -2126,7 +2126,7 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
                       ? <div style={{ fontSize: FS.row, color: C.text, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{camNow || "—"}</div>
                       : <GrowArea id={"cc-c-" + b.index} aria-label={"Camera while you say line " + b.n} rows={1} value={cams.vals["c" + k] ?? ""} placeholder="e.g. Kitchen, can in hand, walk into frame" autoCapitalize="sentences" spellCheck
                           onChange={(e) => cams.set("c" + k, e.target.value)} onBlur={() => cams.flush("c" + k)} style={{ ...box, fontSize: fieldFs(phone, FS.row), minHeight: 44 }} />}
-                    <span data-testid="camera-from" style={{ fontSize: FS.meta, color: C.text2 }}>{cam.from === "claude" ? "Claude's suggestion · change it if you like" : cam.from === "you" ? "Edited" + (cam.by === "joe" ? " by Joe" : cam.by === "amber" ? " by Ann" : "") : ""}</span>
+                    <span data-testid="camera-from" style={{ fontSize: FS.meta, color: C.text2 }}>{cam.from === "claude" ? "Claude's suggestion · change it if you like" : cam.from === "you" ? "Edited" + (cam.by === "hendra" ? " by Hendra" : cam.by === "dylan" ? " by Dylan" : "") : ""}</span>
                   </div>
                 )}
                 {hasClaude && isOpen("claude") && (
@@ -2175,7 +2175,7 @@ function BrollGaps({ C, card, phone, supabase, onPatched, setError }) {
   };
   const x = btnH(phone);
   return (
-    <div data-testid="broll-gaps" role="note" style={{ background: C.annTint || C.inset, border: "1px solid " + (C.annLine || C.border), borderRadius: R.box, padding: "4px 4px 4px 14px", display: "grid" }}>
+    <div data-testid="broll-gaps" role="note" style={{ background: C.amberTint || C.inset, border: "1px solid " + (C.amberLine || C.border), borderRadius: R.box, padding: "4px 4px 4px 14px", display: "grid" }}>
       {gaps.map((g) => (
         <div key={gapKey(g)} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: x }}>
           <span style={{ flex: 1, minWidth: 0, fontSize: FS.body, color: C.amber, lineHeight: 1.4, padding: "6px 0" }}>{gapText(g)}</span>

@@ -5,11 +5,11 @@ import MoreInfo from "./MoreInfo";
 
 const PRIORITY = {
   low:    { label: "Low",    color: "#7B8CDE" },
-  medium: { label: "Medium", color: "#C9A96E" },
-  high:   { label: "High",   color: "#E8175D" },
+  medium: { label: "Medium", color: "#E2F74B" },
+  high:   { label: "High",   color: "#D7262B" },
 };
 const STATUS = {
-  open:        { label: "Open",        color: "#C9A96E" },
+  open:        { label: "Open",        color: "#E2F74B" },
   in_progress: { label: "In Progress", color: "#7B61FF" },
   done:        { label: "Done",        color: "#22C55E" },
   declined:    { label: "Declined",    color: "#6A6A7A" },
@@ -108,12 +108,12 @@ export default function ChangeRequests({ C, supabase = defaultSupabase, currentU
       <div style={{ marginBottom: 6 }}>
         <div style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 24, color: C.text }}>Change Requests</div>
         <MoreInfo style={{ fontSize: 14, color: C.muted, marginTop: 4 }}>
-          Ask for changes to the app — new features, fixes, tweaks. Joe picks them up from here.
+          Ask for changes to the app — new features, fixes, tweaks. Hendra picks them up from here.
         </MoreInfo>
       </div>
 
       {error && (
-        <div onClick={() => setError("")} style={{ padding: "8px 12px", background: "rgba(232,23,93,0.10)", color: "#E8175D", border: "1px solid rgba(232,23,93,0.4)", borderRadius: 6, margin: "12px 0", fontSize: 13.5, cursor: "pointer" }}>
+        <div onClick={() => setError("")} style={{ padding: "8px 12px", background: "rgba(232,23,93,0.10)", color: "#D7262B", border: "1px solid rgba(232,23,93,0.4)", borderRadius: 6, margin: "12px 0", fontSize: 13.5, cursor: "pointer" }}>
           {error} · click to dismiss
         </div>
       )}
@@ -143,7 +143,7 @@ export default function ChangeRequests({ C, supabase = defaultSupabase, currentU
             </div>
           </div>
           <button onClick={submit} disabled={!title.trim() || saving}
-            style={{ marginLeft: "auto", background: "#E8175D", color: "#fff", border: "none", borderRadius: 6, padding: "9px 18px", fontSize: 13.5, fontWeight: 700, cursor: title.trim() && !saving ? "pointer" : "default", opacity: title.trim() && !saving ? 1 : 0.5 }}>
+            style={{ marginLeft: "auto", background: "#D7262B", color: "#fff", border: "none", borderRadius: 6, padding: "9px 18px", fontSize: 13.5, fontWeight: 700, cursor: title.trim() && !saving ? "pointer" : "default", opacity: title.trim() && !saving ? 1 : 0.5 }}>
             {saving ? "Submitting…" : "Submit request"}
           </button>
         </div>

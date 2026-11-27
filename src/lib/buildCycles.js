@@ -10,10 +10,10 @@ export const MAT_BUFFER_DAYS = 7;
 
 export const CYCLE_STATUS = {
   planned:  { label: "Planned",   color: "#7A7A8A", next: ["building", "shelved"] },
-  building: { label: "In build",  color: "#C9A96E", next: ["tasting", "shelved"] },
+  building: { label: "In build",  color: "#E2F74B", next: ["tasting", "shelved"] },
   tasting:  { label: "Tasting",   color: "#7B8CDE", next: ["revise", "ready", "shelved"] },
-  revise:   { label: "Revise",    color: "#E8175D", next: [] },
-  ready:    { label: "Ready for production", color: "#0A8B8F", next: [] },
+  revise:   { label: "Revise",    color: "#D7262B", next: [] },
+  ready:    { label: "Ready for production", color: "#2F8F4E", next: [] },
   shelved:  { label: "Shelved",   color: "#8A8A8A", next: ["planned"] },
 };
 
@@ -23,7 +23,7 @@ const uid = (p) => p + "_" + Date.now() + "_" + Math.random().toString(36).slice
 export const isoDay = (ts) => new Date(ts).toISOString().slice(0, 10);
 const tsOf = (d) => (d ? new Date(d + "T00:00:00").getTime() : null);
 
-export function newCycle({ round = 1, label = "", rev, line = "unity", skus = [], batchCans = 24 } = {}) {
+export function newCycle({ round = 1, label = "", rev, line = "hydration", skus = [], batchCans = 24 } = {}) {
   return {
     id: uid("cyc"), round: Math.max(1, Math.floor(round) || 1), label, line, rev: rev || 1, status: "planned",
     goal: "", changed: "", verdict: "", nextSteps: "", skus,
@@ -77,7 +77,7 @@ export function materialsAtRisk({ invRows = [], bom = [], priceOf = () => 0, kee
   return { lines, total: lines.reduce((s, l) => s + l.value, 0) };
 }
 
-export function earliestProduction({ tasks = [], formula, line = "unity", from = Date.now() }) {
+export function earliestProduction({ tasks = [], formula, line = "hydration", from = Date.now() }) {
   const f = normFormula(formula);
   const rev = f.lines[line]?.rev ?? 1;
   const gating = (tasks || []).filter((t) => {

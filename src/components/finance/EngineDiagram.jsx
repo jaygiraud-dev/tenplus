@@ -3,7 +3,7 @@ import MoreInfo from "../MoreInfo";
 import { driverMin } from "../../lib/growthDrivers";
 
 const MONO = "JetBrains Mono, monospace";
-const D2C = "#E8175D", WHSL = "#17A88F", GOLD = "#C9A96E";
+const D2C = "#D7262B", WHSL = "#17A88F", GOLD = "#E2F74B";
 
 const tint = (hex, aa) => hex + aa;
 const strongBorder = (C) => (C.muted || "#888888") + "66";

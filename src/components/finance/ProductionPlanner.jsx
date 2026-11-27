@@ -157,7 +157,7 @@ export default function ProductionPlanner({ C, supabase }) {
 
   useEffect(() => {
     let alive = true;
-    supabase.from("acme").select("tasks").eq("id", 3).single().then(({ data }) => {
+    supabase.from("tenplus").select("tasks").eq("id", 3).single().then(({ data }) => {
       if (!alive || !data?.tasks) return;
       try { const raw = typeof data.tasks === "string" ? JSON.parse(data.tasks) : data.tasks; setPkgPrice(readPackaging(raw.suppliers)); setSuppliersDoc(Array.isArray(raw.suppliers) ? raw.suppliers : []); } catch {  }
     });
@@ -434,8 +434,8 @@ export default function ProductionPlanner({ C, supabase }) {
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan, activeVendors, skus, mix, prices, pos, suppliersDoc, schedule, runOverrides, pdate, freight, terms, tiers, copacker, copackerName]);
-  const [dismissedChecks, setDismissedChecks] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem("acme_pp_dismissed_checks") || "[]")); } catch { return new Set(); } });
-  const dismissCheck = (msg) => setDismissedChecks(prev => { const n = new Set(prev); n.add(msg); try { localStorage.setItem("acme_pp_dismissed_checks", JSON.stringify([...n])); } catch {  } return n; });
+  const [dismissedChecks, setDismissedChecks] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem("tenplus_pp_dismissed_checks") || "[]")); } catch { return new Set(); } });
+  const dismissCheck = (msg) => setDismissedChecks(prev => { const n = new Set(prev); n.add(msg); try { localStorage.setItem("tenplus_pp_dismissed_checks", JSON.stringify([...n])); } catch {  } return n; });
   const live = (list) => (list || []).filter(b => !dismissedChecks.has(b));
   const flagsFor = (v) => flags.filter(f => f.vendor_id === v);
   const markFor = (v) => marks.find(m => m.vendor_id === v || m.vendor_id === CARD_ID[v]) || null;
@@ -588,7 +588,7 @@ export default function ProductionPlanner({ C, supabase }) {
   const saveToDrive = async (po) => {
     setDriveErr(null); setDriveBusy(po.id);
     try {
-      const fallbackUrl = localStorage.getItem("acme_drive_vendors_parent_url") || "";
+      const fallbackUrl = localStorage.getItem("tenplus_drive_vendors_parent_url") || "";
       const m = fallbackUrl.match(/\/folders\/([A-Za-z0-9_-]+)/);
       const fallback_parent = m ? m[1] : (/^[A-Za-z0-9_-]{10,}$/.test(fallbackUrl.trim()) ? fallbackUrl.trim() : undefined);
       const r = await authFetch("/.netlify/functions/drive", {
@@ -639,7 +639,7 @@ export default function ProductionPlanner({ C, supabase }) {
     if (!poIds.length || draftBusy) return;
     setDraftBusy(true); setDocErr(null);
     try {
-      const account = (typeof localStorage !== "undefined" && localStorage.getItem("acme_user")) || "joe";
+      const account = (typeof localStorage !== "undefined" && localStorage.getItem("tenplus_user")) || "hendra";
       const built = [];
       for (const id of poIds) {
         try {
@@ -736,25 +736,25 @@ export default function ProductionPlanner({ C, supabase }) {
   const td = { textAlign: "right", padding: "8px 12px", borderBottom: `1px solid ${C.border}`, whiteSpace: "nowrap", fontFamily: "JetBrains Mono, monospace", fontSize: 13.5 };
   const inp = { background: C.inset, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, padding: "7px 10px", outline: "none", fontFamily: "inherit", fontSize: 14 };
   const chip = (kind) => ({ fontSize: 12, fontWeight: 700, padding: "2px 7px", borderRadius: 4, whiteSpace: "nowrap",
-    color: kind === "ok" ? "#17b0a6" : kind === "risk" ? "#f0506e" : "#C9A96E",
-    background: (kind === "ok" ? "#17b0a6" : kind === "risk" ? "#f0506e" : "#C9A96E") + "22" });
+    color: kind === "ok" ? "#17b0a6" : kind === "risk" ? "#E5484D" : "#E2F74B",
+    background: (kind === "ok" ? "#17b0a6" : kind === "risk" ? "#E5484D" : "#E2F74B") + "22" });
   const tabBtn = (on) => ({ padding: "7px 15px", background: on ? (C.accSolid || C.text) : "transparent", border: "none", borderRadius: 9, color: on ? (C.accOn || C.bg) : C.text2, fontWeight: on ? 800 : 700, cursor: "pointer", fontSize: 14, minHeight: 36 });
 
   if (loading) return <div style={{ padding: 40, color: C.muted }}>Loading production model…</div>;
-  if (err) return <div style={{ padding: 24, color: "#f0506e" }}>Couldn’t load: {err}</div>;
+  if (err) return <div style={{ padding: 24, color: "#E5484D" }}>Couldn’t load: {err}</div>;
 
   const prod = new Date(pdate + "T00:00:00");
   const today = new Date();
 
   const outcomeBanner = (draftResults || docErr || poErrors.length > 0) && (
     <div style={{ ...card, padding: "11px 14px", marginBottom: 14 }}>
-      {poErrors.map((e, i) => <div key={i} style={{ color: "#f0506e", fontSize: 13.5, marginBottom: 4 }}>✕ {e}</div>)}
-      {docErr && <div style={{ color: "#f0506e", fontSize: 13.5, marginBottom: draftResults ? 8 : 0 }}>{docErr}</div>}
+      {poErrors.map((e, i) => <div key={i} style={{ color: "#E5484D", fontSize: 13.5, marginBottom: 4 }}>✕ {e}</div>)}
+      {docErr && <div style={{ color: "#E5484D", fontSize: 13.5, marginBottom: draftResults ? 8 : 0 }}>{docErr}</div>}
       {draftResults && (
         <>
           <div style={{ fontSize: 12, color: C.muted, marginBottom: 6 }}>Vendor emails</div>
           {draftResults.map((r, i) => (
-            <div key={i} style={{ color: r.error ? "#f0506e" : "#17b0a6", fontSize: 13.5, marginBottom: 2 }}>
+            <div key={i} style={{ color: r.error ? "#E5484D" : "#17b0a6", fontSize: 13.5, marginBottom: 2 }}>
               {r.error ? "✗" : "✓"} {r.label}{r.error ? ` — ${r.error}` : ` — draft to ${r.to}`}
               {!r.error && (r.attached || []).length > 0 && (
                 <div style={{ color: C.muted, fontSize: 12.5, marginLeft: 14 }}>
@@ -827,7 +827,7 @@ export default function ProductionPlanner({ C, supabase }) {
                       <span style={{ fontFamily: "JetBrains Mono, monospace", fontWeight: 700, color: C.text }}>{fmt$(po.subtotal)}</span>
                     </span>
                     <select value={po.status} onClick={e => e.stopPropagation()} onChange={e => changePoStatus(po, e.target.value)}
-                      style={{ ...inp, padding: "4px 7px", fontSize: 13, cursor: "pointer", color: po.status === "received" ? "#17b0a6" : po.status === "confirmed" ? "#7B8CDE" : po.status === "cancelled" ? "#f0506e" : C.text }}>
+                      style={{ ...inp, padding: "4px 7px", fontSize: 13, cursor: "pointer", color: po.status === "received" ? "#17b0a6" : po.status === "confirmed" ? "#7B8CDE" : po.status === "cancelled" ? "#E5484D" : C.text }}>
                       <option value="draft">Draft</option><option value="sent">Sent</option><option value="confirmed">Confirmed</option><option value="received">Received</option><option value="cancelled">Cancelled</option>
                     </select>
                     <span style={{ color: C.muted, fontSize: 13 }}>{openPo === po.id ? "▾" : "▸"}</span>
@@ -838,7 +838,7 @@ export default function ProductionPlanner({ C, supabase }) {
                         <tbody>
                           {(po.lines || []).map(l => (
                             <tr key={l.id}>
-                              <td style={{ padding: "5px 0", color: C.text }}>{l.description} <span style={{ color: C.muted, fontSize: 12.5 }}>{l.code}</span>{l.note && <div style={{ fontSize: 12.5, color: "#C9A96E" }}>{l.note}</div>}</td>
+                              <td style={{ padding: "5px 0", color: C.text }}>{l.description} <span style={{ color: C.muted, fontSize: 12.5 }}>{l.code}</span>{l.note && <div style={{ fontSize: 12.5, color: "#E2F74B" }}>{l.note}</div>}</td>
                               <td style={{ ...td, borderBottom: "none", color: C.muted }}>{fmtU(l.qty)} {l.unit}</td>
                               <td style={{ ...td, borderBottom: "none", color: C.muted }}>${(() => { const n = Number(l.unit_price) || 0; for (let d = 2; d < 5; d++) if (Math.abs(Math.round(n * 10 ** d) / 10 ** d - n) < 1e-9) return n.toFixed(d); return n.toFixed(5); })()}</td>
                               <td style={{ ...td, borderBottom: "none", color: C.text }}>{fmt$(l.line_total)}</td>
@@ -846,8 +846,8 @@ export default function ProductionPlanner({ C, supabase }) {
                           ))}
                         </tbody>
                       </table>
-                      {driveErr && driveBusy !== po.id && <div style={{ color: "#f0506e", fontSize: 13, marginTop: 8, textAlign: "right" }}>{driveErr}</div>}
-                      {docErr && docBusy !== po.id && <div style={{ color: "#f0506e", fontSize: 13, marginTop: 8, textAlign: "right" }}>{docErr}</div>}
+                      {driveErr && driveBusy !== po.id && <div style={{ color: "#E5484D", fontSize: 13, marginTop: 8, textAlign: "right" }}>{driveErr}</div>}
+                      {docErr && docBusy !== po.id && <div style={{ color: "#E5484D", fontSize: 13, marginTop: 8, textAlign: "right" }}>{docErr}</div>}
                       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8, alignItems: "center" }}>
                         <button onClick={() => downloadPo(po)} disabled={docBusy === po.id} style={{ ...inp, cursor: docBusy === po.id ? "default" : "pointer", color: C.text, padding: "6px 12px", fontSize: 13.5, opacity: docBusy === po.id ? 0.6 : 1 }}>
                           {docBusy === po.id ? "Working…" : "⬇ Download PDF"}
@@ -860,7 +860,7 @@ export default function ProductionPlanner({ C, supabase }) {
                         </button>
                         {po.drive_link && <a href={po.drive_link} target="_blank" rel="noreferrer" style={{ fontSize: 13.5, color: C.muted, textDecoration: "none", alignSelf: "center" }}>Open ↗</a>}
                         {po.status !== "received" && <button onClick={() => receivePo(po)} style={{ ...inp, cursor: "pointer", color: "#17b0a6", padding: "6px 12px", fontSize: 13.5 }}>Mark received → inventory</button>}
-                        <button onClick={() => deletePo(po.id)} style={{ ...inp, cursor: "pointer", color: "#f0506e", padding: "6px 12px", fontSize: 13.5 }}>Delete</button>
+                        <button onClick={() => deletePo(po.id)} style={{ ...inp, cursor: "pointer", color: "#E5484D", padding: "6px 12px", fontSize: 13.5 }}>Delete</button>
                       </div>
                     </div>
                   )}
@@ -964,9 +964,9 @@ export default function ProductionPlanner({ C, supabase }) {
               </div>
               {sched.shortfallTotal > 0 && (
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 9, background: "#f0506e14", border: "1px solid #f0506e55", borderRadius: 7, padding: "9px 12px", marginBottom: 10, fontSize: 13.5, lineHeight: 1.55 }}>
-                  <span style={{ color: "#f0506e", fontWeight: 700 }}>⚠</span>
+                  <span style={{ color: "#E5484D", fontWeight: 700 }}>⚠</span>
                   <span style={{ flex: 1, color: C.text }}>
-                    This plan can't supply <b style={{ color: "#f0506e" }}>{Math.round(sched.shortfallTotal).toLocaleString()} cans</b> of forecast demand, starting {mLabelP(sched.firstShortMonth)}
+                    This plan can't supply <b style={{ color: "#E5484D" }}>{Math.round(sched.shortfallTotal).toLocaleString()} cans</b> of forecast demand, starting {mLabelP(sched.firstShortMonth)}
                     {Object.keys(sched.shortfallByMonth).length > 1 ? ` (${Object.keys(sched.shortfallByMonth).length} months short)` : ""}.
                     {" "}Fix it by making run 1 bigger, pulling a run's dates in, or shortening Cover / run so runs come more often.
                     <span style={{ color: C.muted }}> The Growth Engine still books revenue on those cans, so its cash is optimistic until this clears.</span>
@@ -985,7 +985,7 @@ export default function ProductionPlanner({ C, supabase }) {
                     <th style={{ textAlign: "left", padding: "4px 8px", fontWeight: 600 }} title={`The one order date: raw-material POs go out and the run is booked with ${copackerName}. Cash on this date = materials vendors without terms in full + the co-pack deposit. Vendors with terms pay after their goods land; any co-pack balance is paid on the landing date.`}>Order</th>
                     <th style={{ textAlign: "left", padding: "4px 8px", fontWeight: 600 }} title="When the finished run lands — the production day. Any co-pack balance (after the deposit) is paid here. A pinned Order date pushes this out when materials can't arrive in time: order + longest ingredient lead + 7 days.">Lands</th>
                     <th style={{ textAlign: "right", padding: "4px 8px", fontWeight: 600 }}>Size</th>
-                    <th style={{ textAlign: "left", padding: "4px 8px", fontWeight: 600 }} title="Which line the run makes. Auto = every line at the sales mix (Unit Economics › Sales mix), each split as run 1 splits its flavours. Pin UNITY or INSPIRE for a single-line run — run 2 is INSPIRE on run 1's leftover.">Line</th>
+                    <th style={{ textAlign: "left", padding: "4px 8px", fontWeight: 600 }} title="Which line the run makes. Auto = every line at the sales mix (Unit Economics › Sales mix), each split as run 1 splits its flavours. Pin HYDRATION or INSPIRE for a single-line run — run 2 is INSPIRE on run 1's leftover.">Line</th>
                     <th style={{ textAlign: "right", padding: "4px 8px", fontWeight: 600 }} title="Manufactured cost per can (materials actually used + co-pack). The true unit COGS — matches the Unit cost/can tile below.">COGS/can</th>
                     <th style={{ textAlign: "right", padding: "4px 8px", fontWeight: 600 }} title="Cash paid per can this run (COGS + whole-MOQ overbuy). Higher than COGS on small runs; the overbuy is raw material carried to later runs, so they cost less.">Cash/can</th>
                     <th style={{ textAlign: "right", padding: "4px 8px", fontWeight: 600 }}>Cash outlay</th>
@@ -996,7 +996,7 @@ export default function ProductionPlanner({ C, supabase }) {
                         <td style={{ padding: "5px 8px", color: C.muted, whiteSpace: "nowrap" }}>#{i + 1}{i === 0 ? <span style={{ fontSize: 12, color: "#7B8CDE", marginLeft: 5 }}>entered</span> : null}</td>
                         <td style={{ padding: "4px 8px", whiteSpace: "nowrap" }}>
                           <RunDatePicker C={C} value={runOverrides[i]?.orderDate || runOverrides[i]?.buyDate || modelMonthToISO(r.effOrderM != null ? r.effOrderM : r.orderM)} pinned={!!(runOverrides[i]?.orderDate || runOverrides[i]?.buyDate)}
-                            tone="#C9A96E" title="Order date — pick one to pin it. Materials POs and the co-packer booking both go out this day; the run lands the production lead later (or once the slowest ingredient arrives). Pin it earlier than auto to close a gap, later to hold cash."
+                            tone="#E2F74B" title="Order date — pick one to pin it. Materials POs and the co-packer booking both go out this day; the run lands the production lead later (or once the slowest ingredient arrives). Pin it earlier than auto to close a gap, later to hold cash."
                             onPick={(v) => setRunOverride(i, { orderDate: v })} />
                         </td>
                         <td style={{ padding: "5px 8px", color: C.text }}>{r.date}</td>
@@ -1086,7 +1086,7 @@ export default function ProductionPlanner({ C, supabase }) {
 
                 {runBlockers.length > 0 && (
                   <div style={{ marginTop: 10, borderTop: `1px solid ${C.border}`, paddingTop: 10 }}>
-                    {runBlockers.map((b, bi) => <div key={bi} style={{ fontSize: 13.5, color: "#f0506e", display: "flex", gap: 8, alignItems: "baseline" }}><span>No POs until this is fixed: {b}</span><button onClick={() => dismissCheck(b)} title="Dismiss — order anyway" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 14.5, padding: 0 }}>✕</button></div>)}
+                    {runBlockers.map((b, bi) => <div key={bi} style={{ fontSize: 13.5, color: "#E5484D", display: "flex", gap: 8, alignItems: "baseline" }}><span>No POs until this is fixed: {b}</span><button onClick={() => dismissCheck(b)} title="Dismiss — order anyway" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 14.5, padding: 0 }}>✕</button></div>)}
                   </div>
                 )}
                 {pressing.length > 0 && (
@@ -1097,7 +1097,7 @@ export default function ProductionPlanner({ C, supabase }) {
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                       {pressing.map(u => {
                         const late = u.daysLeft < 0, tight = u.daysLeft <= 3;
-                        const tone = late ? "#f0506e" : tight ? "#C9A96E" : C.muted;
+                        const tone = late ? "#E5484D" : tight ? "#E2F74B" : C.muted;
                         return (
                           <span key={u.v} title={`Order by ${fmtDate(u.orderBy)}`}
                             style={{ fontSize: 13, color: tone, background: tone + "1c", border: `1px solid ${tone}44`, borderRadius: 5, padding: "3px 8px", whiteSpace: "nowrap" }}>
@@ -1147,7 +1147,7 @@ export default function ProductionPlanner({ C, supabase }) {
                           </label>
                           {!rowsOpen && <span style={{ fontSize: 12, color: C.muted, marginLeft: 8 }}>{active.length} line{active.length !== 1 ? "s" : ""}</span>}
                           {poByVendor[v] && (() => { const p = poByVendor[v]; const st = p.status || "draft";
-                            const tone = st === "received" ? "#17b0a6" : st === "sent" || st === "confirmed" ? "#7B8CDE" : st === "cancelled" ? "#f0506e" : "#C9A96E";
+                            const tone = st === "received" ? "#17b0a6" : st === "sent" || st === "confirmed" ? "#7B8CDE" : st === "cancelled" ? "#E5484D" : "#E2F74B";
                             return <span title={`${p.po_number} · ${st}`} style={{ fontSize: 12, fontWeight: 700, color: tone, background: tone + "22", borderRadius: 4, padding: "2px 7px", marginLeft: 10 }}>✓ {p.po_number} · {st}</span>; })()}
                           {markFor(v) ? (
                             <span title={markFor(v).note || ""} style={{ fontSize: 12.5, fontWeight: 700, color: C.tealText, background: C.tealTint, borderRadius: 999, padding: "2px 4px 2px 10px", marginLeft: 10, display: "inline-flex", alignItems: "center", gap: 4 }}>
@@ -1177,10 +1177,10 @@ export default function ProductionPlanner({ C, supabase }) {
                               <input type="text" inputMode="decimal" value={freightFor(v)} onChange={e => setFreightVal(v, e.target.value)}
                                 style={{ width: 56, background: C.card, border: `1px solid ${C.border}`, borderRadius: 4, color: C.text, padding: "1px 4px", fontFamily: "JetBrains Mono, monospace", fontSize: 12.5, textAlign: "right", outline: "none" }} /></span>
                           )}
-                          <span style={{ fontSize: 12, color: "#C9A96E", marginLeft: 10 }} title="When this vendor's cash is due — from the run's schedule (one Order date; any co-pack balance on production day)">pay {(poDrafts[v]?.timing.payments || []).map(x => `${fmt$(x.amount)} ${fmtDate(new Date(x.due + "T00:00:00"))}`).join(" + ") || "—"}</span>
-                          {poDrafts[v]?.checks.unconfirmed > 0 && <span title="Priced from an estimate in vendor_prices — the PO prints these lines 'price to be confirmed'" style={{ fontSize: 12, fontWeight: 700, color: "#C9A96E", background: "#C9A96E22", borderRadius: 4, padding: "2px 7px", marginLeft: 10 }}>{poDrafts[v].checks.unconfirmed} price{poDrafts[v].checks.unconfirmed > 1 ? "s" : ""} to confirm</span>}
-                          {vendorBlockers(v).length > 0 && <div style={{ marginTop: 5, marginLeft: 22 }}>{vendorBlockers(v).map((b, bi) => <div key={bi} style={{ fontSize: 13, color: "#f0506e", display: "flex", gap: 8, alignItems: "baseline" }}><span>Can't order yet: {b}</span><button onClick={() => dismissCheck(b)} title="Dismiss — order this vendor anyway" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 13.5, padding: 0 }}>✕</button></div>)}</div>}
-                          {flagsFor(v).length > 0 && <div style={{ marginTop: 5, marginLeft: 22 }}>{flagsFor(v).map(f => <div key={f.id} title={f.source || ""} style={{ fontSize: 13, color: "#C9A96E", display: "flex", gap: 8, alignItems: "baseline", whiteSpace: "normal", maxWidth: 760, lineHeight: 1.4 }}><span>⚑ {f.message}</span><button onClick={() => deleteFlag(f.id)} title="Delete this flag" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 13.5, padding: 0 }}>✕</button></div>)}</div>}
+                          <span style={{ fontSize: 12, color: "#E2F74B", marginLeft: 10 }} title="When this vendor's cash is due — from the run's schedule (one Order date; any co-pack balance on production day)">pay {(poDrafts[v]?.timing.payments || []).map(x => `${fmt$(x.amount)} ${fmtDate(new Date(x.due + "T00:00:00"))}`).join(" + ") || "—"}</span>
+                          {poDrafts[v]?.checks.unconfirmed > 0 && <span title="Priced from an estimate in vendor_prices — the PO prints these lines 'price to be confirmed'" style={{ fontSize: 12, fontWeight: 700, color: "#E2F74B", background: "#C9A96E22", borderRadius: 4, padding: "2px 7px", marginLeft: 10 }}>{poDrafts[v].checks.unconfirmed} price{poDrafts[v].checks.unconfirmed > 1 ? "s" : ""} to confirm</span>}
+                          {vendorBlockers(v).length > 0 && <div style={{ marginTop: 5, marginLeft: 22 }}>{vendorBlockers(v).map((b, bi) => <div key={bi} style={{ fontSize: 13, color: "#E5484D", display: "flex", gap: 8, alignItems: "baseline" }}><span>Can't order yet: {b}</span><button onClick={() => dismissCheck(b)} title="Dismiss — order this vendor anyway" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 13.5, padding: 0 }}>✕</button></div>)}</div>}
+                          {flagsFor(v).length > 0 && <div style={{ marginTop: 5, marginLeft: 22 }}>{flagsFor(v).map(f => <div key={f.id} title={f.source || ""} style={{ fontSize: 13, color: "#E2F74B", display: "flex", gap: 8, alignItems: "baseline", whiteSpace: "normal", maxWidth: 760, lineHeight: 1.4 }}><span>⚑ {f.message}</span><button onClick={() => deleteFlag(f.id)} title="Delete this flag" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 13.5, padding: 0 }}>✕</button></div>)}</div>}
                         </td>
                         <td colSpan={2} style={{ ...td, borderBottom: "none" }}></td>
                         <td style={{ ...td, borderBottom: "none", fontWeight: 700 }}>{fmt$(sub)}</td>
@@ -1204,7 +1204,7 @@ export default function ProductionPlanner({ C, supabase }) {
                             <td style={td}>{i.oh ? fmtU(i.oh) : "—"}</td>
                             <td style={{ ...td, color: C.text }}>{fmtU(i.net)}</td>
                             <td style={{ ...td, color: C.text }}>{i.noMoq ? Math.round(i.orderU).toLocaleString() + (i.unit === "can" ? "" : " " + i.unit) : fmtU(i.orderU) + " " + i.unit}</td>
-                            <td style={{ padding: "8px 12px", textAlign: "left", borderBottom: `1px solid ${C.border}`, fontSize: 12.5, color: "#C9A96E" }}>{note}</td>
+                            <td style={{ padding: "8px 12px", textAlign: "left", borderBottom: `1px solid ${C.border}`, fontSize: 12.5, color: "#E2F74B" }}>{note}</td>
                             <td style={td}>${i.price.toFixed(i.price < 1 ? 3 : 2)}</td>
                             <td style={{ ...td, color: C.text }}>{fmt$(i.line)}</td>
                             <td style={{ ...td, color: C.muted, fontSize: 13 }}>{i.carries > 0 ? fmtU(i.carries) + " " + i.unit : "—"}</td>
@@ -1228,7 +1228,7 @@ export default function ProductionPlanner({ C, supabase }) {
                       <td colSpan={9} style={{ padding: "9px 12px", borderTop: `1px solid ${C.border}` }}>
                         <span style={{ fontWeight: 700, color: C.text }}>{VNAME[p.vendor_id] || p.vendor_id}</span>
                         <span style={{ fontSize: 12, fontWeight: 700, color: "#7B8CDE", background: "#7B8CDE22", borderRadius: 4, padding: "2px 7px", marginLeft: 10 }}>{p.po_number} · {p.status}</span>
-                        <span style={{ fontSize: 13, color: "#C9A96E", marginLeft: 10 }}>⚑ Not in this run's recipe any more — keep it, or set it to Cancelled on </span>
+                        <span style={{ fontSize: 13, color: "#E2F74B", marginLeft: 10 }}>⚑ Not in this run's recipe any more — keep it, or set it to Cancelled on </span>
                         <button onClick={() => { setView("po"); setOpenPo(p.id); }} style={{ background: "none", border: "none", color: C.accent, cursor: "pointer", fontSize: 13, padding: 0, textDecoration: "underline" }}>Purchase Orders ›</button>
                       </td>
                       <td style={{ padding: "9px 12px", textAlign: "left" }}><span style={chip("ok")}>✓ ordered</span></td>
@@ -1276,7 +1276,7 @@ function CanLayers({ C, art, batch }) {
 }
 
 function RunLinePicker({ C, value, auto, lines, pinned, title, onPick }) {
-  const tone = "#7B3FA0";
+  const tone = "#055787";
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
       <select value={value || ""} onChange={(e) => onPick(e.target.value || null)} title={title}
@@ -1305,7 +1305,7 @@ function FeasBanner({ tl, prod, C, dismissed, onDismiss }) {
   const gate = tl.gate || { name: "materials", lead: 0 };
   const key = `timeline:${anyRisk ? "risk" : "ok"}:${fmtDate(earliest)}:${fmtDate(prod)}:${tl.late}`;
   if (dismissed.has(key)) return null;
-  const bg = anyRisk ? "#f0506e" : "#17b0a6";
+  const bg = anyRisk ? "#E5484D" : "#17b0a6";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, borderRadius: 9, padding: "10px 14px", margin: "0 0 16px", fontSize: 14, border: `1px solid ${bg}66`, background: bg + "16", color: bg }}>
       <span style={{ flex: 1 }}>{anyRisk

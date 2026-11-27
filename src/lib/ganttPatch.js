@@ -31,7 +31,7 @@ const withoutU = (t) => { if (!t || typeof t !== "object") return t; const { u, 
 export function stampChanged(prevTasks, nextTasks, now = Date.now(), by = null) {
   const prev = new Map();
   for (const t of prevTasks || []) if (t && t.id != null) prev.set(t.id, t);
-  const who = by === "joe" || by === "ann" ? by : null;
+  const who = by === "hendra" || by === "dylan" ? by : null;
   return (nextTasks || []).map((t) => {
     if (!t || typeof t !== "object" || t.id == null) return t;
     const p = prev.get(t.id);
@@ -110,22 +110,22 @@ export function stampDocString(raw, next, now = Date.now(), by = null) {
   } catch { return next; }
 }
 
-const PEOPLE = { "joe@acme.example": "joe", "ann@acme.example": "ann" };
+const PEOPLE = { "hendra@mytenplus.com": "hendra", "dylan@mytenplus.com": "dylan" };
 async function writerOf(supabase) {
-  try { const v = typeof localStorage !== "undefined" ? localStorage.getItem("acme_user") : null; if (v === "joe" || v === "ann") return v; } catch {  }
+  try { const v = typeof localStorage !== "undefined" ? localStorage.getItem("tenplus_user") : null; if (v === "hendra" || v === "dylan") return v; } catch {  }
   try { const { data } = await supabase.auth.getSession(); return PEOPLE[String(data?.session?.user?.email || "").toLowerCase()] || null; } catch { return null; }
 }
 
 async function casWrite(supabase, change, tries = 4) {
   const by = typeof window !== "undefined" ? await writerOf(supabase) : null;
   for (let i = 0; i < tries; i++) {
-    const { data, error } = await supabase.from("acme").select("tasks, updated_at").eq("id", 2).maybeSingle();
+    const { data, error } = await supabase.from("tenplus").select("tasks, updated_at").eq("id", 2).maybeSingle();
     if (error) throw error;
     if (!data) throw new Error("The task list could not be read.");
     let next = change(data.tasks);
     if (next == null) return null;
     next = stampDocString(data.tasks, next, Date.now(), by);
-    const { data: rows, error: wErr } = await supabase.from("acme")
+    const { data: rows, error: wErr } = await supabase.from("tenplus")
       .update({ tasks: next }).eq("id", 2).eq("updated_at", data.updated_at).select("id");
     if (wErr) throw wErr;
     if (rows && rows.length) return JSON.parse(next);

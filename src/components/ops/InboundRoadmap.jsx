@@ -24,7 +24,7 @@ function tipOf(r) {
 export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, production = null }) {
   const L = useMemo(() => inboundLanes(tl), [tl]);
   const [boxRef, boxW] = useWidth();
-  const [folded, toggleFold] = useFolded("acme_inbound_folded");
+  const [folded, toggleFold] = useFolded("tenplus_inbound_folded");
   const span = L ? L.b - L.a : 1;
   const W = Math.max(boxW || 0, 20 + span * MIN_PPD, 980);
   const ppd = (W - 20) / span;
@@ -41,7 +41,7 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
       if (nx <= L.a) continue;
       if (md >= L.b) break;
       const x = Math.max(X(md), 24), mm = dateOfDay(md).getUTCMonth(), withYear = first || mm === 0;
-      const room = Math.min(X(nx), X(L.b)) - x, font = `800 ${MONTH_PX}px Manrope`;
+      const room = Math.min(X(nx), X(L.b)) - x, font = `800 ${MONTH_PX}px Inter`;
       let label = MONTHS_LONG[mm];
       if (textWidth(label, font) + (withYear ? 60 : 0) + 24 > room) label = monthShort(mm);
       if (textWidth(label, font) + (withYear ? 60 : 0) + 24 > room) continue;
@@ -60,9 +60,9 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
       const items = ln.rows.map((r) => {
         const x = X(Math.max(r.a, L.a)), w = Math.max(X(r.b + 1) - x, landed ? 26 : 34);
         const nm = short(r.name, 30);
-        const need = textWidth(nm) + 44 + textWidth(r.badge.text, "800 12px Manrope") + 52;
+        const need = textWidth(nm) + 44 + textWidth(r.badge.text, "800 12px Inter") + 52;
         const inside = !landed && w >= need;
-        const ext = landed ? w + 16 + textWidth(nm + "  " + r.badge.text, "700 12px Manrope") : inside ? w : w + 12 + textWidth(nm) + textWidth(r.badge.text, "800 12px Manrope") + 44;
+        const ext = landed ? w + 16 + textWidth(nm + "  " + r.badge.text, "700 12px Inter") : inside ? w : w + 12 + textWidth(nm) + textWidth(r.badge.text, "800 12px Inter") + 44;
         return { r, x, w, ext, inside, nm };
       });
       const packed = packRows(items, 10);
@@ -76,7 +76,7 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
     const last = [-1e9, -1e9];
     for (const f of L.flags) {
       if (f.d < L.a || f.d >= L.b) continue;
-      const x = X(f.d + 0.5), wd = textWidth(f.label + " " + f.sub, "800 13px Manrope") + 34;
+      const x = X(f.d + 0.5), wd = textWidth(f.label + " " + f.sub, "800 13px Inter") + 34;
       const left = f.kind === "deliver";
       const x0 = left ? x - wd : x;
       const lv = last[0] < x0 - 14 ? 0 : 1;
@@ -97,7 +97,7 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
   const tentative = !!production?.tentative;
   const finLabel = `Run 1 production · ${fmtDay(fin)}${tentative ? ` · ${TENTATIVE}` : ""}`;
   const finX = X(fin + 0.5);
-  const finW = textWidth(finLabel, "800 14px Manrope") + textWidth(`${fin - L.today} days`, "700 12px Manrope") + 44;
+  const finW = textWidth(finLabel, "800 14px Inter") + textWidth(`${fin - L.today} days`, "700 12px Inter") + 44;
   const bk = L.booking;
   const click = (r) => { if (r.url) window.open(r.url, "_blank", "noopener"); else if (onOpen) onOpen(r.id); };
   return (
@@ -110,7 +110,7 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
           <span className="meta">{countsLine(L.counts)}{bk ? ` · Co-packer ${bk.booked ? "booked" : `takes ${bk.lead} d to book`}` : ""}{L.slipDays != null ? (L.slipDays > 0 ? ` · ${L.slipDays} d past the target` : ` · ${-L.slipDays} d of slack`) : ""}{tentative && <span style={{ color: "var(--amber)", fontWeight: 700 }}> · Production date {tentativeNote(production.copacker)}</span>}</span>
           <span className="sp" />
           {open && <div className="legend">
-            <span><i className="sw" style={{ background: "color-mix(in srgb,#2DB8BD 40%,var(--card))" }} />Firm ETA</span>
+            <span><i className="sw" style={{ background: "color-mix(in srgb,#3FB86A 40%,var(--card))" }} />Firm ETA</span>
             <span><i className="sw" style={{ border: "1.5px dashed var(--text2)" }} />Estimate</span>
             <span><i className="sw" style={{ background: "repeating-linear-gradient(135deg,var(--roseFill) 0 4px,transparent 4px 8px)" }} />After deliver-by</span>
           </div>}

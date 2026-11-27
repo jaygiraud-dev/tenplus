@@ -119,11 +119,11 @@ const pages = [];
 for (const day of days("2026-11-25", 20)) {
   pages.push({ day, landing_path: "", sessions: 100 });
   pages.push({ day, landing_path: "/", sessions: day >= "2026-12-07" ? 40 : 20 });
-  pages.push({ day, landing_path: "/products/unity", sessions: 10 });
+  pages.push({ day, landing_path: "/products/hydration", sessions: 10 });
   pages.push({ day, landing_path: "/pages/qr-altbev", sessions: 99 });
 }
 const tl = topLandingPages(pages, { today: TODAY });
-assert.deepEqual(tl.rows.map((r) => [r.path, r.sessions, r.before, r.change, r.share]), [["/", 280, 140, 1, 0.4], ["/products/unity", 70, 70, 0, 0.1]]);
+assert.deepEqual(tl.rows.map((r) => [r.path, r.sessions, r.before, r.change, r.share]), [["/", 280, 140, 1, 0.4], ["/products/hydration", 70, 70, 0, 0.1]]);
 assert.equal(tl.total, 700);
 assert.deepEqual(topLandingPages([], { today: TODAY }).rows, []);
 assert.equal(topLandingPages(Array.from({ length: 30 }, (_, i) => ({ day: "2026-12-10", landing_path: `/p${i}`, sessions: i + 1 })), { today: TODAY }).rows.length, 10);

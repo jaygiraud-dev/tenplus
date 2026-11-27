@@ -6,7 +6,7 @@ export const COMPARE_ROWS = [
   { key: "states",   label: "State bans" },
   { key: "gras",     label: "Food safety (GRAS) basis" },
   { key: "evidence", label: "Human evidence" },
-  { key: "slot",     label: "ACME slot" },
+  { key: "slot",     label: "TenPlus slot" },
 ];
 
 const arr = (v) => (Array.isArray(v) ? v : []);

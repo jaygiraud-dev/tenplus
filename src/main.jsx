@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import './styles/acme-design.css'
+import './styles/tenplus-design.css'
 import './styles/motion.css'
 import App from './App'
 import Scan from './pages/Scan'
@@ -20,8 +20,8 @@ window.addEventListener('unhandledrejection', (e) => {
 
 const path = window.location.pathname.replace(/\/+$/, '');
 
-if (path !== '/scan' && localStorage.getItem('acme_scan_login')) {
-  localStorage.removeItem('acme_scan_login');
+if (path !== '/scan' && localStorage.getItem('tenplus_scan_login')) {
+  localStorage.removeItem('tenplus_scan_login');
   window.location.replace('/scan' + window.location.search + window.location.hash);
 }
 

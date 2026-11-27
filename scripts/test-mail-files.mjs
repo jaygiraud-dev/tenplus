@@ -71,7 +71,7 @@ const gmail = { users: {
   drafts: {
     create: async (args) => draftWrite("create", args),
     update: async (args) => draftWrite("update", args),
-    get: async ({ id }) => { calls.push(`drafts.get ${id}`); return { data: { id, message: { id: lastMsg, threadId: "t1", labelIds: ["DRAFT"], payload: { headers: [{ name: "To", value: "blake@kalani.example" }, { name: "Subject", value: "PO" }, { name: "From", value: "joe@acme.example" }], parts: stored.get(lastMsg).payload.parts } } } }; },
+    get: async ({ id }) => { calls.push(`drafts.get ${id}`); return { data: { id, message: { id: lastMsg, threadId: "t1", labelIds: ["DRAFT"], payload: { headers: [{ name: "To", value: "blake@kalani.example" }, { name: "Subject", value: "PO" }, { name: "From", value: "hendra@mytenplus.com" }], parts: stored.get(lastMsg).payload.parts } } } }; },
   },
 } };
 let lastMsg = null, lastWrite = null;
@@ -90,7 +90,7 @@ const drive = { files: {
 } };
 
 calls.length = 0;
-const out = await MF.writeDraft({ gmail, drive, from: "Joe <joe@acme.example>", msg: { to: "blake@kalani.example", subject: "PO", text: "hi", html: "<p>hi</p>", threadId: "t1" },
+const out = await MF.writeDraft({ gmail, drive, from: "Hendra <hendra@mytenplus.com>", msg: { to: "blake@kalani.example", subject: "PO", text: "hi", html: "<p>hi</p>", threadId: "t1" },
   refs: [up, { ...gm, attachmentId: "A1-stale" }, dr, F.fileRef({ fileId: "d3", name: "Price list.pdf", mimeType: "application/pdf", size: 8 })], draftId: null });
 const raw = Buffer.from(lastWrite.requestBody.message.raw, "base64url").toString("utf8");
 eq("draft written with all four files (upload, email, exported Doc, Drive PDF)", [...raw.matchAll(/filename="([^"]+)"/g)].map((m) => m[1]), ["quote.pdf", "COA.pdf", "Spec sheet.pdf", "Price list.pdf"]);
@@ -101,7 +101,7 @@ eq("the answer hands back the draft's own copies, keyed to what was sent", out.a
 eq("nothing was sent", calls.filter((c) => /send/.test(c)), []);
 
 calls.length = 0;
-await MF.writeDraft({ gmail, drive, from: "Joe", msg: { to: "blake@kalani.example", subject: "PO", text: "hi again" }, refs: out.attachments, draftId: "draft1" });
+await MF.writeDraft({ gmail, drive, from: "Hendra", msg: { to: "blake@kalani.example", subject: "PO", text: "hi again" }, refs: out.attachments, draftId: "draft1" });
 eq("an autosave re-reads the draft's copies, then updates it", [calls.indexOf("messages.get dm1") >= 0, calls.indexOf("drafts.update") > calls.indexOf("messages.get dm1"), calls.some((c) => /drive\./.test(c))], [true, true, false]);
 
 calls.length = 0;
@@ -167,7 +167,7 @@ eq("preview: a file that isn't a zip says so", await P.readXlsx(new Uint8Array([
     root: { id: "root", name: "My Drive", mimeType: FOLDER, parents: [] },
     sup: { id: "sup", name: "SUPPLIERS", mimeType: FOLDER, parents: ["root"] },
     kav: { id: "kav", name: "Kalani", mimeType: FOLDER, parents: ["sup"] },
-    tma: { id: "tma", name: "ACME Mail attachments", mimeType: FOLDER, parents: ["root"] },
+    tma: { id: "tma", name: "TenPlus Mail attachments", mimeType: FOLDER, parents: ["root"] },
     sd: { id: "sd", name: "Drive", mimeType: FOLDER, parents: [], driveId: "sd" },
     sdf: { id: "sdf", name: "Ops", mimeType: FOLDER, parents: ["sd"], driveId: "sd" },
     f1: { id: "f1", name: "INV-0042.pdf", mimeType: "application/pdf", parents: ["tma"] },
@@ -175,7 +175,7 @@ eq("preview: a file that isn't a zip says so", await P.readXlsx(new Uint8Array([
   };
   const did = [];
   const fake = {
-    drives: { list: async () => ({ data: { drives: [{ id: "sd", name: "ACME Shared" }] } }), get: async ({ driveId }) => ({ data: { name: driveId === "sd" ? "ACME Shared" : "?" } }) },
+    drives: { list: async () => ({ data: { drives: [{ id: "sd", name: "TenPlus Shared" }] } }), get: async ({ driveId }) => ({ data: { name: driveId === "sd" ? "TenPlus Shared" : "?" } }) },
     files: {
       get: async ({ fileId }) => { if (!nodes[fileId]) throw new Error("not found"); return { data: { ...nodes[fileId], webViewLink: `https://d/${fileId}` } }; },
       list: async ({ q }) => {
@@ -188,10 +188,10 @@ eq("preview: a file that isn't a zip says so", await P.readXlsx(new Uint8Array([
     },
   };
   const top = await MF.driveFolders(fake, {});
-  eq("Move: the top is My Drive and the shared drives", top.folders.map((f) => f.name), ["My Drive", "ACME Shared"]);
+  eq("Move: the top is My Drive and the shared drives", top.folders.map((f) => f.name), ["My Drive", "TenPlus Shared"]);
   const at = await MF.driveFolders(fake, { parent: "kav" });
   eq("Move: a folder with the path above it and its folders", [at.here.name, at.chain.map((c) => c.name), at.folders.map((f) => f.name), at.here.link], ["Kalani", ["My Drive", "SUPPLIERS"], [], "https://drive.google.com/drive/folders/kav"]);
-  eq("Move: a shared drive's top is called by the drive's name", (await MF.driveFolders(fake, { parent: "sdf" })).chain.map((c) => c.name), ["ACME Shared"]);
+  eq("Move: a shared drive's top is called by the drive's name", (await MF.driveFolders(fake, { parent: "sdf" })).chain.map((c) => c.name), ["TenPlus Shared"]);
   const found = await MF.driveFolders(fake, { q: "kal" });
   eq("Move: folders by name, each with the folder it sits in", found.folders.map((f) => [f.name, f.in]), [["Kalani", "SUPPLIERS"]]);
   eq("Move: a file isn't a folder to open", await MF.driveFolders(fake, { parent: "f1" }).then(() => "opened", (e) => e.status), 404);

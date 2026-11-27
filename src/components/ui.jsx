@@ -4,11 +4,11 @@ import { useCountUp, useChanged } from "../lib/motion";
 
 export function tone(C, t) {
   switch (t) {
-    case "rose":   return { fg: C.rose, dot: C.roseFill, tint: C.roseTint, line: C.roseLine, soft: C.roseSoft, solid: C.roseFill, on: "#F5F0EB" };
-    case "amber":  return { fg: C.amber, dot: C.annDot, tint: C.annTint, line: C.annLine, soft: C.amber, solid: C.annDot, on: "#111118" };
-    case "teal":   return { fg: C.tealText, dot: C.tealDot, tint: C.tealTint, line: C.tealLine, soft: C.tealText, solid: "#08767A", on: "#F5F0EB" };
-    case "gold":   return { fg: C.goldText, dot: C.goldText, tint: C.goldTint, line: C.border, soft: C.goldText, solid: "#C9A96E", on: "#111118" };
-    case "violet": return { fg: C.violet, dot: C.violetDot, tint: C.violetTint, line: C.border, soft: C.violet, solid: "#7B3FA0", on: "#F5F0EB" };
+    case "rose":   return { fg: C.rose, dot: C.roseFill, tint: C.roseTint, line: C.roseLine, soft: C.roseSoft, solid: C.roseFill, on: "#FFFFFF" };
+    case "amber":  return { fg: C.amber, dot: C.amberDot, tint: C.amberTint, line: C.amberLine, soft: C.amber, solid: C.amberDot, on: "#0B1F30" };
+    case "teal":   return { fg: C.tealText, dot: C.tealDot, tint: C.tealTint, line: C.tealLine, soft: C.tealText, solid: "#267A41", on: "#FFFFFF" };
+    case "gold":   return { fg: C.goldText, dot: C.goldText, tint: C.goldTint, line: C.border, soft: C.goldText, solid: "#E2F74B", on: "#0B1F30" };
+    case "violet": return { fg: C.violet, dot: C.violetDot, tint: C.violetTint, line: C.border, soft: C.violet, solid: "#055787", on: "#FFFFFF" };
     default:       return { fg: C.text, dot: C.faint, tint: C.inset, line: C.border, soft: C.text2, solid: C.text, on: C.bg };
   }
 }
@@ -21,7 +21,7 @@ export function accent(C) {
 }
 
 export const NUM = { fontVariantNumeric: "tabular-nums" };
-export const DISPLAY = "'Fraunces', Georgia, serif";
+export const DISPLAY = "'Inter', Georgia, serif";
 
 export function PageHeader({ C, eyebrow, title, info, right, style }) {
   return (

@@ -15,16 +15,16 @@ const eq = (name, got, want) => {
 };
 
 const rows = [
-  { key: "legal_name", value: "Evergreen Elixirs US Ltd." }, { key: "dba", value: "ACME" },
+  { key: "legal_name", value: "PT TenPlus Indonesia" }, { key: "dba", value: "TenPlus" },
   { key: "address", value: "100 Main St Ste 101" }, { key: "city", value: "Springfield" }, { key: "state", value: "WA" }, { key: "zip", value: "98000-0000" },
   { key: "ein", value: "00-0000000" }, { key: "bank_account_number", value: "000111222333" }, { key: "_import", value: "{}" }, { key: "nonsense", value: "x" },
 ];
 const V = CP.profileValues(rows);
 eq("profile: known keys only, plus the one-line combinations", [V.legal_name_dba, V.city_state_zip, V.full_address, "nonsense" in V, "_import" in V],
-  ["Evergreen Elixirs US Ltd., DBA ACME", "Springfield, WA 98000-0000", "100 Main St Ste 101, Springfield, WA 98000-0000", false, false]);
+  ["PT TenPlus Indonesia, DBA TenPlus", "Springfield, WA 98000-0000", "100 Main St Ste 101, Springfield, WA 98000-0000", false, false]);
 eq("profile: account and routing numbers are the secrets", [...CP.SECRET_KEYS].sort(), ["bank_account_number", "bank_routing_number"]);
 eq("profile: a secret shows masked", CP.maskValue("000111222333"), "•••• 2333");
-eq("import: fills blanks only — never a value someone typed", CP.importPatch({ legal_name: "Typed by Joe", bank_name: "" }, { legal_name: "Evergreen Elixirs", bank_name: "U.S. Bank", bank_account_number: " 1234 5678 ", vendor_thing: "x" }),
+eq("import: fills blanks only — never a value someone typed", CP.importPatch({ legal_name: "Typed by Hendra", bank_name: "" }, { legal_name: "TenPlus", bank_name: "U.S. Bank", bank_account_number: " 1234 5678 ", vendor_thing: "x" }),
   { bank_name: "U.S. Bank", bank_account_number: "1234 5678" });
 
 const pdf = await PDFDocument.create();
@@ -54,10 +54,10 @@ const mapping = {
 };
 const plan = FF.planFill(loaded.fields, mapping, V);
 eq("plan: only the profile's own values, into empty boxes", plan.fill, [
-  { name: "Company Legal Name", key: "legal_name_dba", value: "Evergreen Elixirs US Ltd., DBA ACME" },
+  { name: "Company Legal Name", key: "legal_name_dba", value: "PT TenPlus Indonesia, DBA TenPlus" },
   { name: "Bank Account Number", key: "bank_account_number", value: "000111222333" },
 ]);
-eq("plan: never an account number in a tax-ID box; signature and date left for Joe; office-use boxes left silently", plan.left.map((l) => [l.label, l.why]), [
+eq("plan: never an account number in a tax-ID box; signature and date left for Hendra; office-use boxes left silently", plan.left.map((l) => [l.label, l.why]), [
   ["Federal Tax ID", "check this box"], ["Customer Signature", "signature"], ["Date Signed", "date"],
   ["State", "too long for the box"], ["Trade Ref 1 Name", "profile has no ref1_name"],
 ]);
@@ -65,7 +65,7 @@ eq("plan: a key the model invents is refused", FF.planFill(loaded.fields, { "Com
 
 const { bytes: out, written } = await FF.writeFill(loaded.pdf, plan.fill);
 const back = (await PDFDocument.load(out)).getForm();
-eq("write: the filled PDF reads back, the hand-written box untouched, still editable", [written, back.getTextField("Company Legal Name").getText(), back.getTextField("Prefilled Name").getText(), back.getTextField("Customer Signature").getText() || ""], [2, "Evergreen Elixirs US Ltd., DBA ACME", "Written by hand", ""]);
+eq("write: the filled PDF reads back, the hand-written box untouched, still editable", [written, back.getTextField("Company Legal Name").getText(), back.getTextField("Prefilled Name").getText(), back.getTextField("Customer Signature").getText() || ""], [2, "PT TenPlus Indonesia, DBA TenPlus", "Written by hand", ""]);
 
 const src = readFileSync(new URL("../netlify/functions/_lib/form-fill.js", import.meta.url), "utf8");
 const mapCall = src.slice(src.indexOf("async function mapFields"), src.indexOf("const EXTRACT_SYSTEM"));

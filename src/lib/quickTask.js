@@ -9,7 +9,7 @@ const WS_HELP = {
   finance: "Finance & Ops — money, bookkeeping, legal, admin, the raise",
   brand: "Brand & Content — content, social posts, reels, design, packaging look",
   events: "Events & Activation — trade shows, sampling, trips, pop-ups",
-  tech: "Tech & Store — the website, Shopify, email/Klaviyo, apps, ACME OS",
+  tech: "Tech & Store — the website, Shopify, email/Klaviyo, apps, TenPlus OS",
   affiliates: "Affiliates & Influence — creators, influencers, ambassadors, PR",
   growth: "Paid & Growth — ads, retail accounts, distribution, growth tests",
 };
@@ -35,13 +35,13 @@ export const QUICK_SCHEMA = {
     ws: { type: "string", enum: WS_KEYS },
     kind: { type: "string", enum: KIND_KEYS },
     size: { type: "string", enum: Object.keys(SIZES) },
-    owner: { type: "string", enum: ["ann", "joe", "both"] },
+    owner: { type: "string", enum: ["dylan", "hendra", "both"] },
     why: { type: "string", description: "Under 12 words: why it goes there" },
   },
 };
 
 export const QUICK_SYSTEM = `You file a quick task a founder typed on her phone into the right place on the company's Gantt chart.
-The company is ACME, a kava-based sparkling drink brand, pre-launch, run by two founders: Ann (brand, content, marketing, the ACME OS app) and Joe (product, supply, production, finance). "ACME OS" (also "the OS") is the company's own internal app: the Gantt, the Dashboard, Mail, the Content Studio / content module, the Scoreboard, the phone app.
+The company is TenPlus, a kava-based sparkling drink brand, pre-launch, run by two founders: Dylan (brand, content, marketing, the TenPlus OS app) and Hendra (product, supply, production, finance). "TenPlus OS" (also "the OS") is the company's own internal app: the Gantt, the Dashboard, Mail, the Content Studio / content module, the Scoreboard, the phone app.
 
 You get JSON: what she typed ("typed"), the due date and optional start, who is adding it ("me"), today's date, the workstreams, and the open projects (id, name, workstream, owner, due, a few of their open tasks).
 
@@ -52,12 +52,12 @@ When in doubt, choose own.
 
 name: short and imperative, keep her words and meaning, fix obvious typos, drop the link (it's kept separately) — e.g. "Fix overlay on chat widget on site", "Make a reel like this one".
 ws: the workstream it belongs to (for into, the project's own).
-kind: "os" for work on ACME OS itself; "content" for making social posts, reels, videos, captions, shoots; "other" for everything else (a fix to the public website is "other", not "os").
+kind: "os" for work on TenPlus OS itself; "content" for making social posts, reels, videos, captions, shoots; "other" for everything else (a fix to the public website is "other", not "os").
 size: S about an hour, M half a day, L about two days, XL about a week. Most quick tasks are S or M.
-owner: "me" unless she names someone else ("Joe", "both of us").
+owner: "me" unless she names someone else ("Hendra", "both of us").
 why: under 12 words, plain, e.g. "Same work as Website chat setup".`;
 
-export function quickContext({ gantt = [], me = "ann", now = Date.now() } = {}) {
+export function quickContext({ gantt = [], me = "dylan", now = Date.now() } = {}) {
   const d = new Date(now);
   const open = (gantt || []).filter((t) => t && t.id && t.name && !isDone(t) && !isFolded(t) && !t.ms);
   open.sort((a, b) => (a.backlog ? 1 : 0) - (b.backlog ? 1 : 0) || (a.end ?? Infinity) - (b.end ?? Infinity));
@@ -74,7 +74,7 @@ export function quickContext({ gantt = [], me = "ann", now = Date.now() } = {}) 
   };
 }
 
-export function fallbackDecision({ text = "", me = "ann" } = {}) {
+export function fallbackDecision({ text = "", me = "dylan" } = {}) {
   const name = clip(withoutLinks(text), 140) || "New task";
   const kind = guessKind(name);
   return { placement: "own", project_id: "", name, ws: kind === "content" ? "brand" : kind === "os" ? "tech" : "brand", kind, size: "M", owner: me, why: "", fallback: true };
@@ -91,7 +91,7 @@ export function normalizeQuick(raw, ctx = {}, input = {}) {
     ws: WS_KEYS.includes(raw.ws) ? raw.ws : fb.ws,
     kind: KIND_KEYS.includes(raw.kind) ? raw.kind : fb.kind,
     size: SIZES[raw.size] ? raw.size : "M",
-    owner: ["ann", "joe", "both"].includes(raw.owner) ? raw.owner : (ctx.me || fb.owner),
+    owner: ["dylan", "hendra", "both"].includes(raw.owner) ? raw.owner : (ctx.me || fb.owner),
     why: clip(raw.why, 120),
   };
   if (out.placement === "own") out.project_id = "";
@@ -102,9 +102,9 @@ export function placeQuick(input = {}, decision = {}, { project = null, now = Da
   const due = isDay(input.due) ? input.due : "";
   const start = isDay(input.start) ? input.start : "";
   const links = linksIn(input.text);
-  const owner = decision.owner || "ann";
+  const owner = decision.owner || "dylan";
   if (decision.placement === "into" && project) {
-    const tag = owner === "ann" || owner === "joe" ? ` @${owner}` : "";
+    const tag = owner === "dylan" || owner === "hendra" ? ` @${owner}` : "";
     const text = [decision.name, ...links].join(" ");
     const line = `□ ${withDue(text + tag, due)}`;
     const dueMs = due ? dueDay(due) : null, startMs = start ? dueDay(start) : null;

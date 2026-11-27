@@ -1,10 +1,10 @@
-const NAMES = { joe: "Joe", ann: "Ann" };
+const NAMES = { hendra: "Hendra", dylan: "Dylan" };
 
 export default function SubOwnerToggle({ C, who, text, onPick, small = false }) {
   const line = C.border || C.borderLight;
   return (
     <span role="group" aria-label={`Owner of “${text}”`} style={{ display: "inline-flex", border: "1px solid " + line, borderRadius: 999, overflow: "hidden", flexShrink: 0 }}>
-      {["joe", "ann"].map((p) => {
+      {["hendra", "dylan"].map((p) => {
         const on = who === p;
         return (
           <button key={p} type="button" aria-pressed={on} title={on ? `Take ${NAMES[p]} off` : `Give it to ${NAMES[p]}`}

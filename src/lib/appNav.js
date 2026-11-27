@@ -1,4 +1,4 @@
-const EVENT = "acme:open-app";
+const EVENT = "tenplus:open-app";
 
 export function openApp(target) {
   if (typeof window === "undefined" || !target?.tab) return;
@@ -12,8 +12,8 @@ export function onOpenApp(handler) {
   return () => window.removeEventListener(EVENT, fn);
 }
 
-export const OUTREACH_AUDIENCE_KEY = "acme_outreach_audience";
-export const MAIL_VIEW_KEY = "acme_mail_view";
+export const OUTREACH_AUDIENCE_KEY = "tenplus_outreach_audience";
+export const MAIL_VIEW_KEY = "tenplus_mail_view";
 
 export function openOutreach(audience) {
   try {

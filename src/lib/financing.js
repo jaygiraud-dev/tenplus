@@ -281,7 +281,7 @@ export function accrual(e, { asOfMonth, primePct = 0 } = {}) {
 }
 
 export const OUTSIDE_CAPITAL = new Set(["priced_equity", "safe", "convertible_note", "loan", "grant"]);
-export const FOUNDER_PAID = new Set(["shareholder_loan", "joe_personal", "ann_personal", "founder_personal"]);
+export const FOUNDER_PAID = new Set(["shareholder_loan", "hendra_personal", "dylan_personal", "founder_personal"]);
 function shareholderPaid(paidFrom, cashAccounts) {
   if (!cashAccounts) return FOUNDER_PAID.has(paidFrom);
   return !isCashAccount(paidFrom, cashAccounts);

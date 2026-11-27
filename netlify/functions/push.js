@@ -30,7 +30,7 @@ exports.handler = async (event) => {
   let body;
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }, cors); }
   const account = await accountFor(sb, user);
-  if (!account) return resp(403, { error: "Reminders are for Joe's and Ann's own calendars" }, cors);
+  if (!account) return resp(403, { error: "Reminders are for Hendra's and Dylan's own calendars" }, cors);
 
   try {
     switch (body.action) {
@@ -62,7 +62,7 @@ exports.handler = async (event) => {
         const sent = await sendAll(sb, data, {
           title: "Meeting reminders are on",
           body: `You'll get one ${P.REMIND_MIN} minutes before each of your meetings.`,
-          tag: "acme-test", url: "/scan?tab=calendar",
+          tag: "tenplus-test", url: "/scan?tab=calendar",
         });
         return resp(200, sent, cors);
       }
@@ -90,7 +90,7 @@ async function vapid(sb) {
 
 async function sendAll(sb, subs, payload) {
   const keys = await vapid(sb);
-  const vapidDetails = { subject: process.env.VAPID_SUBJECT || process.env.URL || "https://acme-gtm.netlify.app", publicKey: keys.publicKey, privateKey: keys.privateKey };
+  const vapidDetails = { subject: process.env.VAPID_SUBJECT || process.env.URL || "https://tenplus-gtm.netlify.app", publicKey: keys.publicKey, privateKey: keys.privateKey };
   let sent = 0, gone = 0, failed = 0;
   await Promise.all(subs.map(async (s) => {
     try {

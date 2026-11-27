@@ -99,7 +99,7 @@ function RulesPanel({ C, onClose }) {
   const sym = (k) => {
     const base = { width: 18, height: 18, borderRadius: "50%", boxSizing: "border-box", display: "inline-block", flex: "none", marginTop: 2 };
     if (k === "d") return <span style={{ ...base, background: C.tealTint, border: "1px solid " + C.tealLine }} />;
-    if (k === "p") return <span style={{ ...base, background: C.annTint, border: "1.5px solid " + C.annDot }} />;
+    if (k === "p") return <span style={{ ...base, background: C.amberTint, border: "1.5px solid " + C.amberDot }} />;
     if (k === "l") return <span style={{ ...base, background: C.roseFill }} />;
     if (k === "n") return <span style={{ ...base, textAlign: "center", color: C.faint, fontSize: 13 }}>—</span>;
     return <span style={{ ...base, border: "1.5px solid " + C.borderLight }} />;
@@ -158,7 +158,7 @@ function Step({ C, s, row, onSet, onPay }) {
   const base = { width: 26, height: 26, borderRadius: "50%", boxSizing: "border-box", display: "inline-flex", alignItems: "center", justifyContent: "center" };
   let el;
   if (s.k === "d") el = <span style={{ ...base, background: C.tealTint, border: "1px solid " + C.tealLine }}><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke={C.tealText} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>;
-  else if (s.k === "p") el = <span style={{ ...base, background: C.annTint, border: "1.5px solid " + C.annDot }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: C.amber }} /></span>;
+  else if (s.k === "p") el = <span style={{ ...base, background: C.amberTint, border: "1.5px solid " + C.amberDot }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: C.amber }} /></span>;
   else if (s.k === "l") el = <span style={{ ...base, background: C.roseFill, color: "#fff", fontSize: 14, fontWeight: 800 }}>!</span>;
   else if (s.k === "n") el = <span style={{ ...base, fontSize: 14, color: C.faint }}>—</span>;
   else el = <span style={{ ...base, border: "1.5px solid " + C.borderLight }} />;
@@ -334,7 +334,7 @@ function Detail({ C, r, onReply, onNudge, onOpen, onMark, onFlagDelete, taskAct 
         <Fact C={C} label="Account">{f.account}</Fact>
         {f.prices.length > 0 && <Fact C={C} label="Prices">{f.prices.map((x, i) => <span key={i} style={{ display: "block", color: C.text2 }}>{x}</span>)}</Fact>}
         {f.flags.map((fl) => (
-          <div key={fl.id} style={{ display: "flex", gap: 8, alignItems: "center", background: C.annTint, border: "1px solid " + C.annLine, borderRadius: 10, padding: "6px 6px 6px 12px", fontSize: 13.5, color: C.amber }}>
+          <div key={fl.id} style={{ display: "flex", gap: 8, alignItems: "center", background: C.amberTint, border: "1px solid " + C.amberLine, borderRadius: 10, padding: "6px 6px 6px 12px", fontSize: 13.5, color: C.amber }}>
             <span style={{ flex: 1 }}>⚑ {fl.message}</span>
             <button onClick={() => onFlagDelete(fl.id)} aria-label="Delete flag" style={{ ...X(C), color: C.amber }}>✕</button>
           </div>

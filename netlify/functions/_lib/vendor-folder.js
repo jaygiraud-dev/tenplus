@@ -2,11 +2,11 @@
 const { vendorAddressBook, matchSupplier } = require("./vendor-mail");
 const { findFolder } = require("./drive-folders");
 
-const MAIL_FOLDER = "ACME Mail attachments";
+const MAIL_FOLDER = "TenPlus Mail attachments";
 
 async function suppliers(sb) {
   try {
-    const { data } = await sb.from("acme").select("tasks").eq("id", 3).maybeSingle();
+    const { data } = await sb.from("tenplus").select("tasks").eq("id", 3).maybeSingle();
     return JSON.parse(data?.tasks || "{}").suppliers || [];
   } catch { return []; }
 }

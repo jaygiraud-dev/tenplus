@@ -1,9 +1,9 @@
 
 export const LAYERS = {
   lux:  { label: "Lux parties",     short: "Lux",   color: "#D94E8F", help: "Lux party locations in 2026. Add from the Events screen or by hand." },
-  kava:  { label: "Kava bars & head shops", short: "Kava", color: "#0A8B8F", help: "Doors to sell into. Seeded with the kava bars we know of; head shops are yours to add." },
+  kava:  { label: "Kava bars & head shops", short: "Kava", color: "#2F8F4E", help: "Doors to sell into. Seeded with the kava bars we know of; head shops are yours to add." },
   track: { label: "Race tracks",      short: "Track",  color: "#E0A030", help: "Road courses that run motorcycle track days." },
-  rv:    { label: "RV parks",         short: "RV",     color: "#5B8DEF", help: "Where the ACME RV can base for a few nights near a cluster." },
+  rv:    { label: "RV parks",         short: "RV",     color: "#5B8DEF", help: "Where the TenPlus RV can base for a few nights near a cluster." },
   club:  { label: "Lifestyle clubs",  short: "Club",   color: "#8E5BEF", help: "Clubs to sell into next year." },
 };
 export const LAYER_KEYS = Object.keys(LAYERS);

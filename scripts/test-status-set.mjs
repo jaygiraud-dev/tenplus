@@ -13,11 +13,11 @@ const eq = (name, got, want) => {
 };
 
 const GL = { name: "Good Spring Bev Co", short: "Good Spring", address: "200 Industrial Way, Unit 100", city: "Lakeside", state: "FL", zip: "33000" };
-const GL_LINE = "Good Spring Bev Co, Attn: House of Acme, 200 Industrial Way, Unit 100, Lakeside, FL 33000";
+const GL_LINE = "Good Spring Bev Co, Attn: TenPlus, 200 Industrial Way, Unit 100, Lakeside, FL 33000";
 const TODAY = "2026-11-25";
 const po = { id: "po-56", po_number: "PO-2026-1056", status: "confirmed" };
 const ltl = { id: "s-ltl", vendor_id: "cansupply", po_id: "po-56", status: "in_transit", eta: "2026-11-24", ship_to: GL_LINE, created_at: "2026-11-16" };
-const parcel = { id: "s-ups", vendor_id: "cansupply", po_id: null, status: "in_transit", eta: "2026-11-25", ship_to: "Ann Sutton, Northtown BC", created_at: "2026-11-18" };
+const parcel = { id: "s-ups", vendor_id: "cansupply", po_id: null, status: "in_transit", eta: "2026-11-25", ship_to: "Dylan, Northtown BC", created_at: "2026-11-18" };
 
 eq("a no-PO parcel to a person doesn't hold the cans in transit once they land",
   vendorInbound({ po, shipments: [{ ...ltl, status: "received", delivered_on: TODAY }, parcel], site: GL }).stage, "landed");
@@ -28,7 +28,7 @@ eq("target: the open one on its PO bound for the site, never the parcel", S.inbo
 eq("target: none open → the newest that landed (to take it back)", S.inboundTarget([{ ...ltl, status: "received", received_at: "2026-11-25T10:00:00Z" }, parcel], { po, site: GL }).id, "s-ltl");
 eq("target: nothing on file → none (one is made)", S.inboundTarget([parcel], { po, site: GL }), null);
 
-const landed = S.inboundPlan("landed", { target: ltl, po, site: GL, vendorId: "cansupply", by: "joe", today: TODAY });
+const landed = S.inboundPlan("landed", { target: ltl, po, site: GL, vendorId: "cansupply", by: "hendra", today: TODAY });
 eq("Landed: delivered today at the site, then received into stock", [landed.patch, landed.receive, landed.unreceive], [{ status: "delivered", delivered_on: TODAY }, true, false]);
 const fixTo = S.inboundPlan("landed", { target: { ...ltl, ship_to: "Quartz Canning, 1 Example Way Drive, Riverton, CO 80000" }, po, site: GL, vendorId: "cansupply", today: TODAY });
 eq("Landed at the site corrects a ship-to that says somewhere else", fixTo.patch.ship_to, "Good Spring Bev Co, 200 Industrial Way, Unit 100, Lakeside, FL 33000");
@@ -45,14 +45,14 @@ eq("received by its shipment, PO received too → out of stock, waiting, PO back
 eq("received on Purchasing, no shipment: Landed is already so", S.inboundPlan("landed", { target: null, po: { ...po, status: "received" }, today: TODAY }).noop, true);
 const noShipBack = S.inboundPlan("moving", { target: null, po: { ...po, status: "received" }, site: GL, vendorId: "v", today: TODAY });
 eq("received on Purchasing, no shipment: back on the way = PO back + a shipment on the way", [noShipBack.poBack, noShipBack.create.status, noShipBack.items], [true, "in_transit", true]);
-const made = S.inboundPlan("landed", { target: null, po, site: GL, vendorId: "cansupply", by: "joe@x", today: TODAY });
+const made = S.inboundPlan("landed", { target: null, po, site: GL, vendorId: "cansupply", by: "hendra@x", today: TODAY });
 eq("no shipment yet: one is made on the PO, to the site, its items from the PO, then received",
   [made.create.po_id, made.create.status, made.create.ship_to, made.create.delivered_on, made.items, made.receive, made.create.source],
-  ["po-56", "delivered", "Good Spring Bev Co, 200 Industrial Way, Unit 100, Lakeside, FL 33000", TODAY, true, true, "Mail › Status: set by joe@x"]);
+  ["po-56", "delivered", "Good Spring Bev Co, 200 Industrial Way, Unit 100, Lakeside, FL 33000", TODAY, true, true, "Mail › Status: set by hendra@x"]);
 eq("an unknown choice is refused", !!S.inboundPlan("lost", { target: ltl, today: TODAY }).error, true);
 
 const tr = S.transferPlan("landed", { transfer: null, at: "Quartz", site: GL, supplierName: "NV Nutra", today: TODAY });
-const npShip = { id: "np", vendor_id: "nv_nutra", po_id: "po-39", status: "received", ship_to: "Quartz Canning C/O Acme, 1 Example Way Drive, Riverton, CO 80000", delivered_on: "2026-10-30" };
+const npShip = { id: "np", vendor_id: "nv_nutra", po_id: "po-39", status: "received", ship_to: "Quartz Canning C/O TenPlus, 1 Example Way Drive, Riverton, CO 80000", delivered_on: "2026-10-30" };
 eq("transfer: from the place it landed, to the site, naming the supplier", [tr.create.vendor_id, tr.create.status, tr.create.delivered_on], ["quartz", "delivered", TODAY]);
 eq("…which vendorInbound then reads as landed", vendorInbound({ po: { id: "po-39", status: "received" }, shipments: [npShip], site: GL, supplier: { id: "nv_nutra", name: "NV Nutra", codes: [] }, others: [npShip, { ...tr.create, id: "t1" }] }).stage, "landed");
 eq("transfer: back to At Quartz cancels the transfer", S.transferPlan("elsewhere", { transfer: { id: "t1" }, at: "Quartz", site: GL, supplierName: "NV Nutra", today: TODAY }), { cancel: true });

@@ -51,14 +51,14 @@ eq("composeEmail addresses the main contact when there is no order desk",
   composeEmail({ po_number: "PO-T", vendor_name: "Kalani", subtotal: 1 }, [], suppliers[1]).to, "blake@contact.example");
 {
   const { body } = composeEmail({ po_number: "PO-T", vendor_name: "Kalani", subtotal: 1 }, [], suppliers[1]);
-  eq("the covering note says Evergreen Elixirs US Ltd., never ACME Beverage Co.",
-    [body.includes("attached from Evergreen Elixirs US Ltd."), /ACME Beverage/i.test(body)], [true, false]);
+  eq("the covering note says TenPlus, never TenPlus Beverage Co.",
+    [body.includes("attached from TenPlus"), /TenPlus Beverage/i.test(body)], [true, false]);
 }
 
 {
   const gl = shipToFrom(null);
   eq("no profile → Good Spring, Lakeside", [gl.name, gl.lines, gl.cityState],
-    ["Good Spring Bev Co", ["Attn: House of Acme", "200 Industrial Way, Unit 100", "Lakeside, FL 33000"], "Lakeside, FL"]);
+    ["Good Spring Bev Co", ["Attn: TenPlus", "200 Industrial Way, Unit 100", "Lakeside, FL 33000"], "Lakeside, FL"]);
   eq("Good Spring's dock rules print: BOL, appointments, liftgate",
     [gl.notes.length, gl.notes.some((n) => /bill of lading/.test(n)), gl.notes.some((n) => /Mitch@goodspring\.example/.test(n)), gl.notes.some((n) => /liftgate/i.test(n))], [3, true, true, true]);
   const moved = shipToFrom({ shipto_name: "Elsewhere Canning", shipto_address: "1 Main St", shipto_city: "Austin", shipto_state: "TX", shipto_zip: "78701", shipto_attn: "", shipto_notes: "" });
@@ -71,7 +71,7 @@ eq("composeEmail addresses the main contact when there is no order desk",
 
   const { body } = composeEmail({ po_number: "PO-T", vendor_name: "Fintons", subtotal: 1 }, [], suppliers[2], gl);
   eq("the covering email ships to Lakeside and asks freight to Lakeside, never Riverton",
-    [body.includes("  Good Spring Bev Co\n  Attn: House of Acme\n  200 Industrial Way, Unit 100\n  Lakeside, FL 33000"), body.includes("quote freight to Lakeside, FL"), /Riverton|Skyway|Quartz/.test(body), /liftgate/i.test(body)],
+    [body.includes("  Good Spring Bev Co\n  Attn: TenPlus\n  200 Industrial Way, Unit 100\n  Lakeside, FL 33000"), body.includes("quote freight to Lakeside, FL"), /Riverton|Skyway|Quartz/.test(body), /liftgate/i.test(body)],
     [true, true, false, true]);
   eq("the covering email never says need", /\bneed/i.test(body), false);
   const glPdf = await renderPoPdf({ po_number: "PO-T2", vendor_id: "fintons", vendor_name: "Fintons", subtotal: 1 }, [{ vendor_id: "fintons", code: "STD-738", description: "Green tea extract", qty: 25, unit: "kg", unit_price: 1, line_total: 25 }], gl).catch((e) => e);

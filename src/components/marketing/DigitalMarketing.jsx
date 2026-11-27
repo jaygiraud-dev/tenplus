@@ -94,11 +94,11 @@ export default function DigitalMarketing({ C, supabase }) {
   };
   const val = (t, f = n0) => (t.waiting || t.value == null ? "—" : f(t.value));
   const defs = {
-    visits: "Visits to acme.example from Shopify analytics: the last 7 whole days (to yesterday) against the 7 before.",
+    visits: "Visits to mytenplus.com from Shopify analytics: the last 7 whole days (to yesterday) against the 7 before.",
     conversion: "Visits that completed checkout, divided by visits (Shopify's conversion rate), last 7 days. A pre-order that Shopify counts as a completed checkout counts, charged or not. It reads Pre-order rate until launch day (Nov 27) and Conversion rate from then on. Same number. Littledata's median across 438 Shopify stores is 1.3% (top 20% above 2.7%); food and beverage runs higher in Triple Whale's data. Nobody publishes a pre-order benchmark; expect it below the launch rate.",
     signup: "New email subscribers (Klaviyo) divided by store visits, last 7 days; below it, form submits divided by form views. Klaviyo's general benchmark for a form is 3% of views, a good first-visit popup 3 to 8%. Divided by all visits it is lower, because not every visitor sees the form.",
     list: "People on the signup lists now (Klaviyo), and new subscribers in the last 7 days against the 7 before.",
-    video: "Views on Instagram, TikTok and YouTube (Shorts included), last 7 days to the newest day the Friday pull covers, against the 7 before. Instagram's figure counts all formats. Your own medians are the bar: about 669 views a reel on @itsannsworld_, 739 on @houseofacme and 239 a TikTok (Oct 2026).",
+    video: "Views on Instagram, TikTok and YouTube (Shorts included), last 7 days to the newest day the Friday pull covers, against the 7 before. Instagram's figure counts all formats. Your own medians are the bar: about 669 views a reel on @dylan, 739 on @wearetenplus and 239 a TikTok (Oct 2026).",
   };
   const tileProps = (t, extra = {}) => ({ C, value: val(t, extra.f), label: t.label, sub: tileSub[t.key], loud: t.loud, tone: t.loud ? "rose" : undefined });
 
@@ -207,7 +207,7 @@ export default function DigitalMarketing({ C, supabase }) {
         </Card>
 
         <Card C={C} flush title="Social by platform"
-          right={<MoreInfo inline style={info}>{`Last 7 days to ${social.through ? fmtDay(social.through) : "the newest day pulled"}, against the 7 before. Pulled from Metricool once a week, on Fridays. Views, reach, shares and saves are the platform's own account totals; posts are the videos published. A dash is a number the platform doesn't give. Instagram's views count all formats. Your own medians are the bar: 669 views a reel on @itsannsworld_, 739 on @houseofacme, 239 a TikTok.`}</MoreInfo>}>
+          right={<MoreInfo inline style={info}>{`Last 7 days to ${social.through ? fmtDay(social.through) : "the newest day pulled"}, against the 7 before. Pulled from Metricool once a week, on Fridays. Views, reach, shares and saves are the platform's own account totals; posts are the videos published. A dash is a number the platform doesn't give. Instagram's views count all formats. Your own medians are the bar: 669 views a reel on @dylan, 739 on @wearetenplus, 239 a TikTok.`}</MoreInfo>}>
           {social.platforms.length === 0 ? <div style={muted}>Waiting for the first Friday pull. {by.social?.detail}.</div> : (
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>

@@ -5,8 +5,8 @@ let fails = 0;
 const ok = (cond, msg) => { if (cond) console.log("  ✓", msg); else { fails++; console.log("  ✗", msg); } };
 
 const skus = [
-  { id: "lime-hibiscus", name: "Lime UNITY", active: true, stage: "production" },
-  { id: "pear-green-tea", name: "Pear UNITY", active: true },
+  { id: "lime-hibiscus", name: "Lime HYDRATION", active: true, stage: "production" },
+  { id: "pear-green-tea", name: "Pear HYDRATION", active: true },
   { id: "lime-hibiscus-inspire", name: "Lime INSPIRE", active: true, stage: "rnd" },
   { id: "retired", name: "Old SKU", active: false, stage: "production" },
 ];
@@ -17,7 +17,7 @@ ok(isRndSku(skus[2]), "stage 'rnd' is R&D");
 ok(isProductionSku(skus[0]) && isProductionSku(skus[1]), "active production SKUs are in production");
 ok(!isProductionSku(skus[2]), "an R&D SKU is never in production");
 ok(!isProductionSku(skus[3]), "an inactive SKU is not in production");
-ok(productionSkus(skus).map((s) => s.id).join() === "lime-hibiscus,pear-green-tea", "productionSkus keeps the two UNITY SKUs only");
+ok(productionSkus(skus).map((s) => s.id).join() === "lime-hibiscus,pear-green-tea", "productionSkus keeps the two HYDRATION SKUs only");
 ok(productionSkus(null).length === 0, "productionSkus tolerates no list");
 
 console.log("joinBom carries the stage through");
@@ -34,28 +34,28 @@ ok(joined.filter((r) => isRndSku(skus.find((s) => s.id === r.sku_id))).length ==
 
 console.log("lines and flavours");
 const four = [
-  { id: "lime-hibiscus", name: "Lime UNITY", can_ml: 355, label_basis_g: 100 },
-  { id: "pear-green-tea", name: "Pear UNITY", can_ml: 355, label_basis_g: 100 },
+  { id: "lime-hibiscus", name: "Lime HYDRATION", can_ml: 355, label_basis_g: 100 },
+  { id: "pear-green-tea", name: "Pear HYDRATION", can_ml: 355, label_basis_g: 100 },
   { id: "lime-hibiscus-inspire", name: "Lime INSPIRE", can_ml: 355, label_basis_g: 100 },
   { id: "pear-green-tea-inspire", name: "Pear INSPIRE", can_ml: 355, label_basis_g: 100 },
 ];
-ok(skuLine(four[0]) === "UNITY" && skuLine(four[3]) === "INSPIRE" && skuLine({ name: "Mystery" }) === null, "skuLine reads the line token from the name");
-ok(flavorKey(four[0]) === "lime" && flavorKey(four[2]) === "lime" && flavorKey({ name: "UNITY — Pear Green Tea" }) === "pear green tea", "flavorKey is the name without the line");
-ok(linesOf(four).join() === "UNITY,INSPIRE", "linesOf lists the lines present, in order");
+ok(skuLine(four[0]) === "HYDRATION" && skuLine(four[3]) === "INSPIRE" && skuLine({ name: "Mystery" }) === null, "skuLine reads the line token from the name");
+ok(flavorKey(four[0]) === "lime" && flavorKey(four[2]) === "lime" && flavorKey({ name: "HYDRATION — Pear Green Tea" }) === "pear green tea", "flavorKey is the name without the line");
+ok(linesOf(four).join() === "HYDRATION,INSPIRE", "linesOf lists the lines present, in order");
 const run1 = { "lime-hibiscus": 6771, "pear-green-tea": 5334 };
-ok(JSON.stringify(lineMixFor(run1, "UNITY", four)) === JSON.stringify(run1), "UNITY's mix is run 1 as set");
+ok(JSON.stringify(lineMixFor(run1, "HYDRATION", four)) === JSON.stringify(run1), "HYDRATION's mix is run 1 as set");
 ok(JSON.stringify(lineMixFor(run1, "INSPIRE", four)) === JSON.stringify({ "lime-hibiscus-inspire": 6771, "pear-green-tea-inspire": 5334 }), "INSPIRE mirrors run 1 flavour for flavour");
 ok(JSON.stringify(lineMixFor({ ...run1, "lime-hibiscus-inspire": 5334 }, "INSPIRE", four)) === JSON.stringify({ "lime-hibiscus-inspire": 5334 }), "a mix that names INSPIRE SKUs is taken as is");
 ok(Object.keys(lineMixFor(run1, "UPBEAT", four)).length === 0, "a line with no SKUs has no mix");
 
 console.log("sales mix");
-ok(JSON.stringify(readSalesMix(null, ["UNITY", "INSPIRE"])) === JSON.stringify({ UNITY: 0.5, INSPIRE: 0.5 }), "no setting → equal across the lines present");
-ok(JSON.stringify(readSalesMix('{"UNITY":3,"INSPIRE":1}', ["UNITY", "INSPIRE"])) === JSON.stringify({ UNITY: 0.75, INSPIRE: 0.25 }), "shares normalise to 1");
-ok(JSON.stringify(readSalesMix('{"UNITY":1}', ["UNITY", "INSPIRE"])) === JSON.stringify({ UNITY: 1, INSPIRE: 0 }), "a missing line is 0 when another is set");
-ok(JSON.stringify(readSalesMix("garbage", ["UNITY"])) === JSON.stringify({ UNITY: 1 }), "bad JSON → equal");
-ok(Math.abs(blendByLine({ UNITY: 1.94, INSPIRE: 1.48 }, { UNITY: 0.5, INSPIRE: 0.5 }) - 1.71) < 1e-9, "50/50 of $1.94 and $1.48 is $1.71");
-ok(Math.abs(blendByLine({ UNITY: 1.94 }, { UNITY: 0.5, INSPIRE: 0.5 }) - 1.94) < 1e-9, "a line with no cost drops out and the rest renormalise");
-ok(blendByLine({}, { UNITY: 1 }) === null, "nothing to blend → null");
+ok(JSON.stringify(readSalesMix(null, ["HYDRATION", "INSPIRE"])) === JSON.stringify({ HYDRATION: 0.5, INSPIRE: 0.5 }), "no setting → equal across the lines present");
+ok(JSON.stringify(readSalesMix('{"HYDRATION":3,"INSPIRE":1}', ["HYDRATION", "INSPIRE"])) === JSON.stringify({ HYDRATION: 0.75, INSPIRE: 0.25 }), "shares normalise to 1");
+ok(JSON.stringify(readSalesMix('{"HYDRATION":1}', ["HYDRATION", "INSPIRE"])) === JSON.stringify({ HYDRATION: 1, INSPIRE: 0 }), "a missing line is 0 when another is set");
+ok(JSON.stringify(readSalesMix("garbage", ["HYDRATION"])) === JSON.stringify({ HYDRATION: 1 }), "bad JSON → equal");
+ok(Math.abs(blendByLine({ HYDRATION: 1.94, INSPIRE: 1.48 }, { HYDRATION: 0.5, INSPIRE: 0.5 }) - 1.71) < 1e-9, "50/50 of $1.94 and $1.48 is $1.71");
+ok(Math.abs(blendByLine({ HYDRATION: 1.94 }, { HYDRATION: 0.5, INSPIRE: 0.5 }) - 1.94) < 1e-9, "a line with no cost drops out and the rest renormalise");
+ok(blendByLine({}, { HYDRATION: 1 }) === null, "nothing to blend → null");
 
 console.log("blendedCogsPerCan — run-costed, flavour for flavour");
 const bomB = [
@@ -65,10 +65,10 @@ const bomB = [
 const priceIndex = { "v|ACT-A": [{ min: 0, price: 10 }], "v|ACT-B": [{ min: 0, price: 2 }], "quartz|CIP-BATCH": [{ min: 0, price: 0 }] };
 const tiers = [{ run_size: 1, tolling: 0, cleaning: 0 }];
 const twoSkus = [four[0], four[2]];
-const b = blendedCogsPerCan({ skus: twoSkus, bom: bomB, priceIndex, tiers, packaging: [], runMix: { "lime-hibiscus": 1000 }, salesMix: { UNITY: 0.5, INSPIRE: 0.5 }, copackerId: "quartz" });
-ok(b && Math.abs(b.byLine.UNITY - 0.10) < 1e-9 && Math.abs(b.byLine.INSPIRE - 0.002) < 1e-9, "each line costed at the same 1,000 cans");
+const b = blendedCogsPerCan({ skus: twoSkus, bom: bomB, priceIndex, tiers, packaging: [], runMix: { "lime-hibiscus": 1000 }, salesMix: { HYDRATION: 0.5, INSPIRE: 0.5 }, copackerId: "quartz" });
+ok(b && Math.abs(b.byLine.HYDRATION - 0.10) < 1e-9 && Math.abs(b.byLine.INSPIRE - 0.002) < 1e-9, "each line costed at the same 1,000 cans");
 ok(b && Math.abs(b.perCan - 0.051) < 1e-9, "blended 50/50 → $0.051");
-ok(blendedCogsPerCan({ skus: twoSkus, bom: bomB, priceIndex, tiers, packaging: [], runMix: {}, salesMix: { UNITY: 1 }, copackerId: "quartz" }) === null, "no run → null");
+ok(blendedCogsPerCan({ skus: twoSkus, bom: bomB, priceIndex, tiers, packaging: [], runMix: {}, salesMix: { HYDRATION: 1 }, copackerId: "quartz" }) === null, "no run → null");
 
 console.log(fails ? `\n${fails} failing` : "\nall passing");
 process.exit(fails ? 1 : 0);

@@ -28,16 +28,16 @@ export default function GanttCountdown({ views, today, prod, prodNote, ws, wsOrd
       if (!ts.length) continue;
       const before = ts.filter((v) => v.b <= prod).sort((p, q) => p.b - q.b);
       const xs = spread(before.map((v) => dayToX(Math.max(v.b, today), days, c)), 18);
-      const tagW = textWidth(ws[key]?.short || key, "800 12.5px Manrope") + 46;
+      const tagW = textWidth(ws[key]?.short || key, "800 12.5px Inter") + 46;
       const after = ts.length - before.length;
-      const lim = after ? MW - textWidth(`+${after} after ${fmtDay(prod)}`, "800 12.5px Manrope") - 30 : MW;
+      const lim = after ? MW - textWidth(`+${after} after ${fmtDay(prod)}`, "800 12.5px Inter") - 30 : MW;
       let end = tagW + 10;
       const beads = before.map((v, i) => {
         const x = xs[i], nx = i + 1 < xs.length ? xs[i + 1] - 14 : lim, room = nx - (x + 12);
         let label = null;
         if (x - 8 >= end) {
           let txt = v.name;
-          const font = "700 12.5px Manrope";
+          const font = "700 12.5px Inter";
           while (txt.length > 8 && textWidth(txt + (txt === v.name ? "" : "…"), font) + 16 > room) txt = txt.slice(0, -1);
           if (txt.length > 8) { label = txt === v.name ? v.name : txt.trimEnd() + "…"; end = x + 11 + textWidth(label, font) + 18; }
         }

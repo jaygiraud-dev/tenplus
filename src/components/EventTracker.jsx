@@ -19,7 +19,7 @@ const TOOLTIPS = {
   code_redemptions: "Shopify → Discounts → click the event code → Usage count.",
   dtc_orders_7d: "Shopify → Analytics → Sales over time → filter 7 days post-event. Subtract baseline daily average.",
   dtc_orders_30d: "Shopify → Analytics → Sales over time → filter 30 days post-event. Subtract baseline.",
-  branded_search_lift: "Google Search Console → Performance → filter query containing 'acme' → compare week before vs week after event.",
+  branded_search_lift: "Google Search Console → Performance → filter query containing 'tenplus' → compare week before vs week after event.",
 };
 
 function computeStatus(ev) {
@@ -52,7 +52,7 @@ const STATUS_COLORS = {
   grey: { bg: "#8A8A8A20", text: "#8A8A8A", border: "#8A8A8A40" },
   amber: { bg: "#FFB34720", text: "#FFB347", border: "#FFB34740" },
   teal: { bg: "#4ECDC420", text: "#4ECDC4", border: "#4ECDC440" },
-  rose: { bg: "#E8175D20", text: "#E8175D", border: "#E8175D40" },
+  rose: { bg: "#E8175D20", text: "#D7262B", border: "#E8175D40" },
 };
 
 function StatusBadge({ event }) {
@@ -74,8 +74,8 @@ const DEFAULT_STATUSES = [
   { key: "completed",     label: "Completed",     color: "#2ECC71", budget: "actual" },
   { key: "cancelled",     label: "Cancelled",     color: "#FF6B6B", budget: "off" },
 ];
-const LS_EVENT_STATUSES = "acme_event_statuses_v2";
-const LS_EVENT_STATUSES_V1 = "acme_event_statuses";
+const LS_EVENT_STATUSES = "tenplus_event_statuses_v2";
+const LS_EVENT_STATUSES_V1 = "tenplus_event_statuses";
 function loadStatuses() {
   try {
     const s = JSON.parse(localStorage.getItem(LS_EVENT_STATUSES));
@@ -424,13 +424,13 @@ export default function EventTracker({ C, supabase }) {
       {helpOpen && (
         <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 8, padding: "16px 20px", marginBottom: 16, lineHeight: 1.7, fontSize: 13.5, color: C.muted }}>
           <div style={{ fontFamily: "inherit", fontWeight: 800, color: C.text, marginBottom: 8, fontSize: 15 }}>Why there's no clean conversion number from events</div>
-          <p style={{ margin: "0 0 8px" }}>Direct event-to-purchase attribution is largely impossible — someone who tries a can at Lux, remembers ACME two weeks later, and types the URL directly will show as organic/direct traffic in Shopify with no event link. The fields in this tracker give you the best available composite signal:</p>
+          <p style={{ margin: "0 0 8px" }}>Direct event-to-purchase attribution is largely impossible — someone who tries a can at Lux, remembers TenPlus two weeks later, and types the URL directly will show as organic/direct traffic in Shopify with no event link. The fields in this tracker give you the best available composite signal:</p>
           <ul style={{ margin: "0 0 8px", paddingLeft: 18 }}>
             <li><strong style={{ color: C.text }}>QR scans</strong> = people curious enough to take action in the moment (Bitly dashboard)</li>
             <li><strong style={{ color: C.text }}>Email opt-ins</strong> = people who want an ongoing relationship (Klaviyo → Lists → filter by event tag)</li>
             <li><strong style={{ color: C.text }}>Code redemptions</strong> = the only clean direct-attribution signal — use a unique code per event (Shopify → Discounts → Usage)</li>
             <li><strong style={{ color: C.text }}>DTC lift</strong> = watch your daily order baseline before vs. after each event (Shopify → Analytics → Sales over time)</li>
-            <li><strong style={{ color: C.text }}>Branded search</strong> = "ACME" query volume in Google Search Console — spikes in the 1–2 weeks post-event are a proxy for awareness</li>
+            <li><strong style={{ color: C.text }}>Branded search</strong> = "TenPlus" query volume in Google Search Console — spikes in the 1–2 weeks post-event are a proxy for awareness</li>
           </ul>
           <p style={{ margin: 0, fontStyle: "italic" }}>Treat the composite picture, not any single number, as the signal.</p>
         </div>
@@ -469,7 +469,7 @@ export default function EventTracker({ C, supabase }) {
                 {LIST_COLS.map(({ h, key }) => {
                   const active = sort.key === key;
                   return (
-                    <th key={h} onClick={() => toggleSort(key)} title={`Sort by ${h}`} style={{ textAlign: numCol.has(key) ? "right" : "left", padding: "8px 7px", fontFamily: "'Manrope','Inter',sans-serif", fontSize: 12, fontWeight: active ? 700 : 500, color: active ? C.text : C.muted, whiteSpace: "nowrap", cursor: "pointer", userSelect: "none" }}>
+                    <th key={h} onClick={() => toggleSort(key)} title={`Sort by ${h}`} style={{ textAlign: numCol.has(key) ? "right" : "left", padding: "8px 7px", fontFamily: "'Inter','Inter',sans-serif", fontSize: 12, fontWeight: active ? 700 : 500, color: active ? C.text : C.muted, whiteSpace: "nowrap", cursor: "pointer", userSelect: "none" }}>
                       {h}
                       <span style={{ marginLeft: 4, opacity: active ? 1 : 0.25, fontSize: 12 }}>{active ? (sort.dir === "asc" ? "▲" : "▼") : "▲"}</span>
                       {h === "Status" && <button onClick={(e) => { e.stopPropagation(); setManageStatuses(true); }} title="Manage status options" style={{ marginLeft: 6, background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 13, padding: 0 }}>⚙</button>}
@@ -545,7 +545,7 @@ export default function EventTracker({ C, supabase }) {
               return (
                 <div key={y + "-" + m} style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: "14px 16px", minHeight: 90 }}>
                   <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", borderBottom: "1px solid " + C.border, paddingBottom: 8, marginBottom: 10 }}>
-                    <span style={{ fontFamily: "'Manrope','Inter',sans-serif", fontSize: 13.5, fontWeight: 700, color: "#C9A96E" }}>
+                    <span style={{ fontFamily: "'Inter','Inter',sans-serif", fontSize: 13.5, fontWeight: 700, color: "#E2F74B" }}>
                       {new Date(y, m, 1).toLocaleString("en-US", { month: "long" })}
                     </span>
                     <span style={{ fontSize: 13, color: C.muted, fontVariantNumeric: "tabular-nums" }}>'{String(y).slice(2)}</span>
@@ -565,7 +565,7 @@ export default function EventTracker({ C, supabase }) {
                               <span style={{ fontSize: 15, fontWeight: 700, color: C.text, lineHeight: 1.3 }}>{ev.name}</span>
                             </div>
                             {ev.notes && <div style={{ fontSize: 13.5, color: C.muted, lineHeight: 1.5, marginLeft: 14, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{ev.notes}</div>}
-                            {ev.discount_code && <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono',monospace", fontWeight: 600, color: "#C9A96E", marginLeft: 14, marginTop: 3 }}>{ev.discount_code}</div>}
+                            {ev.discount_code && <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono',monospace", fontWeight: 600, color: "#E2F74B", marginLeft: 14, marginTop: 3 }}>{ev.discount_code}</div>}
                           </div>
                         );
                       })}
@@ -644,7 +644,7 @@ export default function EventTracker({ C, supabase }) {
                     { label: "IG Follows", value: ev.new_ig_follows || 0 },
                   ].map(m => (
                     <div key={m.label}>
-                      <div style={{ fontFamily: "'Manrope','Inter',sans-serif", fontSize: 12, fontWeight: 500, color: C.muted }}>{m.label}</div>
+                      <div style={{ fontFamily: "'Inter','Inter',sans-serif", fontSize: 12, fontWeight: 500, color: C.muted }}>{m.label}</div>
                       <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 20, fontWeight: 600, color: C.text }}>{m.value}</div>
                     </div>
                   ))}
@@ -838,7 +838,7 @@ export default function EventTracker({ C, supabase }) {
               <Tooltip text={TOOLTIPS.branded_search_lift}>
                 <span style={{ fontSize: 12, color: C.muted }}>Branded search lift</span>
               </Tooltip>
-              <input value={drawerEvent.branded_search_lift || ""} onChange={e => setDrawerEvent(p => ({ ...p, branded_search_lift: e.target.value }))} placeholder='e.g. "ACME queries up 40% in GSC week following event"' style={iS} />
+              <input value={drawerEvent.branded_search_lift || ""} onChange={e => setDrawerEvent(p => ({ ...p, branded_search_lift: e.target.value }))} placeholder='e.g. "TenPlus queries up 40% in GSC week following event"' style={iS} />
             </Field>
 
             {}
@@ -973,7 +973,7 @@ function MonthGrid({ y, m, compact, C, statusByKey, events, onEventClick }) {
 
 function SectionLabel({ text, sub }) {
   return (
-    <div style={{ fontFamily: "inherit", fontSize: 13, fontWeight: 800, color: "#C9A96E", marginTop: 18, marginBottom: 8, borderBottom: "1px solid #C9A96E30", paddingBottom: 4 }}>
+    <div style={{ fontFamily: "inherit", fontSize: 13, fontWeight: 800, color: "#E2F74B", marginTop: 18, marginBottom: 8, borderBottom: "1px solid #C9A96E30", paddingBottom: 4 }}>
       {text}{sub && <span style={{ fontWeight: 400, letterSpacing: 0, textTransform: "none", marginLeft: 8, fontSize: 12, color: "#8A8A8A" }}>({sub})</span>}
     </div>
   );

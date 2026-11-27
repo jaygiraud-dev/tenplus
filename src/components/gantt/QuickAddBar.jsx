@@ -3,12 +3,12 @@ import { authFetch } from "../../lib/authFetch.js";
 import { quickContext, normalizeQuick, fallbackDecision, placeQuick, placedText, dueChips } from "../../lib/quickTask.js";
 
 export async function decideQuick(input, { allTasks, me }) {
-  const context = quickContext({ gantt: allTasks || [], me: me || "ann" });
-  let decision = fallbackDecision({ text: input.text, me: me || "ann" });
+  const context = quickContext({ gantt: allTasks || [], me: me || "dylan" });
+  let decision = fallbackDecision({ text: input.text, me: me || "dylan" });
   try {
     const r = await authFetch("/.netlify/functions/quick-task", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: input.text, due: input.due, start: input.start, context }) });
     const j = await r.json().catch(() => null);
-    if (r.ok && j?.decision) decision = normalizeQuick(j.decision, context, { ...input, me: me || "ann" });
+    if (r.ok && j?.decision) decision = normalizeQuick(j.decision, context, { ...input, me: me || "dylan" });
   } catch {  }
   return decision;
 }

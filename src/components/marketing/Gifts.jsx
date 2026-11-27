@@ -12,7 +12,7 @@ const usd = (n) => `$${(Number(n) || 0).toLocaleString(undefined, { minimumFract
 const when = (iso) => (iso ? new Date(String(iso).length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "");
 const today = () => new Date().toISOString().slice(0, 10);
 const STATUS_TONE = { idea: "grey", need_address: "amber", ready_to_order: "rose", order_created: "gold", shipped: "teal", delivered: "teal" };
-export const CREATOR_OPEN_KEY = "acme_creators_open";
+export const CREATOR_OPEN_KEY = "tenplus_creators_open";
 
 function openLinked(g) {
   const l = linkedTo(g);
@@ -33,8 +33,8 @@ export default function Gifts({ C, supabase }) {
   const [focus, setFocus] = useState(null);
   const [q, setQ] = useState("");
   const [type, setType] = useState("");
-  const [camp, setCamp] = useState(() => { try { return localStorage.getItem("acme_gifts_campaign") || ""; } catch { return ""; } });
-  useEffect(() => { try { localStorage.setItem("acme_gifts_campaign", camp); } catch {  } }, [camp]);
+  const [camp, setCamp] = useState(() => { try { return localStorage.getItem("tenplus_gifts_campaign") || ""; } catch { return ""; } });
+  useEffect(() => { try { localStorage.setItem("tenplus_gifts_campaign", camp); } catch {  } }, [camp]);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -54,7 +54,7 @@ export default function Gifts({ C, supabase }) {
     const [cr, ac, doc] = await Promise.all([
       supabase.from("creators").select("id,name,handle,email,phone,address,city,stage"),
       supabase.from("crm_accounts").select("id,name,contact_name,email,phone,city,state"),
-      supabase.from("acme").select("tasks").eq("id", 4).maybeSingle(),
+      supabase.from("tenplus").select("tasks").eq("id", 4).maybeSingle(),
     ]);
     let press = [];
     try { press = JSON.parse(doc?.data?.tasks || "{}").prLog || []; } catch { press = []; }

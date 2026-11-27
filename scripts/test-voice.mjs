@@ -10,11 +10,11 @@ const board = [
   { thread_id: "t3", counterpart_name: "News", counterpart_email: "n@x.com", whose_turn: "us", status: "noise" },
   { thread_id: "t4", counterpart_name: "Tulsi", counterpart_email: "tulsi@nvnutra.example", whose_turn: "us", status: "open" },
 ];
-const gantt = [{ id: "g1", name: "Wire Kalani INV-0061", o: "joe", s: "todo" }, { id: "g2", name: "Done", s: "done" }];
+const gantt = [{ id: "g1", name: "Wire Kalani INV-0061", o: "hendra", s: "todo" }, { id: "g2", name: "Done", s: "done" }];
 const ctx = voiceContext({ board, gantt, now });
 
 assert.equal(ctx.today, "2026-10-14 (Wednesday)");
-assert.deepEqual(ctx.conversations.map((c) => [c.id, c.waiting_on]), [["t1", "joe"], ["t2", "them"], ["t4", "joe"]]);
+assert.deepEqual(ctx.conversations.map((c) => [c.id, c.waiting_on]), [["t1", "hendra"], ["t2", "them"], ["t4", "hendra"]]);
 assert.deepEqual(ctx.tasks.map((t) => t.id), ["g1"]);
 
 assert.deepEqual(INTENT_SCHEMA.properties.action.enum, ACTIONS);
@@ -26,8 +26,8 @@ assert.deepEqual([reply.action, reply.thread_id, reply.warnings], ["reply", "t1"
 assert.equal(normalizeIntent({ ...blank, action: "reply", thread_id: "t99", body: "x" }, ctx).action, "unknown", "an invented thread id is refused");
 assert.equal(normalizeIntent({ ...blank, action: "reply", thread_id: "t1" }, ctx).action, "unknown", "a reply with nothing to say");
 assert.equal(normalizeIntent({ ...blank, action: "done", task_id: "g2" }, ctx).action, "unknown", "a done task isn't on the list");
-const task = normalizeIntent({ ...blank, action: "task", task_name: "Call Sully", due: "2026-10-15", owner: "ann", subtasks: ["pallets", " "] }, ctx);
-assert.deepEqual([task.action, task.due, task.owner, task.subtasks], ["task", "2026-10-15", "ann", ["pallets"]]);
+const task = normalizeIntent({ ...blank, action: "task", task_name: "Call Sully", due: "2026-10-15", owner: "dylan", subtasks: ["pallets", " "] }, ctx);
+assert.deepEqual([task.action, task.due, task.owner, task.subtasks], ["task", "2026-10-15", "dylan", ["pallets"]]);
 assert.equal(normalizeIntent({ ...blank, action: "task", task_name: "x", due: "Thursday" }, ctx).due, "", "only a real date");
 assert.equal(normalizeIntent({ action: "launch missiles" }, ctx).action, "unknown");
 assert.equal(normalizeIntent(null, ctx).say, "Sorry, I didn't get that.");

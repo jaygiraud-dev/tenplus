@@ -21,12 +21,12 @@ ok("handles and numbers read cleanly", () => {
 });
 
 ok("a stage move: the patch, no-op on the same stage, Dropped needs a why", () => {
-  assert.deepEqual(stagePatch({ stage: "shortlist" }, "contacted", { why: "DM sent", by: "ann@x" }), { stage: "contacted", stage_why: "DM sent", updated_by: "ann@x" });
+  assert.deepEqual(stagePatch({ stage: "shortlist" }, "contacted", { why: "DM sent", by: "dylan@x" }), { stage: "contacted", stage_why: "DM sent", updated_by: "dylan@x" });
   assert.equal(stagePatch({ stage: "posted" }, "posted"), null);
   assert.throws(() => stagePatch({ stage: "shortlist" }, "dropped"), /why/);
   assert.throws(() => stagePatch({ stage: "shortlist" }, "nope"), /Unknown/);
   assert.equal(pickPatch(false).picked_at, null);
-  assert.ok(pickPatch(true, "ann").picked_at);
+  assert.ok(pickPatch(true, "dylan").picked_at);
 });
 
 const P = (pr_id, status, at) => ({ audience: "creator", pr_id, status, drafted_at: at, sent_at: status !== "drafted" ? at : null, reply_at: status === "replied" ? at : null });
@@ -55,7 +55,7 @@ const C = [
   { id: "7", name: "Gone", handle: "gone", stage: "dropped" },
   { id: "8", name: "Kelly", handle: "kelly", stage: "shortlist", picked_at: "2026-11-26", email: "k@x.co" },
 ];
-ok("Your move: kit OK, a reply, drafts to send, picked to email, picked to DM, picks to make — Ann's moves only", () => {
+ok("Your move: kit OK, a reply, drafts to send, picked to email, picked to DM, picks to make — Dylan's moves only", () => {
   const ym = yourMove(C, [P("8", "drafted", "2026-11-26"), P("4", "replied", "2026-11-27")]);
   assert.deepEqual(ym.map((m) => m.key), ["kit:5", "reply:4", "drafts", "emails", "dms", "pick"]);
   assert.deepEqual(ym.find((m) => m.key === "pick").ids, ["1"]);

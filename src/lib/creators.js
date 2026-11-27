@@ -1,7 +1,7 @@
 
 export const COMMISSION_RATE = 0.15;
 export const MEMBER_CODE = "MEMBER-CODE";
-export const CREATORS_INBOX = "creators@acme.example";
+export const CREATORS_INBOX = "creators@mytenplus.com";
 
 export const STAGES = [
   { key: "applied",   label: "Applied",   blurb: "Applied through Collabs — yours to approve or pass" },
@@ -9,7 +9,7 @@ export const STAGES = [
   { key: "contacted", label: "Contacted", blurb: "Invite sent — waiting for a reply" },
   { key: "said_yes",  label: "Said yes",  blurb: "Wants the cans — kit next" },
   { key: "kit_sent",  label: "Kit sent",  blurb: "The $0 order shipped — follow-ups day 3, 7, 14" },
-  { key: "posted",    label: "Posted",    blurb: "Posted about ACME" },
+  { key: "posted",    label: "Posted",    blurb: "Posted about TenPlus" },
   { key: "selling",   label: "Selling",   blurb: "Sales came in with their code or link" },
   { key: "regular",   label: "Regular",   blurb: "Posts and sells month after month" },
   { key: "dropped",   label: "Dropped",   blurb: "Went quiet or not a fit — their mail is closed" },
@@ -132,7 +132,7 @@ export function inviteDm(c) {
   const hi = first && !first.startsWith("@") ? `Hi ${first}!` : "Hi!";
   return [
     `${hi} [One line about something they posted]`,
-    "I'm Ann, co-founder of ACME. We make a kava social tonic in a can, Pear Green Tea and Lime Hibiscus, and we're launching in Florida.",
+    "I'm Dylan, co-founder of TenPlus. We make a kava social tonic in a can, Pear Green Tea and Lime Hibiscus, and we're launching in Florida.",
     "Could I send you a 4-pack to try? It's on us. Just send me the best address for it.",
   ].join("\n\n");
 }

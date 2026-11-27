@@ -2,9 +2,9 @@
 const { createClient } = require("@supabase/supabase-js");
 const requireAuth = require("./_lib/requireAuth");
 
-const SLACK_IDS = { joe: "SLACK_ID_JOE", ann: "SLACK_ID_ANN" };
+const SLACK_IDS = { hendra: "SLACK_ID_HENDRA", dylan: "SLACK_ID_DYLAN" };
 const mentionFor = (target) =>
-  (target === "both" ? ["ann", "joe"] : [target]).map((t) => SLACK_IDS[t]).filter(Boolean).map((id) => `<@${id}>`).join(" ");
+  (target === "both" ? ["dylan", "hendra"] : [target]).map((t) => SLACK_IDS[t]).filter(Boolean).map((id) => `<@${id}>`).join(" ");
 exports.mentionFor = mentionFor;
 
 exports.handler = async (event) => {
@@ -23,12 +23,12 @@ exports.handler = async (event) => {
 
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY, SLACK_WEBHOOK_URL, SLACK_WEBHOOK_TASKS, URL: SITE_URL } = process.env;
   const webhook = type === "task_work" || type === "content_handoff" ? SLACK_WEBHOOK_TASKS : SLACK_WEBHOOK_URL;
-  const siteUrl = SITE_URL || "https://acme-gtm.netlify.app";
+  const siteUrl = SITE_URL || "https://tenplus-gtm.netlify.app";
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return resp(500, { error: "Supabase env vars missing" });
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
 
-  const targets = target_user === "both" ? ["ann", "joe"] : [target_user];
+  const targets = target_user === "both" ? ["dylan", "hendra"] : [target_user];
   const rows = targets.map((t) => ({
     target_user: t,
     source_user: source_user || null,
@@ -43,13 +43,13 @@ exports.handler = async (event) => {
 
   let slack = { ok: false, skipped: true };
   if (webhook) {
-    const targetLabel = target_user === "both" ? "Ann + Joe" : target_user.charAt(0).toUpperCase() + target_user.slice(1);
+    const targetLabel = target_user === "both" ? "Dylan + Hendra" : target_user.charAt(0).toUpperCase() + target_user.slice(1);
     const from = source_user ? source_user.charAt(0).toUpperCase() + source_user.slice(1) : "Someone";
     const pieceId = payload?.piece_id;
     const taskId = payload?.task_id;
     const cardUrl = pieceId ? `${siteUrl}/?card=${pieceId}` : (taskId ? `${siteUrl}/?task=${encodeURIComponent(taskId)}` : null);
     const lines = [
-      `*${title || "ACME notification"}*`,
+      `*${title || "TenPlus notification"}*`,
       text || null,
       cardUrl ? `<${cardUrl}|${taskId && !pieceId ? "Open the task" : "Open card in dashboard"} →>` : (link ? `_${link}_` : null),
       `— from ${from}, for ${mentionFor(target_user) || targetLabel}`,

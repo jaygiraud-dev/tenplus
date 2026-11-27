@@ -10,7 +10,7 @@ export const KEG_PACK = "keg";
 export const KEG_CHANNEL_KEY = "kava_bar_keg";
 
 export const DEFAULT_KEG = {
-  id: "keg-20l-disposable", label: "20 L disposable keg", line: "UNITY", keg_type: "disposable",
+  id: "keg-20l-disposable", label: "20 L disposable keg", line: "HYDRATION", keg_type: "disposable",
   volume_l: 20, serving_oz: 12, loss_pct: 0, trips: 1,
   vendor_id: null, keg_code: "KEG-DISP-20L", fill_code: "KEG-FILL", active: true, sort_order: 0,
 };
@@ -26,7 +26,7 @@ export function normKeg(row) {
     loss_pct: Math.min(99, Math.max(0, num(r.loss_pct, 0))),
     trips: Math.max(1, Math.round(num(r.trips, 1))),
     keg_type: r.keg_type === "returnable" ? "returnable" : "disposable",
-    line: r.line || "UNITY",
+    line: r.line || "HYDRATION",
   };
 }
 

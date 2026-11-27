@@ -136,10 +136,10 @@ export default function FormulaGate({ C, tasks, formula: rawFormula, onSetFormul
   const formula = normFormula(rawFormula);
   const lines = lineList(formula);
   const [activeKey, setActiveKey] = useState(() => {
-    try { return localStorage.getItem("acme_formula_line") || "unity"; } catch { return "unity"; }
+    try { return localStorage.getItem("tenplus_formula_line") || "hydration"; } catch { return "hydration"; }
   });
   const line = formula.lines[activeKey] || lines[0];
-  const pickLine = (k) => { setActiveKey(k); try { localStorage.setItem("acme_formula_line", k); } catch {  } };
+  const pickLine = (k) => { setActiveKey(k); try { localStorage.setItem("tenplus_formula_line", k); } catch {  } };
 
   const [reforming, setReforming] = useState(false);
   const [addingBlocker, setAddingBlocker] = useState(false);

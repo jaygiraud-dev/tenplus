@@ -73,9 +73,9 @@ function PostsCard({ C, posts, now }) {
   );
 }
 
-const PERIOD_KEY = "acme_done_period";
-const WHO_KEY = "acme_done_who";
-const OWNER = { ann: "Ann", joe: "Joe", both: "Both" };
+const PERIOD_KEY = "tenplus_done_period";
+const WHO_KEY = "tenplus_done_who";
+const OWNER = { dylan: "Dylan", hendra: "Hendra", both: "Both" };
 const SHOW = 8;
 
 function usePersist(key, init, allowed) {
@@ -115,7 +115,7 @@ function FinishedRow({ C, f, ws, first, now, onEdit, onToggle }) {
   return (
     <div data-finished={f.task.id} style={{ borderTop: first ? "none" : "1px solid " + C.border }}>
       <div style={{ padding: "12px 20px", display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-        <span aria-hidden="true" style={{ width: 22, height: 22, minWidth: 22, borderRadius: "50%", background: C.tealDot, color: "#F5F0EB", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 800 }}>✓</span>
+        <span aria-hidden="true" style={{ width: 22, height: 22, minWidth: 22, borderRadius: "50%", background: C.tealDot, color: "#FFFFFF", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 800 }}>✓</span>
         <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", gap: 2 }}>
           <button onClick={() => onEdit(f.task.id)} style={{ background: "none", border: "none", padding: 0, font: "inherit", fontSize: 15, fontWeight: 700, color: C.text, textAlign: "left", cursor: "pointer" }}>{f.task.name}</button>
           <span style={{ fontSize: 13, color: C.text2, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
@@ -168,7 +168,7 @@ function MovedRow({ C, m, ws, first, now, onEdit, onToggle }) {
 
 export default function DoneRecap({ C, tasks, ws = {}, now = Date.now(), currentUser, onEdit, onToggle, onOpenList, summaryApi, loadPosts }) {
   const [period, setPeriod] = usePersist(PERIOD_KEY, "week", PERIODS.map((p) => p.key));
-  const [who, setWho] = usePersist(WHO_KEY, "everyone", ["everyone", "ann", "joe"]);
+  const [who, setWho] = usePersist(WHO_KEY, "everyone", ["everyone", "dylan", "hendra"]);
   const [allF, setAllF] = useState(false);
   const [allM, setAllM] = useState(false);
   const [posts, setPosts] = useState(loadPosts ? null : []);
@@ -182,7 +182,7 @@ export default function DoneRecap({ C, tasks, ws = {}, now = Date.now(), current
   const before = `the ${p.label.toLowerCase()} before`;
   const whoOpts = [
     { value: "everyone", label: "Everyone" },
-    ...["ann", "joe"].map((k) => ({ value: k, label: k === currentUser ? "Me" : OWNER[k] })),
+    ...["dylan", "hendra"].map((k) => ({ value: k, label: k === currentUser ? "Me" : OWNER[k] })),
   ];
   const empty = !R.finished.length && !R.moved.length && !R.posts.length;
   const day = new Date(now).toDateString();
@@ -193,7 +193,7 @@ export default function DoneRecap({ C, tasks, ws = {}, now = Date.now(), current
   return (
     <div data-recap={period} style={{ padding: "20px 24px 40px" }}>
       <PageHeader C={C} eyebrow={rangeLabel(R.from, R.to)} title="What got done"
-        info={<MoreInfo inline style={{ fontSize: 13, color: C.text2, fontFamily: "Manrope, system-ui, sans-serif", fontWeight: 400 }}>
+        info={<MoreInfo inline style={{ fontSize: 13, color: C.text2, fontFamily: "Inter, system-ui, sans-serif", fontWeight: 400 }}>
           Counts the past 7, 30 or 90 days up to today. A project counts the day it was ticked done; one finished before
           dates were kept (Nov 4) counts on its end date (marked *). A task counts the day it was ticked (kept from Nov 5); a content post counts the day it went out;
           an older ticked task with a 📅 date counts on that date, one without a date can't be placed and is left out.
@@ -210,7 +210,7 @@ export default function DoneRecap({ C, tasks, ws = {}, now = Date.now(), current
         <Tile C={C} tone="teal" value={R.counts.projects} label={R.counts.projects === 1 ? "Project finished" : "Projects finished"} sub={`${R.prev.projects} ${before}`} />
         <Tile C={C} tone="teal" value={R.counts.tasks} label={R.counts.tasks === 1 ? "Task ticked" : "Tasks ticked"} sub={`${R.prev.tasks} ${before}`} />
         <Tile C={C} value={R.moved.length} label="Projects moved forward" sub="open, with tasks ticked" />
-        {who !== "joe" && <Tile C={C} value={R.counts.posts} label={R.counts.posts === 1 ? "Post went out" : "Posts went out"} sub={`${R.prev.posts || 0} ${before}`} />}
+        {who !== "hendra" && <Tile C={C} value={R.counts.posts} label={R.counts.posts === 1 ? "Post went out" : "Posts went out"} sub={`${R.prev.posts || 0} ${before}`} />}
         <Tile C={C} value={R.days} unit={`of ${p.days}`} label="Days with progress" />
       </TileRow>
 

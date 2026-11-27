@@ -150,7 +150,7 @@ export default function ContentLibrary({ C, supabase }) {
         )}
         <MoreInfo style={{ fontSize: 13, color: C.text2, marginTop: 8 }}>
           One record per clip, wherever its copies are: the original from the phone, a working copy at the reel's size (kept for reuse) and the original on the NAS. A tags.json dropped in the folder brings the NAS's tags in. {onNas > 0 && `${onNas} clips have their original on the NAS. `}
-          The NAS setup's drop folder is "ACME Inbox" in Ann's acme.example Drive (pipeline inventory, Nov 18), so that's likely the one. From the iPhone: in Photos pick the clips → Share → Save to Files → Google Drive → this folder (or upload from the Drive app). A folder per video inside it is fine; the OS reads one level down. New clips come in by themselves every hour and when this page opens. They arrive untagged; the tagger on Ann's Mac, or Claude, writes their tags (scripts/content-footage.mjs).
+          The NAS setup's drop folder is "TenPlus Inbox" in Dylan's mytenplus.com Drive (pipeline inventory, Nov 18), so that's likely the one. From the iPhone: in Photos pick the clips → Share → Save to Files → Google Drive → this folder (or upload from the Drive app). A folder per video inside it is fine; the OS reads one level down. New clips come in by themselves every hour and when this page opens. They arrive untagged; the tagger on Dylan's Mac, or Claude, writes their tags (scripts/content-footage.mjs).
         </MoreInfo>
         {err && <Flag C={C} tone="rose" onDismiss={() => setErr(null)} style={{ marginTop: 10 }}>{err}</Flag>}
         {!err && status?.state === "error" && <Flag C={C} tone="rose" style={{ marginTop: 10 }}>Last Drive check failed: {status.message}</Flag>}

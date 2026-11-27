@@ -1,11 +1,11 @@
 ---
 name: reply-batch
-description: Drafts replies or follow-ups to several people at once (vendors, the co-packer, labs, anyone) — one mail-drafter helper per person, all in parallel, each reading its own Gmail thread live — and returns three lines per person. Use whenever Joe or Ann asks to reply to / follow up with / chase more than one person, or says "draft the replies".
+description: Drafts replies or follow-ups to several people at once (vendors, the co-packer, labs, anyone) — one mail-drafter helper per person, all in parallel, each reading its own Gmail thread live — and returns three lines per person. Use whenever Hendra or Dylan asks to reply to / follow up with / chase more than one person, or says "draft the replies".
 ---
 
 # /reply-batch — many replies, one short answer
 
-For the person this session works for (Joe or Ann — the session-start line, or `node scripts/person.mjs`): every brief to a `mail-drafter` starts "For <Name>:" so it drafts from their mailbox, in their voice.
+For the person this session works for (Hendra or Dylan — the session-start line, or `node scripts/person.mjs`): every brief to a `mail-drafter` starts "For <Name>:" so it drafts from their mailbox, in their voice.
 
 The point: email bodies never enter this session. Each helper reads its own
 thread, writes its draft and hands back three lines.

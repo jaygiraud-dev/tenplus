@@ -70,7 +70,7 @@ function newParent(campaign, owner, label) {
   return { id: `camp_${campaign}`, ws: "brand", name: parentName(label || labelOf(campaign)), start: null, end: null, backlog: false, deps: [], crit: false, s: "todo", o: owner, n: "", src: "campaign", plan: "campaigns", campaign, campaign_parent: campaign };
 }
 
-export function addCampaignSteps(tasks, { campaign, label, launch, close, steps = defaultSteps(campaign), owner = "ann", today = Date.now() }) {
+export function addCampaignSteps(tasks, { campaign, label, launch, close, steps = defaultSteps(campaign), owner = "dylan", today = Date.now() }) {
   const rows = campaignTasks({ campaign, label, launch, close, steps, owner, today });
   if (!rows.length) return { tasks, parentId: null, added: [], created: false };
   let parent = findParent(tasks, campaign);
@@ -107,7 +107,7 @@ export function collapseCampaigns(tasks) {
     const found = findParent(next, campaign);
     const created = !found;
     const before = found ? { ...found } : null;
-    const parent = found ? { ...found } : newParent(campaign, "ann");
+    const parent = found ? { ...found } : newParent(campaign, "dylan");
     const { head, boxes } = splitNotes(parent.n);
     const concept = found && !found.campaign_parent && found.name && found.name !== parentName(label) ? found.name : null;
     if (concept && !head.includes(`Concept: ${concept}`)) head.unshift(`Concept: ${concept}`);
@@ -120,7 +120,7 @@ export function collapseCampaigns(tasks) {
     for (const { t, text } of items) {
       const closedNotDone = (t.s || "todo") === "done" && /^Closed:/m.test(t.n || "");
       if (closedNotDone) { notDoing.push(text); continue; }
-      lines.push(stepLine(text, t.end != null ? ymd(t.end) : null, t.o || parent.o || "ann", (t.s || "todo") === "done"));
+      lines.push(stepLine(text, t.end != null ? ymd(t.end) : null, t.o || parent.o || "dylan", (t.s || "todo") === "done"));
       const own = subtasksOf(t.n).map((s) => s.text);
       const words = String(t.n || "").split("\n").filter((l) => !isBox(l) && l.trim() && !/^Closed:/.test(l));
       if (own.length || words.length) details.push(`· ${text}: ${[...words, ...own].join("; ")}`);
@@ -134,7 +134,7 @@ export function collapseCampaigns(tasks) {
       ...parent,
       name: parentName(label),
       ws: "brand",
-      o: parent.o || "ann",
+      o: parent.o || "dylan",
       campaign, campaign_parent: campaign,
       start: Math.min(parent.start ?? Infinity, ...all.map((t) => t.start ?? Infinity)),
       end: Math.max(parent.end ?? -Infinity, ...all.map((t) => t.end ?? -Infinity)),

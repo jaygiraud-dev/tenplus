@@ -22,40 +22,40 @@ assert.equal(hoursIn({ size: "M", backlog: true, end: null }, WS, WS + 7 * 86400
 assert.equal(hoursIn({ size: "M", s: "done", end: day(11, 4) }, WS, WS + 7 * 86400000, NOW), 0);
 
 const T = [
-  { id: "a", o: "ann", size: "XL", start: day(11, 4), end: day(11, 6), crit: true },
-  { id: "b", o: "ann", size: "L", start: day(11, 4), end: day(11, 6), pri: "low" },
-  { id: "c", o: "ann", size: "M", start: day(11, 4), end: day(11, 5) },
-  { id: "d", o: "ann", size: "L", start: day(11, 4), end: day(11, 6) },
+  { id: "a", o: "dylan", size: "XL", start: day(11, 4), end: day(11, 6), crit: true },
+  { id: "b", o: "dylan", size: "L", start: day(11, 4), end: day(11, 6), pri: "low" },
+  { id: "c", o: "dylan", size: "M", start: day(11, 4), end: day(11, 5) },
+  { id: "d", o: "dylan", size: "L", start: day(11, 4), end: day(11, 6) },
   { id: "e", o: "both", size: "M", start: day(11, 4), end: day(11, 6) },
-  { id: "f", o: "ann", size: "L", start: day(11, 4), end: day(11, 6), campaign: "nye" },
-  { id: "g", o: "ann", size: "L", start: day(11, 4), end: day(11, 6), deps: [] },
-  { id: "h", o: "joe", size: "M", start: day(11, 4), end: day(11, 6), deps: ["g"] },
+  { id: "f", o: "dylan", size: "L", start: day(11, 4), end: day(11, 6), campaign: "nye" },
+  { id: "g", o: "dylan", size: "L", start: day(11, 4), end: day(11, 6), deps: [] },
+  { id: "h", o: "hendra", size: "M", start: day(11, 4), end: day(11, 6), deps: ["g"] },
 ];
-near(personLoad(T, "ann", WS, NOW), 40 + 16 + 4 + 16 + 2 + 16 + 16, "Ann's week");
-near(personLoad(T, "joe", WS, NOW), 4 + 2, "Joe's week");
+near(personLoad(T, "dylan", WS, NOW), 40 + 16 + 4 + 16 + 2 + 16 + 16, "Dylan's week");
+near(personLoad(T, "hendra", WS, NOW), 4 + 2, "Hendra's week");
 
-assert.deepEqual(capacityOf(T, "ann", {}, NOW), { hours: DEFAULT_CAPACITY, how: "default" });
+assert.deepEqual(capacityOf(T, "dylan", {}, NOW), { hours: DEFAULT_CAPACITY, how: "default" });
 const hist = [
-  { id: "x1", o: "ann", s: "done", size: "L", done_at: day(10, 13) },
-  { id: "x2", o: "ann", s: "done", size: "L", done_at: day(10, 20) },
-  { id: "x3", o: "ann", s: "done", size: "M", done_at: day(10, 28) },
-  { id: "x4", o: "ann", s: "done", size: "M", done_at: day(10, 29) },
+  { id: "x1", o: "dylan", s: "done", size: "L", done_at: day(10, 13) },
+  { id: "x2", o: "dylan", s: "done", size: "L", done_at: day(10, 20) },
+  { id: "x3", o: "dylan", s: "done", size: "M", done_at: day(10, 28) },
+  { id: "x4", o: "dylan", s: "done", size: "M", done_at: day(10, 29) },
 ];
-assert.equal(learnedCapacity(hist, "ann", NOW), Math.round((16 + 16 + 8) / 3));
-assert.equal(learnedCapacity(hist.slice(2), "ann", NOW), null);
-assert.deepEqual(capacityOf(hist, "ann", { ann: 25 }, NOW), { hours: 25, how: "set" });
+assert.equal(learnedCapacity(hist, "dylan", NOW), Math.round((16 + 16 + 8) / 3));
+assert.equal(learnedCapacity(hist.slice(2), "dylan", NOW), null);
+assert.deepEqual(capacityOf(hist, "dylan", { dylan: 25 }, NOW), { hours: 25, how: "set" });
 
-const s = suggestMoves(T, "ann", 20, NOW);
+const s = suggestMoves(T, "dylan", 20, NOW);
 near(s.over, 110 - 20, "over by");
 assert.deepEqual(s.moves.map((m) => m.task.id), ["b", "d", "c"]);
 assert.ok(!s.moves.some((m) => ["a", "f", "g"].includes(m.task.id)));
-assert.equal(suggestMoves(T, "joe", 20, NOW).moves.length, 0);
-const s2 = suggestMoves([{ id: "big", o: "ann", size: "XL", crit: true, start: day(11, 4), end: day(11, 6) }, { id: "lo", o: "ann", size: "L", pri: "low", start: day(11, 4), end: day(11, 6) }, { id: "n", o: "ann", size: "L", start: day(11, 4), end: day(11, 6) }], "ann", 58, NOW);
+assert.equal(suggestMoves(T, "hendra", 20, NOW).moves.length, 0);
+const s2 = suggestMoves([{ id: "big", o: "dylan", size: "XL", crit: true, start: day(11, 4), end: day(11, 6) }, { id: "lo", o: "dylan", size: "L", pri: "low", start: day(11, 4), end: day(11, 6) }, { id: "n", o: "dylan", size: "L", start: day(11, 4), end: day(11, 6) }], "dylan", 58, NOW);
 assert.deepEqual(s2.moves.map((m) => m.task.id), ["lo"]);
 assert.equal(s2.covered, true);
-assert.ok(!suggestMoves([...T, { id: "rp", o: "ann", size: "XL", pri: "low", rep: "weekly", start: day(11, 4), end: day(11, 6) }], "ann", 20, NOW).moves.some((m) => m.task.id === "rp"));
+assert.ok(!suggestMoves([...T, { id: "rp", o: "dylan", size: "XL", pri: "low", rep: "weekly", start: day(11, 4), end: day(11, 6) }], "dylan", 20, NOW).moves.some((m) => m.task.id === "rp"));
 const kept = T.map((t) => (t.id === "b" ? { ...t, keep_wk: weekKey(NOW) } : t));
-assert.ok(!suggestMoves(kept, "ann", 20, NOW).moves.some((m) => m.task.id === "b"));
+assert.ok(!suggestMoves(kept, "dylan", 20, NOW).moves.some((m) => m.task.id === "b"));
 
 const mv = moveToNextWeek({ start: day(11, 4), end: day(11, 6), n: "□ a 📅 2026-11-05\n□ b 📅 2026-11-20\n☑ c 📅 2026-11-04" }, NOW);
 assert.equal(mv.start, day(11, 9));
@@ -74,9 +74,9 @@ console.log("workload: all checks passed");
   assert.equal(workNow(sat), day(11, 9), "Saturday → Monday");
   assert.equal(workNow(NOW), NOW, "a weekday stays");
   const mon = workNow(sun), ws = weekStart(mon), we = ws + 7 * 86400000;
-  const p = { o: "ann", size: "M", start: day(11, 1), end: day(12, 18), n: "□ late 📅 2026-11-06\n□ soon 📅 2026-11-11\n□ later 📅 2026-12-01\n☑ done" };
+  const p = { o: "dylan", size: "M", start: day(11, 1), end: day(12, 18), n: "□ late 📅 2026-11-06\n□ soon 📅 2026-11-11\n□ later 📅 2026-12-01\n☑ done" };
   near(hoursIn(p, ws, we, mon), 2, "late + this week's task land in the week; a December one doesn't");
-  const old = { o: "ann", size: "M", start: day(11, 2), end: day(11, 6) };
-  near(personLoad([old], "ann", ws, mon), 4, "a project past its end counts in the week ahead (was 0 on a Sunday)");
+  const old = { o: "dylan", size: "M", start: day(11, 2), end: day(11, 6) };
+  near(personLoad([old], "dylan", ws, mon), 4, "a project past its end counts in the week ahead (was 0 on a Sunday)");
 }
 console.log("workload: weekend + late tasks ok");

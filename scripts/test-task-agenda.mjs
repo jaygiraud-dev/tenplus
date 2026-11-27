@@ -112,10 +112,10 @@ import("../src/lib/taskAgenda.js").then(({ addDefaults, settleDates }) => {
 import("../src/lib/taskAgenda.js").then(({ shiftTask, rescheduleTo, deferTask, dueOf, startOfDay }) => {
   const NOW2 = new Date(2026, 10, 4, 10).getTime();
   const d = (m, dd) => new Date(2026, m - 1, dd).getTime();
-  const t = { id: "s", start: d(11, 2), end: d(11, 20), n: "Head\n□ Offer 📅 2026-11-05 @ann\n☑ Done one 📅 2026-11-03\n□ Copy 📅 2026-11-10\n□ Undated" };
+  const t = { id: "s", start: d(11, 2), end: d(11, 20), n: "Head\n□ Offer 📅 2026-11-05 @dylan\n☑ Done one 📅 2026-11-03\n□ Copy 📅 2026-11-10\n□ Undated" };
   const dfr = deferTask(t, 2, NOW2);
   assert.equal(dfr.start, d(11, 16)); assert.equal(dfr.end, d(12, 4));
-  assert.equal(dfr.n, "Head\n□ Offer 📅 2026-11-19 @ann\n☑ Done one 📅 2026-11-03\n□ Copy 📅 2026-11-24\n□ Undated");
+  assert.equal(dfr.n, "Head\n□ Offer 📅 2026-11-19 @dylan\n☑ Done one 📅 2026-11-03\n□ Copy 📅 2026-11-24\n□ Undated");
   assert.equal(dfr.backlog, false);
   const rs = rescheduleTo(t, d(11, 9), NOW2);
   assert.equal(dueOf({ ...t, ...rs }), d(11, 9));
@@ -142,37 +142,37 @@ console.log("ok — start / due on the row");
 
 
 {
-  const n = "□ Ann's copy 📅 2026-11-05 @ann\n□ Joe's call 📅 2026-11-12 @joe\n□ Anyone 📅 2026-11-20\n☑ Done thing @ann";
-  const mine = { id: "a", o: "joe", start: day(11, 1), end: day(11, 30), n };
-  const ambers = { id: "b", o: "ann", start: day(11, 1), end: day(11, 30), n: "□ hers @ann" };
-  const ambersWithMine = { id: "c", o: "ann", start: day(11, 1), end: day(11, 30), n: "□ hers @ann\n□ mine @joe" };
-  const bothHers = { id: "d", o: "both", start: day(11, 1), end: day(11, 30), n: "□ hers @ann" };
+  const n = "□ Dylan's copy 📅 2026-11-05 @dylan\n□ Hendra's call 📅 2026-11-12 @hendra\n□ Anyone 📅 2026-11-20\n☑ Done thing @dylan";
+  const mine = { id: "a", o: "hendra", start: day(11, 1), end: day(11, 30), n };
+  const ambers = { id: "b", o: "dylan", start: day(11, 1), end: day(11, 30), n: "□ hers @dylan" };
+  const ambersWithMine = { id: "c", o: "dylan", start: day(11, 1), end: day(11, 30), n: "□ hers @dylan\n□ mine @hendra" };
+  const bothHers = { id: "d", o: "both", start: day(11, 1), end: day(11, 30), n: "□ hers @dylan" };
   const bothOpen = { id: "e", o: "both", start: day(11, 1), end: day(11, 30), n: "□ anyone" };
   const bothEmpty = { id: "f", o: "both", start: day(11, 1), end: day(11, 30) };
   const nobody = { id: "g", start: day(11, 1), end: day(11, 30) };
-  assert.deepEqual([mine, ambers, ambersWithMine, bothHers, bothOpen, bothEmpty, nobody].filter((t) => inListFor(t, "joe")).map((t) => t.id), ["a", "c", "e", "f", "g"], "Joe's List: his, Ann's only for a task @joe, shared only with work for him, unowned");
+  assert.deepEqual([mine, ambers, ambersWithMine, bothHers, bothOpen, bothEmpty, nobody].filter((t) => inListFor(t, "hendra")).map((t) => t.id), ["a", "c", "e", "f", "g"], "Hendra's List: his, Dylan's only for a task @hendra, shared only with work for him, unowned");
   assert.deepEqual([mine, ambers, bothHers].filter((t) => inListFor(t, "all")).map((t) => t.id), ["a", "b", "d"], "Everyone sees everything");
-  assert.deepEqual(subsFor(mine, "joe").map((s) => s.text), ["Joe's call", "Anyone"], "Ann's tasks (open or ticked) never show in Joe's row");
-  assert.deepEqual(subsFor(mine, "joe").map((s) => s.idx), [1, 2], "ticks keep the real line");
+  assert.deepEqual(subsFor(mine, "hendra").map((s) => s.text), ["Hendra's call", "Anyone"], "Dylan's tasks (open or ticked) never show in Hendra's row");
+  assert.deepEqual(subsFor(mine, "hendra").map((s) => s.idx), [1, 2], "ticks keep the real line");
   assert.equal(subsFor(mine, "all").length, 4);
-  assert.equal(dueOf(mine, "joe"), day(11, 12), "filed by Joe's next task, not Ann's overdue one");
+  assert.equal(dueOf(mine, "hendra"), day(11, 12), "filed by Hendra's next task, not Dylan's overdue one");
   assert.equal(dueOf(mine), day(11, 5));
-  assert.equal(nextSubtask(mine, "joe").text, "Joe's call");
-  const A = buildAgenda([mine, ambers], NOW, "joe");
-  assert.deepEqual(A.groups.flatMap((g) => g.tasks).concat(A.inProgress).map((t) => t.id), ["a"], "buildAgenda leaves Ann's project out");
+  assert.equal(nextSubtask(mine, "hendra").text, "Hendra's call");
+  const A = buildAgenda([mine, ambers], NOW, "hendra");
+  assert.deepEqual(A.groups.flatMap((g) => g.tasks).concat(A.inProgress).map((t) => t.id), ["a"], "buildAgenda leaves Dylan's project out");
 }
 console.log("ok — only your own work on your List");
 
 import("../src/lib/taskAgenda.js").then(({ fileDayOf, lateTasks, buildAgenda }) => {
   const now = new Date(2026, 10, 8, 10).getTime();
   const d = (m, dd) => new Date(2026, m - 1, dd).getTime();
-  const p = { id: "p", o: "ann", name: "Creators", start: d(11, 1), end: d(12, 19), n: "□ list 📅 2026-11-06\n□ kits 📅 2026-11-20" };
-  assert.equal(fileDayOf(p, "ann", now), d(11, 20), "filed by the next task still on time");
-  assert.deepEqual(lateTasks(p, "ann", now).map((s) => s.text), ["list"]);
-  const onlyLate = { id: "q", o: "ann", name: "Blog", start: d(11, 1), end: d(11, 11), n: "□ post 📅 2026-11-06" };
-  assert.equal(fileDayOf(onlyLate, "ann", now), d(11, 11), "no task ahead → its own due date");
-  const pastEnd = { id: "r", o: "ann", name: "Cleanup", start: d(11, 1), end: d(11, 7) };
-  const A = buildAgenda([p, onlyLate, pastEnd], now, "ann");
+  const p = { id: "p", o: "dylan", name: "Creators", start: d(11, 1), end: d(12, 19), n: "□ list 📅 2026-11-06\n□ kits 📅 2026-11-20" };
+  assert.equal(fileDayOf(p, "dylan", now), d(11, 20), "filed by the next task still on time");
+  assert.deepEqual(lateTasks(p, "dylan", now).map((s) => s.text), ["list"]);
+  const onlyLate = { id: "q", o: "dylan", name: "Blog", start: d(11, 1), end: d(11, 11), n: "□ post 📅 2026-11-06" };
+  assert.equal(fileDayOf(onlyLate, "dylan", now), d(11, 11), "no task ahead → its own due date");
+  const pastEnd = { id: "r", o: "dylan", name: "Cleanup", start: d(11, 1), end: d(11, 7) };
+  const A = buildAgenda([p, onlyLate, pastEnd], now, "dylan");
   assert.deepEqual(A.groups.find((g) => g.key === "overdue").tasks.map((t) => t.id).sort(), ["p", "q", "r"], "a project with a late task is in Overdue");
   assert.equal(A.groups[0].key, "overdue", "Overdue comes before Today");
   assert.equal(A.counts.overdue, 3);
@@ -181,13 +181,13 @@ import("../src/lib/taskAgenda.js").then(({ fileDayOf, lateTasks, buildAgenda }) 
 
 import("../src/lib/taskAgenda.js").then(({ setSubtaskDate, startOfDay }) => {
   const end = new Date(2026, 10, 20).getTime();
-  const t = { id: "p", n: "□ Design tape @ann\n□ Price tape 📅 2026-11-14 @joe", end, start: end - 864e5 * 5 };
+  const t = { id: "p", n: "□ Design tape @dylan\n□ Price tape 📅 2026-11-14 @hendra", end, start: end - 864e5 * 5 };
   const a = setSubtaskDate(t, 0, new Date(2026, 10, 18, 15).getTime());
-  assert.equal(a.n, "□ Design tape 📅 2026-11-18 @ann\n□ Price tape 📅 2026-11-14 @joe");
+  assert.equal(a.n, "□ Design tape 📅 2026-11-18 @dylan\n□ Price tape 📅 2026-11-14 @hendra");
   assert.equal(a.end, undefined, "inside the project: its dates stay");
   const b = setSubtaskDate(t, 1, new Date(2026, 10, 25).getTime());
-  assert.match(b.n, /Price tape 📅 2026-11-25 @joe/); assert.equal(b.end, startOfDay(new Date(2026, 10, 25).getTime()), "later than the project: its due date moves out");
-  assert.equal(setSubtaskDate(t, 1, null).n, "□ Design tape @ann\n□ Price tape @joe", "cleared");
+  assert.match(b.n, /Price tape 📅 2026-11-25 @hendra/); assert.equal(b.end, startOfDay(new Date(2026, 10, 25).getTime()), "later than the project: its due date moves out");
+  assert.equal(setSubtaskDate(t, 1, null).n, "□ Design tape @dylan\n□ Price tape @hendra", "cleared");
   assert.equal(setSubtaskDate({ ...t, backlog: true }, 1, new Date(2027, 0, 1).getTime()).end, undefined, "a backlog project stays backlog");
   console.log("ok — a task's date is set from the List");
 });
@@ -195,10 +195,10 @@ import("../src/lib/taskAgenda.js").then(({ setSubtaskDate, startOfDay }) => {
 import("../src/lib/taskAgenda.js").then(({ fitSubtasks, withFittedSubtasks, setTaskDate, deferTask, shiftTask, startOfDay }) => {
   const D = (y, m, d) => new Date(y, m - 1, d).getTime();
   const t = { id: "p", start: D(2026, 11, 10), end: D(2026, 11, 20),
-    n: "□ Design 📅 2026-11-12 @ann\n☑ Brief 📅 2026-11-10 @ann\n□ Price @joe\n□ Order 📅 2026-11-18 @joe" };
+    n: "□ Design 📅 2026-11-12 @dylan\n☑ Brief 📅 2026-11-10 @dylan\n□ Price @hendra\n□ Order 📅 2026-11-18 @hendra" };
   const moved = withFittedSubtasks(t, { start: D(2026, 11, 17), end: D(2026, 11, 27) });
   assert.match(moved.n, /Design 📅 2026-11-19/); assert.match(moved.n, /Order 📅 2026-11-25/);
-  assert.match(moved.n, /☑ Brief 📅 2026-11-10/, "ticked tasks stay"); assert.match(moved.n, /□ Price @joe/, "undated stay undated");
+  assert.match(moved.n, /☑ Brief 📅 2026-11-10/, "ticked tasks stay"); assert.match(moved.n, /□ Price @hendra/, "undated stay undated");
   const short = fitSubtasks(t, D(2026, 11, 10), D(2026, 11, 15));
   assert.match(short, /Design 📅 2026-11-11/); assert.match(short, /Order 📅 2026-11-14/);
   const due = setTaskDate(t, "end", D(2026, 11, 16));
@@ -234,8 +234,8 @@ import("../src/lib/taskAgenda.js").then(({ deferTask, setTaskDate }) => {
 {
   const { searchTasks } = await import("../src/lib/taskAgenda.js");
   const S = [
-    { id: "s1", name: "Florida sales tax", end: day(11, 20), n: "Register before launch\n□ File the DR-1 form 📅 2026-11-10 @joe" },
-    { id: "s2", name: "Creator kits", end: day(11, 12), n: "□ Ship kits to Florida creators @ann" },
+    { id: "s1", name: "Florida sales tax", end: day(11, 20), n: "Register before launch\n□ File the DR-1 form 📅 2026-11-10 @hendra" },
+    { id: "s2", name: "Creator kits", end: day(11, 12), n: "□ Ship kits to Florida creators @dylan" },
     { id: "s3", name: "Dörfler samples", end: day(11, 30), n: "Ask about the tax certificate" },
     { id: "s4", name: "Old florida trip", s: "done", end: day(10, 1) },
   ];

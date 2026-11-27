@@ -17,7 +17,7 @@ exports.handler = async (event) => {
   if (event.httpMethod === "POST") {
     let body;
     try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }); }
-    if (body.action === "disconnect" && (body.account === "joe" || body.account === "ann")) {
+    if (body.action === "disconnect" && (body.account === "hendra" || body.account === "dylan")) {
       const keys = [
         `gmail_refresh_token_${body.account}`,
         `gmail_email_${body.account}`,
@@ -32,8 +32,8 @@ exports.handler = async (event) => {
   }
 
   const { data } = await supabase.from("settings").select("key, value").in("key", [
-    "gmail_refresh_token_joe", "gmail_email_joe", "gmail_connected_at_joe", "gmail_scopes_joe",
-    "gmail_refresh_token_ann", "gmail_email_ann", "gmail_connected_at_ann", "gmail_scopes_ann",
+    "gmail_refresh_token_hendra", "gmail_email_hendra", "gmail_connected_at_hendra", "gmail_scopes_hendra",
+    "gmail_refresh_token_dylan", "gmail_email_dylan", "gmail_connected_at_dylan", "gmail_scopes_dylan",
     "last_inbox_scan_at",
   ]);
   const s = {};
@@ -57,8 +57,8 @@ exports.handler = async (event) => {
   };
 
   return resp(200, {
-    joe:   { connected: !!s.gmail_refresh_token_joe,   email: s.gmail_email_joe   || null, connected_at: s.gmail_connected_at_joe   || null, scopes: grants("joe") },
-    ann: { connected: !!s.gmail_refresh_token_ann, email: s.gmail_email_ann || null, connected_at: s.gmail_connected_at_ann || null, scopes: grants("ann") },
+    hendra:   { connected: !!s.gmail_refresh_token_hendra,   email: s.gmail_email_hendra   || null, connected_at: s.gmail_connected_at_hendra   || null, scopes: grants("hendra") },
+    dylan: { connected: !!s.gmail_refresh_token_dylan, email: s.gmail_email_dylan || null, connected_at: s.gmail_connected_at_dylan || null, scopes: grants("dylan") },
     last_scan_at: s.last_inbox_scan_at || null,
     google_client_id: process.env.GOOGLE_CLIENT_ID || null,
   });

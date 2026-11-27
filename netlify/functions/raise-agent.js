@@ -69,7 +69,7 @@ const ACTIONS = {
       const last = [...theirs].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null;
       return {
         id: p.id, name: p.name, firm: p.firm, archetype: p.archetype, jurisdiction: p.jurisdiction,
-        has_email: !!p.email, fit_score: p.fit_score, why_acme: p.why_acme, thesis_notes: p.thesis_notes || null,
+        has_email: !!p.email, fit_score: p.fit_score, why_tenplus: p.why_tenplus, thesis_notes: p.thesis_notes || null,
         last_cpg_deal: p.evidence?.cpg_deal_company ? `${p.evidence.cpg_deal_company}${p.evidence.last_cpg_deal_date ? " (" + p.evidence.last_cpg_deal_date + ")" : ""}` : null,
         sourced_by: p.sourced_by, direct_connection: !!p.direct_connection,
         eligibility: p.eligibility_status, in_round: !!ev, step: R.effectiveStep(p), stage: ev?.stage || null,
@@ -103,7 +103,7 @@ const ACTIONS = {
 
   async find_email(ctx, body) {
     const { sb } = ctx;
-    if (ctx.agent) return { status: 403, error: "Email lookup is Joe's button, not the agent's" };
+    if (ctx.agent) return { status: 403, error: "Email lookup is Hendra's button, not the agent's" };
     if (!isApprover(ctx)) return { status: 403, error: "Only a Raise approver looks up emails" };
     if (!process.env.APOLLO_API_KEY) return { status: 503, error: "Apollo isn't connected yet — add APOLLO_API_KEY in Netlify" };
     const { data: p } = await sb.from("raise_prospects").select("*").eq("id", String(body.prospect_id || "")).maybeSingle();
@@ -150,7 +150,7 @@ const ACTIONS = {
       if (ctx.agent) {
         reasons.push(...R.hardFilterFailures(raw, today));
         if (p.fit_score == null) reasons.push("not scored on all six criteria");
-        if (!p.why_acme) reasons.push("no why-ACME line");
+        if (!p.why_tenplus) reasons.push("no why-TenPlus line");
       }
       const key = R.dedupeKey(p);
       if (keys.has(key)) reasons.push("already in the pipeline (firm + name)");
@@ -170,7 +170,7 @@ const ACTIONS = {
       }
       keys.add(key); if (p.email) emails.add(p.email);
       added.push({ id: data.id, name: p.name, firm: p.firm, fit_score: p.fit_score, direct_connection: false, warm_paths: 0 });
-      await audit(ctx, { action: "prospect_added", prospect_id: data.id, input: raw, output: { fit_score: p.fit_score, fit_breakdown: p.fit_breakdown, why_acme: p.why_acme } });
+      await audit(ctx, { action: "prospect_added", prospect_id: data.id, input: raw, output: { fit_score: p.fit_score, fit_breakdown: p.fit_breakdown, why_tenplus: p.why_tenplus } });
     }
     if (added.length) {
       const m = await findWarmPaths(ctx, added.map((a) => a.id));
@@ -201,11 +201,11 @@ const ACTIONS = {
     const fit_breakdown = R.normBreakdown(body.fit_breakdown);
     const fit_score = R.fitScore(fit_breakdown, p.score_overrides);
     const patch = { fit_breakdown, fit_score };
-    if (body.why_acme) patch.why_acme = String(body.why_acme).trim().split("\n")[0].slice(0, 280);
+    if (body.why_tenplus) patch.why_tenplus = String(body.why_tenplus).trim().split("\n")[0].slice(0, 280);
     if (p.step === "sourced" && fit_score != null) patch.step = "scored";
     const { error } = await sb.from("raise_prospects").update(patch).eq("id", p.id);
     if (error) throw new Error(error.message);
-    await audit(ctx, { action: "score", prospect_id: p.id, input: { fit_breakdown: body.fit_breakdown, why_acme: body.why_acme }, output: { before: p.fit_score, after: fit_score } });
+    await audit(ctx, { action: "score", prospect_id: p.id, input: { fit_breakdown: body.fit_breakdown, why_tenplus: body.why_tenplus }, output: { before: p.fit_score, after: fit_score } });
     return { ok: true, fit_score };
   },
 
@@ -240,7 +240,7 @@ const ACTIONS = {
 
   async draft(ctx, body) {
     const input = draftInput(body);
-    if (ctx.agent && input.kind === "rapport") return { status: 403, error: "Rapport emails are Joe's to draft, from Outreach › Send" };
+    if (ctx.agent && input.kind === "rapport") return { status: 403, error: "Rapport emails are Hendra's to draft, from Outreach › Send" };
     if (input.template_id) {
       const t = (await ctx.sb.from("outreach_templates").select("id,audience,status,series_step").eq("id", input.template_id).maybeSingle()).data;
       if (!t || t.audience !== "raise") return { status: 400, error: "No investor template with that id" };
@@ -249,7 +249,7 @@ const ACTIONS = {
       input.series_step = t.series_step;
     } else if (input.kind === "rapport") return { status: 400, error: "A rapport email comes from a rapport series template" };
     if (body.auto_series) {
-      if (!isApprover(ctx) || input.kind !== "rapport" || input.series_step !== 1) return { status: 403, error: "Only Joe starts a Rapport series, from its email 1" };
+      if (!isApprover(ctx) || input.kind !== "rapport" || input.series_step !== 1) return { status: 403, error: "Only Hendra starts a Rapport series, from its email 1" };
       input.send_at = O.firstSendAt(ctx.now);
     } else if (ctx.series && body.send_at && Number.isFinite(Date.parse(body.send_at))) input.send_at = new Date(body.send_at).toISOString();
     const p = await loadProspect(ctx.sb, body.prospect_id);
@@ -275,7 +275,7 @@ const ACTIONS = {
   },
 
   async recheck(ctx, body) {
-    if (!isApprover(ctx)) return { status: 403, error: "Only Joe rechecks a held draft" };
+    if (!isApprover(ctx)) return { status: 403, error: "Only Hendra rechecks a held draft" };
     const { sb } = ctx;
     const held = (await sb.from("raise_touches").select("*").eq("id", body.touch_id || "").maybeSingle()).data;
     if (!held || held.status !== "rejected_by_check") return { status: 404, error: "No held draft with that id" };
@@ -300,7 +300,7 @@ const ACTIONS = {
   },
 
   async release(ctx, body) {
-    if (!isApprover(ctx)) return { status: 403, error: "Only Joe decides after a deleted draft" };
+    if (!isApprover(ctx)) return { status: 403, error: "Only Hendra decides after a deleted draft" };
     const { sb, nowIso, actor } = ctx;
     const t = (await sb.from("raise_touches").select("*").eq("id", body.touch_id || "").maybeSingle()).data;
     if (!t || t.status !== "discarded") return { status: 404, error: "No deleted draft with that id" };
@@ -309,7 +309,7 @@ const ACTIONS = {
     if (decision === "redraft") {
       await sb.from("raise_touches").update({ released_at: nowIso, released_by: actor }).eq("prospect_id", t.prospect_id).eq("status", "discarded");
     } else {
-      await sb.from("raise_prospects").update({ do_not_contact: true, dnc_reason: "Joe deleted the draft and chose Skip" }).eq("id", t.prospect_id);
+      await sb.from("raise_prospects").update({ do_not_contact: true, dnc_reason: "Hendra deleted the draft and chose Skip" }).eq("id", t.prospect_id);
     }
     await sb.from("raise_flags").update({ dismissed_at: nowIso, dismissed_by: actor }).eq("prospect_id", t.prospect_id).eq("code", "draft_deleted");
     await audit(ctx, { action: `draft_${decision}`, prospect_id: t.prospect_id, input: { touch_id: t.id }, output: { decision } });
@@ -679,7 +679,7 @@ async function deckLinkFor(sb, p, ev) {
   if (error) throw new Error(error.message);
   return data;
 }
-const deckUrl = (token) => `${String(process.env.URL || "https://acme-gtm.netlify.app").replace(/\/$/, "")}/deck/${token}`;
+const deckUrl = (token) => `${String(process.env.URL || "https://tenplus-gtm.netlify.app").replace(/\/$/, "")}/deck/${token}`;
 
 async function threadFor(gmail, mine, kinds) {
   const prev = (mine || []).filter((t) => ["sent", "replied"].includes(t.status) && t.gmail_thread_id && kinds.includes(t.kind))
@@ -712,7 +712,7 @@ async function liveTemplates(sb) {
   return {
     templates,
     pick: best && subj ? { template_id: best.id, subject_key: subj.key, subject: subj.text, html: best.html } : null,
-    how: "A first touch starts from `pick`: its subject verbatim, its html with {{first_name}} and {{firm}} filled, at most one added sentence on why ACME fits them; send html, template_id and subject_key to `draft`.",
+    how: "A first touch starts from `pick`: its subject verbatim, its html with {{first_name}} and {{firm}} filled, at most one added sentence on why TenPlus fits them; send html, template_id and subject_key to `draft`.",
   };
 }
 

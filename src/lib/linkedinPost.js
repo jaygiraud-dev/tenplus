@@ -109,7 +109,7 @@ export function formatPatch(plan, change, by, now = new Date()) {
     else return null;
   }
   if ("note" in (change || {})) { const t = str(change.note); if (t) next.note = t; else delete next.note; }
-  next.by = str(by) || "ann";
+  next.by = str(by) || "dylan";
   next.at = (now instanceof Date ? now : new Date(now)).toISOString();
   return { ...p, format: next };
 }
@@ -138,7 +138,7 @@ export function formatReviewState(card, now = Date.now()) {
 }
 export const canAskFormat = (card, now = Date.now()) => ["none", "stuck", "error", "stale"].includes(formatReviewState(card, now));
 
-export const FORMAT_SYSTEM = `You recommend the format for one LinkedIn post by Ann Sutton, co-founder of ACME (a kava-based non-alc sparkling drink, launching DTC in the US). She posts as a founder; she is raising money, so the post should earn trust, not sell.
+export const FORMAT_SYSTEM = `You recommend the format for one LinkedIn post by Dylan, co-founder of TenPlus (a kava-based non-alc sparkling drink, launching DTC in the US). She posts as a founder; she is raising money, so the post should earn trust, not sell.
 
 You are given the post's idea and the LinkedIn posts it copies (their opening line, their numbers and why they worked). Pick the ONE format that fits what made those posts work:
 - story: a short story post, text only, short lines

@@ -7,7 +7,7 @@ import MoreInfo from "../MoreInfo";
 const MONO = "JetBrains Mono, monospace";
 
 const SOURCES = [
-  { group: "Product & COGS", tone: "#0A8B8F", items: [
+  { group: "Product & COGS", tone: "#2F8F4E", items: [
     { label: "Ingredients / BOM", where: "Finance → Unit Economics", probe: "bom_items", fKey: "dtcCOGS",
       note: "Quoted per-ingredient at vendor tier prices; drives manufactured cost per can." },
     { label: "Packaging", where: "Finance → Unit Economics", probe: "vendor_prices", fKey: "dtcCOGS",
@@ -22,7 +22,7 @@ const SOURCES = [
     { label: "Damage / spoilage", where: "Finance → Growth Engine", probe: null, fKey: "shrinkage",
       note: "Driver: damage/spoilage % of production." },
   ] },
-  { group: "Go-to-market", tone: "#E8175D", items: [
+  { group: "Go-to-market", tone: "#D7262B", items: [
     { label: "Paid ads", where: "Finance → Growth Engine", probe: null, fKey: "digitalAds",
       note: "Ad spend ramp + cap. Actuals sync from Meta/Google daily." },
     { label: "Creator seeding", where: "S&M → Influencer", probe: "seeding_campaigns", fKey: "influencerAffiliate" },
@@ -32,7 +32,7 @@ const SOURCES = [
     { label: "Content production", where: "S&M → Content", probe: "content_cards", fKey: "contentCreative" },
     { label: "PR", where: "S&M → PR Log", probe: null, fKey: "pr" },
   ] },
-  { group: "People", tone: "#C9A96E", items: [
+  { group: "People", tone: "#E2F74B", items: [
     { label: "Payroll & contractors", where: "Finance → Plan → Payroll", probe: "people", fKey: "execPayroll",
       note: "Splits across Exec / Marketing / G&A / Ops payroll lines." },
   ] },

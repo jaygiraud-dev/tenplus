@@ -13,7 +13,7 @@ async function pressList(sb, audience = "press") {
     const { data } = await sb.from("creators").select("*");
     return CR.rosterFrom(data || []);
   }
-  const { data } = await sb.from("acme").select("tasks").eq("id", 4).maybeSingle();
+  const { data } = await sb.from("tenplus").select("tasks").eq("id", 4).maybeSingle();
   try { return JSON.parse(data?.tasks || "{}")[O.pitchKind(audience).listKey] || []; } catch { return []; }
 }
 

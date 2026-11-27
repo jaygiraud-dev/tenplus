@@ -56,7 +56,7 @@ export function useChanged(value) {
   return changed;
 }
 
-export function celebrate(el, colors = ["#E0C48A", "#2DB8BD", "#E8175D", "#B48AE0", "#E39A4A"]) {
+export function celebrate(el, colors = ["#EDFF70", "#3FB86A", "#D7262B", "#5FA8DA", "#E39A4A"]) {
   if (!el || reducedMotion() || typeof document === "undefined") return;
   const r = el.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;

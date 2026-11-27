@@ -12,12 +12,12 @@ export const isRndSku = (s) => String(s?.stage || "production") === "rnd";
 export const isProductionSku = (s) => s?.active !== false && !isRndSku(s);
 export const productionSkus = (skus) => (skus || []).filter(isProductionSku);
 
-export const LINES = ["UNITY", "INSPIRE", "UPBEAT"];
-export const LINE_COLOR = { UNITY: "#0A8B8F", INSPIRE: "#7B3FA0", UPBEAT: "#C9A96E" };
+export const LINES = ["HYDRATION", "INSPIRE", "UPBEAT"];
+export const LINE_COLOR = { HYDRATION: "#2F8F4E", INSPIRE: "#055787", UPBEAT: "#E2F74B" };
 const FLAVOR_ORDER = ["pear", "lime"];
 export const flavorLabel = (s) => flavorKey(s).replace(/\b\w/g, (c) => c.toUpperCase());
 export const byFlavor = (a, b) => { const ia = FLAVOR_ORDER.indexOf(flavorKey(a)), ib = FLAVOR_ORDER.indexOf(flavorKey(b)); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || flavorKey(a).localeCompare(flavorKey(b)); };
-const LINE_RE = /\b(UNITY|INSPIRE|UPBEAT)\b/;
+const LINE_RE = /\b(HYDRATION|INSPIRE|UPBEAT)\b/;
 export const skuLine = (s) => (String(s?.name || "").match(LINE_RE) || [])[1] || null;
 export const flavorKey = (s) => String(s?.name || "").replace(LINE_RE, "").replace(/[—–-]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
 export const linesOf = (skus) => LINES.filter((l) => (skus || []).some((s) => skuLine(s) === l));

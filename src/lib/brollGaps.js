@@ -1,6 +1,6 @@
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v.trim() : "");
-const FROM = new Set(["ann", "claude", "line"]);
+const FROM = new Set(["dylan", "claude", "line"]);
 
 export function normGaps(input) {
   const list = Array.isArray(input) ? input : Array.isArray(input?.gaps) ? input.gaps : [];

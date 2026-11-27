@@ -31,7 +31,7 @@ export default function RichBody({ C, audience, value, onChange }) {
   const addField = (key) => { setMenu(false); run("insertHTML", `${chipHtml(key, audience)}&nbsp;`); };
   const addLink = () => {
     const url = normLink(link?.url);
-    if (!url) return setLink((l) => ({ ...l, err: "That doesn't look like a link — try acme.example or an https:// address" }));
+    if (!url) return setLink((l) => ({ ...l, err: "That doesn't look like a link — try mytenplus.com or an https:// address" }));
     const text = selectedText();
     setLink(null);
     if (text) run("createLink", url);
@@ -51,17 +51,17 @@ export default function RichBody({ C, audience, value, onChange }) {
   };
 
   const meter = lengthMeter(value, audience);
-  const meterColor = meter.tone === "teal" ? C.tealDot : meter.tone === "amber" ? C.annDot : C.faint;
+  const meterColor = meter.tone === "teal" ? C.tealDot : meter.tone === "amber" ? C.amberDot : C.faint;
 
   return (
     <div>
       <style>{`
         .tv-rich { outline: none; min-height: 260px; }
         .tv-rich p { margin: 0 0 12px; }
-        .tv-rich a { color: #7B3FA0; text-decoration: underline; }
+        .tv-rich a { color: #055787; text-decoration: underline; }
         .tv-rich ul, .tv-rich ol { margin: 0 0 12px; padding-left: 22px; }
-        .tv-rich .tv-mf { display: inline-block; padding: 0 7px; margin: 0 1px; border-radius: 6px; border: 1px solid #7B3FA0; color: #7B3FA0; font-weight: 700; font-size: 0.92em; line-height: 1.45; user-select: all; cursor: default; }
-        .tv-rich .tv-mf-unknown { border-color: #E8175D; color: #E8175D; }
+        .tv-rich .tv-mf { display: inline-block; padding: 0 7px; margin: 0 1px; border-radius: 6px; border: 1px solid #055787; color: #055787; font-weight: 700; font-size: 0.92em; line-height: 1.45; user-select: all; cursor: default; }
+        .tv-rich .tv-mf-unknown { border-color: #D7262B; color: #D7262B; }
       `}</style>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 8, position: "relative" }}>
         <button type="button" onMouseDown={keep} onClick={() => run("bold")} title="Bold" aria-label="Bold" style={btn(C)}><b>B</b></button>
@@ -85,7 +85,7 @@ export default function RichBody({ C, audience, value, onChange }) {
       </div>
       {link && (
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8, flexWrap: "wrap" }}>
-          <input autoFocus value={link.url} placeholder="Paste a link (acme.example, https://…, or an email)" onChange={(e) => setLink({ url: e.target.value, err: null })}
+          <input autoFocus value={link.url} placeholder="Paste a link (mytenplus.com, https://…, or an email)" onChange={(e) => setLink({ url: e.target.value, err: null })}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLink(); } if (e.key === "Escape") setLink(null); }}
             style={{ flex: "1 1 260px", background: C.inset, border: "1px solid " + C.border, borderRadius: 8, padding: "7px 10px", font: "inherit", fontSize: 14, color: C.text }} />
           <button type="button" onClick={addLink} style={btn(C)}>Add link</button>
@@ -93,7 +93,7 @@ export default function RichBody({ C, audience, value, onChange }) {
           <span style={{ flexBasis: "100%", fontSize: 12.5, color: link.err ? C.rose : C.text2 }}>{link.err || (selectedText() ? `Links “${selectedText().slice(0, 40)}”` : "Select words first to link them, or the link is added where the cursor is")}</span>
         </div>
       )}
-      <div style={{ background: "#F7F5F2", color: "#1F1F24", borderRadius: 12, padding: "18px 22px", fontFamily: "Arial, Helvetica, sans-serif", fontSize: 14.5, lineHeight: 1.6, border: "1px solid " + C.border }}>
+      <div style={{ background: "#FAFAFA", color: "#1F1F24", borderRadius: 12, padding: "18px 22px", fontFamily: "Arial, Helvetica, sans-serif", fontSize: 14.5, lineHeight: 1.6, border: "1px solid " + C.border }}>
         <div ref={box} className="tv-rich" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Email body" spellCheck
           onInput={() => { emit(); remember(); }} onKeyUp={remember} onMouseUp={remember} onBlur={remember}
           onFocus={() => { try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch {  } }}

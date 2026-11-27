@@ -107,7 +107,7 @@ export function creditKind(description = "") {
   if (/REFUND|PURCHASE RET\b|CREDIT VOUCHER|MERCHANT CREDIT|\bCR ADJ|ADJUSTMENT/.test(d)) return "refund";
   if (/SHOPIFY|STRIPE|SQUARE|PAYPAL|FAIRE/.test(d)) return "revenue";
   if (/TRANSFER FROM|ONLINE TRANSFER|XFER|INTERNAL TRANSFER/.test(d)) return "transfer";
-  if (/WIRE|DEPOSIT|SHAREHOLDER|INCOMING|EVERGREEN/.test(d)) return "financing";
+  if (/WIRE|DEPOSIT|SHAREHOLDER|INCOMING|TENPLUS/.test(d)) return "financing";
   return "other";
 }
 

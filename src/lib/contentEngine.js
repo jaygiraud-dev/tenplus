@@ -15,14 +15,14 @@ const hasShots = (c) => Array.isArray(plan(c).shots) && plan(c).shots.length > 0
 
 export const JOBS = {
   find_refs:     { label: "Find references",        who: "claude", runs: "person", where: "a content chat (Apify search), or a link saved with + Ref" },
-  write:         { label: "Write your lines",        who: "ann",  runs: "person", where: "the card's 1 · Write" },
+  write:         { label: "Write your lines",        who: "dylan",  runs: "person", where: "the card's 1 · Write" },
   review_script: { label: "Review the script",       who: "claude", runs: "person", where: "the card: Send my script to Claude" },
-  finalise:      { label: "Approve the script",      who: "ann",  runs: "person", where: "the card: Approve script" },
+  finalise:      { label: "Approve the script",      who: "dylan",  runs: "person", where: "the card: Approve script" },
   shot_plan:     { label: "Write the shot plan",     who: "claude", runs: "os",     where: "the OS (Claude)" },
-  film:          { label: "Film it, then Approve & build", who: "ann", runs: "person", where: "her phone → ↑ B-roll, then the card" },
+  film:          { label: "Film it, then Approve & build", who: "dylan", runs: "person", where: "her phone → ↑ B-roll, then the card" },
   edit:          { label: "Edit",                    who: "claude", runs: "worker", where: "a Claude + Gemini editing session" },
   gemini_check:  { label: "Gemini checks the cut",   who: "claude", runs: "os",     where: "the OS (Gemini)" },
-  watch:         { label: "Watch the cut",           who: "ann",  runs: "person", where: "the card's 3 · Approve" },
+  watch:         { label: "Watch the cut",           who: "dylan",  runs: "person", where: "the card's 3 · Approve" },
   schedule:      { label: "Book it in Metricool",    who: "claude", runs: "worker", where: "the cloud worker · Metricool connector" },
   post_check:    { label: "Check it went out",       who: "claude", runs: "worker", where: "the cloud worker · Metricool connector" },
   score:         { label: "Score it at 7 days",      who: "claude", runs: "worker", where: "the cloud worker · Metricool connector" },
@@ -48,21 +48,21 @@ export function nextJob(card, now = new Date()) {
   if (col === "Scheduled") { const gone = passedSlots(c, now); return out("post_check", gone.length > 0, gone.length ? `its ${gone.join(" and ")} time has passed` : "waiting for its time"); }
   if (isCarousel(c) && col === "Build" && rev !== "approved") {
     if (rev === "declined") return null;
-    if (rev === "changes") return { ...out("edit", true, `Ann asked for changes (${(c.review.asks || []).length || 1})`), label: "Rebuild the slides", runs: "person", where: "a content chat (the slides are uploaded with content-cut.mjs slides)" };
+    if (rev === "changes") return { ...out("edit", true, `Dylan asked for changes (${(c.review.asks || []).length || 1})`), label: "Rebuild the slides", runs: "person", where: "a content chat (the slides are uploaded with content-cut.mjs slides)" };
     return { ...out("watch", true, "the finished slides are waiting for her"), label: "Check the slides", where: "the card's Approve" };
   }
   if (isCarousel(c) && col === "Shot Plan" && mayWorkOn(c)) {
     return { ...out("film", true, "slides approved: add the photos"), label: "Add the photos", where: "her phone → ↑ B-roll, then Claude builds the slides" };
   }
   if (col === "Build") {
-    if (rev === "approved") return out("schedule", true, "Ann approved the cut");
-    if (rev === "changes") return out("edit", true, `Ann asked for changes (${(c.review.asks || []).length || 1})`);
+    if (rev === "approved") return out("schedule", true, "Dylan approved the cut");
+    if (rev === "changes") return out("edit", true, `Dylan asked for changes (${(c.review.asks || []).length || 1})`);
     if (rev === "declined") return null;
     if (!versions.length) return out("edit", true, "approved to build");
     if (!geminiOf(versions[0]).checked) return out("gemini_check", true, "the newest cut has no Gemini check");
     return out("watch", true, "the newest cut is waiting for her");
   }
-  if (!mayWorkOn(c)) return { job: null, column: col, who: "ann", runs: "person", ready: false, why: "waiting for her Yes on Ideas", label: "Waiting for Ann's Yes" };
+  if (!mayWorkOn(c)) return { job: null, column: col, who: "dylan", runs: "person", ready: false, why: "waiting for her Yes on Ideas", label: "Waiting for Dylan's Yes" };
   if (!mainRef(c) && !(isObj(c.reference) && c.reference.url)) return out("find_refs", true, "approved, no reference yet");
   if (!script(c).final_at && !hasShots(c)) {
     if (!hasLines(c)) return out("write", true, "no lines written yet");

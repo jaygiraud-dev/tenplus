@@ -41,7 +41,7 @@ const ESTIMATE = new RegExp(`\\b(${ESTIMATE_WORDS.map(esc).join("|")})\\b`, "i")
 const PREPAY = new RegExp(PREPAY_WORDS.map(esc).join("|"), "i");
 const OPEN_ACCOUNT = new RegExp(`\\b(${OPEN_ACCOUNT_WORDS.map(esc).join("|")})\\b`, "i");
 const openAccount = (terms) => OPEN_ACCOUNT.test(terms) && !PENDING_ACCOUNT.test(terms);
-const OURS = /^\s*(us|we|joe|ann|acme|evergreen)\b/i;
+const OURS = /^\s*(us|we|hendra|dylan|tenplus)\b/i;
 const day0 = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const dayOf = (s) => (s ? day0(new Date(String(s).slice(0, 10) + "T00:00:00")) : null);
 const money = (n, c = "USD") => `${c || "USD"} ${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -166,8 +166,8 @@ export const BALL_RULES = [
 ];
 
 export const SCOPE_RULES = {
-  all: "Joe's Status: every Run 1 supplier, every rule.",
-  inbox: "Anyone else's Status: only the Run 1 suppliers your own mailbox has a conversation with. The next move comes only from your email (the rules marked “from your email”); a late step, a PO to send or an invoice to pay is Joe's and never puts a row under Needs you.",
+  all: "Hendra's Status: every Run 1 supplier, every rule.",
+  inbox: "Anyone else's Status: only the Run 1 suppliers your own mailbox has a conversation with. The next move comes only from your email (the rules marked “from your email”); a late step, a PO to send or an invoice to pay is Hendra's and never puts a row under Needs you.",
 };
 
 export const GROUP_RULES = {
@@ -404,7 +404,7 @@ export function nudgeText(row) {
   const t = row?.ball?.thread;
   const ask = (t?.open_asks || []).find((a) => a.by === "them");
   const name = firstName(t?.counterpart_name) || "there";
-  return `Hi ${name},\n\nJust checking in${ask ? ` on ${ask.what.replace(/\.$/, "")}` : ""} — could you let us know where this stands?\n\nThanks,\nJoe`;
+  return `Hi ${name},\n\nJust checking in${ask ? ` on ${ask.what.replace(/\.$/, "")}` : ""} — could you let us know where this stands?\n\nThanks,\nHendra`;
 }
 
 export function briefLines(p, max = 12) {

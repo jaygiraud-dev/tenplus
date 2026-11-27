@@ -3,12 +3,12 @@ import { taskMeta, taskMetaLine } from "../src/lib/taskMeta.js";
 import { stampChanged } from "../src/lib/ganttPatch.js";
 
 const now = new Date(2026, 10, 13, 16, 42).getTime();
-const [added] = stampChanged([], [{ id: "x", name: "A" }], now, "ann");
-assert.equal(added.ca, now); assert.equal(added.cb, "ann"); assert.equal(added.ub, "ann");
-const [changed] = stampChanged([added], [{ ...added, name: "B" }], now + 60000, "joe");
-assert.equal(changed.cb, "ann"); assert.equal(changed.ca, now); assert.equal(changed.ub, "joe");
-const [same] = stampChanged([changed], [changed], now + 120000, "ann");
-assert.equal(same.ub, "joe");
+const [added] = stampChanged([], [{ id: "x", name: "A" }], now, "dylan");
+assert.equal(added.ca, now); assert.equal(added.cb, "dylan"); assert.equal(added.ub, "dylan");
+const [changed] = stampChanged([added], [{ ...added, name: "B" }], now + 60000, "hendra");
+assert.equal(changed.cb, "dylan"); assert.equal(changed.ca, now); assert.equal(changed.ub, "hendra");
+const [same] = stampChanged([changed], [changed], now + 120000, "dylan");
+assert.equal(same.ub, "hendra");
 const [server] = stampChanged([], [{ id: "y", name: "C", src: "mail" }], now, null);
 assert.equal(server.cb, undefined);
 console.log("ok   stampChanged records created and updated by");
@@ -19,6 +19,6 @@ assert.equal(taskMeta({ id: "pv2_x", src: "plan-v2" }).createdBy, "the launch pl
 assert.equal(taskMeta({ id: "pv2_x" }).createdAt, null);
 
 const line = taskMetaLine(changed);
-assert.match(line, /^Created by Ann · Nov 13, 2026 · Last updated Nov 13, 4:43 PM by Joe$/);
+assert.match(line, /^Created by Dylan · Nov 13, 2026 · Last updated Nov 13, 4:43 PM by Hendra$/);
 assert.equal(taskMetaLine({ id: "z" }), "Created: not recorded");
 console.log("ok   the created / updated line");

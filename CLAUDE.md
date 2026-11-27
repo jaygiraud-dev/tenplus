@@ -21,5 +21,5 @@ The company's operating system: one React app (Vite) on Netlify, with Netlify fu
 - Explanations go behind `<MoreInfo>`, not as subtext under titles.
 
 ## Data model, in short
-- The Gantt document, vendor cards and the creator/press roster are JSON documents in the `acme` table (rows 2, 3 and 4). Write them with compare-and-swap on `updated_at` and keep each task's `u` stamp; prefer `src/lib/ganttPatch.js`.
-- People are the two ids in `scripts/person.mjs`; `ACME_USER` says whose session it is.
+- The Gantt document, vendor cards and the creator/press roster are JSON documents in the `tenplus` table (rows 2, 3 and 4). Write them with compare-and-swap on `updated_at` and keep each task's `u` stamp; prefer `src/lib/ganttPatch.js`.
+- People are the two ids in `scripts/person.mjs`; `TENPLUS_USER` says whose session it is.

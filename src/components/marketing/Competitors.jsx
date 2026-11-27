@@ -87,7 +87,7 @@ export default function Competitors({ C, supabase }) {
 
   const header = (right) => (
     <PageHeader C={C} eyebrow="Market" title="Competitors" right={right}
-      info={<MoreInfo inline style={info}>Ten brands we keep an eye on, once a month. On the 1st the OS reads each brand's public price list and the news about them; on the 2nd a short summary is written and posted to Ann. Price per can is the list price divided by the cans in the pack. A flag means a price moved 5% or more, a new pack or drink appeared, a sale ran longer than 14 days, or the news mentions more than 50 doors, Florida, funding or a lawsuit. The first check is the baseline and flags nothing. Ads are checked by hand each month; the links on each brand open the Meta Ad Library and TikTok Creative Center.</MoreInfo>} />
+      info={<MoreInfo inline style={info}>Ten brands we keep an eye on, once a month. On the 1st the OS reads each brand's public price list and the news about them; on the 2nd a short summary is written and posted to Dylan. Price per can is the list price divided by the cans in the pack. A flag means a price moved 5% or more, a new pack or drink appeared, a sale ran longer than 14 days, or the news mentions more than 50 doors, Florida, funding or a lawsuit. The first check is the baseline and flags nothing. Ads are checked by hand each month; the links on each brand open the Meta Ad Library and TikTok Creative Center.</MoreInfo>} />
   );
 
   if (!data) {
@@ -112,7 +112,7 @@ export default function Competitors({ C, supabase }) {
       {(err || note) && <div style={{ color: err ? C.rose : C.text2, fontSize: 14, marginBottom: 12 }}>{err || note}</div>}
 
       <TileRow min={210}>
-        <Tile C={C} value={range(ours && [ours.low, ours.high])} unit="a can" label="ACME price"
+        <Tile C={C} value={range(ours && [ours.low, ours.high])} unit="a can" label="TenPlus price"
           sub={tiles.setRange ? `The set: ${range(tiles.setRange)}` : "No price reads yet"}>
           <MoreInfo inline style={info}>Our pack prices divided by cans (4 · 8 · 12 · 24), from Unit economics. Below it, the lowest and highest per-can price across the brands whose price list we can read.</MoreInfo>
         </Tile>

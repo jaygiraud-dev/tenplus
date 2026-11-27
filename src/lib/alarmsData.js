@@ -1,7 +1,7 @@
 import { loadScoreboard, dismissPlanFlag } from "./scoreboardData.js";
 import { loadContent } from "./contentData.js";
 import { whoseMove } from "./contentCards.js";
-import { withoutJoe } from "./contentSpaces.js";
+import { withoutHendra } from "./contentSpaces.js";
 import { planFlags } from "./planFlags.js";
 import { STATE_SETTING, pruneState } from "./alarms.js";
 import { isOpenBill } from "./taskList.js";
@@ -21,7 +21,7 @@ export async function loadAlarmInputs(supabase) {
   ]);
   const S = Object.fromEntries((settings.data || []).map((r) => [r.key, json(r.value)]));
   const now = new Date();
-  const cards = content && !content.error ? withoutJoe(content.cards) : [];
+  const cards = content && !content.error ? withoutHendra(content.cards) : [];
   return {
     invoices: (inv.data || []).filter(isOpenBill),
     scan: S.last_weekly_scan_result || null,

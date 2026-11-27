@@ -22,7 +22,7 @@ const TAGS = {
 export const typeTag = (card) => ({ type: typeOf(card), ...TAGS[typeOf(card)] });
 export const ofType = (cards, type) => (!type || type === "all" ? (cards || []) : (cards || []).filter((c) => typeOf(c) === type));
 
-export const typeKey = (person) => `acme_content_type_${person || "anon"}`;
+export const typeKey = (person) => `tenplus_content_type_${person || "anon"}`;
 export function readType(store, person) {
   try { const v = store?.getItem(typeKey(person)); if (VALID.has(v)) return v; } catch {  }
   return "all";

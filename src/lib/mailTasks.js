@@ -49,7 +49,7 @@ export const KIND_KEYS = TASK_KINDS.map((k) => k.key);
 export const MAX_TASKS = 2;
 
 export const TASK_RULES = [
-  { key: "read", rule: "Each new email is read once (the same read that writes the Board's status line). A task is something the other side asked you or Ann to DO — not a question a reply answers, not what they will do, not your own promise." },
+  { key: "read", rule: "Each new email is read once (the same read that writes the Board's status line). A task is something the other side asked you or Dylan to DO — not a question a reply answers, not what they will do, not your own promise." },
   { key: "one", rule: `Only what you must do yourself, the most important first — at most ${MAX_TASKS} open per conversation, usually none or one. One tag per kind of work (two invoices with different numbers are two).` },
   { key: "theirs", rule: "A tag that says the same thing as something THEY owe (\u201cdispatch both loads\u201d when they're dispatching them) is theirs, not yours: it's never shown, and the Gantt task Mail made for it comes off. Money tags (pay, bank details) are never dropped this way." },
   { key: "invoice_first", rule: "No payment without an invoice: a pay tag with no invoice in Finance reads “no invoice yet” and offers Ask for invoice (a reply in the thread asking for it, like Nudge) instead of ✓; one whose invoice / proforma number is named but not entered reads “invoice not in Finance yet”. A card payment (over the phone, a card link) needs no invoice." },
@@ -231,7 +231,7 @@ export function ganttTaskFor(task, row, { id, account, card }) {
   ].filter(Boolean).join("\n");
   return {
     id, ws: K.ws, name, start: null, end: null, backlog: true, vendor: card?.name || "",
-    deps: [], crit: false, s: "todo", o: account === "ann" ? "ann" : "joe", n,
+    deps: [], crit: false, s: "todo", o: account === "dylan" ? "dylan" : "hendra", n,
     src: "mail", mail: { account, thread_id: row.thread_id, task_id: task.id, key: `${partyKey(row)}|${taskKey(task)}`, name },
   };
 }
@@ -388,7 +388,7 @@ export function invoiceState(t) {
 export function invoiceAskText(t, name) {
   const first = String(name || "").trim().split(/\s+/)[0] || "there";
   const what = t?.ref ? ` for ${t.ref}` : "";
-  return `Hi ${first},\n\nThanks for sending this over. Could you send us the invoice${what}, so we can make payment?\n\nThanks,\nJoe`;
+  return `Hi ${first},\n\nThanks for sending this over. Could you send us the invoice${what}, so we can make payment?\n\nThanks,\nHendra`;
 }
 export function formNote(t) {
   const f = t?.form;

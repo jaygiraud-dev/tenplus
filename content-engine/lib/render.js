@@ -6,7 +6,7 @@ export const clampY = (y) => Math.max(SAFE.y0 + 80, Math.min(SAFE.y1, Math.round
 const t2ass = (s) => { const cs = Math.max(0, Math.round(s * 100)); const h = Math.floor(cs / 360000), m = Math.floor(cs / 6000) % 60, sec = Math.floor(cs / 100) % 60; return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${String(cs % 100).padStart(2, "0")}`; };
 const esc = (t) => String(t).replace(/[{}\\]/g, "").replace(/\n/g, " ");
 
-export function assFile({ words = [], hook = null, y = 520, font = "Manrope", size = 84 } = {}) {
+export function assFile({ words = [], hook = null, y = 520, font = "Inter", size = 84 } = {}) {
   const yy = clampY(y), marginV = H - yy;
   const lines = [
     "[Script Info]", "ScriptType: v4.00+", `PlayResX: ${W}`, `PlayResY: ${H}`, "WrapStyle: 0", "",

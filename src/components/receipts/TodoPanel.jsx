@@ -13,7 +13,7 @@ import { MarkPaidDrawer, invoiceKey, daysUntilDue } from "./invoices";
 import MoreInfo from "../MoreInfo";
 import { Tile, TileRow, Skeleton } from "../ui";
 
-const TEAL = "#0A8B8F", GOLD = "#C9A96E", ROSE = "#E8175D", VIOLET = "#7B61FF", AMBER = "#B8722D";
+const TEAL = "#2F8F4E", GOLD = "#E2F74B", ROSE = "#D7262B", VIOLET = "#7B61FF", AMBER = "#B8722D";
 
 export default function TodoPanel({ C, refreshKey, onChanged, onCount, currentUser, onShowReconciled }) {
   const [lines, setLines] = useState([]);
@@ -339,7 +339,7 @@ export default function TodoPanel({ C, refreshKey, onChanged, onCount, currentUs
             const selected = pick?.side === "receipt" && pick.id === r.id;
             return (
               <div key={r.id} className={out(r.id)} draggable={!busy[r.id]}
-                onDragStart={(e) => { e.dataTransfer.setData("text/acme-receipt", r.id); e.dataTransfer.effectAllowed = "link"; setDragId(r.id); }}
+                onDragStart={(e) => { e.dataTransfer.setData("text/tenplus-receipt", r.id); e.dataTransfer.effectAllowed = "link"; setDragId(r.id); }}
                 onDragEnd={() => { setDragId(null); setDropOn(null); }}
                 onClick={(e) => { if (e.target.closest("button, select, input, a, [data-noselect]")) return; setPick((p) => (p?.side === "receipt" && p.id === r.id ? null : { side: "receipt", id: r.id })); }}
                 style={rowBox(selected, hint, busy[r.id], dragId === r.id)}>
@@ -382,7 +382,7 @@ export default function TodoPanel({ C, refreshKey, onChanged, onCount, currentUs
                   onDragOver={(e) => { if (dragId) { e.preventDefault(); e.dataTransfer.dropEffect = "link"; } }}
                   onDragEnter={() => dragId && setDropOn(t.id)}
                   onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropOn((d) => (d === t.id ? null : d)); }}
-                  onDrop={(e) => { e.preventDefault(); const rid = e.dataTransfer.getData("text/acme-receipt"); const r = waiting.find((x) => x.id === rid); setDropOn(null); setDragId(null); if (r) pair(t, r); }}
+                  onDrop={(e) => { e.preventDefault(); const rid = e.dataTransfer.getData("text/tenplus-receipt"); const r = waiting.find((x) => x.id === rid); setDropOn(null); setDragId(null); if (r) pair(t, r); }}
                   style={{ ...rowBox(selected, hint, busy[t.id], false), ...(dropOn === t.id ? { outline: `2px dashed ${TEAL}`, outlineOffset: -2, background: "rgba(10,139,143,0.10)" } : {}), ...(!booked && !hint ? { background: "rgba(232,23,93,0.04)" } : {}) }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                     <span style={{ ...mono, fontSize: 13, color: C.muted, width: 70, flexShrink: 0, whiteSpace: "nowrap" }}>{fmtDateShort(t.date)}</span>

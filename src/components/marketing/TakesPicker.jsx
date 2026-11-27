@@ -108,7 +108,7 @@ function ClipTile({ C, c, phone, on, thumb, sheet, onToggle, onPlay }) {
         {img
           ? <img src={img} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} style={{ width: "100%", height: "100%", objectFit: thumb && !broken ? "cover" : "contain", display: "block" }} />
           : <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: FS.meta, color: C.text2, padding: 8, textAlign: "center" }}>{thumb === undefined ? "Loading…" : "No preview yet: press ▶ Play"}</span>}
-        <span aria-hidden="true" style={{ position: "absolute", top: 6, left: 6, width: 26, height: 26, borderRadius: 13, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 800, background: on ? (C.accSolid || C.text) : "rgba(17,17,24,0.55)", color: on ? (C.accOn || C.bg) : "#F5F0EB", border: "2px solid #F5F0EB" }}>{on ? "✓" : ""}</span>
+        <span aria-hidden="true" style={{ position: "absolute", top: 6, left: 6, width: 26, height: 26, borderRadius: 13, display: "grid", placeItems: "center", fontSize: 15, fontWeight: 800, background: on ? (C.accSolid || C.text) : "rgba(17,17,24,0.55)", color: on ? (C.accOn || C.bg) : "#FFFFFF", border: "2px solid #FFFFFF" }}>{on ? "✓" : ""}</span>
       </button>
       <div style={{ display: "flex", gap: 6, alignItems: "center", minWidth: 0 }}>
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -127,9 +127,9 @@ function Player({ C, c, phone, onClose }) {
     <div onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: "fixed", inset: 0, zIndex: 1700, background: "rgba(17,17,24,0.8)", display: "grid", placeItems: "center", padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ display: "grid", gap: 8, width: phone ? "100%" : 380, maxWidth: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <b style={{ flex: 1, minWidth: 0, color: "#F5F0EB", fontSize: FS.body, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{clipTitle(c)}</b>
-          {c.detail?.drive?.link && <a href={c.detail.drive.link} target="_blank" rel="noreferrer" style={{ color: "#F5F0EB", fontSize: FS.meta, fontWeight: 700 }}>Open in Drive ↗</a>}
-          <button type="button" onClick={onClose} aria-label="Close" style={{ font: "inherit", fontSize: FS.body, fontWeight: 800, color: "#F5F0EB", background: "none", border: "none", cursor: "pointer", minWidth: 44, minHeight: 44 }}>✕</button>
+          <b style={{ flex: 1, minWidth: 0, color: "#FFFFFF", fontSize: FS.body, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{clipTitle(c)}</b>
+          {c.detail?.drive?.link && <a href={c.detail.drive.link} target="_blank" rel="noreferrer" style={{ color: "#FFFFFF", fontSize: FS.meta, fontWeight: 700 }}>Open in Drive ↗</a>}
+          <button type="button" onClick={onClose} aria-label="Close" style={{ font: "inherit", fontSize: FS.body, fontWeight: 800, color: "#FFFFFF", background: "none", border: "none", cursor: "pointer", minWidth: 44, minHeight: 44 }}>✕</button>
         </div>
         <iframe title={`Play ${clipTitle(c)}`} src={`https://drive.google.com/file/d/${id}/preview`} allow="autoplay" style={{ width: "100%", aspectRatio: c.orientation === "horizontal" ? "16 / 9" : "9 / 16", maxHeight: "78vh", border: "none", borderRadius: 12, background: C.card }} />
       </div>

@@ -136,7 +136,7 @@ export const SEED_RULES = [
   ...kw("R&D - New Product Trials",   ["native development", "cansupply", "terminal brewing co"]),
   ...kw("Inventory Build", [
     "kalani", "quartz canning", "smurfit westrock", "smurfit", "ball corporation", "crown holdings", "dorfler", "dörfler",
-    "gilmore", "nv nutra", "evergreen elixirs",
+    "gilmore", "nv nutra",
   ]),
   ...kw("COGS - 3PL Fulfillment", ["metro logistics", "metrologistics", "shipbob", "shiphero"]),
   ...kw("Ignore", ["payment thank you", "credit card payment", "online banking payment", "internet banking payment"]),

@@ -14,8 +14,8 @@ const eq = (name, got, want) => {
 };
 
 const skus = [
-  { id: "lime-hibiscus", name: "Lime UNITY", can_ml: 355, label_basis_g: 100 },
-  { id: "pear-green-tea", name: "Pear UNITY", can_ml: 355, label_basis_g: 100 },
+  { id: "lime-hibiscus", name: "Lime HYDRATION", can_ml: 355, label_basis_g: 100 },
+  { id: "pear-green-tea", name: "Pear HYDRATION", can_ml: 355, label_basis_g: 100 },
 ];
 const mix = { "lime-hibiscus": 5000, "pear-green-tea": 5000 };
 const bom = joinBom([
@@ -39,7 +39,7 @@ const run = computeRunCost({ skus, bom, priceIndex: buildPriceIndex(prices), tie
 const q = buildPoLines({ vendor: "quartz", items: run.groups.quartz, skus, mix, prices, onboardSkus: 2, copackerId: "quartz" });
 eq("Quartz PO has one tolling line per SKU, CIP, onboarding", q.map((l) => l.code), ["TOLLING", "TOLLING", "CIP-BATCH", "ONBOARD-SKU"]);
 eq("each tolling line is that SKU's cans at the run's tier", q.filter((l) => l.code === "TOLLING").map((l) => [l.qty, l.unit_price, l.line_total]), [[5000, 0.55, 2750], [5000, 0.55, 2750]]);
-eq("the tolling lines name the flavour", q[0].description.includes("Lime UNITY") && q[1].description.includes("Pear UNITY"), true);
+eq("the tolling lines name the flavour", q[0].description.includes("Lime HYDRATION") && q[1].description.includes("Pear HYDRATION"), true);
 eq("CIP is 2 batches at $250, not 10,000", [q[2].qty, q[2].unit, q[2].line_total], [2, "batch", 500]);
 eq("onboarding is $200 × 2 SKUs", [q[3].qty, q[3].line_total], [2, 400]);
 eq("no onboarding once Quartz has had a PO", buildPoLines({ vendor: "quartz", items: run.groups.quartz, skus, mix, prices, onboardSkus: 0, copackerId: "quartz" }).map((l) => l.code), ["TOLLING", "TOLLING", "CIP-BATCH"]);
@@ -58,7 +58,7 @@ eq("kava: 100 kg at the 100 kg tier, no note", [k[0].code, k[0].qty, k[0].unit_p
 const g = buildPoLines({ vendor: "greenfield", items: run.groups.greenfield, skus, mix, prices });
 eq("an ESTIMATE price is marked to be confirmed", g.every((l) => /to be confirmed/.test(l.note || "")), true);
 eq("the tier row is the one the order quantity reaches", tierRow(prices, "kalani", "KAVA-ME-2.2", 100).price_per_unit, 55.99);
-eq("Dörfler's 'awaiting written confirmation' counts as unconfirmed", priceUnconfirmed("USD 93.53/kg. AWAITING WRITTEN CONFIRMATION — Joe queried"), true);
+eq("Dörfler's 'awaiting written confirmation' counts as unconfirmed", priceUnconfirmed("USD 93.53/kg. AWAITING WRITTEN CONFIRMATION — Hendra queried"), true);
 eq("a real quote is confirmed", priceUnconfirmed("Quoted 2026-09-09 at $0.002545/mg"), false);
 
 const greenfieldCard = { id: "greenfield", name: "Greenfield Associates", products: [{ code: "TAJC60F-L001-PA53" }, { code: "LEJC40F-L001-PA51" }] };
@@ -148,7 +148,7 @@ eq("a PO over the minimum passes", poChecks({ vendor: "northwind_naturals", line
 eq("a per-item minimum checks each line", poChecks({ vendor: "saffron", lines: [{ code: "A", description: "a", unit_price: 14, line_total: 560 }, { code: "B", description: "b", unit_price: 10, line_total: 400 }], card: { name: "Saffron", line_min_usd: 500, products: [{ code: "A" }, { code: "B" }] } }).blockers.length, 1);
 const minRow = [...prices, { vendor_id: "quartz", product_code: "MIN-BATCH", unit: "can", min_qty: 5334, price_per_unit: 0 }];
 eq("a co-packer's MIN-BATCH row is its minimum per flavour", minBatchFor(minRow, "quartz"), 5334);
-eq("5,000 cans of a flavour is under that minimum", runChecks({ mix: { "lime-hibiscus": 5000, "pear-green-tea": 5334 }, skus, prices: minRow, copackerId: "quartz", copackerName: "Quartz Canning" }), ["Quartz Canning's minimum batch is 5,334 cans per flavour — Lime UNITY is set to 5,000."]);
+eq("5,000 cans of a flavour is under that minimum", runChecks({ mix: { "lime-hibiscus": 5000, "pear-green-tea": 5334 }, skus, prices: minRow, copackerId: "quartz", copackerName: "Quartz Canning" }), ["Quartz Canning's minimum batch is 5,334 cans per flavour — Lime HYDRATION is set to 5,000."]);
 eq("5,334 of each meets it", runChecks({ mix: { "lime-hibiscus": 5334, "pear-green-tea": 5334 }, skus, prices: minRow, copackerId: "quartz" }), []);
 eq("no MIN-BATCH row, no minimum (Good Spring quoted none)", runChecks({ mix: { "lime-hibiscus": 1000 }, skus, prices: minRow, copackerId: "good_spring" }), []);
 
@@ -193,7 +193,7 @@ eq("deposit 100%: the whole co-pack on the Order date; deliver-by is production 
 const qPo = { vendor_id: "quartz", lines: [{ code: "TOLLING", qty: 5000 }, { code: "CIP-BATCH", qty: 2 }, { code: "ONBOARD-SKU", qty: 2 }, { code: "KT9", qty: 117 }] };
 eq("receiving Quartz's old co-pack PO adds no tolling to stock, only real goods", stockLines(qPo, "good_spring").map((l) => l.code), ["KT9"]);
 eq("nothing on the co-packer's own PO is stock", stockLines({ vendor_id: "good_spring", lines: glPo }, "good_spring"), []);
-const glBlend = blendedCogsPerCan({ skus, bom, priceIndex: buildPriceIndex(glPrices), tiers: glTiers, packaging: packagingLines(lay, glCoPkg), runMix: glMix, salesMix: { UNITY: 1 }, copackerId: "good_spring" });
+const glBlend = blendedCogsPerCan({ skus, bom, priceIndex: buildPriceIndex(glPrices), tiers: glTiers, packaging: packagingLines(lay, glCoPkg), runMix: glMix, salesMix: { HYDRATION: 1 }, copackerId: "good_spring" });
 eq("the blended COGS/can is the run's own when it is one line", Math.round(glBlend.perCan * 1e6), Math.round(gl.consumed / gl.runTotal * 1e6));
 
 eq("draft / sent / confirmed are open; received / cancelled are not", ["draft", "sent", "confirmed", "received", "cancelled"].map((status) => isOpenPo({ status })), [true, true, true, false, false]);

@@ -3,12 +3,12 @@ import { createRequire } from "node:module";
 import Module from "node:module";
 import { hiddenIds, lineItems, packOf, parseLanding, surveyAnswer, isSubscription, buildCodeBook, attribute, orderRow, firstOrderIds, isCharged, isFreeSample, isPurchase, sinceFor, BACKFILL_FROM, CHANNELS } from "../src/lib/shopifyOrders.js";
 
-assert.equal(packOf({ title: "UNITY — Pear Green Tea", variant_title: "4-pack" }), 4);
-assert.equal(packOf({ title: "UNITY 12 Pack" }), 12);
-assert.equal(packOf({ title: "UNITY", variant_title: "24 cans" }), 24);
+assert.equal(packOf({ title: "HYDRATION — Pear Green Tea", variant_title: "4-pack" }), 4);
+assert.equal(packOf({ title: "HYDRATION 12 Pack" }), 12);
+assert.equal(packOf({ title: "HYDRATION", variant_title: "24 cans" }), 24);
 assert.equal(packOf({ title: "Gift box", sku: "UNW-MIX-8PK" }), 8);
 assert.equal(packOf({ title: "Explanation Tax Exemption Card" }), null);
-assert.equal(packOf({ title: "UNITY 6-pack" }), null);
+assert.equal(packOf({ title: "HYDRATION 6-pack" }), null);
 
 assert.deepEqual(parseLanding("/pages/qr-altbev?utm_source=event&utm_medium=qr&utm_campaign=altbev"), { path: "/pages/qr-altbev", utm: { source: "event", medium: "qr", campaign: "altbev" } });
 assert.deepEqual(parseLanding(null), { path: null, utm: {} });
@@ -20,7 +20,7 @@ assert.equal(isSubscription({ line_items: [{ selling_plan_allocation: { selling_
 assert.equal(isSubscription({ line_items: [{ selling_plan_allocation: { selling_plan: { name: "Pre-order" } } }] }), false);
 assert.equal(isSubscription({ line_items: [{ selling_plan_allocation: { selling_plan: { name: "Preorder - pay later, ships Dec 1" } } }] }), false);
 assert.equal(isSubscription({ line_items: [{ selling_plan_allocation: { selling_plan: { id: 1 } } }] }), false);
-assert.deepEqual(lineItems({ line_items: [{ title: "UNITY", variant_title: "4-Pack", quantity: 1, selling_plan_allocation: { selling_plan: { name: "Pre-order" } } }] }).map((l) => [l.plan, l.subscription]), [["Pre-order", false]]);
+assert.deepEqual(lineItems({ line_items: [{ title: "HYDRATION", variant_title: "4-Pack", quantity: 1, selling_plan_allocation: { selling_plan: { name: "Pre-order" } } }] }).map((l) => [l.plan, l.subscription]), [["Pre-order", false]]);
 assert.equal(isSubscription({ source_name: "subscription_contract", line_items: [] }), true);
 assert.equal(isSubscription({ tags: "Wholesale, Subscription First Order", line_items: [] }), true);
 assert.equal(isSubscription({ line_items: [{}] }), false);
@@ -36,7 +36,7 @@ assert.deepEqual(attribute(everything, book), { channel: "creators", via: "code"
 assert.deepEqual(attribute({ ...everything, discount_codes: ["ALTBEV"] }, book), { channel: "events", via: "code", ref: "AltBev Expo" });
 assert.deepEqual(attribute({ ...everything, discount_codes: ["WELCOME10-X1Y2"] }, book), { channel: "events", via: "qr", ref: "bevnet" });
 assert.equal(attribute({ landing_site: "/pages/qr-maya?utm_source=creator" }, book).channel, "creators");
-assert.deepEqual(attribute({ landing_site: "/products/unity?utm_source=klaviyo&utm_medium=email&utm_campaign=bf", survey: "TikTok" }, book), { channel: "email", via: "utm", ref: "klaviyo / email / bf" });
+assert.deepEqual(attribute({ landing_site: "/products/hydration?utm_source=klaviyo&utm_medium=email&utm_campaign=bf", survey: "TikTok" }, book), { channel: "email", via: "utm", ref: "klaviyo / email / bf" });
 assert.equal(attribute({ landing_site: "/?utm_source=instagram&utm_medium=paid_social" }, book).channel, "paid");
 assert.equal(attribute({ landing_site: "/?utm_source=instagram&utm_medium=promo" }, book).channel, "organic_social");
 assert.equal(attribute({ landing_site: "/?utm_source=tiktok" }, book).channel, "organic_social");
@@ -51,8 +51,8 @@ for (const c of ["creators", "events", "paid", "email", "organic"]) assert.ok(CH
 const shop = (o) => ({ test: false, cancelled_at: null, currency: "USD", line_items: [], note_attributes: [], ...o });
 const o1 = shop({ id: 101, name: "#1001", created_at: "2026-12-01T10:00:00-08:00", updated_at: "2026-12-01T10:00:00-08:00", financial_status: "paid",
   customer: { id: 9 }, total_price: "29.99", subtotal_price: "29.99", total_discounts: "0.00", total_tax: "0", source_name: "web",
-  line_items: [{ title: "UNITY — Pear", variant_title: "4-pack", quantity: 1, price: "29.99", sku: "UNW-P-4" }],
-  discount_codes: [{ code: "MAYA15" }], landing_site: "/products/unity?utm_source=tiktok", shipping_lines: [{ price: "0.00" }] });
+  line_items: [{ title: "HYDRATION — Pear", variant_title: "4-pack", quantity: 1, price: "29.99", sku: "UNW-P-4" }],
+  discount_codes: [{ code: "MAYA15" }], landing_site: "/products/hydration?utm_source=tiktok", shipping_lines: [{ price: "0.00" }] });
 const r1 = orderRow(o1, { codeBook: book });
 assert.equal(r1.customer_key, "customer:9");
 assert.deepEqual([r1.cans, r1.packs, r1.channel, r1.attributed_via, r1.subscription], [4, [4], "creators", "code", false]);
@@ -106,22 +106,22 @@ const gq = (o) => ({
 import { fromGraphql, ORDERS_QUERY, ordersSearch, shopHost } from "../src/lib/shopifyOrders.js";
 const g = fromGraphql(gq({ id: 301, created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z", status: "PARTIALLY_REFUNDED", customer: 77, refunded: "10.00",
   attrs: [{ key: "How did you hear about us?", value: "A friend" }], tags: ["Subscription"],
-  visit: { landingPage: "https://acme.example/pages/qr-altbev", referrerUrl: null, source: "QR code", utmParameters: { source: "event", medium: null, campaign: "altbev", content: null, term: null } },
-  lines: [{ title: "UNITY", variantTitle: "12-pack", sku: "UNW-12", quantity: 1, originalUnitPriceSet: { shopMoney: { amount: "69.99" } }, sellingPlan: { name: "Subscribe & Save" } }] }));
+  visit: { landingPage: "https://mytenplus.com/pages/qr-altbev", referrerUrl: null, source: "QR code", utmParameters: { source: "event", medium: null, campaign: "altbev", content: null, term: null } },
+  lines: [{ title: "HYDRATION", variantTitle: "12-pack", sku: "UNW-12", quantity: 1, originalUnitPriceSet: { shopMoney: { amount: "69.99" } }, sellingPlan: { name: "Subscribe & Save" } }] }));
 const gr = orderRow(g, { codeBook: book });
 assert.deepEqual([gr.id, gr.financial_status, gr.customer_key, gr.cans, gr.subscription, gr.total_refunded, gr.total_shipping, gr.channel, gr.attributed_via],
   [301, "partially_refunded", "customer:77", 12, true, 10, 5, "events", "qr"]);
 assert.deepEqual(gr.utm, { source: "event", campaign: "altbev" });
-assert.equal(orderRow(fromGraphql(gq({ id: 302, created_at: "x", updated_at: "x", status: "PAID", visit: { landingPage: "https://acme.example/", source: "QR code" } }))).attributed_via, "qr");
+assert.equal(orderRow(fromGraphql(gq({ id: 302, created_at: "x", updated_at: "x", status: "PAID", visit: { landingPage: "https://mytenplus.com/", source: "QR code" } }))).attributed_via, "qr");
 assert.equal(orderRow(fromGraphql(gq({ id: 303, created_at: "x", updated_at: "x", status: "PAID", firstVisit: { landingPage: "/?utm_source=tiktok" }, visit: { landingPage: "/?utm_source=klaviyo&utm_medium=email" } }))).channel, "email");
 assert.equal(fromGraphql(gq({ id: 304, created_at: "x", updated_at: "x", status: null })).financial_status, null);
-assert.equal(shopHost("acme"), "acme.myshopify.com"); assert.equal(shopHost("https://acme.myshopify.com/"), "acme.myshopify.com"); assert.equal(shopHost(""), null);
+assert.equal(shopHost("tenplus"), "tenplus.myshopify.com"); assert.equal(shopHost("https://tenplus.myshopify.com/"), "tenplus.myshopify.com"); assert.equal(shopHost(""), null);
 assert.equal(ordersSearch("2026-12-01T09:00:00.000Z"), "updated_at:>='2026-12-01T09:00:00.000Z'");
 assert.match(ORDERS_QUERY, /sortKey: UPDATED_AT/);
 
 const require = createRequire(import.meta.url);
 const db = { settings: [], shopify_orders: [], events: [{ name: "AltBev Expo", discount_code: "ALTBEV" }], seeding_campaigns: [],
-  acme: [{ id: 4, tasks: JSON.stringify({ influencers: [{ name: "Maya", discountCode: "MAYA15" }] }) }] };
+  tenplus: [{ id: 4, tasks: JSON.stringify({ influencers: [{ name: "Maya", discountCode: "MAYA15" }] }) }] };
 const table = (name) => {
   const filters = [];
   const q = {
@@ -145,7 +145,7 @@ Module._load = function (request, ...rest) {
   if (request === "@supabase/supabase-js") return { createClient: () => ({ from: table, auth: { getUser: async () => ({ data: { user: { id: "u" } }, error: null }) } }) };
   return realLoad.call(this, request, ...rest);
 };
-Object.assign(process.env, { SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_KEY: "svc", SUPABASE_ANON_KEY: "anon", SHOPIFY_SHOP: "acme", SHOPIFY_CLIENT_ID: "cid", SHOPIFY_CLIENT_SECRET: "csecret" });
+Object.assign(process.env, { SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_KEY: "svc", SUPABASE_ANON_KEY: "anon", SHOPIFY_SHOP: "tenplus", SHOPIFY_CLIENT_ID: "cid", SHOPIFY_CLIENT_SECRET: "csecret" });
 delete process.env.SHOPIFY_ACCESS_TOKEN;
 let shopifyOrders = [];
 const calls = [];
@@ -175,19 +175,19 @@ const { handler } = require("../netlify/functions/shopify-orders.js");
 const call = (body = {}) => handler({ httpMethod: "POST", headers: { authorization: "Bearer svc" }, body: JSON.stringify(body) });
 
 shopifyOrders = [
-  { id: 201, created_at: "2026-11-20T10:00:00Z", updated_at: "2026-11-20T10:00:00Z", status: "PENDING", customer: 1, lines: [{ title: "UNITY", variantTitle: "8-pack", quantity: 1 }] },
-  { id: 202, created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z", status: "PAID", customer: 2, codes: ["maya15"], lines: [{ title: "UNITY", variantTitle: "4-pack", quantity: 2 }] },
-  { id: 203, created_at: "2026-12-02T10:00:00Z", updated_at: "2026-12-02T10:00:00Z", status: "PAID", customer: null, email: "Guest@Example.com ", visit: { landingPage: "https://acme.example/pages/qr-altbev" } },
+  { id: 201, created_at: "2026-11-20T10:00:00Z", updated_at: "2026-11-20T10:00:00Z", status: "PENDING", customer: 1, lines: [{ title: "HYDRATION", variantTitle: "8-pack", quantity: 1 }] },
+  { id: 202, created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z", status: "PAID", customer: 2, codes: ["maya15"], lines: [{ title: "HYDRATION", variantTitle: "4-pack", quantity: 2 }] },
+  { id: 203, created_at: "2026-12-02T10:00:00Z", updated_at: "2026-12-02T10:00:00Z", status: "PAID", customer: null, email: "Guest@Example.com ", visit: { landingPage: "https://mytenplus.com/pages/qr-altbev" } },
 ];
 let res = await call();
 let out = JSON.parse(res.body);
 assert.equal(res.statusCode, 200, res.body);
 assert.deepEqual([out.fetched, out.upserted, out.more], [3, 3, false]);
 assert.deepEqual([out.scopes, out.all_orders], [["read_orders", "read_customers"], false]);
-assert.deepEqual(calls[0], { kind: "token", url: "https://acme.myshopify.com/admin/oauth/access_token", grant: "client_credentials", id: "cid", secret: "csecret" });
+assert.deepEqual(calls[0], { kind: "token", url: "https://tenplus.myshopify.com/admin/oauth/access_token", grant: "client_credentials", id: "cid", secret: "csecret" });
 const gcalls = calls.filter((c) => c.kind === "graphql");
 assert.equal(gcalls.length, 2);
-assert.ok(gcalls.every((c) => c.token === "tok24h" && c.url.startsWith("https://acme.myshopify.com/admin/api/") && c.url.endsWith("/graphql.json")));
+assert.ok(gcalls.every((c) => c.token === "tok24h" && c.url.startsWith("https://tenplus.myshopify.com/admin/api/") && c.url.endsWith("/graphql.json")));
 assert.equal(gcalls[0].q, ordersSearch(BACKFILL_FROM));
 assert.deepEqual(gcalls.map((c) => c.cursor), [null, "2"]);
 const stored = (id) => db.shopify_orders.find((r) => r.id === id);

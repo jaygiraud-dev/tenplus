@@ -22,7 +22,7 @@ exports.handler = async (event) => {
 
   let body = {};
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }); }
-  const account = body.account === "ann" ? "ann" : "joe";
+  const account = body.account === "dylan" ? "dylan" : "hendra";
   const dryRun = body.dry_run !== false;
   const days = Number(body.days) > 0 ? Math.min(Number(body.days), 730) : DEFAULT_DAYS;
 

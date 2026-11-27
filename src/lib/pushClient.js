@@ -26,7 +26,7 @@ export function pushWhy() {
   if (isIos()) {
     const m = navigator.userAgent.match(/OS (\d+)_(\d+)/);
     const ver = m ? `${m[1]}.${m[2]}` : null;
-    return `This iPhone can't take web notifications${ver ? ` (iOS ${ver})` : ""} — update to iOS 16.4 or later, then remove ACME from the Home Screen and add it again.${missing.length ? ` Missing: ${missing.join(", ")}.` : ""}`;
+    return `This iPhone can't take web notifications${ver ? ` (iOS ${ver})` : ""} — update to iOS 16.4 or later, then remove TenPlus from the Home Screen and add it again.${missing.length ? ` Missing: ${missing.join(", ")}.` : ""}`;
   }
   return `This browser can't take web notifications${missing.length ? ` (missing: ${missing.join(", ")})` : ""}.`;
 }
@@ -45,7 +45,7 @@ export async function currentSubscription({ resync = false } = {}) {
 
 export async function turnOn() {
   const perm = await Notification.requestPermission();
-  if (perm !== "granted") throw new Error(perm === "denied" ? "Notifications are off for ACME — turn them on in Settings › Notifications › ACME" : "Reminders weren't turned on");
+  if (perm !== "granted") throw new Error(perm === "denied" ? "Notifications are off for TenPlus — turn them on in Settings › Notifications › TenPlus" : "Reminders weren't turned on");
   await registration();
   const reg = await navigator.serviceWorker.ready;
   const { publicKey } = await pushCall("key");

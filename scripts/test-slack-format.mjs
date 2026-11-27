@@ -15,7 +15,7 @@ eq("closing hashes on a heading are dropped", toMrkdwn("### Vendors ###"), "*Ven
 eq("**bold** becomes *bold*", toMrkdwn("Total **$1,240.00** due"), "Total *$1,240.00* due");
 eq("__bold__ becomes *bold*", toMrkdwn("__Kalani__ late"), "*Kalani* late");
 eq("~~strike~~ becomes ~strike~", toMrkdwn("~~done~~"), "~done~");
-eq("link becomes <url|text>", toMrkdwn("See [the PO](https://acme-gtm.netlify.app/?po=12)"), "See <https://acme-gtm.netlify.app/?po=12|the PO>");
+eq("link becomes <url|text>", toMrkdwn("See [the PO](https://tenplus-gtm.netlify.app/?po=12)"), "See <https://tenplus-gtm.netlify.app/?po=12|the PO>");
 eq("dash and star bullets become •", toMrkdwn("- one\n* two\n  - nested"), "• one\n• two\n  • nested");
 eq("a bold line is not mistaken for a bullet", toMrkdwn("**Canva** $291"), "*Canva* $291");
 eq("table rule rows are dropped, cells kept", toMrkdwn("| Vendor | Due |\n|---|---|\n| Kalani | Oct 3 |"), "| Vendor | Due |\n| Kalani | Oct 3 |");
@@ -34,7 +34,7 @@ const hook = "https://hooks.slack.com/services/T000/B000/abc123";
 eq("a real incoming-webhook URL passes", webhookProblem(hook), null);
 eq("surrounding spaces are tolerated", webhookProblem("  " + hook + "\n"), null);
 eq("the app settings page is named by host", webhookProblem("https://api.slack.com/apps/A0123/incoming-webhooks"), "points at api.slack.com, not hooks.slack.com");
-eq("a channel link is named by host", webhookProblem("https://acme.slack.com/archives/C0C655H8Z6D"), "points at acme.slack.com, not hooks.slack.com");
+eq("a channel link is named by host", webhookProblem("https://tenplus.slack.com/archives/C0C655H8Z6D"), "points at tenplus.slack.com, not hooks.slack.com");
 eq("a workflow trigger URL is not an incoming webhook", /not an incoming webhook/.test(webhookProblem("https://hooks.slack.com/triggers/T0/1/abc")), true);
 eq("a quoted value is not a URL", /^is not a URL/.test(webhookProblem('"' + hook + '"')), true);
 eq("http is refused", webhookProblem("http://hooks.slack.com/services/T/B/x"), "must start https://");

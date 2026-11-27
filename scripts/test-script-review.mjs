@@ -96,7 +96,7 @@ console.log("script-review: ok");
 }
 
 {
-  const li = { format_id: "linkedin-text", destinations: [{ platform: "linkedin", account: "annlsutton" }], reference: { structure: [{ beat: "Hook", move: "x" }, { beat: "Close", move: "y" }] }, plan: { script: { lines: { 0: "Dear Diary," } } } };
+  const li = { format_id: "linkedin-text", destinations: [{ platform: "linkedin", account: "dylan-tenplus" }], reference: { structure: [{ beat: "Hook", move: "x" }, { beat: "Close", move: "y" }] }, plan: { script: { lines: { 0: "Dear Diary," } } } };
   assert.equal(textPostCard(li), true);
   assert.equal(textPostCard({ format_id: "linkedin-text" }), true, "no destinations: the format says so");
   assert.equal(textPostCard({ format_id: "reels-talking", destinations: [{ platform: "instagram" }] }), false);

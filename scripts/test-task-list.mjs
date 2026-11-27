@@ -6,18 +6,18 @@ const now = new Date(2026, 9, 14, 10, 0).getTime();
 const day = (n) => now + n * DAY;
 const iso = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
-const n = "From Mail · “Invoice”\n□ wire it @joe\n☑ confirm bank\n\n□ tell Blake @ann";
+const n = "From Mail · “Invoice”\n□ wire it @hendra\n☑ confirm bank\n\n□ tell Blake @dylan";
 const p = parseNotes(n);
 assert.deepEqual(p.notes, ["From Mail · “Invoice”"]);
 assert.deepEqual(p.subtasks, [
-  { idx: 0, text: "wire it", done: false, assignee: "joe", due: null },
+  { idx: 0, text: "wire it", done: false, assignee: "hendra", due: null },
   { idx: 1, text: "confirm bank", done: true, assignee: null, due: null },
-  { idx: 2, text: "tell Blake", done: false, assignee: "ann", due: null },
+  { idx: 2, text: "tell Blake", done: false, assignee: "dylan", due: null },
 ]);
 assert.equal(parseNotes(toggleCheck(n, 2)).subtasks[2].done, true, "toggleCheck and parseNotes count the same lines");
 assert.deepEqual(parseNotes("").subtasks, []);
 assert.equal(addSubtaskLine("", "first"), "□ first");
-assert.equal(addSubtaskLine("note\n", "next", "joe"), "note\n□ next @joe");
+assert.equal(addSubtaskLine("note\n", "next", "hendra"), "note\n□ next @hendra");
 
 assert.equal(groupOf(null, now), "nodate");
 assert.equal(groupOf(day(-1), now), "overdue");
@@ -31,11 +31,11 @@ assert.equal(dueLabel(day(1), now), "Tomorrow");
 assert.equal(dueLabel(null, now), "");
 
 const gantt = [
-  { id: "g1", name: "Wire Kalani INV-0061", ws: "finance", s: "todo", o: "joe", start: day(-10), end: day(-5), crit: true, n: "□ confirm amount\n☑ get invoice" },
-  { id: "g2", name: "Book Metro Logistics intake", ws: "product", s: "in_progress", o: "ann", start: day(-1), end: day(2), n: "□ send SKU list @joe\n□ pallet count" },
-  { id: "g3", name: "Done thing", s: "done", o: "joe", start: day(-3), end: day(-2) },
-  { id: "g4", name: "Pay Victoria Dale — proforma 840328", ws: "finance", s: "todo", o: "joe", backlog: true, start: null, end: null, n: "From Mail · “Proforma”", src: "mail", mail: { thread_id: "t7", task_id: "k9" }, vendor: "Victoria Dale" },
-  { id: "g5", name: "Ann's own thing", s: "blocked", o: "ann", start: day(1), end: day(20) },
+  { id: "g1", name: "Wire Kalani INV-0061", ws: "finance", s: "todo", o: "hendra", start: day(-10), end: day(-5), crit: true, n: "□ confirm amount\n☑ get invoice" },
+  { id: "g2", name: "Book Metro Logistics intake", ws: "product", s: "in_progress", o: "dylan", start: day(-1), end: day(2), n: "□ send SKU list @hendra\n□ pallet count" },
+  { id: "g3", name: "Done thing", s: "done", o: "hendra", start: day(-3), end: day(-2) },
+  { id: "g4", name: "Pay Victoria Dale — proforma 840328", ws: "finance", s: "todo", o: "hendra", backlog: true, start: null, end: null, n: "From Mail · “Proforma”", src: "mail", mail: { thread_id: "t7", task_id: "k9" }, vendor: "Victoria Dale" },
+  { id: "g5", name: "Dylan's own thing", s: "blocked", o: "dylan", start: day(1), end: day(20) },
 ];
 const board = [
   { thread_id: "t7", last_message_at: new Date(day(-1)).toISOString(), vendor_name: "Victoria Dale", tasks: [
@@ -48,10 +48,10 @@ const board = [
   ] },
 ];
 const content = [
-  { id: "c1", title: "Cut waiting", owner: "ann", versions: [{ label: "v1" }], updated_at: iso(day(0)) },
-  { id: "c2", title: "Posted already", owner: "ann", schedule: { tiktok: { status: "posted", url: "u" } }, publish_date: iso(day(-1)) },
-  { id: "c3", title: "Undated idea", owner: "ann" },
-  { id: "c4", title: "Plan to approve", owner: "ann", plan: { shots: [{ text: "x" }] } },
+  { id: "c1", title: "Cut waiting", owner: "dylan", versions: [{ label: "v1" }], updated_at: iso(day(0)) },
+  { id: "c2", title: "Posted already", owner: "dylan", schedule: { tiktok: { status: "posted", url: "u" } }, publish_date: iso(day(-1)) },
+  { id: "c3", title: "Undated idea", owner: "dylan" },
+  { id: "c4", title: "Plan to approve", owner: "dylan", plan: { shots: [{ text: "x" }] } },
 ];
 const invoices = [
   { id: "i1", vendor: "NV Nutra", amount: 844.01, currency: "USD", due_date: iso(day(-1)), status: "pending", invoice_number: "73029" },
@@ -59,7 +59,7 @@ const invoices = [
   { id: "i3", vendor: "Paid", amount: 10, due_date: iso(day(1)), status: "paid" },
 ];
 const supply = { plan: day(0), dueNow: [{ supplierId: "cansupply", supplier: "CanSupply", latestOrderBy: day(0) }, { supplierId: "greenfield", supplier: "Greenfield", latestOrderBy: day(1) }] };
-const reviews = [{ id: 5, title: "Review the can reveal", target_user: "joe", read_at: null }];
+const reviews = [{ id: 5, title: "Review the can reveal", target_user: "hendra", read_at: null }];
 
 const items = buildTaskList({ gantt, board, content, invoices, supply, reviews, now });
 const keys = items.map((i) => i.key);
@@ -90,12 +90,12 @@ const sup = items.find((i) => i.key === "supply:due");
 assert.deepEqual(sup.subtasks.map((s) => [s.id, s.text, s.vendor]), [["cansupply", "CanSupply", true], ["greenfield", "Greenfield", true]]);
 assert.equal(sup.group, "today");
 
-assert.equal(isMine(items.find((i) => i.key === "gantt:g2"), "joe"), true, "Ann's task with a subtask @joe is mine too");
-assert.equal(isMine(items.find((i) => i.key === "gantt:g5"), "joe"), false);
-assert.equal(isMine(items.find((i) => i.key === "pay:i1"), "joe"), true, "both");
-const mine = filterTasks(items, { me: "joe", who: "me" });
+assert.equal(isMine(items.find((i) => i.key === "gantt:g2"), "hendra"), true, "Dylan's task with a subtask @hendra is mine too");
+assert.equal(isMine(items.find((i) => i.key === "gantt:g5"), "hendra"), false);
+assert.equal(isMine(items.find((i) => i.key === "pay:i1"), "hendra"), true, "both");
+const mine = filterTasks(items, { me: "hendra", who: "me" });
 assert.equal(mine.some((i) => i.key === "gantt:g5"), false);
-assert.equal(filterTasks(items, { me: "joe", who: "all" }).length, items.length);
+assert.equal(filterTasks(items, { me: "hendra", who: "all" }).length, items.length);
 assert.deepEqual(filterTasks(items, { who: "all", source: "email" }).map((i) => i.key).sort(), ["gantt:g4", "mail:t8:n1"]);
 assert.deepEqual(filterTasks(items, { who: "all", source: "pay" }).map((i) => i.key).sort(), ["gantt:g4", "pay:i1"], "Pay includes email pay tags");
 
@@ -105,13 +105,13 @@ assert.deepEqual(groups[0].items.map((i) => i.key), ["gantt:g1", "pay:i1"]);
 assert.deepEqual(counts(mine), { overdue: 2, today: 2, week: 2, email: 2, all: mine.length });
 
 
-assert.equal(setSubtaskAssignee("x\n□ a @joe\n☑ b", 0, "ann"), "x\n□ a @ann\n☑ b");
-assert.equal(setSubtaskAssignee("x\n□ a @joe\n☑ b", 1, "joe"), "x\n□ a @joe\n☑ b @joe");
-assert.equal(setSubtaskAssignee("□ a @joe", 0, null), "□ a");
-assert.deepEqual([nextAssignee(null), nextAssignee("joe"), nextAssignee("ann")], ["joe", "ann", null]);
+assert.equal(setSubtaskAssignee("x\n□ a @hendra\n☑ b", 0, "dylan"), "x\n□ a @dylan\n☑ b");
+assert.equal(setSubtaskAssignee("x\n□ a @hendra\n☑ b", 1, "hendra"), "x\n□ a @hendra\n☑ b @hendra");
+assert.equal(setSubtaskAssignee("□ a @hendra", 0, null), "□ a");
+assert.deepEqual([nextAssignee(null), nextAssignee("hendra"), nextAssignee("dylan")], ["hendra", "dylan", null]);
 const b = newGanttTask({ id: "n1", name: " Call Sully ", subtasks: ["pallets", ""], now });
-assert.deepEqual([b.name, b.backlog, b.start, b.end, b.n, b.s, b.o, b.ws], ["Call Sully", true, null, null, "□ pallets", "todo", "joe", "product"]);
-const d = newGanttTask({ id: "n2", name: "Wire", due: iso(day(2)), owner: "ann", ws: "finance", now });
+assert.deepEqual([b.name, b.backlog, b.start, b.end, b.n, b.s, b.o, b.ws], ["Call Sully", true, null, null, "□ pallets", "todo", "hendra", "product"]);
+const d = newGanttTask({ id: "n2", name: "Wire", due: iso(day(2)), owner: "dylan", ws: "finance", now });
 assert.equal(d.backlog, false);
 assert.equal(d.end, new Date(iso(day(2)) + "T00:00:00").getTime(), "end = local midnight of the day, like the desktop editor");
 assert.ok(d.start < d.end && d.start <= now);

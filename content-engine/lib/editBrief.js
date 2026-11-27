@@ -19,9 +19,9 @@ export function beatLines(card) {
 export function wantedFor(card, index, line = "") {
   const sc = isObj(card?.plan?.script) ? card.plan.script : {};
   const hers = isObj(sc.broll) ? sc.broll[index] : undefined;
-  if (isNoCutaway(hers)) return { wanted: "", from: "ann", none: true };
+  if (isNoCutaway(hers)) return { wanted: "", from: "dylan", none: true };
   const mine = cutawayOf(hers);
-  if (mine) return { wanted: mine.text, from: "ann", none: false };
+  if (mine) return { wanted: mine.text, from: "dylan", none: false };
   const idea = cutawayOf(isObj(sc.review?.broll) ? sc.review.broll[index] : "");
   if (idea) return { wanted: idea.text, from: "claude", none: false };
   return { wanted: String(line || "").trim(), from: "line", none: false };
@@ -116,11 +116,11 @@ export const planSchema = {
 
 export function planPrompt(brief, clipNames) {
   return [
-    `You are editing a vertical reel for ACME: "${brief.card.title}". You have watched Ann's takes (files, in order: ${clipNames.join(", ")}).`,
+    `You are editing a vertical reel for TenPlus: "${brief.card.title}". You have watched Dylan's takes (files, in order: ${clipNames.join(", ")}).`,
     "Build the edit from HER lines, in this order. Use the best take of each line; drop false starts, repeats, ums and scripted 'uh's. Never cut a word short: every segment ends after the whole last word, with a breath (0.1-0.2 s). No dead air over 0.4 s between lines.",
     ...brief.beats.map((b) => `${b.n}. [${b.beat}] ${b.line}`),
-    brief.mainRef ? `Copy the pacing and cut style of the main reference: ${brief.mainRef.url}${brief.mainRef.notes ? ` (Ann's notes: ${brief.mainRef.notes})` : ""}.` : "",
-    brief.openNotes.length ? `Ann's notes on the last cut, all to be fixed:\n- ${brief.openNotes.join("\n- ")}` : "",
+    brief.mainRef ? `Copy the pacing and cut style of the main reference: ${brief.mainRef.url}${brief.mainRef.notes ? ` (Dylan's notes: ${brief.mainRef.notes})` : ""}.` : "",
+    brief.openNotes.length ? `Dylan's notes on the last cut, all to be fixed:\n- ${brief.openNotes.join("\n- ")}` : "",
     "B-roll: cutaways only while her voice continues (broll[].at = timeline second it starts). People preferred; a thing the line names (a can, a barcode, a whiteboard) is fine without a person. Never her on camera under a voice-over from another moment. Candidate B-roll per beat is listed in the brief below, with the shot wanted; only use clips you were given.",
     "A beat with no candidate clips gets NO cutaway. Never substitute another clip.",
     "Never use the same B-roll clip twice in one video (each clip id at most once in broll[]).",

@@ -20,7 +20,7 @@ assert.deepEqual(withTarget(wsecs, "posts_per_week", 5).week, [{ day: "mon", pil
 assert.equal("week" in withTarget(secs, "posts_per_week", 5), false);
 assert.equal(withTarget(secs, "posts_per_week", "").posts_per_week, 4);
 
-assert.deepEqual([whoLabel("claude"), whoLabel("ann.sutton.example@gmail.com"), whoLabel("joe@acme.example"), whoLabel(""), whoLabel("seed")], ["Claude", "Ann", "Joe", "someone", "the starting plan"]);
+assert.deepEqual([whoLabel("claude"), whoLabel("dylan.personal@example.com"), whoLabel("hendra@mytenplus.com"), whoLabel(""), whoLabel("seed")], ["Claude", "Dylan", "Hendra", "someone", "the starting plan"]);
 assert.equal(lastChanged({ updated_at: "2026-11-07T18:00:00Z", updated_by: "claude" }), "Last changed Nov 7 by Claude");
 assert.equal(lastChanged({}), "");
 
@@ -100,7 +100,7 @@ assert.equal(logEntry({ kind: "section", ref: "story", name: "The story" }).summ
 assert.equal(logEntry({ kind: "section", ref: "story", before: { body: "a" }, after: null }).summary, "Deleted");
 assert.equal(logEntry({ kind: "section", ref: "story", before: { body: "a" }, after: { body: "a" } }).summary, "No change");
 assert.equal(logLine(le), "Dec 1 · Claude · Send line: changed result_value, status — Shares were 7");
-assert.equal(logLine({ at: "2026-11-07T10:00:00Z", changed_by: "ann.sutton.example@gmail.com", ref: "story", ref_name: "The story", summary: "Added" }), "Nov 7 · Ann · The story: added");
+assert.equal(logLine({ at: "2026-11-07T10:00:00Z", changed_by: "dylan.personal@example.com", ref: "story", ref_name: "The story", summary: "Added" }), "Nov 7 · Dylan · The story: added");
 
 const txt = showText({
   sections: [{ key: "story", title: "The story", body: "Two people.", sort: 1, updated_at: "2026-11-07T10:00:00Z", updated_by: "seed" }],

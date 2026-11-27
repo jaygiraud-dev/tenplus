@@ -27,7 +27,7 @@ exports.handler = async (event) => {
   let body;
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }, cors); }
   const account = await accountFor(sb, user);
-  if (!account) return resp(403, { error: "Your Google account isn't connected to ACME — connect it from the profile menu (top right)." }, cors);
+  if (!account) return resp(403, { error: "Your Google account isn't connected to TenPlus — connect it from the profile menu (top right)." }, cors);
 
   let g;
   try { g = await gmailFor(sb, account); } catch (err) { return resp(409, { error: err.message }, cors); }

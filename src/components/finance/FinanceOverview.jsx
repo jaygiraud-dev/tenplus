@@ -21,7 +21,7 @@ const short = (n) => {
   return `${s}$${Math.round(a).toLocaleString()}`;
 };
 const DECK_SECTIONS = [{ key: "unit_economics", label: "Unit economics" }, { key: "growth", label: "Growth engine" }];
-const DISMISS_KEY = "acme_fin_overview_dismissed";
+const DISMISS_KEY = "tenplus_fin_overview_dismissed";
 
 export default function FinanceOverview({ C, supabase, budget, go }) {
   const [d, setD] = useState(null);
@@ -158,7 +158,7 @@ export default function FinanceOverview({ C, supabase, budget, go }) {
         <Tile C={C} value={raise ? short(raise.fundedAmount) : "—"} unit={raise?.target ? `of ${short(raise.target)}` : null}
           label={raise ? `${raise.round.label || "Round"} raised${raise.round.expected_date ? ` · close ${new Date(raise.round.expected_date + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}` : "No open round"}
           onClick={() => go("raise")}>
-          {raise && raise.target > 0 && <StackBar C={C} height={8} parts={[{ n: raise.fundedAmount, color: C.goldText }, { n: raise.committedAmount, color: C.annDot }, { n: Math.max(0, raise.target - raise.fundedAmount - raise.committedAmount), color: "transparent" }]} />}
+          {raise && raise.target > 0 && <StackBar C={C} height={8} parts={[{ n: raise.fundedAmount, color: C.goldText }, { n: raise.committedAmount, color: C.amberDot }, { n: Math.max(0, raise.target - raise.fundedAmount - raise.committedAmount), color: "transparent" }]} />}
           {raise && <div style={{ fontSize: 13.5, color: C.text2 }}>{raise.count} investor{raise.count === 1 ? "" : "s"} in the round · {raise.count - (raise.byStage.target || 0)} past Target</div>}
         </Tile>
       </TileRow>
@@ -169,7 +169,7 @@ export default function FinanceOverview({ C, supabase, budget, go }) {
           {alerts.length === 0 && <div style={{ padding: "0 20px 18px", fontSize: 14.5, color: C.text2 }}>Nothing in Finance needs you.</div>}
           {alerts.map((a) => (
             <div key={a.key} className={leaving === a.key ? "tv-out" : undefined} style={{ display: "flex", gap: 14, alignItems: "center", padding: "13px 12px 13px 20px", borderTop: "1px solid " + C.border, flexWrap: "wrap" }}>
-              <Dot color={a.tone === "rose" ? C.roseFill : a.tone === "amber" ? C.annDot : C.faint} size={11} />
+              <Dot color={a.tone === "rose" ? C.roseFill : a.tone === "amber" ? C.amberDot : C.faint} size={11} />
               <div style={{ flex: "1 1 260px", minWidth: 0 }}>
                 <div style={{ fontSize: 15.5, fontWeight: 700, color: C.text }}>{a.title}</div>
                 {a.sub && <div style={{ fontSize: 13.5, color: a.tone === "rose" ? C.rose : C.text2 }}>{a.sub}</div>}
@@ -189,10 +189,10 @@ export default function FinanceOverview({ C, supabase, budget, go }) {
               <span style={{ fontSize: 14, color: C.text2 }}>net · {money(pnl.revenue)} revenue</span>
             </div>
             <div style={{ margin: "12px 0" }}>
-              <StackBar C={C} height={12} parts={[{ n: pnl.salaries || 0, color: C.annDot }, { n: pnl.ga, color: C.faint }, { n: pnl.rnd, color: C.tealDot }, { n: pnl.sm, color: C.violetDot }, { n: pnl.cogs, color: C.goldText }]} />
+              <StackBar C={C} height={12} parts={[{ n: pnl.salaries || 0, color: C.amberDot }, { n: pnl.ga, color: C.faint }, { n: pnl.rnd, color: C.tealDot }, { n: pnl.sm, color: C.violetDot }, { n: pnl.cogs, color: C.goldText }]} />
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", gap: "6px 10px", fontSize: 14, alignItems: "center" }}>
-              {[...(pnl.salaries ? [["Founder salaries (deferred)", pnl.salaries, C.annDot]] : []), ["G&A", pnl.ga, C.faint], ["R&D", pnl.rnd, C.tealDot], ["Sales & marketing", pnl.sm, C.violetDot], ...(pnl.cogs ? [["COGS", pnl.cogs, C.goldText]] : []), ...(pnl.interest ? [["Interest to founders", pnl.interest, C.faint]] : [])].map(([l, v, c]) => (
+              {[...(pnl.salaries ? [["Founder salaries (deferred)", pnl.salaries, C.amberDot]] : []), ["G&A", pnl.ga, C.faint], ["R&D", pnl.rnd, C.tealDot], ["Sales & marketing", pnl.sm, C.violetDot], ...(pnl.cogs ? [["COGS", pnl.cogs, C.goldText]] : []), ...(pnl.interest ? [["Interest to founders", pnl.interest, C.faint]] : [])].map(([l, v, c]) => (
                 <div key={l} style={{ display: "contents" }}><Dot color={c} size={8} /><span style={{ color: C.text2 }}>{l}</span><b style={NUM}>{money(v)}</b></div>
               ))}
             </div>

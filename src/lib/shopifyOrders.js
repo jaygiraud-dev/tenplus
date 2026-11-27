@@ -48,7 +48,7 @@ export function parseLanding(landing) {
   const out = { path: null, utm: {} };
   if (!landing) return out;
   let u;
-  try { u = new URL(landing, "https://acme.example"); } catch { return out; }
+  try { u = new URL(landing, "https://mytenplus.com"); } catch { return out; }
   out.path = u.pathname;
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
     const v = u.searchParams.get(k);

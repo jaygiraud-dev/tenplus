@@ -14,9 +14,9 @@ assert.equal(orientationOf(1080, 1080), "square");
 assert.equal(orientationOf(null, 1080), null);
 
 const file = { id: "f1", name: "IMG_8001.MOV", mimeType: "video/quicktime", createdTime: "2026-11-18T20:00:00Z", size: "123456", webViewLink: "https://drive.google.com/file/d/f1/view", videoMediaMetadata: { width: 1080, height: 1920, durationMillis: "12470" } };
-const row = driveClipRow(file, { id: "sub1", name: "Day 5 reel" }, "ACME B-roll");
+const row = driveClipRow(file, { id: "sub1", name: "Day 5 reel" }, "TenPlus B-roll");
 assert.equal(row.clip_id, "drive-f1");
-assert.equal(row.path, "ACME B-roll/Day 5 reel/IMG_8001.MOV");
+assert.equal(row.path, "TenPlus B-roll/Day 5 reel/IMG_8001.MOV");
 assert.equal(row.duration_s, 12.47);
 assert.equal(row.orientation, "vertical");
 assert.equal(row.source, "drive");
@@ -24,11 +24,11 @@ assert.equal(row.tags, null);
 assert.equal(row.detail.review, "untagged");
 assert.equal(row.detail.drive.id, "f1");
 assert.equal(row.detail.drive.folder, "Day 5 reel");
-assert.equal(driveClipRow(file, { id: "root", name: "ACME B-roll" }, "ACME B-roll").path, "ACME B-roll/IMG_8001.MOV");
+assert.equal(driveClipRow(file, { id: "root", name: "TenPlus B-roll" }, "TenPlus B-roll").path, "TenPlus B-roll/IMG_8001.MOV");
 
 const listed = [
-  { file, folder: { id: "root", name: "ACME B-roll" } },
-  { file, folder: { id: "root", name: "ACME B-roll" } },
+  { file, folder: { id: "root", name: "TenPlus B-roll" } },
+  { file, folder: { id: "root", name: "TenPlus B-roll" } },
   { file: { id: "f2", name: "notes.pdf", mimeType: "application/pdf" }, folder: {} },
   { file: { id: "f3", name: "b.mp4", mimeType: "video/mp4" }, folder: {} },
   { file: { id: "f4", name: "c.mp4", mimeType: "video/mp4" }, folder: {} },
@@ -36,10 +36,10 @@ const listed = [
 assert.deepEqual(newClips(listed, ["drive-f3"]).map((x) => x.file.id), ["f1", "f4"]);
 
 const cur = { clip_id: "drive-f1", usable: null, duration_s: 12.47, orientation: "vertical", detail: { title: "IMG_8001", review: "untagged", drive: { id: "f1" } } };
-const good = tagPatch({ tags: ["Ann", "kitchen", "can", "ann"], description: "Ann opens a can of Pear UNITY at the counter.", people: ["Ann"], is_self: true, shot_type: "medium",
+const good = tagPatch({ tags: ["Dylan", "kitchen", "can", "dylan"], description: "Dylan opens a can of Pear HYDRATION at the counter.", people: ["Dylan"], is_self: true, shot_type: "medium",
   moments: [{ start: 0, end: 3.2, note: "Can opens" }, { start: 5, end: 4, note: "bad span" }, { start: 6, end: 8 }], best_start: 0.4, tagged_by: "mac-tagger" }, cur);
 assert.ok(good.patch);
-assert.deepEqual(good.patch.tags, ["ann", "kitchen", "can"]);
+assert.deepEqual(good.patch.tags, ["dylan", "kitchen", "can"]);
 assert.equal(good.patch.usable, true);
 assert.equal(good.patch.detail.review, "tagged");
 assert.equal(good.patch.detail.drive.id, "f1");
@@ -103,14 +103,14 @@ assert.deepEqual(newClips(drop, []).map((x) => x.file.id), ["w1", "w2"]);
 
 const nas = nasClipRow({ clip_id: "img-3-c", file: "IMG_3_C.MOV", type: "video", duration_s: 7.6, orientation: "vertical", shot_at: "2026-10-28T15:18:47-0700" });
 assert.equal(nas.source, "nas");
-assert.equal(nas.path, "Inbox/ACME/IMG_3_C.MOV");
-assert.equal(nas.detail.nas_path, "Inbox/ACME/IMG_3_C.MOV");
+assert.equal(nas.path, "Inbox/TenPlus/IMG_3_C.MOV");
+assert.equal(nas.detail.nas_path, "Inbox/TenPlus/IMG_3_C.MOV");
 assert.equal(nas.shot_day, "2026-10-28");
 assert.equal(nas.detail.review, "untagged");
 const ph = nasClipRow({ clip_id: "img-9-p", file: "IMG_9_P.HEIC", type: "photo", duration_s: 3, shot_at: "2026-11-02T10:00:00-0700" });
 assert.equal(ph.detail.kind, "photo");
 assert.equal(ph.duration_s, null);
-assert.equal(ph.detail.nas_path, "Inbox/ACME/IMG_9_P.HEIC");
+assert.equal(ph.detail.nas_path, "Inbox/TenPlus/IMG_9_P.HEIC");
 assert.equal(ph.source, "nas");
 assert.equal(nasClipRow({ clip_id: "p2", file: "b.jpg" }).detail.kind, "photo");
 assert.equal(nasClipRow({ clip_id: "v2", file: "c.mov" }).detail.kind, undefined);
@@ -123,8 +123,8 @@ assert.equal(nasClipRow({ clip_id: "a", file: "notes.txt", type: "doc" }), null)
   assert.equal(st("IMG_9_P.jpg"), st(ph.file));
 }
 
-assert.equal(nasPathPatch({ file: "IMG_1_A.MOV", path: "Inbox/ACME/IMG_1_A.MOV", detail: { title: "x" } }).nas_path, "Inbox/ACME/IMG_1_A.MOV");
-assert.equal(nasPathPatch({ file: "IMG_1_A.MOV", detail: { nas_path: "Inbox/ACME/IMG_1_A.MOV" } }), null);
+assert.equal(nasPathPatch({ file: "IMG_1_A.MOV", path: "Inbox/TenPlus/IMG_1_A.MOV", detail: { title: "x" } }).nas_path, "Inbox/TenPlus/IMG_1_A.MOV");
+assert.equal(nasPathPatch({ file: "IMG_1_A.MOV", detail: { nas_path: "Inbox/TenPlus/IMG_1_A.MOV" } }), null);
 
 const att = attachDrive({ detail: { title: "x", description: "kept" } }, { id: "w1", link: "L" });
 assert.equal(att.drive.id, "w1");
@@ -135,20 +135,20 @@ assert.equal(attachDrive({ detail: { drive: { id: "w0" } } }, { id: "w1" }), nul
 const nt = nasTagInput({ tags: ["suitcase"], description: "A suitcase.", moments: [{ start_s: 0, end_s: 7.6, what: "opens it" }], best_moment: { id: "m01", start_s: 0, end_s: 7.6, why: "clear" } });
 const ntp = tagPatch(nt, nas).patch;
 assert.deepEqual(ntp.detail.moments, [{ start: 0, end: 7.6, note: "opens it" }]);
-assert.equal(ntp.detail.nas_path, "Inbox/ACME/IMG_3_C.MOV");
+assert.equal(ntp.detail.nas_path, "Inbox/TenPlus/IMG_3_C.MOV");
 assert.equal(ntp.detail.tagged_by, "nas-tagger");
 const F2 = await import("../src/lib/footage.js");
 assert.equal(F2.stemOf("IMG_7435_QWVqdTB.MOV"), "img_7435_qwvqdtb");
 assert.equal(F2.stemOf("IMG_7435_QWVqdTB__wc.mp4"), "img_7435_qwvqdtb");
-assert.equal(F2.stemOf("Inbox/ACME/IMG_7435_QWVqdTB.MOV"), "img_7435_qwvqdtb");
+assert.equal(F2.stemOf("Inbox/TenPlus/IMG_7435_QWVqdTB.MOV"), "img_7435_qwvqdtb");
 assert.ok(F2.isWorkingCopy("A__wc.mp4") && !F2.isWorkingCopy("A.mp4"));
 assert.ok(F2.isTagsFile({ name: "tags.json", mimeType: "application/json" }) && F2.isTagsFile({ name: "tags-2026-11-19.json" }) && !F2.isTagsFile({ name: "notes.json" }));
-const studio = { clip_id: "img-7435-studio", source: "studio", file: "IMG_7435_QWVqdTB.MOV", path: "Inbox/ACME/IMG_7435_QWVqdTB.MOV", tags: ["ann"], detail: { title: "Ann vlog" } };
+const studio = { clip_id: "img-7435-studio", source: "studio", file: "IMG_7435_QWVqdTB.MOV", path: "Inbox/TenPlus/IMG_7435_QWVqdTB.MOV", tags: ["dylan"], detail: { title: "Dylan vlog" } };
 const vid = (id, name) => ({ file: { id, name, mimeType: "video/mp4", createdTime: "2026-11-19T10:00:00Z", thumbnailLink: `https://t/${id}` }, folder: { id: "F", name: "B-Roll" } });
 const sp = F2.syncPlan([vid("w1", "IMG_7435_QWVqdTB__wc.mp4"), vid("w2", "IMG_9001__wc.mp4"), vid("o2", "IMG_9001.MOV"), vid("o3", "IMG_9002.MOV")], [studio], "B-Roll");
 assert.deepEqual(sp.updates.map((u) => [u.clip_id, u.detail.drive?.id, u.detail.drive?.working_copy]), [["img-7435-studio", "w1", true]]);
 assert.equal(F2.whereText({ detail: sp.updates[0].detail }), "Working copy in Drive");
-assert.equal(sp.updates[0].detail.title, "Ann vlog");
+assert.equal(sp.updates[0].detail.title, "Dylan vlog");
 assert.deepEqual(sp.inserts.map((r) => [r.clip_id, r.file, !!r.detail.working, !!r.detail.drive]), [["drive-w2", "IMG_9001.mp4", true, true], ["drive-o3", "IMG_9002.MOV", false, true]]);
 assert.equal(sp.inserts.length, 2);
 assert.equal(sp.thumbs["img-7435-studio"], "https://t/w1");
@@ -158,18 +158,18 @@ assert.deepEqual([again.inserts.length, again.updates.length], [0, 0]);
 
 const rowsForTags = [
   { clip_id: "drive-w2", file: "IMG_9001.mp4", tags: null, detail: { working: { id: "w2" } } },
-  { clip_id: "img-7435-studio", file: "IMG_7435_QWVqdTB.MOV", tags: ["ann"], detail: { title: "Ann vlog" } },
+  { clip_id: "img-7435-studio", file: "IMG_7435_QWVqdTB.MOV", tags: ["dylan"], detail: { title: "Dylan vlog" } },
 ];
 const tj = [
-  { file: "IMG_9001.MOV", path: "ACME-Footage/Inbox/ACME/IMG_9001.MOV", tags: ["Kitchen", "can"], description: "A can on the counter", usable: true },
-  { file: "IMG_7435_QWVqdTB.MOV", path: "ACME-Footage/Inbox/ACME/IMG_7435_QWVqdTB.MOV", tags: ["other"], description: "x" },
-  { file: "IMG_5555.MOV", path: "ACME-Footage/Inbox/ACME/IMG_5555.MOV", tags: ["a"], description: "y" },
+  { file: "IMG_9001.MOV", path: "TenPlus-Footage/Inbox/TenPlus/IMG_9001.MOV", tags: ["Kitchen", "can"], description: "A can on the counter", usable: true },
+  { file: "IMG_7435_QWVqdTB.MOV", path: "TenPlus-Footage/Inbox/TenPlus/IMG_7435_QWVqdTB.MOV", tags: ["other"], description: "x" },
+  { file: "IMG_5555.MOV", path: "TenPlus-Footage/Inbox/TenPlus/IMG_5555.MOV", tags: ["a"], description: "y" },
   { path: "", tags: ["a"] },
 ];
 const ip = F2.tagsImportPlan(tj, rowsForTags);
 assert.deepEqual(ip.writes.map((w) => [w.clip_id, w.tags, w.detail.nas_path]), [
-  ["drive-w2", ["kitchen", "can"], "ACME-Footage/Inbox/ACME/IMG_9001.MOV"],
-  ["img-7435-studio", undefined, "ACME-Footage/Inbox/ACME/IMG_7435_QWVqdTB.MOV"],
+  ["drive-w2", ["kitchen", "can"], "TenPlus-Footage/Inbox/TenPlus/IMG_9001.MOV"],
+  ["img-7435-studio", undefined, "TenPlus-Footage/Inbox/TenPlus/IMG_7435_QWVqdTB.MOV"],
 ]);
 assert.equal(ip.writes[0].detail.working.id, "w2");
 assert.equal(ip.writes[0].detail.tagged_by, "nas tags.json");
@@ -177,7 +177,7 @@ assert.deepEqual(ip.waiting, ["IMG_5555.MOV"]);
 assert.equal(ip.skipped.length, 1);
 assert.equal(F2.tagsImportPlan({ "img-9001": { file: "IMG_9001.MOV", tags: ["x"], description: "d" } }, rowsForTags).writes.length, 1);
 
-const both = { clip_id: "c1", created_at: "2026-10-01T00:00:00Z", detail: { title: "c1", drive: { id: "o1", added: "2026-10-01T00:00:00Z", size: 400e6 }, working: { id: "w1" }, nas_path: "ACME-Footage/x.MOV" } };
+const both = { clip_id: "c1", created_at: "2026-10-01T00:00:00Z", detail: { title: "c1", drive: { id: "o1", added: "2026-10-01T00:00:00Z", size: 400e6 }, working: { id: "w1" }, nas_path: "TenPlus-Footage/x.MOV" } };
 assert.equal(F2.whereText(both), "Working copy in Drive · Original in Drive and on the NAS");
 assert.equal(F2.whereText({ detail: { working: { id: "w" }, nas_path: "n" } }), "Working copy in Drive · Original on the NAS");
 assert.deepEqual(F2.originalOf({ detail: { drive: { id: "o", link: "L" }, working: { id: "w", link: "WL" } } }), { where: "drive", link: "L", id: "o" });
@@ -195,14 +195,14 @@ assert.deepEqual(lp.items.map((x) => x.clip_id), ["c1"]);
 assert.equal(F2.gb(lp.bytes), "400 MB");
 assert.equal(F2.whereText({ detail: { ...both.detail, drive: { ...both.detail.drive, trashed_at: "x" } } }), "Working copy in Drive · Original on the NAS");
 
-const nasRow = { clip_id: "img-6001-nas", source: "nas", file: "IMG_6001.MOV", detail: { nas_path: "Inbox/ACME/IMG_6001.MOV", drive: { id: "d6001", working_copy: true, added: "2026-09-01T00:00:00Z", size: 9e7 } } };
+const nasRow = { clip_id: "img-6001-nas", source: "nas", file: "IMG_6001.MOV", detail: { nas_path: "Inbox/TenPlus/IMG_6001.MOV", drive: { id: "d6001", working_copy: true, added: "2026-09-01T00:00:00Z", size: 9e7 } } };
 assert.equal(F2.whereText(nasRow), "Working copy in Drive · Original on the NAS");
 assert.deepEqual(F2.leaveDrivePlan([nasRow], { now: new Date("2026-11-19T00:00:00Z") }).items, []);
-const sameName = F2.syncPlan([vid("d6001", "IMG_6001.MOV"), vid("d6002", "IMG_6002.MOV")], [nasRow, { clip_id: "img-6002-nas", source: "nas", file: "IMG_6002.MOV", detail: { nas_path: "Inbox/ACME/IMG_6002.MOV" } }], "B-Roll");
+const sameName = F2.syncPlan([vid("d6001", "IMG_6001.MOV"), vid("d6002", "IMG_6002.MOV")], [nasRow, { clip_id: "img-6002-nas", source: "nas", file: "IMG_6002.MOV", detail: { nas_path: "Inbox/TenPlus/IMG_6002.MOV" } }], "B-Roll");
 assert.deepEqual([sameName.inserts.length, sameName.updates.map((u) => [u.clip_id, u.detail.drive.id, u.detail.drive.working_copy])], [0, [["img-6002-nas", "d6002", true]]]);
 assert.equal(sameName.thumbs["img-6001-nas"], "https://t/d6001");
-const ntw = F2.tagsImportPlan([{ clip_id: "img-6002-nas", file: "IMG_6002.MOV", tags: ["pour"], description: "Pouring a can", moments: [{ start_s: 0, end_s: 2, what: "the pour" }] }], [{ clip_id: "img-6002-nas", source: "nas", file: "IMG_6002.MOV", tags: null, detail: { nas_path: "Inbox/ACME/IMG_6002.MOV" } }]);
-assert.deepEqual([ntw.writes[0].tags, ntw.writes[0].detail.moments[0].note, ntw.writes[0].detail.nas_path], [["pour"], "the pour", "Inbox/ACME/IMG_6002.MOV"]);
+const ntw = F2.tagsImportPlan([{ clip_id: "img-6002-nas", file: "IMG_6002.MOV", tags: ["pour"], description: "Pouring a can", moments: [{ start_s: 0, end_s: 2, what: "the pour" }] }], [{ clip_id: "img-6002-nas", source: "nas", file: "IMG_6002.MOV", tags: null, detail: { nas_path: "Inbox/TenPlus/IMG_6002.MOV" } }]);
+assert.deepEqual([ntw.writes[0].tags, ntw.writes[0].detail.moments[0].note, ntw.writes[0].detail.nas_path], [["pour"], "the pour", "Inbox/TenPlus/IMG_6002.MOV"]);
 
 console.log("footage: all good");
 
@@ -252,7 +252,7 @@ console.log("footage: all good");
   assert.equal(rank(lib[2]).tier, 2);
   const fit = [{ c: lib[3], score: 5 }, { c: lib[2], score: 2 }, { c: lib[1], score: 2 }, { c: lib[0], score: 2 }, { c: { clip_id: "never2", detail: {} }, score: 4 }];
   assert.deepEqual(fit.sort(byUse(rank)).map((x) => x.c.clip_id), ["never2", "never", "old", "recentA", "recentB"]);
-  const rows = [{ clip_id: "img-7435", file: "IMG_7435_QWVqdTB.MOV", path: "Inbox/ACME/IMG_7435_QWVqdTB.MOV", detail: {} }];
+  const rows = [{ clip_id: "img-7435", file: "IMG_7435_QWVqdTB.MOV", path: "Inbox/TenPlus/IMG_7435_QWVqdTB.MOV", detail: {} }];
   assert.equal(clipByName(rows, "img-7435").clip_id, "img-7435");
   assert.equal(clipByName(rows, "IMG_7435_QWVqdTB__wc.mp4").clip_id, "img-7435");
   assert.equal(clipByName(rows, "nope.mov"), null);
@@ -360,7 +360,7 @@ console.log("footage: all good");
   const rows = [
     { clip_id: "drive-a", file: "IMG_0957.mp4", source: "drive", duration_s: 12.4, detail: { drive: { id: "a" } } },
     { clip_id: "drive-b", file: "IMG_7851.MOV", source: "drive", duration_s: 8, detail: {} },
-    { clip_id: "img-1-x", file: "IMG_1_X.MOV", source: "nas", detail: { nas_path: "Inbox/ACME/IMG_1_X.MOV" } },
+    { clip_id: "img-1-x", file: "IMG_1_X.MOV", source: "nas", detail: { nas_path: "Inbox/TenPlus/IMG_1_X.MOV" } },
     { clip_id: "drive-c1", file: "IMG_0001.MOV", source: "drive", duration_s: 5, detail: {} },
     { clip_id: "drive-c2", file: "IMG_0001.mp4", source: "drive", duration_s: 5.4, detail: {} },
     { clip_id: "drive-p", file: "IMG_2000.jpg", source: "drive", detail: { kind: "photo" } },
@@ -376,13 +376,13 @@ console.log("footage: all good");
     { clip_id: "img-4444-n", file: "IMG_4444.MOV", type: "video", duration_s: 30 },
   ];
   const p = nasImportPlan(entries, rows);
-  assert.deepEqual(p.paths.map((x) => [x.clip_id, x.patch.detail.nas_path]), [["drive-a", "Inbox/ACME/IMG_0957.MOV"], ["drive-b", "Inbox/ACME/IMG_7851.MOV"]]);
+  assert.deepEqual(p.paths.map((x) => [x.clip_id, x.patch.detail.nas_path]), [["drive-a", "Inbox/TenPlus/IMG_0957.MOV"], ["drive-b", "Inbox/TenPlus/IMG_7851.MOV"]]);
   assert.equal(p.paths[0].patch.detail.drive.id, "a");
   assert.deepEqual(p.add.map((r) => r.clip_id), ["img-2000-v", "img-3000-n", "img-4444-n"]);
   assert.equal(p.unsure, 1); assert.equal(p.byStem, 1);
   assert.equal(nasImportPlan([{ clip_id: "n", file: "IMG_0957.MOV", type: "video", duration_s: 40 }], rows).add.length, 1);
   const after = [...rows, ...p.add];
-  assert.equal(nasImportPlan(entries.filter((e) => e.clip_id !== "img-0001-n"), after.map((r) => (r.clip_id === "drive-a" ? { ...r, detail: { ...r.detail, nas_path: "Inbox/ACME/IMG_0957.MOV" } } : r))).add.length, 0);
+  assert.equal(nasImportPlan(entries.filter((e) => e.clip_id !== "img-0001-n"), after.map((r) => (r.clip_id === "drive-a" ? { ...r, detail: { ...r.detail, nas_path: "Inbox/TenPlus/IMG_0957.MOV" } } : r))).add.length, 0);
   console.log("import-nas by stem: ok");
 }
 {

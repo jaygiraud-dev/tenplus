@@ -13,7 +13,7 @@ import { previewRetireVendor, retireVendor, reactivateVendor, planLines, withCar
 const gmailHref = (email) => {
   if (!email) return "#";
   const params = new URLSearchParams({
-    authuser: "joe@acme.example",
+    authuser: "hendra@mytenplus.com",
     view:     "cm",
     fs:       "1",
     to:       email,
@@ -78,7 +78,7 @@ const miniChip = (C, tone) => ({
 });
 
 const SC_ROW_ID = 3;
-const OWNER_COLOR = { joe: "#E8175D", ann: "#0A8B8F" };
+const OWNER_COLOR = { hendra: "#D7262B", dylan: "#2F8F4E" };
 
 const DOC_STATUS = {
   not_started: { label: "Not Started", color: "#FF6B6B" },
@@ -134,7 +134,7 @@ function derivedFlags(s) {
 function Editable({ value, onSave, placeholder = "—", multiline = false, style = {} }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value || "");
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
 
   const confirm = () => { if (draft !== (value || "")) onSave(draft); setEditing(false); };
   const cancel = () => { setDraft(value || ""); setEditing(false); };
@@ -157,7 +157,7 @@ function Editable({ value, onSave, placeholder = "—", multiline = false, style
     <span
       onClick={() => { setDraft(value || ""); setEditing(true); }}
       title="Click to edit"
-      style={{ cursor: "text", borderBottom: "1px dashed transparent", color: isEmpty ? "#6b6560" : "inherit", ...style, ":hover": { borderBottomColor: C.accent } }}
+      style={{ cursor: "text", borderBottom: "1px dashed transparent", color: isEmpty ? "#5E6873" : "inherit", ...style, ":hover": { borderBottomColor: C.accent } }}
       onMouseEnter={e => e.currentTarget.style.borderBottomColor = C.accent}
       onMouseLeave={e => e.currentTarget.style.borderBottomColor = "transparent"}
     >
@@ -168,7 +168,7 @@ function Editable({ value, onSave, placeholder = "—", multiline = false, style
 
 const NOTE_LEAD = /^(\d{4}-\d{2}-\d{2}(?: ·)?|[A-Z][\w #&/.'()-]{0,24}:)(\s.*)$/;
 function NoteLines({ text }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   return (
     <span style={{ display: "block" }}>
       {String(text).split("\n").map((line, i) => {
@@ -185,7 +185,7 @@ function NoteLines({ text }) {
 }
 
 function DocBadge({ doc }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   const ds = DOC_STATUS[doc.status] || DOC_STATUS.not_started;
   return (
     <span style={miniChip(C, ds.color)}>
@@ -195,7 +195,7 @@ function DocBadge({ doc }) {
 }
 
 function TagChips({ tags, style = {} }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   const list = (tags || []).filter(Boolean);
   if (!list.length) return null;
   return (
@@ -213,7 +213,7 @@ function TagChips({ tags, style = {} }) {
 }
 
 function TagEditor({ tags, onChange }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   const [custom, setCustom] = useState("");
   const active = new Set((tags || []).map(tagKey));
   const toggle = (key) => {
@@ -264,7 +264,7 @@ function TagEditor({ tags, onChange }) {
 }
 
 function SupplierCard({ supplier, docs, flags, actions, onUpdate, onDocUpdate, onActionDone, onClick, selected }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   const status = getStatus(supplier);
   const statusColor = status === "complete" ? "#4ECDC4" : status === "partial" ? C.accent : "#FF6B6B";
   const statusLabel = status === "complete" ? "Complete" : status === "partial" ? "Partial" : "Missing Contact";
@@ -356,7 +356,7 @@ function SupplierCard({ supplier, docs, flags, actions, onUpdate, onDocUpdate, o
 }
 
 function LastContactEditor({ supplier, onUpdate }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   const [adding, setAdding] = useState(false);
   const lc = supplier.last_contact;
   const today = new Date().toISOString().split("T")[0];
@@ -432,8 +432,8 @@ function RetireDialog({ C, supplier, retire, setRetire, onConfirm }) {
           <button onClick={close} aria-label="Close" style={{ background: "none", border: "none", color: C.muted, fontSize: 18, cursor: "pointer" }}>✕</button>
         </div>
         {!plan && !retire.error && <div style={{ fontSize: 14, color: C.muted }}>Checking what's open with them…</div>}
-        {lines.map((l, i) => <div key={i} style={{ fontSize: 14, color: blocked && i === 0 ? "#f0506e" : C.text, lineHeight: 1.5, paddingLeft: l.startsWith("  ") ? 12 : 0 }}>{l.trim()}</div>)}
-        {retire.error && <div style={{ fontSize: 14, color: "#f0506e", marginTop: 8 }}>{retire.error}</div>}
+        {lines.map((l, i) => <div key={i} style={{ fontSize: 14, color: blocked && i === 0 ? "#E5484D" : C.text, lineHeight: 1.5, paddingLeft: l.startsWith("  ") ? 12 : 0 }}>{l.trim()}</div>)}
+        {retire.error && <div style={{ fontSize: 14, color: "#E5484D", marginTop: 8 }}>{retire.error}</div>}
         {plan && !blocked && !retire.done && (
           <>
             <input value={retire.reason} onChange={(e) => setRetire((r) => ({ ...r, reason: e.target.value }))} placeholder="Why (e.g. citric acid now from Quartz house stock)"
@@ -453,7 +453,7 @@ function RetireDialog({ C, supplier, retire, setRetire, onConfirm }) {
 }
 
 function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorType, onUpdate, onDocUpdate, onDocAdd, onDocDelete, onActionDone, onActionAdd, onDelete, onClose, supabase, currentUser, ganttTasks = [], onCreateGanttTask, onAddSubtask, onSetTaskStatus, onDismissFlag }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   const [addingDoc, setAddingDoc] = useState(false);
   const freshDoc = () => ({ id: "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     type: "credit_application", title: "", file: "", url: "", storage_path: "", status: "not_started", notes: "" });
@@ -462,7 +462,7 @@ function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorT
   const [addingAction, setAddingAction] = useState(false);
   const [newAction, setNewAction] = useState("");
   const [taskMode, setTaskMode] = useState("backlog");
-  const [taskOwner, setTaskOwner] = useState("ann");
+  const [taskOwner, setTaskOwner] = useState("dylan");
   const [parentTaskId, setParentTaskId] = useState("");
   const [docTab, setDocTab] = useState("docs");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -513,7 +513,7 @@ function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorT
   const loadLinkedTasks = async () => {
     if (!supabase || !supplier?.name) return;
     try {
-      const { data } = await supabase.from("acme").select("tasks").eq("id", 2).single();
+      const { data } = await supabase.from("tenplus").select("tasks").eq("id", 2).single();
       if (!data?.tasks) return setLinkedTasks([]);
       const raw = typeof data.tasks === "string" ? JSON.parse(data.tasks) : data.tasks;
       const allTasks = Array.isArray(raw) ? raw : (raw.tasks || []);
@@ -530,7 +530,7 @@ function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorT
   useEffect(() => { loadLinkedTasks(); /* eslint-disable-next-line */ }, [supplier?.id, supplier?.name, supabase]);
 
   const deleteVendorReceipt = async (rec) => {
-    if (!confirm(`Delete this attached document?\n\n${rec.type?.toUpperCase() || "DOC"} · ${rec.vendor || "Unknown"}${rec.invoice_number ? ` · #${rec.invoice_number}` : ""}${rec.amount ? ` · $${rec.amount}` : ""}\n\nThis removes the file from ACME but does not touch the original email or any bank transaction.`)) return;
+    if (!confirm(`Delete this attached document?\n\n${rec.type?.toUpperCase() || "DOC"} · ${rec.vendor || "Unknown"}${rec.invoice_number ? ` · #${rec.invoice_number}` : ""}${rec.amount ? ` · $${rec.amount}` : ""}\n\nThis removes the file from TenPlus but does not touch the original email or any bank transaction.`)) return;
     if (rec.image_path) {
       await supabase.storage.from("receipts").remove([rec.image_path]).catch(() => {});
     }
@@ -700,14 +700,14 @@ function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorT
             : <Editable value={null} onSave={v => updContact("order_email", v)} placeholder="Add order email" />}
         </Row>
         <Row label="Phone"><Editable value={supplier.contact?.phone || supplier.contact?.mobile} onSave={v => updContact("phone", v)} placeholder="Add phone" /></Row>
-        {supplier.contact?.title && <Row label="Title"><span style={{ color: window.__acme_C.muted }}>{supplier.contact.title}</span></Row>}
+        {supplier.contact?.title && <Row label="Title"><span style={{ color: window.__tenplus_C.muted }}>{supplier.contact.title}</span></Row>}
       </Section>
 
       {}
       <Section label="Terms & Logistics">
         <Row label="Type">
           {(() => { const currentKey = supplier.type || VENDOR_TYPE_MAP[supplier.id] || "ingredient"; const current = vendorTypes.find(t => t.key === currentKey); return (
-            <select value={currentKey} onChange={e => { if (e.target.value === "__new__") { const label = prompt("New vendor type name (e.g. 3PL, Marketing, Legal):"); if (!label) return; const key = label.toLowerCase().replace(/[^a-z0-9]/g,"_").replace(/_+/g,"_").replace(/^_|_$/g,""); if (!key || vendorTypes.some(t => t.key === key)) return; const colors = ["#FF6B6B","#FFB347","#4ECDC4","#7B8CDE","#C77DFF","#8B7A3E","#0A8B8F","#E8175D"]; const color = colors[vendorTypes.length % colors.length]; onAddVendorType({ key, label, color }); upd("type", key); return; } upd("type", e.target.value); }}
+            <select value={currentKey} onChange={e => { if (e.target.value === "__new__") { const label = prompt("New vendor type name (e.g. 3PL, Marketing, Legal):"); if (!label) return; const key = label.toLowerCase().replace(/[^a-z0-9]/g,"_").replace(/_+/g,"_").replace(/^_|_$/g,""); if (!key || vendorTypes.some(t => t.key === key)) return; const colors = ["#FF6B6B","#FFB347","#4ECDC4","#7B8CDE","#C77DFF","#8B7A3E","#2F8F4E","#D7262B"]; const color = colors[vendorTypes.length % colors.length]; onAddVendorType({ key, label, color }); upd("type", key); return; } upd("type", e.target.value); }}
               style={{ background: C.inputBg, border: "1px solid " + C.borderLight, color: current?.color || C.text, borderRadius: 3, fontSize: 13, padding: "3px 6px", fontWeight: 600 }}>
               {vendorTypes.map(t => <option key={t.key} value={t.key} style={{ color: C.text }}>{t.label}</option>)}
               <option value="__new__" style={{ color: C.muted }}>+ New type...</option>
@@ -1036,7 +1036,7 @@ function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorT
                 {modeBtn("backlog", "New task")}
                 {modeBtn("subtask", "Add to task")}
                 <span style={{ width: 1, height: 16, background: C.borderLight, margin: "0 2px" }} />
-                {["ann", "joe"].map(ownBtn)}
+                {["dylan", "hendra"].map(ownBtn)}
               </div>
               {taskMode === "subtask" && canSubtask && (
                 <select value={parentTaskId} onChange={e => setParentTaskId(e.target.value)}
@@ -1066,7 +1066,7 @@ function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorT
               <div key={a.id} style={{ display: "flex", alignItems: "flex-start", gap: 6, marginBottom: 6 }}>
                 <span style={{ flex: 1, fontSize: 13, color: C.muted, lineHeight: 1.4 }}>{a.action}</span>
                 {typeof onCreateGanttTask === "function" && (
-                  <button onClick={() => { const created = onCreateGanttTask({ name: a.action, o: "ann", vendor: supplier.name, n: `Vendor: ${supplier.name}` }); onActionDone(a.id); if (created && created.id) setLinkedTasks((p) => [...p, created]); }}
+                  <button onClick={() => { const created = onCreateGanttTask({ name: a.action, o: "dylan", vendor: supplier.name, n: `Vendor: ${supplier.name}` }); onActionDone(a.id); if (created && created.id) setLinkedTasks((p) => [...p, created]); }}
                     title="Turn this suggestion into a real task (shows above and on the Dashboard)"
                     style={{ background: "none", border: "1px solid " + C.accent + "66", borderRadius: 3, color: C.accent, cursor: "pointer", fontSize: 12, fontWeight: 700, padding: "2px 7px", flexShrink: 0, whiteSpace: "nowrap" }}>→ Task</button>
                 )}
@@ -1108,7 +1108,7 @@ function DetailPanel({ supplier, docs, flags, actions, vendorTypes, onAddVendorT
 }
 
 function Section({ label, children }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   return (
     <div style={{ marginBottom: 16 }}>
       <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 7, paddingBottom: 4, borderBottom: "1px solid " + C.border }}>
@@ -1120,7 +1120,7 @@ function Section({ label, children }) {
 }
 
 function VendorReceiptRow({ r, C, onDelete }) {
-  const TYPE_FG = { receipt: "#0A8B8F", invoice: "#C9A96E", contract: "#9A9AAA", quote: "#9A9AAA", other: "#9A9AAA" };
+  const TYPE_FG = { receipt: "#2F8F4E", invoice: "#E2F74B", contract: "#9A9AAA", quote: "#9A9AAA", other: "#9A9AAA" };
   const fg = TYPE_FG[r.type || "receipt"] || TYPE_FG.other;
   const fmt$ = (n) => {
     const v = parseFloat(n); if (!isFinite(v)) return "—";
@@ -1133,10 +1133,10 @@ function VendorReceiptRow({ r, C, onDelete }) {
   };
   const isPdf = /\.pdf($|\?)/i.test(r.image_url || r.image_path || "");
   const status = (r.status || "").toUpperCase();
-  const statusColor = r.status === "paid" || r.status === "matched" ? "#0A8B8F"
+  const statusColor = r.status === "paid" || r.status === "matched" ? "#2F8F4E"
                     : r.status === "pending" ? "#B8722D"
                     : r.status === "ignored" ? C.muted
-                    : "#C9A96E";
+                    : "#E2F74B";
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 6px", borderRadius: 3, background: C.card + "80", fontSize: 13 }}>
@@ -1144,7 +1144,7 @@ function VendorReceiptRow({ r, C, onDelete }) {
       <div style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: C.text }}>
         {r.invoice_number ? <>#{r.invoice_number}</> : (r.vendor || "—")} · <span style={{ color: C.muted }}>{fmtD(r.date)}</span>
       </div>
-      <span style={{ fontFamily: "JetBrains Mono, monospace", color: "#C9A96E", flexShrink: 0 }}>{fmt$(r.amount)}</span>
+      <span style={{ fontFamily: "JetBrains Mono, monospace", color: "#E2F74B", flexShrink: 0 }}>{fmt$(r.amount)}</span>
       {status && <span style={{ fontSize: 12, fontWeight: 700, color: statusColor, flexShrink: 0 }}>{status}</span>}
       {r.image_url && (
         <a href={r.image_url} target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 700, color: C.muted, textDecoration: "none", border: "1px solid " + C.borderLight, borderRadius: 3, padding: "1px 6px", flexShrink: 0 }}>
@@ -1161,7 +1161,7 @@ function VendorReceiptRow({ r, C, onDelete }) {
 }
 
 function Row({ label, children }) {
-  const C = window.__acme_C;
+  const C = window.__tenplus_C;
   return (
     <div style={{ display: "grid", gridTemplateColumns: "90px 1fr", gap: 6, marginBottom: 5, alignItems: "flex-start" }}>
       <span style={{ fontSize: 12, color: C.muted, paddingTop: 1 }}>{label}</span>
@@ -1171,15 +1171,15 @@ function Row({ label, children }) {
 }
 
 export default function SupplyChain({ C, supabase, currentUser, ganttTasks = [], onCreateGanttTask, onAddSubtask, onSetTaskStatus }) {
-  window.__acme_C = C;
+  window.__tenplus_C = C;
 
   const [data, setData] = useState({ suppliers: SEED_SUPPLIERS, vendor_types: DEFAULT_VENDOR_TYPES, ...SEED_DOCS });
   const [selected, setSelected] = useState(null);
   const [vtFilter, setVtFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("primary");
-  const [viewMode, setViewMode] = useState(() => localStorage.getItem("acme_vendor_view") || "cards");
-  useEffect(() => { try { localStorage.setItem("acme_vendor_view", viewMode); } catch {} }, [viewMode]);
+  const [viewMode, setViewMode] = useState(() => localStorage.getItem("tenplus_vendor_view") || "cards");
+  useEffect(() => { try { localStorage.setItem("tenplus_vendor_view", viewMode); } catch {} }, [viewMode]);
   const [loaded, setLoaded] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const saveT = useRef(null);
@@ -1245,7 +1245,7 @@ export default function SupplyChain({ C, supabase, currentUser, ganttTasks = [],
   useEffect(() => {
     (async () => {
       try {
-        const { data: row, error } = await supabase.from("acme").select("tasks, updated_at").eq("id", SC_ROW_ID).maybeSingle();
+        const { data: row, error } = await supabase.from("tenplus").select("tasks, updated_at").eq("id", SC_ROW_ID).maybeSingle();
         if (error) console.error("SC load error:", error);
         if (row?.tasks) {
           const doc = parseSupplyDoc(row.tasks);
@@ -1257,10 +1257,10 @@ export default function SupplyChain({ C, supabase, currentUser, ganttTasks = [],
   }, [applyDoc]);
 
   const fetchIfChanged = useCallback(async () => {
-    const { data: st, error: se } = await supabase.from("acme").select("updated_at").eq("id", SC_ROW_ID).maybeSingle();
+    const { data: st, error: se } = await supabase.from("tenplus").select("updated_at").eq("id", SC_ROW_ID).maybeSingle();
     if (se) throw se;
     if (st && dbStamp.current && st.updated_at === dbStamp.current) return null;
-    const { data, error } = await supabase.from("acme").select("tasks, updated_at").eq("id", SC_ROW_ID).maybeSingle();
+    const { data, error } = await supabase.from("tenplus").select("tasks, updated_at").eq("id", SC_ROW_ID).maybeSingle();
     if (error) throw error;
     return data || null;
   }, [supabase]);
@@ -1278,7 +1278,7 @@ export default function SupplyChain({ C, supabase, currentUser, ganttTasks = [],
         if (remote) out = applyDoc(mergeSupplyDoc(baseDoc.current, remote, dataRef.current));
       }
       const payload = JSON.stringify(out);
-      const { data: wrote, error } = await supabase.from("acme")
+      const { data: wrote, error } = await supabase.from("tenplus")
         .upsert({ id: SC_ROW_ID, tasks: payload }).select("updated_at").maybeSingle();
       if (error) throw error;
       baseDoc.current = parseSupplyDoc(payload);
@@ -1309,7 +1309,7 @@ export default function SupplyChain({ C, supabase, currentUser, ganttTasks = [],
   useEffect(() => {
     if (!loaded) return;
     const ch = supabase.channel("sc_sync")
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "acme", filter: `id=eq.${SC_ROW_ID}` }, () => refresh())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "tenplus", filter: `id=eq.${SC_ROW_ID}` }, () => refresh())
       .subscribe();
     const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
     const onHidden = () => { if (document.visibilityState === "hidden" && saveT.current) { clearTimeout(saveT.current); saveT.current = null; flushSave(); } };
@@ -1440,7 +1440,7 @@ export default function SupplyChain({ C, supabase, currentUser, ganttTasks = [],
   const sourcingCounts = SOURCING_ORDER.reduce((a, k) => ({ ...a, [k]: suppliers.filter(s => sourcingOf(s) === k).length }), {});
 
   return (
-    <div style={{ background: C.bg, color: C.text, fontFamily: "'Manrope','Inter',system-ui,sans-serif", fontSize: 14.5 }}>
+    <div style={{ background: C.bg, color: C.text, fontFamily: "'Inter','Inter',system-ui,sans-serif", fontSize: 14.5 }}>
       {}
       <div style={{ padding: "24px 16px 0" }}>
         <TileRow min={200} style={{ marginBottom: 16 }}>
@@ -1516,7 +1516,7 @@ export default function SupplyChain({ C, supabase, currentUser, ganttTasks = [],
             </button>
           );
         })}
-        <button onClick={() => { const label = prompt("New vendor type name (e.g. 3PL, Marketing, Legal):"); if (!label) return; const key = label.toLowerCase().replace(/[^a-z0-9]/g,"_").replace(/_+/g,"_").replace(/^_|_$/g,""); if (!key || vendorTypes.some(t => t.key === key)) return; const colors = ["#FF6B6B","#FFB347","#4ECDC4","#7B8CDE","#C77DFF","#8B7A3E","#0A8B8F","#E8175D"]; const color = colors[vendorTypes.length % colors.length]; persist(prev => ({ ...prev, vendor_types: [...(prev.vendor_types || DEFAULT_VENDOR_TYPES), { key, label, color }] })); }}
+        <button onClick={() => { const label = prompt("New vendor type name (e.g. 3PL, Marketing, Legal):"); if (!label) return; const key = label.toLowerCase().replace(/[^a-z0-9]/g,"_").replace(/_+/g,"_").replace(/^_|_$/g,""); if (!key || vendorTypes.some(t => t.key === key)) return; const colors = ["#FF6B6B","#FFB347","#4ECDC4","#7B8CDE","#C77DFF","#8B7A3E","#2F8F4E","#D7262B"]; const color = colors[vendorTypes.length % colors.length]; persist(prev => ({ ...prev, vendor_types: [...(prev.vendor_types || DEFAULT_VENDOR_TYPES), { key, label, color }] })); }}
           style={{ ...pillBtn(C, false), borderStyle: "dashed" }}>+ Type</button>
         {q && <span style={{ marginLeft: "auto", fontSize: 12, color: C.muted }}>{visibleSuppliers.length} of {suppliers.length} match · all buckets</span>}
       </div>
@@ -1651,7 +1651,7 @@ export default function SupplyChain({ C, supabase, currentUser, ganttTasks = [],
   );
 }
 
-const LS_VENDORS_PARENT = "acme_drive_vendors_parent_url";
+const LS_VENDORS_PARENT = "tenplus_drive_vendors_parent_url";
 
 function extractFolderId(input) {
   if (!input) return null;
@@ -2017,7 +2017,7 @@ function SyncVendorFoldersButton({ C, suppliers, onSyncDone }) {
         <div onClick={() => setOpen(false)}
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <div onClick={(e) => e.stopPropagation()}
-            style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: 20, width: 540, maxHeight: "85vh", overflowY: "auto", fontFamily: "'Manrope','Inter',sans-serif" }}>
+            style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: 20, width: 540, maxHeight: "85vh", overflowY: "auto", fontFamily: "'Inter','Inter',sans-serif" }}>
             <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text, marginBottom: 6 }}>Sync supplier folders to Drive</div>
             <MoreInfo style={{ fontSize: 13, color: C.muted, lineHeight: 1.5, marginBottom: 14 }}>
               For each {activeSuppliers.length} active supplier, finds the folder by that name under the parent below (capitals and accents don't matter) and links it to the card. It never makes a folder — a supplier with none is listed so you can make it in Drive.

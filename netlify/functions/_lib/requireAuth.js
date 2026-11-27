@@ -7,14 +7,14 @@ module.exports = async function requireAuth(event, { allowServiceKey = false, al
   const token = header.replace(/^Bearer\s+/i, "").trim();
   if (!token) return null;
 
-  const { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, ACME_AGENT_KEY, ACME_RAISE_KEY } = process.env;
-  if (allowRaiseKey && ACME_RAISE_KEY && ACME_RAISE_KEY.length >= 32 && sameSecret(token, ACME_RAISE_KEY)) {
+  const { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, TENPLUS_AGENT_KEY, TENPLUS_RAISE_KEY } = process.env;
+  if (allowRaiseKey && TENPLUS_RAISE_KEY && TENPLUS_RAISE_KEY.length >= 32 && sameSecret(token, TENPLUS_RAISE_KEY)) {
     return { id: "raise-agent", email: null, service: true, agent: true, raise: true };
   }
   if (allowServiceKey && SUPABASE_SERVICE_KEY && sameSecret(token, SUPABASE_SERVICE_KEY)) {
     return { id: "service-role", email: null, service: true };
   }
-  if (allowServiceKey && ACME_AGENT_KEY && ACME_AGENT_KEY.length >= 32 && sameSecret(token, ACME_AGENT_KEY)) {
+  if (allowServiceKey && TENPLUS_AGENT_KEY && TENPLUS_AGENT_KEY.length >= 32 && sameSecret(token, TENPLUS_AGENT_KEY)) {
     return { id: "agent", email: null, service: true, agent: true };
   }
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;

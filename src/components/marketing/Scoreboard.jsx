@@ -97,7 +97,7 @@ export default function Scoreboard({ C, supabase, currentUser }) {
     <div className="tv-enter" style={wrap}>
       <PageHeader C={C} eyebrow="Launch Plan" title="Scoreboard"
         info={<MoreInfo inline style={{ fontSize: 13, color: C.text2 }}>
-          Worked out from the records, nothing typed in. A first-time buyer is a customer's first charged order on acme.example (a pre-order counts once it's charged; a free sample on a 100% code never counts — its cans show under Personal network) or an outlet that stocks us (each outlet once). Cost per first order = ad spend + cans given at $2 + kit fees and postage + trip travel, ÷ first orders attributed to that channel; attribution goes discount code → QR landing page → UTM → "How did you hear about us?" → organic. Costs count from Nov 1 for events and creator waves that have happened.
+          Worked out from the records, nothing typed in. A first-time buyer is a customer's first charged order on mytenplus.com (a pre-order counts once it's charged; a free sample on a 100% code never counts — its cans show under Personal network) or an outlet that stocks us (each outlet once). Cost per first order = ad spend + cans given at $2 + kit fees and postage + trip travel, ÷ first orders attributed to that channel; attribution goes discount code → QR landing page → UTM → "How did you hear about us?" → organic. Costs count from Nov 1 for events and creator waves that have happened.
         </MoreInfo>} />
 
       {err && <div style={{ color: C.rose, fontSize: 14, marginBottom: 12 }}>{err}</div>}
@@ -244,7 +244,7 @@ export default function Scoreboard({ C, supabase, currentUser }) {
                   <span style={{ fontWeight: 700, color: C.text }}>{r.label}{r.note && <MoreInfo inline style={{ fontSize: 13, color: C.text2, fontWeight: 400, marginLeft: 8 }}>{r.note}</MoreInfo>}</span>
                   <span style={{ color: C.text2, ...NUM }}>{r.used == null ? "Not tracked yet" : r.used.toLocaleString()} / {r.guide.toLocaleString()}</span>
                 </div>
-                <StackBar C={C} height={8} parts={[{ n: r.used || 0, color: r.used > r.guide ? C.annDot : C.violetDot }, { n: Math.max(0, r.guide - (r.used || 0)), color: "transparent" }]} />
+                <StackBar C={C} height={8} parts={[{ n: r.used || 0, color: r.used > r.guide ? C.amberDot : C.violetDot }, { n: Math.max(0, r.guide - (r.used || 0)), color: "transparent" }]} />
               </div>
             ))}
           </Card>

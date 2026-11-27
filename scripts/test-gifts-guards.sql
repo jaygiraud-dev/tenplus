@@ -12,7 +12,7 @@
 do $test$
 declare report text := ''; gid uuid; cid uuid; wid uuid; h jsonb; n int; g record; c record; w0 record; w1 record;
 begin
-  perform set_config('acme.change_by', 'guard-test', true);
+  perform set_config('tenplus.change_by', 'guard-test', true);
   insert into public.seeding_campaigns (name, campaign_date, audience_type, status, budget_mode, cost_product, cost_shipping)
   values ('Guard gift campaign', '2026-12-12', 'gift', 'confirmed', 'actual', 999, 999) returning id into cid;
   select * into c from public.seeding_campaigns where id = cid;

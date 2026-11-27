@@ -6,10 +6,10 @@ import { vendorsMove } from "./vendorCard";
 const DEFAULT_CARDS = [
   { id: "us-bank",   last4: "",     label: "US Bank account",     owner: "company", home_currency: "USD", csv_signatures: [], in_cash_now: true },
   { id: "default-1", last4: "1111", label: "Company Visa",        owner: "company", home_currency: "USD", csv_signatures: [], in_cash_now: true, vendors: ["Anthropic", "Netlify"] },
-  { id: "322db88e-a87a-430d-a1ae-1e707dc7f433", last4: "8956", label: "Ann US Bank Visa", owner: "ann", home_currency: "USD", csv_signatures: [], in_cash_now: true },
+  { id: "322db88e-a87a-430d-a1ae-1e707dc7f433", last4: "8956", label: "Dylan US Bank Visa", owner: "dylan", home_currency: "USD", csv_signatures: [], in_cash_now: true },
   { id: "default-2", last4: "2567", label: "Credit Union Visa",         owner: "company", home_currency: "CAD", csv_signatures: [] },
-  { id: "default-3", last4: "4444", former_last4: ["3333"], label: "Joe Personal Visa", owner: "joe", home_currency: "CAD", csv_signatures: [] },
-  { id: "default-4", last4: "9653", label: "Ann Personal Visa",  owner: "ann",   home_currency: "USD", csv_signatures: [] },
+  { id: "default-3", last4: "4444", former_last4: ["3333"], label: "Hendra Personal Visa", owner: "hendra", home_currency: "CAD", csv_signatures: [] },
+  { id: "default-4", last4: "9653", label: "Dylan Personal Visa",  owner: "dylan",   home_currency: "USD", csv_signatures: [] },
 ];
 
 function normalize(row) {
@@ -27,8 +27,8 @@ function normalize(row) {
 }
 
 let _cache = null;
-const LS_KEY = "acme_card_registry";
-const LS_MIGRATED_KEY = "acme_card_registry_migrated";
+const LS_KEY = "tenplus_card_registry";
+const LS_MIGRATED_KEY = "tenplus_card_registry_migrated";
 
 async function migrateFromLocalStorage() {
   if (localStorage.getItem(LS_MIGRATED_KEY)) return;

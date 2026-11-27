@@ -14,7 +14,7 @@ export async function loadRun1Inbound(supabase, { now = Date.now() } = {}) {
     supabase.from("supply_order_marks").select("vendor_id,kind,marked_at"),
     supabase.from("shipments").select("id,vendor_id,po_id,carrier,tracking_number,tracking_url,status,ship_date,eta,eta_source,carrier_status,last_scan,delivered_on,received_at,created_at,ship_to,notes,items:shipment_items(code,description)"),
     supabase.from("vendor_lead_times").select("vendor_id,vendor_name,lead_days"),
-    supabase.from("acme").select("tasks").eq("id", 3),
+    supabase.from("tenplus").select("tasks").eq("id", 3),
     supabase.from("company_profile").select("key,value").in("key", SITE_KEYS),
   ]);
   const err = bom.error || settings.error || pos.error || shipments.error;

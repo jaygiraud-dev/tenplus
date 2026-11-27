@@ -7,14 +7,14 @@ const { plainText } = require("./gmail-account");
 const DAY = 86400000;
 const META = ["From", "To", "Subject", "Message-ID", "Auto-Submitted", "X-Autoreply", "X-Autorespond", "Precedence"];
 
-async function sweepRetail({ sb, gmail, me, now = new Date(), limit = 40, mailbox = "joe" }) {
+async function sweepRetail({ sb, gmail, me, now = new Date(), limit = 40, mailbox = "hendra" }) {
   const out = { checked: 0, replies: 0, opted_out: 0, stopped: 0 };
   const since = new Date(now.getTime() - 30 * DAY).toISOString();
   const { data: all, error } = await sb.from("outreach_sends").select("*")
     .eq("status", "sent").gte("sent_at", since).is("reply_at", null).not("gmail_thread_id", "is", null)
     .order("reply_checked_at", { ascending: true, nullsFirst: true }).limit(limit * 4);
   if (error) throw new Error(error.message);
-  const rows = (all || []).filter((r) => !mailbox || (r.mailbox || "joe") === mailbox).slice(0, limit);
+  const rows = (all || []).filter((r) => !mailbox || (r.mailbox || "hendra") === mailbox).slice(0, limit);
   const mine = String(me || "").toLowerCase();
   for (const row of rows || []) {
     out.checked++;

@@ -111,7 +111,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
 
   useEffect(() => {
     let alive = true;
-    supabase.from("acme").select("tasks").eq("id", 3).single().then(({ data }) => {
+    supabase.from("tenplus").select("tasks").eq("id", 3).single().then(({ data }) => {
       if (!alive || !data?.tasks) return;
       try { const raw = typeof data.tasks === "string" ? JSON.parse(data.tasks) : data.tasks; setPkgPrice(readPackaging(raw.suppliers)); } catch {  }
     });
@@ -144,7 +144,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
   const lines = useMemo(() => linesOf(skus), [skus]);
   const runLine = useMemo(() => {
     const named = Object.entries(mix).filter(([, c]) => Number(c) > 0).map(([id]) => skuLine(skus.find((s) => s.id === id))).filter(Boolean);
-    return named[0] || lines[0] || "UNITY";
+    return named[0] || lines[0] || "HYDRATION";
   }, [mix, skus, lines]);
   const runSkus = useMemo(() => skus.filter((s) => skuLine(s) === runLine), [skus, runLine]);
 
@@ -678,7 +678,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
   if (err) return (
     <div style={{ padding: 24 }}>
       <div style={{ ...card, borderColor: "#E8175D55" }}>
-        <div style={{ color: "#E8175D", fontWeight: 700, marginBottom: 6 }}>Couldn’t load unit economics</div>
+        <div style={{ color: "#D7262B", fontWeight: 700, marginBottom: 6 }}>Couldn’t load unit economics</div>
         <div style={{ color: C.muted, fontSize: 13.5 }}>{err}</div>
         <div style={{ color: C.muted, fontSize: 13.5, marginTop: 8 }}>
           If the tables don’t exist yet, run the Slice 0 migrations in Supabase.
@@ -780,7 +780,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: 13 }}>
                     <div><span style={{ color: C.muted }}>Per can</span><br /><b style={{ color: C.text, fontFamily: "JetBrains Mono, monospace" }}>{money(perCanP)}</b></div>
                     <div><span style={{ color: C.muted }}>Contribution</span><br /><b style={{ color: C.text, fontFamily: "JetBrains Mono, monospace" }}>{money(contribution)}</b></div>
-                    <div><span style={{ color: C.muted }}>Margin</span><br /><b style={{ color: margin >= 60 ? "#3fb950" : margin >= 40 ? C.text : "#E8175D", fontFamily: "JetBrains Mono, monospace" }}>{pct(margin)}</b></div>
+                    <div><span style={{ color: C.muted }}>Margin</span><br /><b style={{ color: margin >= 60 ? "#3fb950" : margin >= 40 ? C.text : "#D7262B", fontFamily: "JetBrains Mono, monospace" }}>{pct(margin)}</b></div>
                     <div><span style={{ color: C.muted }}>COGS</span><br /><b style={{ color: C.text, fontFamily: "JetBrains Mono, monospace" }}>{money(cogs)}</b></div>
                   </div>
                 </div>
@@ -793,7 +793,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
             <div><div style={lbl}>Avg cans / order</div><div style={{ fontSize: 20, fontWeight: 800, color: C.text, fontFamily: "JetBrains Mono, monospace" }}>{activeCansPerOrder.toFixed(1)}</div></div>
             <div><div style={lbl}>Avg order value</div><div style={{ fontSize: 20, fontWeight: 800, color: C.text, fontFamily: "JetBrains Mono, monospace" }}>{money(activeBlendedPerCan * activeCansPerOrder)}</div></div>
             {Math.abs(shareSum - 1) > 0.005 && (
-              <div style={{ alignSelf: "center", fontSize: 13, color: "#E8175D" }}>Shares sum to {(shareSum * 100).toFixed(0)}% — they’re normalized to 100% in the forecast.</div>
+              <div style={{ alignSelf: "center", fontSize: 13, color: "#D7262B" }}>Shares sum to {(shareSum * 100).toFixed(0)}% — they’re normalized to 100% in the forecast.</div>
             )}
           </div>
         </div>
@@ -820,7 +820,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
             <span style={{ ...lbl, marginRight: 2 }}>Cans per flavor</span>
             {runSkus.map((s) => (
               <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <span style={{ fontSize: 13.5, color: C.text }}>{s.name.replace(/^UNITY\s*[—-]\s*/, "")}</span>
+                <span style={{ fontSize: 13.5, color: C.text }}>{s.name.replace(/^HYDRATION\s*[—-]\s*/, "")}</span>
                 <input type="number" min="0" step="500" value={mix[s.id] ?? 0}
                   onChange={(e) => setMix((m) => ({ ...m, [s.id]: Number(e.target.value) || 0 }))}
                   style={{ width: 86, textAlign: "right", background: C.bg, border: `1px solid ${C.border}`, borderRadius: 4, padding: "5px 7px", color: C.text, fontFamily: "JetBrains Mono, monospace", fontSize: 14.5, outline: "none" }} />
@@ -1001,7 +1001,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
                     <div key={col.k} style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: "10px 12px" }}>
                       <div style={{ fontSize: 12, color: C.muted, marginBottom: 4 }}>{col.k}</div>
                       <div style={{ fontSize: 18, fontWeight: 800, fontFamily: "JetBrains Mono, monospace",
-                        color: col.margin != null ? (col.margin >= 60 ? "#22C55E" : col.margin >= 40 ? "#E8A217" : "#E8175D") : C.text }}>
+                        color: col.margin != null ? (col.margin >= 60 ? "#22C55E" : col.margin >= 40 ? "#E8A217" : "#D7262B") : C.text }}>
                         {col.val}
                       </div>
                     </div>
@@ -1172,16 +1172,16 @@ function CombinedBuild({ C, build, separate, skuName, money, lbl, card, runSizeR
 
 function Sensitivity({ C, s, money, card, lbl, HORIZON }) {
   const MONO = "JetBrains Mono, monospace";
-  const tone = (x) => (x >= 3 ? "#22C55E" : x >= 2 ? "#4ECDC4" : x >= 1.5 ? "#E8A217" : "#E8175D");
+  const tone = (x) => (x >= 3 ? "#22C55E" : x >= 2 ? "#4ECDC4" : x >= 1.5 ? "#E8A217" : "#D7262B");
   const col = { text: C.text, muted: C.muted };
 
   return (
     <div style={{ ...card, marginBottom: 16, padding: 0, overflow: "hidden" }}>
       <div style={{ padding: "14px 18px 4px" }}>
-        <div style={{ fontSize: 13, fontWeight: 800, color: "#C9A96E" }}>Sensitivity</div>
+        <div style={{ fontSize: 13, fontWeight: 800, color: "#E2F74B" }}>Sensitivity</div>
         <div style={{ fontSize: 17, fontWeight: 750, color: C.text, marginTop: 2 }}>Resilient across the plausible box.</div>
         {s.lineupLabel && (
-          <div style={{ fontSize: 12, color: "#C9A96E", marginTop: 4, fontWeight: 700 }}>
+          <div style={{ fontSize: 12, color: "#E2F74B", marginTop: 4, fontWeight: 700 }}>
             Lineup {s.lineupLabel} · {money(s.perCanContribution, 2)}/can contribution ({money(s.price, 2)} realized − {money(s.baseCogs, 2)} COGS, after fee)
           </div>
         )}
@@ -1199,7 +1199,7 @@ function Sensitivity({ C, s, money, card, lbl, HORIZON }) {
           <div style={{ fontSize: 12, color: C.muted, marginBottom: 8 }}>One-way · each flexed, others at base</div>
           <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: "hidden" }}>
             <div style={{ display: "grid", gridTemplateColumns: "84px 1fr 1fr 1fr", background: C.bg, borderBottom: `1px solid ${C.border}`, padding: "8px 12px", fontSize: 12, color: C.muted }}>
-              <span>Variable</span><span>Low</span><span style={{ color: "#C9A96E" }}>Base</span><span>High</span>
+              <span>Variable</span><span>Low</span><span style={{ color: "#E2F74B" }}>Base</span><span>High</span>
             </div>
             {s.oneWay.map((row, ri) => (
               <div key={row.label} style={{ display: "grid", gridTemplateColumns: "84px 1fr 1fr 1fr", padding: "9px 12px", borderTop: ri ? `1px solid ${C.border}44` : "none", alignItems: "center" }}>
@@ -1249,7 +1249,7 @@ function Sensitivity({ C, s, money, card, lbl, HORIZON }) {
                       <span style={{ fontSize: 13.5, fontWeight: 600, color: C.text }}>{p.label}</span>
                       <span style={{ fontSize: 12, color: C.muted, marginLeft: 6 }}>{p.note}</span>
                     </div>
-                    <span style={{ fontFamily: MONO, fontSize: 14, fontWeight: 800, color: i === 0 ? "#E8175D" : tone(p.ltvcac) }}>{p.ltvcac.toFixed(1)}×{hit ? " ✓" : ""}</span>
+                    <span style={{ fontFamily: MONO, fontSize: 14, fontWeight: 800, color: i === 0 ? "#D7262B" : tone(p.ltvcac) }}>{p.ltvcac.toFixed(1)}×{hit ? " ✓" : ""}</span>
                   </div>
                 );
               })}
@@ -1445,8 +1445,8 @@ function BomTab({ C, bomAll, money, card, lbl, prettyVendor, skuName, runLabel, 
   const num = { fontFamily: MONO, textAlign: "right", whiteSpace: "nowrap" };
   const th = { padding: "8px 10px", fontSize: 12, color: C.muted, fontWeight: 600, borderBottom: `1px solid ${C.border}`, whiteSpace: "nowrap" };
   const pctOf = (v) => (total ? (v / total) * 100 : 0);
-  const usedIn = (skus) => (skus ? [...skus].map((id) => skuName(id).replace(/^UNITY\s*[—-]\s*/, "")).join(" · ") : "all");
-  const chip = { fontSize: 12, fontWeight: 700, color: "#C9A96E", background: "#C9A96E22", borderRadius: 4, padding: "1px 5px", marginLeft: 6 };
+  const usedIn = (skus) => (skus ? [...skus].map((id) => skuName(id).replace(/^HYDRATION\s*[—-]\s*/, "")).join(" · ") : "all");
+  const chip = { fontSize: 12, fontWeight: 700, color: "#E2F74B", background: "#C9A96E22", borderRadius: 4, padding: "1px 5px", marginLeft: 6 };
   const scChip = { fontSize: 12, fontWeight: 700, color: "#E8A217", background: "#E8A21722", borderRadius: 4, padding: "1px 5px", marginLeft: 6 };
   const dataRow = (r, i, tone) => (
     <tr key={(r.vendor_id || "") + r.ingredient + i} style={r.scenario ? { background: "#E8A2170E" } : undefined}>
@@ -1517,7 +1517,7 @@ function BomTab({ C, bomAll, money, card, lbl, prettyVendor, skuName, runLabel, 
               <th style={{ ...th, textAlign: "right" }}>% COGS</th>
             </tr></thead>
             <tbody>
-              {groupRow("ing", "Ingredients", ingTotal, "#E8175D", ingredients.length)}
+              {groupRow("ing", "Ingredients", ingTotal, "#D7262B", ingredients.length)}
               {openGroups.has("ing") && ingredients.map((r, i) => dataRow(r, i))}
               {groupRow("pack", "Packaging", b.packTotal, "#7B8CDE", b.packRows.length)}
               {openGroups.has("pack") && b.packRows.map((r, i) => dataRow(r, i, "#7B8CDE"))}
@@ -1574,7 +1574,7 @@ function SalesMixCard({ C, card, lbl, money, lines, salesMix, setSalesMix, lineB
         </div>
       </div>
       <MoreInfo style={{ fontSize: 12.5, color: C.muted, marginTop: 10, lineHeight: 1.5 }}>
-        INSPIRE is UNITY minus kava and L-theanine plus kratom (35 mg mitragynine, priced as an estimate until a vendor is sourced), so it is costed flavour for flavour at the run's cans — same tiers, same packaging, same co-pack. The run itself ({runLine}) is what Purchasing buys; the sales mix only weights COGS.
+        INSPIRE is HYDRATION minus kava and L-theanine plus kratom (35 mg mitragynine, priced as an estimate until a vendor is sourced), so it is costed flavour for flavour at the run's cans — same tiers, same packaging, same co-pack. The run itself ({runLine}) is what Purchasing buys; the sales mix only weights COGS.
       </MoreInfo>
     </div>
   );

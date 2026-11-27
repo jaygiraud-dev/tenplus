@@ -53,10 +53,10 @@ CREATE FUNCTION public.content_experiments_deleted() RETURNS trigger
     SET search_path TO 'public'
     AS $$
 declare
-  who text := coalesce(nullif(current_setting('request.jwt.claims', true), '')::json->>'email', nullif(current_setting('acme.change_by', true), ''), 'the OS');
+  who text := coalesce(nullif(current_setting('request.jwt.claims', true), '')::json->>'email', nullif(current_setting('tenplus.change_by', true), ''), 'the OS');
 begin
   insert into public.content_plan_log (kind, ref, ref_name, changed_by, summary, why, before)
-  values ('experiment', old.id::text, old.name, who, 'Deleted', nullif(current_setting('acme.change_reason', true), ''), to_jsonb(old));
+  values ('experiment', old.id::text, old.name, who, 'Deleted', nullif(current_setting('tenplus.change_reason', true), ''), to_jsonb(old));
   return old;
 end $$;
 
@@ -78,9 +78,9 @@ CREATE FUNCTION public.content_plan_touch() RETURNS trigger
 declare
   is_section boolean := tg_table_name = 'content_plan_sections';
   who text := coalesce(nullif(current_setting('request.jwt.claims', true), '')::json->>'email',
-                       nullif(current_setting('acme.change_by', true), ''),
+                       nullif(current_setting('tenplus.change_by', true), ''),
                        nullif(new.updated_by, ''), 'the OS');
-  why text := coalesce(nullif(current_setting('acme.change_reason', true), ''), nullif(new.change_why, ''));
+  why text := coalesce(nullif(current_setting('tenplus.change_reason', true), ''), nullif(new.change_why, ''));
   newj jsonb := to_jsonb(new);
   oldj jsonb;
   changed text;
@@ -162,7 +162,7 @@ CREATE FUNCTION public.creators_who() RETURNS text
     AS $$
   select coalesce(
     nullif(nullif(current_setting('request.jwt.claims', true), '')::json->>'email', ''),
-    nullif(current_setting('acme.change_by', true), ''),
+    nullif(current_setting('tenplus.change_by', true), ''),
     'the OS')
 $$;
 
@@ -375,7 +375,7 @@ begin
     raise exception 'This gift was ordered, so it can''t be deleted — move it back to Idea with a why';
   end if;
   insert into public.gift_log (gift_id, name, action, why, by_who, row)
-  values (old.id, old.name, 'delete', nullif(current_setting('acme.change_reason', true), ''), public.creators_who(), to_jsonb(old));
+  values (old.id, old.name, 'delete', nullif(current_setting('tenplus.change_reason', true), ''), public.creators_who(), to_jsonb(old));
   return old;
 end $$;
 
@@ -642,7 +642,7 @@ declare c record;
 begin
   select * into c from public.raise_caller();
   if c.role is distinct from 'authenticated' or not public.raise_is_approver(c.email) then
-    raise exception 'raise: settings are changed by Joe in the app (caller: %)', coalesce(nullif(c.email, ''), nullif(c.role, ''), 'none')
+    raise exception 'raise: settings are changed by Hendra in the app (caller: %)', coalesce(nullif(c.email, ''), nullif(c.role, ''), 'none')
       using errcode = '42501';
   end if;
   if tg_op = 'DELETE' then return old; end if;
@@ -671,7 +671,7 @@ begin
 
   select * into c from public.raise_caller();
   if c.role is distinct from 'authenticated' then
-    raise exception 'raise: eligibility is confirmed by Joe in the app, never by a job (caller role: %)', coalesce(nullif(c.role, ''), 'none')
+    raise exception 'raise: eligibility is confirmed by Hendra in the app, never by a job (caller role: %)', coalesce(nullif(c.role, ''), 'none')
       using errcode = '42501';
   end if;
   if not public.raise_is_approver(c.email) then
@@ -705,12 +705,12 @@ begin
   if new.kind in ('intro_request', 'first_touch', 'follow_up', 'check_in', 'rapport') then
     if exists (select 1 from public.raise_touches x
                 where x.prospect_id = new.prospect_id and x.id <> new.id and x.status = 'received' and x.warm_path_id is null) then
-      raise exception 'raise: % wrote back — no more cold email; Joe has the thread', p.name using errcode = '42501';
+      raise exception 'raise: % wrote back — no more cold email; Hendra has the thread', p.name using errcode = '42501';
     end if;
     if exists (select 1 from public.raise_touches x
                 where x.prospect_id = new.prospect_id and x.id <> new.id and x.status = 'discarded' and x.released_at is null
                   and x.kind in ('intro_request', 'first_touch', 'follow_up', 'check_in', 'rapport')) then
-      raise exception 'raise: Joe deleted the last draft to % — nothing more until Joe chooses Redraft', p.name using errcode = '42501';
+      raise exception 'raise: Hendra deleted the last draft to % — nothing more until Hendra chooses Redraft', p.name using errcode = '42501';
     end if;
   end if;
 
@@ -984,8 +984,8 @@ CREATE FUNCTION public.state_rules_log() RETURNS trigger
     AS $$
 declare
   who text := coalesce(nullif(current_setting('request.jwt.claims', true), '')::json->>'email',
-                       nullif(current_setting('acme.changed_by', true), ''), 'the OS');
-  why text := nullif(current_setting('acme.change_reason', true), '');
+                       nullif(current_setting('tenplus.changed_by', true), ''), 'the OS');
+  why text := nullif(current_setting('tenplus.change_reason', true), '');
   changed text;
 begin
   if tg_op = 'INSERT' then
@@ -1036,7 +1036,7 @@ begin
     || E'\nINSPIRE: ' || ind
     || case when cardinality(r.local_bans) > 0 then E'\nLocal bans: ' || array_to_string(r.local_bans, ', ') || '.' else '' end
     || coalesce(E'\nWatch: ' || r.watch, '')
-    || E'\nUNITY: ' || coalesce(r.kava_note, 'no state kava restriction on file.');
+    || E'\nHYDRATION: ' || coalesce(r.kava_note, 'no state kava restriction on file.');
 end $$;
 
 -- Name: state_rules_touch(); Type: FUNCTION; Schema: public; Owner: -
@@ -1056,9 +1056,9 @@ CREATE FUNCTION public.task_work_touch() RETURNS trigger
     AS $$
 begin new.updated_at := now(); return new; end $$;
 
--- Name: acme_gantt_guard(); Type: FUNCTION; Schema: public; Owner: -
+-- Name: tenplus_gantt_guard(); Type: FUNCTION; Schema: public; Owner: -
 
-CREATE FUNCTION public.acme_gantt_guard() RETURNS trigger
+CREATE FUNCTION public.tenplus_gantt_guard() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
@@ -1091,7 +1091,7 @@ begin
       od := old.tasks::jsonb; nd := new.tasks::jsonb;
     exception when others then
       begin
-        insert into acme_history (row_id, writer, role, client, action) values (2, v_writer, v_role, v_client, 'unparsed');
+        insert into tenplus_history (row_id, writer, role, client, action) values (2, v_writer, v_role, v_client, 'unparsed');
       exception when others then null; end;
       return new;
     end;
@@ -1101,7 +1101,7 @@ begin
     n_arr := case when n_doc then nd->'tasks' else nd end;
     if jsonb_typeof(o_arr) is distinct from 'array' or jsonb_typeof(n_arr) is distinct from 'array' then
       begin
-        insert into acme_history (row_id, writer, role, client, action) values (2, v_writer, v_role, v_client, 'unparsed');
+        insert into tenplus_history (row_id, writer, role, client, action) values (2, v_writer, v_role, v_client, 'unparsed');
       exception when others then null; end;
       return new;
     end if;
@@ -1110,7 +1110,7 @@ begin
 
     if od = nd and others_same then
       begin
-        insert into acme_history (row_id, writer, role, client, action, task_count)
+        insert into tenplus_history (row_id, writer, role, client, action, task_count)
         values (2, v_writer, v_role, v_client, 'no-op', jsonb_array_length(n_arr));
       exception when others then null; end;
       return null;
@@ -1138,7 +1138,7 @@ begin
 
     for t in select value from jsonb_array_elements(n_arr) loop
       tid := t->>'id';
-      if tid is not null and old_by ? tid and public.acme_u(t) < public.acme_u(old_by->tid) then
+      if tid is not null and old_by ? tid and public.tenplus_u(t) < public.tenplus_u(old_by->tid) then
         out_arr := out_arr || jsonb_build_array(old_by->tid);
         reverted := reverted || tid;
       else
@@ -1165,11 +1165,11 @@ begin
 
     action := case when cardinality(restored) + cardinality(reverted) > 0 then 'guarded' else 'save' end;
     begin
-      insert into acme_history (row_id, writer, role, client, action, task_count, dropped_ids, restored_ids, reverted_ids, tasks_before)
+      insert into tenplus_history (row_id, writer, role, client, action, task_count, dropped_ids, restored_ids, reverted_ids, tasks_before)
       values (2, v_writer, v_role, v_client, action, jsonb_array_length(out_arr),
               dropped, restored, reverted,
               case when cardinality(dropped) + cardinality(restored) + cardinality(reverted) > 0 then old.tasks end);
-      if random() < 0.01 then delete from acme_history where at < now() - interval '14 days'; end if;
+      if random() < 0.01 then delete from tenplus_history where at < now() - interval '14 days'; end if;
     exception when others then null; end;
 
     if final = od and others_same then return null; end if;
@@ -1182,9 +1182,9 @@ begin
 end
 $$;
 
--- Name: acme_touch_updated_at(); Type: FUNCTION; Schema: public; Owner: -
+-- Name: tenplus_touch_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 
-CREATE FUNCTION public.acme_touch_updated_at() RETURNS trigger
+CREATE FUNCTION public.tenplus_touch_updated_at() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
 begin
@@ -1193,9 +1193,9 @@ begin
 end
 $$;
 
--- Name: acme_u(jsonb); Type: FUNCTION; Schema: public; Owner: -
+-- Name: tenplus_u(jsonb); Type: FUNCTION; Schema: public; Owner: -
 
-CREATE FUNCTION public.acme_u(t jsonb) RETURNS numeric
+CREATE FUNCTION public.tenplus_u(t jsonb) RETURNS numeric
     LANGUAGE sql IMMUTABLE
     AS $_$
   select case when jsonb_typeof(t) = 'object' and (t->>'u') ~ '^-?[0-9]+(\.[0-9]+)?$' then (t->>'u')::numeric else 0 end
@@ -1250,7 +1250,7 @@ CREATE TABLE public.account_line_interest (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT account_line_interest_cases_check CHECK (((cases IS NULL) OR (cases >= (0)::numeric))),
     CONSTRAINT account_line_interest_level_check CHECK ((level = ANY (ARRAY['interested'::text, 'would_preorder'::text, 'not_interested'::text]))),
-    CONSTRAINT account_line_interest_line_check CHECK ((line = ANY (ARRAY['inspire'::text, 'upbeat'::text, 'unity'::text, 'blue_lotus'::text])))
+    CONSTRAINT account_line_interest_line_check CHECK ((line = ANY (ARRAY['inspire'::text, 'upbeat'::text, 'hydration'::text, 'blue_lotus'::text])))
 );
 
 -- Name: bank_credits; Type: TABLE; Schema: public; Owner: -
@@ -1383,7 +1383,7 @@ CREATE TABLE public.budget_manual (
 
 CREATE TABLE public.call_log (
     id bigint NOT NULL,
-    account text DEFAULT 'joe'::text NOT NULL,
+    account text DEFAULT 'hendra'::text NOT NULL,
     meeting_id text NOT NULL,
     title text,
     meeting_at timestamp with time zone NOT NULL,
@@ -1744,7 +1744,7 @@ CREATE TABLE public.content_cards (
     studio_id text,
     studio_extra jsonb,
     workspace jsonb,
-    CONSTRAINT content_cards_owner_check CHECK ((owner = ANY (ARRAY['joe'::text, 'ann'::text, 'both'::text]))),
+    CONSTRAINT content_cards_owner_check CHECK ((owner = ANY (ARRAY['hendra'::text, 'dylan'::text, 'both'::text]))),
     CONSTRAINT content_cards_shelf_check CHECK ((shelf = ANY (ARRAY['timely'::text, 'evergreen'::text, 'trend'::text])))
 );
 
@@ -2382,7 +2382,7 @@ CREATE TABLE public.inventory_ledger (
 CREATE TABLE public.keg_formats (
     id text NOT NULL,
     label text NOT NULL,
-    line text DEFAULT 'UNITY'::text NOT NULL,
+    line text DEFAULT 'HYDRATION'::text NOT NULL,
     keg_type text DEFAULT 'disposable'::text NOT NULL,
     volume_l numeric DEFAULT 20 NOT NULL,
     serving_oz numeric DEFAULT 12 NOT NULL,
@@ -2557,9 +2557,9 @@ CREATE TABLE public.outreach_sends (
     outcome_at timestamp with time zone,
     vendor_id text,
     series_step integer,
-    mailbox text DEFAULT 'ann'::text NOT NULL,
+    mailbox text DEFAULT 'dylan'::text NOT NULL,
     gmail_draft_id text,
-    CONSTRAINT outreach_sends_mailbox_check CHECK ((mailbox = ANY (ARRAY['joe'::text, 'ann'::text]))),
+    CONSTRAINT outreach_sends_mailbox_check CHECK ((mailbox = ANY (ARRAY['hendra'::text, 'dylan'::text]))),
     CONSTRAINT outreach_sends_outcome_check CHECK ((outcome = ANY (ARRAY['positive'::text, 'not_now'::text, 'negative'::text, 'auto_reply'::text, 'bounced'::text, 'ignored'::text]))),
     CONSTRAINT outreach_sends_outcome_suggested_check CHECK ((outcome_suggested = ANY (ARRAY['positive'::text, 'not_now'::text, 'negative'::text, 'auto_reply'::text, 'bounced'::text]))),
     CONSTRAINT outreach_sends_series_step_check CHECK (((series_step >= 1) AND (series_step <= 12))),
@@ -2584,7 +2584,7 @@ CREATE TABLE public.outreach_templates (
     series_step integer,
     line text,
     CONSTRAINT outreach_templates_audience_check CHECK ((audience = ANY (ARRAY['raise'::text, 'retail'::text, 'vendor'::text, 'press'::text, 'creator'::text]))),
-    CONSTRAINT outreach_templates_line_chk CHECK (((line IS NULL) OR (line = ANY (ARRAY['unity'::text, 'inspire'::text])))),
+    CONSTRAINT outreach_templates_line_chk CHECK (((line IS NULL) OR (line = ANY (ARRAY['hydration'::text, 'inspire'::text])))),
     CONSTRAINT outreach_templates_series_step_check CHECK (((series_step >= 1) AND (series_step <= 12))),
     CONSTRAINT outreach_templates_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'retired'::text])))
 );
@@ -2681,7 +2681,7 @@ CREATE TABLE public.press_pitches (
     contact text,
     outlet text,
     group_label text,
-    mailbox text DEFAULT 'ann'::text NOT NULL,
+    mailbox text DEFAULT 'dylan'::text NOT NULL,
     template_id uuid,
     subject_key text,
     subject text,
@@ -2705,7 +2705,7 @@ CREATE TABLE public.press_pitches (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     audience text DEFAULT 'press'::text NOT NULL,
     CONSTRAINT press_pitches_audience_check CHECK ((audience = ANY (ARRAY['press'::text, 'creator'::text]))),
-    CONSTRAINT press_pitches_mailbox_check CHECK ((mailbox = ANY (ARRAY['ann'::text, 'joe'::text]))),
+    CONSTRAINT press_pitches_mailbox_check CHECK ((mailbox = ANY (ARRAY['dylan'::text, 'hendra'::text]))),
     CONSTRAINT press_pitches_outcome_check CHECK ((outcome = ANY (ARRAY['positive'::text, 'not_now'::text, 'negative'::text, 'auto_reply'::text, 'bounced'::text, 'ignored'::text]))),
     CONSTRAINT press_pitches_outcome_suggested_check CHECK ((outcome_suggested = ANY (ARRAY['positive'::text, 'not_now'::text, 'negative'::text, 'auto_reply'::text, 'bounced'::text]))),
     CONSTRAINT press_pitches_status_check CHECK ((status = ANY (ARRAY['drafted'::text, 'sent'::text, 'replied'::text, 'discarded'::text])))
@@ -2815,7 +2815,7 @@ CREATE TABLE public.push_subscriptions (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     last_ok_at timestamp with time zone,
     last_error text,
-    CONSTRAINT push_subscriptions_account_check CHECK ((account = ANY (ARRAY['joe'::text, 'ann'::text])))
+    CONSTRAINT push_subscriptions_account_check CHECK ((account = ANY (ARRAY['hendra'::text, 'dylan'::text])))
 );
 
 -- Name: push_vapid; Type: TABLE; Schema: public; Owner: -
@@ -2913,7 +2913,7 @@ CREATE TABLE public.raise_prospects (
     fit_score integer,
     fit_breakdown jsonb DEFAULT '{}'::jsonb NOT NULL,
     score_overrides jsonb DEFAULT '{}'::jsonb NOT NULL,
-    why_acme text,
+    why_tenplus text,
     evidence jsonb DEFAULT '{}'::jsonb NOT NULL,
     source_urls text[] DEFAULT '{}'::text[] NOT NULL,
     dedupe_key text,
@@ -3229,7 +3229,7 @@ CREATE TABLE public.session_handoffs (
     for_date date NOT NULL,
     body text NOT NULL,
     loops jsonb DEFAULT '[]'::jsonb NOT NULL,
-    account text DEFAULT 'joe'::text NOT NULL
+    account text DEFAULT 'hendra'::text NOT NULL
 );
 
 -- Name: session_handoffs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -3604,17 +3604,17 @@ CREATE TABLE public.task_work (
     CONSTRAINT task_work_status_check CHECK (((status IS NULL) OR (status = ANY (ARRAY['review'::text, 'approval'::text, 'approved'::text, 'changes'::text, 'replaced'::text]))))
 );
 
--- Name: acme; Type: TABLE; Schema: public; Owner: -
+-- Name: tenplus; Type: TABLE; Schema: public; Owner: -
 
-CREATE TABLE public.acme (
+CREATE TABLE public.tenplus (
     id integer NOT NULL,
     tasks text,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
--- Name: acme_history; Type: TABLE; Schema: public; Owner: -
+-- Name: tenplus_history; Type: TABLE; Schema: public; Owner: -
 
-CREATE TABLE public.acme_history (
+CREATE TABLE public.tenplus_history (
     id bigint NOT NULL,
     row_id integer,
     at timestamp with time zone DEFAULT now() NOT NULL,
@@ -3629,18 +3629,18 @@ CREATE TABLE public.acme_history (
     tasks_before text
 );
 
--- Name: acme_history_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: tenplus_history_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 
-CREATE SEQUENCE public.acme_history_id_seq
+CREATE SEQUENCE public.tenplus_history_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
 
--- Name: acme_history_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: tenplus_history_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 
-ALTER SEQUENCE public.acme_history_id_seq OWNED BY public.acme_history.id;
+ALTER SEQUENCE public.tenplus_history_id_seq OWNED BY public.tenplus_history.id;
 
 -- Name: tracking_finds; Type: TABLE; Schema: public; Owner: -
 
@@ -3966,9 +3966,9 @@ ALTER TABLE ONLY public.session_handoffs ALTER COLUMN id SET DEFAULT nextval('pu
 
 ALTER TABLE ONLY public.sourcing_questions ALTER COLUMN num SET DEFAULT nextval('public.sourcing_questions_num_seq'::regclass);
 
--- Name: acme_history id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: tenplus_history id; Type: DEFAULT; Schema: public; Owner: -
 
-ALTER TABLE ONLY public.acme_history ALTER COLUMN id SET DEFAULT nextval('public.acme_history_id_seq'::regclass);
+ALTER TABLE ONLY public.tenplus_history ALTER COLUMN id SET DEFAULT nextval('public.tenplus_history_id_seq'::regclass);
 
 -- Name: vendor_communications id; Type: DEFAULT; Schema: public; Owner: -
 
@@ -4679,15 +4679,15 @@ ALTER TABLE ONLY public.supply_order_marks
 ALTER TABLE ONLY public.task_work
     ADD CONSTRAINT task_work_pkey PRIMARY KEY (id);
 
--- Name: acme_history acme_history_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: tenplus_history tenplus_history_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 
-ALTER TABLE ONLY public.acme_history
-    ADD CONSTRAINT acme_history_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.tenplus_history
+    ADD CONSTRAINT tenplus_history_pkey PRIMARY KEY (id);
 
--- Name: acme acme_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: tenplus tenplus_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 
-ALTER TABLE ONLY public.acme
-    ADD CONSTRAINT acme_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.tenplus
+    ADD CONSTRAINT tenplus_pkey PRIMARY KEY (id);
 
 -- Name: tracking_finds tracking_finds_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 
@@ -5181,9 +5181,9 @@ CREATE INDEX state_rule_log_state_idx ON public.state_rule_log USING btree (stat
 
 CREATE INDEX task_work_task_id_idx ON public.task_work USING btree (task_id);
 
--- Name: acme_history_row_at; Type: INDEX; Schema: public; Owner: -
+-- Name: tenplus_history_row_at; Type: INDEX; Schema: public; Owner: -
 
-CREATE INDEX acme_history_row_at ON public.acme_history USING btree (row_id, at);
+CREATE INDEX tenplus_history_row_at ON public.tenplus_history USING btree (row_id, at);
 
 -- Name: tracking_finds_state_idx; Type: INDEX; Schema: public; Owner: -
 
@@ -5417,17 +5417,17 @@ CREATE TRIGGER state_rules_touch BEFORE UPDATE ON public.state_rules FOR EACH RO
 
 CREATE TRIGGER task_work_touch BEFORE UPDATE ON public.task_work FOR EACH ROW EXECUTE FUNCTION public.task_work_touch();
 
--- Name: acme acme_a_gantt_guard; Type: TRIGGER; Schema: public; Owner: -
+-- Name: tenplus tenplus_a_gantt_guard; Type: TRIGGER; Schema: public; Owner: -
 
-CREATE TRIGGER acme_a_gantt_guard BEFORE UPDATE ON public.acme FOR EACH ROW EXECUTE FUNCTION public.acme_gantt_guard();
+CREATE TRIGGER tenplus_a_gantt_guard BEFORE UPDATE ON public.tenplus FOR EACH ROW EXECUTE FUNCTION public.tenplus_gantt_guard();
 
--- Name: acme acme_roster_lifecycle; Type: TRIGGER; Schema: public; Owner: -
+-- Name: tenplus tenplus_roster_lifecycle; Type: TRIGGER; Schema: public; Owner: -
 
-CREATE TRIGGER acme_roster_lifecycle AFTER UPDATE OF tasks ON public.acme FOR EACH ROW WHEN ((new.id = 4)) EXECUTE FUNCTION public.roster_lifecycle();
+CREATE TRIGGER tenplus_roster_lifecycle AFTER UPDATE OF tasks ON public.tenplus FOR EACH ROW WHEN ((new.id = 4)) EXECUTE FUNCTION public.roster_lifecycle();
 
--- Name: acme acme_touch_updated_at; Type: TRIGGER; Schema: public; Owner: -
+-- Name: tenplus tenplus_touch_updated_at; Type: TRIGGER; Schema: public; Owner: -
 
-CREATE TRIGGER acme_touch_updated_at BEFORE UPDATE ON public.acme FOR EACH ROW EXECUTE FUNCTION public.acme_touch_updated_at();
+CREATE TRIGGER tenplus_touch_updated_at BEFORE UPDATE ON public.tenplus FOR EACH ROW EXECUTE FUNCTION public.tenplus_touch_updated_at();
 
 -- Name: deck_snapshots trg_deck_snapshot_single_current; Type: TRIGGER; Schema: public; Owner: -
 
@@ -6961,9 +6961,9 @@ ALTER TABLE public.shipments ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.shopify_orders ENABLE ROW LEVEL SECURITY;
 
--- Name: acme signed in; Type: POLICY; Schema: public; Owner: -
+-- Name: tenplus signed in; Type: POLICY; Schema: public; Owner: -
 
-CREATE POLICY "signed in" ON public.acme TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "signed in" ON public.tenplus TO authenticated USING (true) WITH CHECK (true);
 
 -- Name: bank_credits signed-in add bank_credits; Type: POLICY; Schema: public; Owner: -
 
@@ -7101,13 +7101,13 @@ ALTER TABLE public.supply_order_marks ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.task_work ENABLE ROW LEVEL SECURITY;
 
--- Name: acme; Type: ROW SECURITY; Schema: public; Owner: -
+-- Name: tenplus; Type: ROW SECURITY; Schema: public; Owner: -
 
-ALTER TABLE public.acme ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tenplus ENABLE ROW LEVEL SECURITY;
 
--- Name: acme_history; Type: ROW SECURITY; Schema: public; Owner: -
+-- Name: tenplus_history; Type: ROW SECURITY; Schema: public; Owner: -
 
-ALTER TABLE public.acme_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tenplus_history ENABLE ROW LEVEL SECURITY;
 
 -- Name: tracking_finds; Type: ROW SECURITY; Schema: public; Owner: -
 
@@ -7526,5 +7526,5 @@ alter publication supabase_realtime add table public.sourcing_answers;
 alter publication supabase_realtime add table public.sourcing_questions;
 alter publication supabase_realtime add table public.supply_order_marks;
 alter publication supabase_realtime add table public.task_work;
-alter publication supabase_realtime add table public.acme;
+alter publication supabase_realtime add table public.tenplus;
 alter publication supabase_realtime add table public.transactions;

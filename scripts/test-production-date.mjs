@@ -12,7 +12,7 @@ ok("the setting is production_date_confirmed, and only 'yes' confirms", () => {
 ok("the co-packer's short name", () => {
   assert.equal(shortCopacker("Good Spring Bev Co"), "Good Spring");
   assert.equal(shortCopacker("Quartz Canning"), "Quartz");
-  assert.equal(shortCopacker("Acme Beverage Co., Inc."), "Acme");
+  assert.equal(shortCopacker("TenPlus, Inc."), "TenPlus");
   assert.equal(shortCopacker(null), "the co-packer");
   assert.equal(shortCopacker("The co-packer"), "the co-packer");
   assert.equal(tentativeNote("Good Spring Bev Co"), "tentative — not confirmed by Good Spring");

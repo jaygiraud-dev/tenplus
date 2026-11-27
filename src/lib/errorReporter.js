@@ -24,7 +24,7 @@ export function report(message, stack, url) {
     SESSION_COUNT++;
 
     let user_handle = null;
-    try { user_handle = localStorage.getItem("acme_user"); } catch {}
+    try { user_handle = localStorage.getItem("tenplus_user"); } catch {}
 
     fetch("/.netlify/functions/log-error", {
       method: "POST",

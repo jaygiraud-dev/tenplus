@@ -26,7 +26,7 @@ assert.equal(kavaPerServing(12), 200, "a 12 oz pour carries what the can carries
 assert.equal(kavaPerServing(8), 200 * 8 / 12);
 assert.equal(kavaPerServing(6), 100);
 
-const sku = { id: "lime-hibiscus", name: "Lime UNITY", stage: "production", can_ml: 355, label_basis_g: 100 };
+const sku = { id: "lime-hibiscus", name: "Lime HYDRATION", stage: "production", can_ml: 355, label_basis_g: 100 };
 const bom = [
   { sku_id: sku.id, cost_code: "A", vendor_id: "v1", ingredient: "A", grams_per_100g: 2, unit_grams: 1000, moq_qty: 1, order_step: 1 },
   { sku_id: sku.id, cost_code: "B", vendor_id: "v2", ingredient: "B", grams_per_100g: 1, unit_grams: 1000, moq_qty: 1, order_step: 1 },
@@ -77,10 +77,10 @@ const ret = kegCost({ keg: { keg_type: "returnable", trips: 10 }, liquidPerL: 2.
 near(ret.kegPerFill, 12, "a returnable keg's price spread over its trips");
 near(ret.perKeg, 56 + 12 + 10, "per fill");
 
-const skus = [sku, { id: "pear", name: "Pear UNITY", stage: "production" }, { id: "x-ind", name: "Lime INSPIRE", stage: "production" }, { id: "r", name: "Mango UNITY", stage: "rnd" }];
+const skus = [sku, { id: "pear", name: "Pear HYDRATION", stage: "production" }, { id: "x-ind", name: "Lime INSPIRE", stage: "production" }, { id: "r", name: "Mango HYDRATION", stage: "rnd" }];
 const all = kegCostsFor({ keg: DEFAULT_KEG, skus, bom, prices: [...prices, ...gl], copackerId: "good_spring", runMix: { "lime-hibiscus": 5000, pear: 5000 } });
 assert.equal(all.vendor, "good_spring");
-assert.deepEqual(all.rows.map((r) => r.sku.id), ["pear", "lime-hibiscus"], "UNITY production SKUs only, Pear first");
+assert.deepEqual(all.rows.map((r) => r.sku.id), ["pear", "lime-hibiscus"], "HYDRATION production SKUs only, Pear first");
 near(all.rows.find((r) => r.sku.id === "lime-hibiscus").liquidPerL, 1.1, "priced at the run's cans");
 assert.equal(all.rows[0].liquidPerL, 0, "a SKU with no BOM has no liquid cost");
 assert.equal(all.kegPrice.known, false);

@@ -1,5 +1,5 @@
 
-export const LINKEDIN_ACCOUNT = "annlsutton";
+export const LINKEDIN_ACCOUNT = "dylan-tenplus";
 export const LINKEDIN_FORMAT = "linkedin-text";
 
 const beats = (hook, rows) => rows.map(([beat, move, question], i) => ({ beat, move, words: i === 0 ? hook : "", question }));
@@ -18,7 +18,7 @@ export const LINKEDIN_TEMPLATES = [
     },
     structure: beats("", [
 
-      ["Hook", "A lesson from building [product] for [a hard-to-please crowd]", "Who's the toughest crowd for ACME? What did they teach you?"],
+      ["Hook", "A lesson from building [product] for [a hard-to-please crowd]", "Who's the toughest crowd for TenPlus? What did they teach you?"],
       ["Blunt truth", "They don't care about [our effort], only [the one thing]", "What does a taster actually care about in the first sip?"],
       ["Proof", "The toughest critic, round [N], and what they said", "Who was your harshest taster, and their exact words?"],
       ["The test", "\"This past week\": 3 or 4 real reactions, each a tiny scene, one a round you killed", "Which reactions do you remember word for word? Which round got binned, and why?"],
@@ -69,7 +69,7 @@ export const LINKEDIN_TEMPLATES = [
       ["One proof number", "One customer number and why it matters more than [theory]", "Is there one tasting result you can say out loud?"],
       ["Honesty", "\"It hasn't gone right first time\"", "What went wrong three weeks out?"],
       ["Lesson", "The skill is spotting what isn't working and moving on", "How did you know it was time to move?"],
-      ["The turn", "\"I don't want it easy, because [we want to be different]\"", "Why is the hard way the right way for ACME?"],
+      ["The turn", "\"I don't want it easy, because [we want to be different]\"", "Why is the hard way the right way for TenPlus?"],
       ["Close", "Longer story in the first comment", "Is there a video or write-up to link below?"],
     ]),
   },
@@ -90,7 +90,7 @@ export const LINKEDIN_TEMPLATES = [
 
       ["Hook", "A confession about what you didn't have or know", "What did you show up without?"],
       ["Context", "What you did have, and the gap", "What did you bring instead of samples?"],
-      ["The event", "Where, who, how you split it", "How did you and Joe work the floor?"],
+      ["The event", "Where, who, how you split it", "How did you and Hendra work the floor?"],
       ["Insight", "The thing everyone thinks but nobody says", "What surprised you about how other founders talk?"],
       ["Detail", "One funny or specific moment", "What's the scene you'd tell a friend?"],
       ["Sharp close", "A line that flips the setup", "What did not having cans give you?"],
@@ -156,7 +156,7 @@ export function templateReference(t) {
 export function templateCardRow(t, { publish_date = undefined } = {}) {
   return {
     title: `${t.title} (LinkedIn)`,
-    status: "not_started", owner: "ann",
+    status: "not_started", owner: "dylan",
     destinations: [{ platform: "linkedin", account: LINKEDIN_ACCOUNT }],
     accounts: [LINKEDIN_ACCOUNT],
     format_id: LINKEDIN_FORMAT,

@@ -4,7 +4,7 @@ import { getSnapshot } from "../../lib/pageSnapshot";
 import MoreInfo from "../MoreInfo";
 
 
-const LS_HISTORY_KEY = "acme_copilot_history_v1";
+const LS_HISTORY_KEY = "tenplus_copilot_history_v1";
 const MAX_HISTORY = 20;
 
 const SUGGESTIONS_BY_CONTEXT = {
@@ -234,7 +234,7 @@ export default function Copilot({ open, onClose, context, C }) {
         {}
         <div style={{ padding: "14px 18px", borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div>
-            <div style={{ fontFamily: "inherit", fontSize: 16, fontWeight: 800, color: C.text, letterSpacing: "-0.005em" }}>Ask ACME</div>
+            <div style={{ fontFamily: "inherit", fontSize: 16, fontWeight: 800, color: C.text, letterSpacing: "-0.005em" }}>Ask TenPlus</div>
             {context?.label && (
               <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12, color: C.muted, marginTop: 2 }}>
                 on {context.label}
@@ -276,7 +276,7 @@ export default function Copilot({ open, onClose, context, C }) {
 
         {}
         {error && (
-          <div style={{ padding: "8px 18px", color: "#E8175D", fontSize: 13.5 }}>{error}</div>
+          <div style={{ padding: "8px 18px", color: "#D7262B", fontSize: 13.5 }}>{error}</div>
         )}
 
         {}
@@ -317,7 +317,7 @@ export default function Copilot({ open, onClose, context, C }) {
                 if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
                 if (e.key === "Escape") onClose();
               }}
-              placeholder="Ask anything about ACME's data…"
+              placeholder="Ask anything about TenPlus's data…"
               disabled={pending}
               style={{
                 flex: 1,
@@ -333,7 +333,7 @@ export default function Copilot({ open, onClose, context, C }) {
               }}
             />
             <button onClick={() => send()} disabled={pending || !input.trim()}
-              style={{ background: "#E8175D", color: "#fff", border: "none", borderRadius: 6, padding: "0 14px", fontSize: 13.5, fontWeight: 700, cursor: (pending || !input.trim()) ? "default" : "pointer", opacity: (pending || !input.trim()) ? 0.5 : 1 }}>
+              style={{ background: "#D7262B", color: "#fff", border: "none", borderRadius: 6, padding: "0 14px", fontSize: 13.5, fontWeight: 700, cursor: (pending || !input.trim()) ? "default" : "pointer", opacity: (pending || !input.trim()) ? 0.5 : 1 }}>
               {pending ? "…" : "ASK"}
             </button>
           </div>
@@ -349,7 +349,7 @@ export default function Copilot({ open, onClose, context, C }) {
 function Message({ m, C }) {
   if (m.role === "user") {
     return (
-      <div style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#E8175D", color: "#fff", padding: "8px 12px", borderRadius: "10px 10px 2px 10px", fontSize: 14.5, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
+      <div style={{ alignSelf: "flex-end", maxWidth: "85%", background: "#D7262B", color: "#fff", padding: "8px 12px", borderRadius: "10px 10px 2px 10px", fontSize: 14.5, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
         {m.content}
       </div>
     );
@@ -364,7 +364,7 @@ function Message({ m, C }) {
           <summary style={{ cursor: "pointer" }}>{m.tool_calls.length} tool call{m.tool_calls.length === 1 ? "" : "s"}</summary>
           <div style={{ paddingTop: 4, fontFamily: "JetBrains Mono, monospace", lineHeight: 1.5 }}>
             {m.tool_calls.map((t, i) => (
-              <div key={i} style={{ color: t.ok ? C.muted : "#E8175D" }}>· {t.name}({Object.keys(t.input || {}).join(", ")})</div>
+              <div key={i} style={{ color: t.ok ? C.muted : "#D7262B" }}>· {t.name}({Object.keys(t.input || {}).join(", ")})</div>
             ))}
           </div>
         </details>
@@ -376,8 +376,8 @@ function Message({ m, C }) {
 function PendingDots({ C }) {
   return (
     <div style={{ alignSelf: "flex-start", padding: "10px 14px", background: C.bg, border: `1px solid ${C.border}`, borderRadius: "10px 10px 10px 2px", fontSize: 14, color: C.muted }}>
-      <span style={{ animation: "acmecop 1.2s infinite" }}>· · ·</span>
-      <style>{`@keyframes acmecop { 0%, 100% { opacity: 0.3 } 50% { opacity: 1 } }`}</style>
+      <span style={{ animation: "tenpluscop 1.2s infinite" }}>· · ·</span>
+      <style>{`@keyframes tenpluscop { 0%, 100% { opacity: 0.3 } 50% { opacity: 1 } }`}</style>
     </div>
   );
 }

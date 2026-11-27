@@ -16,7 +16,7 @@
 
 # Schedules are [functions."<name>"] schedule = "<cron, UTC>" — the only form
 # Netlify reads. The old [[scheduled-functions]] blocks were silently ignored,
-# so until 2026-11-07 no scheduled job had ever run on its own (Joe: "fix the
+# so until 2026-11-07 no scheduled job had ever run on its own (Hendra: "fix the
 # Shopify sync first"). Runs on the published (production) deploy only, 30 s
 # limit. `npm run test:schedules` and the weekly health check guard this.
 #
@@ -32,20 +32,20 @@
 [functions.deck]
   included_files = ["netlify/functions/deck-template.html"]
 
-# The content engine's Gemini check reads Ann's editing rules, verbatim.
+# The content engine's Gemini check reads Dylan's editing rules, verbatim.
 [functions."content-job-background"]
   included_files = ["content-engine/rules/edit-rules.md"]
 
 # Gmail inbox scan: daily at 6am PST (14:00 UTC). Each run files up to 6
 # new documents (10s function limit) and re-invokes itself until the
 # backlog is drained. Results are saved to settings.last_weekly_scan_result.
-# On since 2026-11-08 (Joe: "Inbox scan for receipts should be happening
+# On since 2026-11-08 (Hendra: "Inbox scan for receipts should be happening
 # daily as part of its regular inbox sweeps").
 [functions."scan-inbox-tick"]
   schedule = "0 14 * * *"
 
 # Daily 8am EST (1pm UTC) digest to Slack — overdue invoices, reviews, etc.
-# OFF until Joe says yes (2026-11-07) — it posts a daily Slack report ("no scheduled department reports", 2026-10-13). To turn it on,
+# OFF until Hendra says yes (2026-11-07) — it posts a daily Slack report ("no scheduled department reports", 2026-10-13). To turn it on,
 # add netlify/functions/daily-digest-tick.js (like mail-tick.js) and:
 # [functions."daily-digest-tick"]
 #   schedule = "0 13 * * *"
@@ -64,8 +64,8 @@
   schedule = "0 1,13,19 * * *"
 
 # Retail outreach (Sales & Marketing › Retail › Outreach): every 5 minutes,
-# send what Joe queued that is now due (at most 3 a tick, 25 a day), and on the
-# hour read replies. Sends nothing Joe didn't queue with Send.
+# send what Hendra queued that is now due (at most 3 a tick, 25 a day), and on the
+# hour read replies. Sends nothing Hendra didn't queue with Send.
 [functions."outreach-send-tick"]
   schedule = "*/5 * * * *"
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { PILLARS, DEFAULT_WEEK, readWeek, weekFit, guessPillar, pillarOf, pillarPatch, weekStartOf, openingWeek, addDays, vancouverDay, dayKeyOf, weekText, weekLines } from "../src/lib/weekPlan.js";
 
-assert.deepEqual(PILLARS.map((p) => p.label), ["Building ACME", "Dry truths", "The drink", "My week", "Extra"]);
+assert.deepEqual(PILLARS.map((p) => p.label), ["Building TenPlus", "Dry truths", "The drink", "My week", "Extra"]);
 assert.deepEqual(DEFAULT_WEEK.map((s) => s.day + ":" + s.pillar), ["mon:building", "tue:dry_truths", "wed:building", "thu:the_drink", "sat:my_week"]);
 assert.ok(!DEFAULT_WEEK.some((s) => s.day === "fri"));
 

@@ -33,9 +33,9 @@ eq("another gmail user is not Kalani", matchSupplier("someone@gmail.com", book),
 eq("Kalani's own gmail address is Kalani", matchSupplier("Blake <blake@gmail.com>", book)?.id, "kalani");
 eq("a stranger is nobody", matchSupplier("sales@randomcorp.com", book), null);
 
-const reply = "Thanks Joe, attached is the quote.\nLead time is one week.\n\nMichael\n\nOn Wed, Oct 1, 2026 at 9:14 AM Joe Garner <joe@acme.example> wrote:\n> Hi Michael,\n> Could you quote...";
-eq("quoted history after 'On … wrote:' is cut", cleanBody(reply), "Thanks Joe, attached is the quote.\nLead time is one week.\n\nMichael");
-eq("Outlook-style history is cut", cleanBody("Confirmed for Nov 13.\n\nFrom: Joe Garner\nSent: Tuesday, Sept 30\nTo: JT"), "Confirmed for Nov 13.");
+const reply = "Thanks Hendra, attached is the quote.\nLead time is one week.\n\nMichael\n\nOn Wed, Oct 1, 2026 at 9:14 AM Hendra <hendra@mytenplus.com> wrote:\n> Hi Michael,\n> Could you quote...";
+eq("quoted history after 'On … wrote:' is cut", cleanBody(reply), "Thanks Hendra, attached is the quote.\nLead time is one week.\n\nMichael");
+eq("Outlook-style history is cut", cleanBody("Confirmed for Nov 13.\n\nFrom: Hendra\nSent: Tuesday, Sept 30\nTo: JT"), "Confirmed for Nov 13.");
 eq("long bodies are capped with a marker", cleanBody("x".repeat(50), 20), "x".repeat(20) + " …");
 
 const b64 = (s) => Buffer.from(s).toString("base64").replace(/\+/g, "-").replace(/\//g, "_");
@@ -44,7 +44,7 @@ const payload = { mimeType: "multipart/mixed", parts: [
   { mimeType: "application/pdf", filename: "Deacomreport-2026-74027-00.pdf", body: { attachmentId: "a1" } },
 ] };
 eq("plain text preferred, attachments listed", readPayload(payload), { text: "Plain body", attachments: ["Deacomreport-2026-74027-00.pdf"] });
-eq("HTML-only mail is turned into text", readPayload({ mimeType: "text/html", body: { data: b64("<div>Hi&nbsp;Joe</div><br>Price is $3.99") } }).text.trim(), "Hi Joe\n\nPrice is $3.99");
+eq("HTML-only mail is turned into text", readPayload({ mimeType: "text/html", body: { data: b64("<div>Hi&nbsp;Hendra</div><br>Price is $3.99") } }).text.trim(), "Hi Hendra\n\nPrice is $3.99");
 
 console.log(fails ? `\n${fails} failing` : "\nall passing");
 process.exit(fails ? 1 : 0);

@@ -10,10 +10,10 @@ const eq = (name, got, want) => {
 };
 const src = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-const e = (fp, at, o = {}) => ({ fingerprint: fp, message: "TypeError: x is undefined", stack: "at f (https://acme-gtm.netlify.app/assets/index.js:1:2)", created_at: at, ...o });
-const groups = H.groupErrors([e("a", "2026-10-12"), e("b", "2026-10-13"), e("a", "2026-10-14", { user_handle: "joe" }), e("a", "2026-10-11", { user_handle: "ann" }), { message: "no fp" }]);
+const e = (fp, at, o = {}) => ({ fingerprint: fp, message: "TypeError: x is undefined", stack: "at f (https://tenplus-gtm.netlify.app/assets/index.js:1:2)", created_at: at, ...o });
+const groups = H.groupErrors([e("a", "2026-10-12"), e("b", "2026-10-13"), e("a", "2026-10-14", { user_handle: "hendra" }), e("a", "2026-10-11", { user_handle: "dylan" }), { message: "no fp" }]);
 eq("errors: grouped by fingerprint, loudest first", groups.map((g) => [g.fingerprint, g.count]), [["a", 3], ["b", 1]]);
-eq("errors: first / last seen and who", [groups[0].first, groups[0].last, groups[0].users.sort()], ["2026-10-11", "2026-10-14", ["ann", "joe"]]);
+eq("errors: first / last seen and who", [groups[0].first, groups[0].last, groups[0].users.sort()], ["2026-10-11", "2026-10-14", ["dylan", "hendra"]]);
 eq("errors: an app stack is actionable", groups[0].kind, "actionable");
 eq("errors: a browser extension is noise", H.classifyError({ message: "x", stack: "at chrome-extension://abc/content.js" }).kind, "noise");
 eq("errors: Failed to fetch with no app frame is a network blip", H.classifyError({ message: "TypeError: Failed to fetch", stack: "" }), { kind: "noise", why: "network blip" });
@@ -51,9 +51,9 @@ eq("data: retired = inactive or ruled out (mail-crm's vendorBooks)", [...retired
 const T = (o) => ({ id: "t1", kind: "pay", text: "Pay inv 1", done_at: null, dismissed_at: null, ...o });
 const f = H.docFindings({
   threads: [
-    { account: "joe", thread_id: "a", subject: "PO", vendor_id: "ginger_folk", status: "open", tasks: [T({ gantt_id: "g-gone" })] },
-    { account: "joe", thread_id: "b", subject: "Q", vendor_id: "quartz", status: "open", tasks: [T({ gantt_id: "g1", invoice_id: "r-gone" }), T({ id: "t2", gantt_id: "g-gone", done_at: "x" })] },
-    { account: "joe", thread_id: "c", subject: "W", vendor_id: "westway", status: "done", closed_reason: "WestWay is retired", tasks: [T({})] },
+    { account: "hendra", thread_id: "a", subject: "PO", vendor_id: "ginger_folk", status: "open", tasks: [T({ gantt_id: "g-gone" })] },
+    { account: "hendra", thread_id: "b", subject: "Q", vendor_id: "quartz", status: "open", tasks: [T({ gantt_id: "g1", invoice_id: "r-gone" }), T({ id: "t2", gantt_id: "g-gone", done_at: "x" })] },
+    { account: "hendra", thread_id: "c", subject: "W", vendor_id: "westway", status: "done", closed_reason: "WestWay is retired", tasks: [T({})] },
   ],
   ganttIds: new Set(["g1"]), receiptIds: new Set(["r1"]), retired,
   openPos: [{ po_number: "PO-1", vendor_id: "westway", status: "sent" }, { po_number: "PO-2", vendor_id: "westway", status: "cancelled" }],
@@ -68,7 +68,7 @@ eq("data: every doc finding has a check row", Object.keys(f).sort(), H.DOC_CHECK
 eq("fix: the allowlist is these two, both on mail_threads", H.DATA_FIXES.map((x) => [x.id, x.table]), [["close_retired_vendor_threads", "mail_threads"], ["dismiss_tasks_on_closed_threads", "mail_threads"]]);
 eq("fix: every fix a check names is on the allowlist", H.DOC_CHECKS.filter((c) => c.fix).every((c) => H.DATA_FIXES.some((x) => x.id === c.fix && x.check === c.id)), true);
 const NOW = "2026-10-19T13:00:00.000Z";
-const open = { account: "joe", thread_id: "a", vendor_id: "ginger_folk", status: "open", whose_turn: "them", closed_reason: null, needs_summary: true, tasks: [T({}), T({ id: "t2", done_at: "2026-10-01" })], updated_at: "u" };
+const open = { account: "hendra", thread_id: "a", vendor_id: "ginger_folk", status: "open", whose_turn: "them", closed_reason: null, needs_summary: true, tasks: [T({}), T({ id: "t2", done_at: "2026-10-01" })], updated_at: "u" };
 const p1 = H.fixPatch("close_retired_vendor_threads", open, { now: NOW, retired });
 eq("fix: closes it the way Retire does (shutPatch)", [p1.status, p1.whose_turn, p1.closed_reason, p1.needs_summary], ["done", "none", "The Ginger Folk is retired", false]);
 eq("fix: its open tag dismissed with why; a done one untouched", [p1.tasks[0].dismissed_at, p1.tasks[0].done_by, p1.tasks[0].done_via, p1.tasks[1]], [NOW, "The Ginger Folk is retired", "relationship", open.tasks[1]]);
@@ -100,10 +100,10 @@ eq("audit: high and critical only, critical first", H.auditFindings({ vulnerabil
 const file = (path, text) => ({ path, text });
 eq("rules: a retired code name in code is a hit", H.scanRules([file("src/x.jsx", 'const n = "Retired Name B";')]).map((h) => h.rule), ["code-names"]);
 eq("rules: migrations and docs are history, not scanned", H.scanRules([file("supabase/migrations/1.sql", "Retired Name A"), file("docs/a.md", "Full Good"), file("CLAUDE.md", "Retired Name B")]), []);
-eq("rules: a comment quoting a rule isn't a hit", H.scanRules([file("netlify/functions/a.js", '  // never "ACME Beverage Co."'), file("src/a.py", "# Full Good is gone")]), []);
-eq("rules: ACME Beverage Co. in a document is a hit", H.scanRules([file("netlify/functions/drive.js", '<div>c/o ACME Beverage Co.</div>')]).map((h) => [h.rule, h.line]), [["acme-beverage-co", 1]]);
+eq("rules: a comment quoting a rule isn't a hit", H.scanRules([file("netlify/functions/a.js", '  // never "TenPlus Beverage Co."'), file("src/a.py", "# Full Good is gone")]), []);
+eq("rules: TenPlus Beverage Co. in a document is a hit", H.scanRules([file("netlify/functions/drive.js", '<div>c/o TenPlus Beverage Co.</div>')]).map((h) => [h.rule, h.line]), [["tenplus-beverage-co", 1]]);
 eq("rules: bare fetch to a function from the browser is a hit; public ones aren't", H.scanRules([file("src/a.js", 'fetch("/.netlify/functions/mail")'), file("src/b.js", 'fetch("/.netlify/functions/log-error")'), file("src/c.js", 'authFetch("/.netlify/functions/mail")'), file("src/d.js", 'fetch("/.netlify/functions/reconcile", {')]).map((h) => h.path), ["src/a.js"]);
-eq("rules: a 6-pack in DEFAULT_LINEUPS is a hit", H.scanRules([file("src/lib/pricing.js", 'export const DEFAULT_LINEUPS = { unity: ["4-pack", "6-pack"] };')]).map((h) => h.rule), ["six-pack-lineup"]);
+eq("rules: a 6-pack in DEFAULT_LINEUPS is a hit", H.scanRules([file("src/lib/pricing.js", 'export const DEFAULT_LINEUPS = { hydration: ["4-pack", "6-pack"] };')]).map((h) => h.rule), ["six-pack-lineup"]);
 eq("rules: the live lineup has no 6-pack", H.scanRules([file("src/lib/pricing.js", src("src/lib/pricing.js"))]), []);
 eq("rules: this file and its test aren't scanned", H.scanRules([file("src/lib/osHealth.js", "Retired Name B")]), []);
 

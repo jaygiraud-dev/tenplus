@@ -14,7 +14,7 @@ async function deliverDue({ sb, gmail, from, now = new Date(), limit = MAX_PER_R
   const { data: rows, error } = await sb.from("outreach_sends").select("*")
     .eq("status", "queued").lte("scheduled_at", now.toISOString()).order("scheduled_at").limit(100);
   if (error) throw new Error(error.message);
-  const mine = (rows || []).filter((r) => !mailbox || (r.mailbox || "joe") === mailbox);
+  const mine = (rows || []).filter((r) => !mailbox || (r.mailbox || "hendra") === mailbox);
   const series = mine.filter((r) => r.series_step != null).slice(0, SERIES_PER_RUN);
   const oneOff = mine.filter((r) => r.series_step == null).slice(0, limit);
   for (const row of series) await deliverSeriesRow({ sb, gmail, from, row, now, out });
@@ -80,7 +80,7 @@ async function deliverSeriesRow({ sb, gmail, from, row, now, out }) {
       } catch (err) {
         if (!isGone(err)) throw err;
         sent = await sentTo(gmail, row.to_email, Date.parse(row.created_at || now) - 5 * 60000);
-        if (!sent) return stop("Ann deleted the draft — the series stopped");
+        if (!sent) return stop("Dylan deleted the draft — the series stopped");
       }
     } else {
       const raw = b64url(toMime({ to: row.to_email, from, subject: row.subject, body: row.body_text, html: row.body_html }));
@@ -132,8 +132,8 @@ async function deliverInvestorTouch({ sb, gmail, me, t, cfg, today, back, out, d
   const p = (await sb.from("raise_prospects").select("*").eq("id", t.prospect_id).maybeSingle()).data;
   const ev = p?.event_id ? (await sb.from("financing_events").select("*").eq("id", p.event_id).maybeSingle()).data : null;
   if (!p) { await stop("The investor's record is gone — the series stopped"); return; }
-  if (R.isDoNotContact(p, today)) { await stop(`${p.name} is do-not-contact — the series stopped. The draft is still in Ann's Gmail.`); return; }
-  if (ev && STAGES[ev.stage]?.lost) { await stop(`${p.name} ${ev.stage === "passed" ? "passed" : "was dropped"} — the series stopped. The draft is still in Ann's Gmail.`); return; }
+  if (R.isDoNotContact(p, today)) { await stop(`${p.name} is do-not-contact — the series stopped. The draft is still in Dylan's Gmail.`); return; }
+  if (ev && STAGES[ev.stage]?.lost) { await stop(`${p.name} ${ev.stage === "passed" ? "passed" : "was dropped"} — the series stopped. The draft is still in Dylan's Gmail.`); return; }
   const { data: theirs } = await sb.from("raise_touches").select("id,status,sent_at").eq("prospect_id", p.id);
   if ((theirs || []).some((x) => x.status === "received") || p.step === "replied") { await stop(`${p.name} replied — the series stopped; you have the thread`); return; }
   const firstSent = (theirs || []).filter((x) => x.sent_at).map((x) => Date.parse(x.sent_at)).sort((a, b) => a - b)[0];
@@ -148,7 +148,7 @@ async function deliverInvestorTouch({ sb, gmail, me, t, cfg, today, back, out, d
     sent = await sentTo(gmail, t.to_email || p.email, Date.parse(t.created_at) - 5 * 60000);
     if (!sent) {
       await sb.from("raise_touches").update({ status: "discarded" }).eq("id", t.id);
-      await stop(`Ann deleted the Rapport draft to ${p.name} — the series stopped`);
+      await stop(`Dylan deleted the Rapport draft to ${p.name} — the series stopped`);
       return;
     }
   }

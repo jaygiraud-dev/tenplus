@@ -95,9 +95,9 @@ export default function UpdatePrompt({ C }) {
       fontSize: 12,
       fontWeight: 600,
       boxShadow: "0 2px 14px rgba(0,0,0,0.35)",
-      fontFamily: "'Manrope','Inter',sans-serif",
+      fontFamily: "'Inter','Inter',sans-serif",
     }}>
-      <span>✨ A new version of ACME was just deployed</span>
+      <span>✨ A new version of TenPlus was just deployed</span>
       <button
         onClick={() => window.location.reload()}
         style={{

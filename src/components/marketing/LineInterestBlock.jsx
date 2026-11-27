@@ -4,7 +4,7 @@ import MoreInfo from "../MoreInfo";
 import { LINE, LEVELS, SAMPLE_LINES, stateFlag } from "../../lib/lineInterest";
 import { loadAccountInterest, saveInterest } from "../../lib/lineInterestData";
 
-const who = () => { try { return localStorage.getItem("acme_user") || null; } catch { return null; } };
+const who = () => { try { return localStorage.getItem("tenplus_user") || null; } catch { return null; } };
 
 export default function LineInterestBlock({ C, supabase, account, rules }) {
   const [rows, setRows] = useState(null);

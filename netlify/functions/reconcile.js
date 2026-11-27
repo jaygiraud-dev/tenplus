@@ -241,7 +241,7 @@ function vendorScore(a, b) {
 async function fetchFx(from, to, date) {
   if (from === to) return 1;
   try {
-    const base = process.env.URL || process.env.DEPLOY_PRIME_URL || "https://acme-gtm.netlify.app";
+    const base = process.env.URL || process.env.DEPLOY_PRIME_URL || "https://tenplus-gtm.netlify.app";
     const r = await fetch(`${base}/.netlify/functions/fx-rate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -49,8 +49,8 @@ export function pipelineJobs({ cards = [], footage = [], folder = null, resultsA
   else push("cuts_on_cards", "ok", posted.length ? `Every post of the last ${RECENT_DAYS} days has its cut` : "Nothing posted lately");
 
   const unchecked = live(cards).filter((c) => !isCarousel(c) && (c.versions || []).length && (!c.review?.status || c.review.status === "review") && !geminiOf(c.versions[0]).checked);
-  if (unchecked.length) push("gemini", "late", `Waiting for Ann without Gemini's check: ${titles(unchecked)}`, unchecked.map((c) => c.id).sort().join(","));
-  else push("gemini", "ok", "Every cut waiting for Ann has been checked");
+  if (unchecked.length) push("gemini", "late", `Waiting for Dylan without Gemini's check: ${titles(unchecked)}`, unchecked.map((c) => c.id).sort().join(","));
+  else push("gemini", "ok", "Every cut waiting for Dylan has been checked");
 
   if (engineJobs) {
     const stuck = stuckJobs(engineJobs, now);

@@ -24,7 +24,7 @@ if (UNDO) {
   process.exit(0);
 }
 
-const vendors = await q(sb.from("acme").select("tasks").eq("id", 3).maybeSingle());
+const vendors = await q(sb.from("tenplus").select("tasks").eq("id", 3).maybeSingle());
 const retired = H.retiredVendorIds(JSON.parse(vendors?.tasks || "{}").suppliers || []);
 const threads = await q(sb.from("mail_threads").select("account,thread_id,subject,vendor_id,status,whose_turn,closed_reason,needs_summary,tasks,updated_at"));
 

@@ -10,21 +10,21 @@ const eq = (name, got, want) => {
   else console.log("ok  ", name);
 };
 
-const gmailFwd = "---------- Forwarded message --------- From: Uber Receipts <noreply@uber.com> Date: Tue, Sep 2, 2026 at 8:14 AM Subject: Your Tuesday morning trip with Uber To: Joe Garner <joe.garner.example@gmail.com> Total $23.40 Thanks for riding";
+const gmailFwd = "---------- Forwarded message --------- From: Uber Receipts <noreply@uber.com> Date: Tue, Sep 2, 2026 at 8:14 AM Subject: Your Tuesday morning trip with Uber To: Hendra <hendra.personal@example.com> Total $23.40 Thanks for riding";
 let f = parseForward({ subject: "Fwd: Your Tuesday morning trip with Uber", bodyText: gmailFwd });
 eq("Gmail forward: the original sender is read from the body", f.from, "Uber Receipts <noreply@uber.com>");
 eq("Gmail forward: original date and subject come with it", [f.date, f.subject], ["Tue, Sep 2, 2026 at 8:14 AM", "Your Tuesday morning trip with Uber"]);
 
-const appleFwd = "Begin forwarded message: From: \"Amazon.com\" <auto-confirm@amazon.com> Subject: Your Amazon.com order #112-3 Date: September 3, 2026 at 9:02:11 AM PDT To: joe.garner.example@gmail.com Order Total: $41.18";
+const appleFwd = "Begin forwarded message: From: \"Amazon.com\" <auto-confirm@amazon.com> Subject: Your Amazon.com order #112-3 Date: September 3, 2026 at 9:02:11 AM PDT To: hendra.personal@example.com Order Total: $41.18";
 f = parseForward({ subject: "Fwd: Your Amazon.com order #112-3", bodyText: appleFwd });
 eq("Apple Mail forward: sender read even with Subject before Date", f.from, "\"Amazon.com\" <auto-confirm@amazon.com>");
 eq("Apple Mail forward: the date is read after the subject", f.date, "September 3, 2026 at 9:02:11 AM PDT");
 
-const outlookFwd = "-----Original Message----- From: Shopify <billing@shopify.com> Sent: Monday, September 1, 2026 6:00 AM To: joe@acme.example Subject: Your Shopify bill Amount charged: $39.00";
+const outlookFwd = "-----Original Message----- From: Shopify <billing@shopify.com> Sent: Monday, September 1, 2026 6:00 AM To: hendra@mytenplus.com Subject: Your Shopify bill Amount charged: $39.00";
 f = parseForward({ subject: "FW: Your Shopify bill", bodyText: outlookFwd });
 eq("Outlook forward: Sent: serves as the date", [f.from, f.date], ["Shopify <billing@shopify.com>", "Monday, September 1, 2026 6:00 AM"]);
 
-const multiline = "---------- Forwarded message ---------\nFrom: Lyft <no-reply@lyftmail.com>\nDate: Wed, Sep 10, 2026 at 6:41 PM\nSubject: Your ride with Marcus\nTo: <joe.garner.example@gmail.com>\n\nRide total $18.92";
+const multiline = "---------- Forwarded message ---------\nFrom: Lyft <no-reply@lyftmail.com>\nDate: Wed, Sep 10, 2026 at 6:41 PM\nSubject: Your ride with Marcus\nTo: <hendra.personal@example.com>\n\nRide total $18.92";
 f = parseForward({ subject: "Fwd: Your ride with Marcus", bodyText: multiline });
 eq("plain-text forward with real newlines reads the same", [f.from, f.subject], ["Lyft <no-reply@lyftmail.com>", "Your ride with Marcus"]);
 

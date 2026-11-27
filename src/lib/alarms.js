@@ -10,7 +10,7 @@ export const NOTE_DAYS = 14;
 export const DEADLINE_DAYS = 10;
 export const HARD_DAYS = 7;
 
-export const OWNERS = { supply: "joe", money: "joe", content: "ann", marketing: "ann", data: "both" };
+export const OWNERS = { supply: "hendra", money: "hendra", content: "dylan", marketing: "dylan", data: "both" };
 
 const startOfDay = (ms) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const fmt = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -116,7 +116,7 @@ export function buildAlarms({ supply = null, prodStart = null, prodTentative = f
       const dd = dayMs(h.due);
       if (dd == null || dd > today + HARD_DAYS * DAY) continue;
       const d = Math.round((dd - today) / DAY);
-      const who = h.assignee || (["joe", "ann", "both"].includes(t.o) ? t.o : "both");
+      const who = h.assignee || (["hendra", "dylan", "both"].includes(t.o) ? t.o : "both");
       add({ key: `hard_${t.id}_${h.text}_${h.due}`, area: "Deadline", owner: who, priority: d <= 2 ? "today" : "week",
         title: `${h.text}`, why: (d < 0 ? `Missed by ${-d}d` : d === 0 ? "Due today" : d === 1 ? "Due tomorrow" : `Due ${fmt(dd)} · in ${d}d`) + ` · hard deadline (fine or penalty) · ${t.name}`,
         open: { tab: "timeline", target: { view: "list", task: t.id } } });
@@ -147,7 +147,7 @@ export function buildAlarms({ supply = null, prodStart = null, prodTentative = f
   return out.sort((a, b) => rank[a.priority] - rank[b.priority]);
 }
 
-export const forPerson = (alarms, who) => (who === "joe" || who === "ann" ? alarms.filter((a) => a.owner === who || a.owner === "both") : alarms);
+export const forPerson = (alarms, who) => (who === "hendra" || who === "dylan" ? alarms.filter((a) => a.owner === who || a.owner === "both") : alarms);
 
 export function visible(alarms, state = {}, now = Date.now()) {
   return alarms.filter((a) => {

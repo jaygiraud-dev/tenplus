@@ -20,7 +20,7 @@ import { loadContent, loadWeekRow, restoreCard, undo as undoContent, markAllWent
 import { Toast } from "../../pages/pwa/kit";
 import { buildTag, jobPill } from "../../lib/contentEngine";
 import { loadJobs } from "../../lib/contentJobsData";
-import { SPACES, personOf, readSpace, writeSpace, cardsIn, withoutJoe, ideaIsJoes } from "../../lib/contentSpaces";
+import { SPACES, personOf, readSpace, writeSpace, cardsIn, withoutHendra, ideaIsJoes } from "../../lib/contentSpaces";
 import { TYPES, ofType, readType, writeType, emptyText } from "../../lib/contentTypes";
 import { LINKEDIN_STAGES, linkedinStage, linkedinDropAction, BAR_KEY, readBar, barCheck } from "../../lib/linkedinPost";
 import { isTextPost } from "../../lib/contentCards";
@@ -28,7 +28,7 @@ import { liveRefs } from "../../lib/contentView";
 
 const VIEWS = [{ value: "week", label: "This week" }, { value: "board", label: "Board" }, { value: "ideas", label: "Ideas" }, { value: "library", label: "Library" }, { value: "plan", label: "Plan" }];
 const LAYOUTS = [{ value: "columns", label: "Columns" }, { value: "list", label: "List by date" }, { value: "results", label: "Results" }];
-const LAYOUT_KEY = "acme_content_board_layout";
+const LAYOUT_KEY = "tenplus_content_board_layout";
 const readLayout = () => { try { const v = localStorage.getItem(LAYOUT_KEY); return LAYOUTS.some((l) => l.value === v) ? v : "columns"; } catch { return "columns"; } };
 const GROUP_TITLE = { yours: "Your move", claude: "With Claude", going: "Going out in 7 days", posted: "Posted this week", scored: "Scored" };
 
@@ -63,7 +63,7 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
   const toastTimer = useRef(null);
   const deepLinked = useRef(false);
   const [person, setPerson] = useState(null);
-  const [space, setSpaceRaw] = useState("ann");
+  const [space, setSpaceRaw] = useState("dylan");
   const setSpace = (v) => { setSpaceRaw(v); writeSpace(typeof window !== "undefined" ? window.localStorage : null, person, v); setGroup(null); };
   const [type, setTypeRaw] = useState("all");
   const [liBar, setLiBar] = useState(() => readBar(null));
@@ -103,14 +103,14 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
         setJobs(jb);
         if (r.error) console.error("content_cards load error:", r.error);
         setCards(r.cards); setCadence(r.cadence);
-        if (!viewChosen.current) { viewChosen.current = true; if (withoutJoe(r.cards).some(needsApproval)) setViewRaw("ideas"); } setCampaigns(opt?.data || []); setWeekRow(wk); setLoading(false);
+        if (!viewChosen.current) { viewChosen.current = true; if (withoutHendra(r.cards).some(needsApproval)) setViewRaw("ideas"); } setCampaigns(opt?.data || []); setWeekRow(wk); setLoading(false);
         if (!deepLinked.current) {
           let stashed = null;
-          try { stashed = localStorage.getItem("acme_deeplink_card"); } catch {}
+          try { stashed = localStorage.getItem("tenplus_deeplink_card"); } catch {}
           const id = openCardId || new URLSearchParams(window.location.search).get("card") || stashed;
           const target = id && r.cards.find((c) => c.id === id);
           if (target) { deepLinked.current = true; setOpenId(target.id); }
-          try { localStorage.removeItem("acme_deeplink_card"); } catch {}
+          try { localStorage.removeItem("tenplus_deeplink_card"); } catch {}
         }
       } catch { if (!cancelled) setLoading(false); }
     };
@@ -130,8 +130,8 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
   }, [openCardId, cards]);
 
   const shownCards = useMemo(() => cardsIn(cards, space), [cards, space]);
-  const joeSpace = space === "joe";
-  const summary = useMemo(() => contentSummary(joeSpace ? shownCards : withoutJoe(shownCards), new Date(), cadence), [shownCards, joeSpace, cadence]);
+  const hendraSpace = space === "hendra";
+  const summary = useMemo(() => contentSummary(hendraSpace ? shownCards : withoutHendra(shownCards), new Date(), cadence), [shownCards, hendraSpace, cadence]);
   const listed = useMemo(() => ofType(shownCards, type), [shownCards, type]);
   const notify = (msg, action) => { clearTimeout(toastTimer.current); setToast({ msg, action, k: Date.now() }); toastTimer.current = setTimeout(() => setToast(null), action ? 10000 : 3500); };
   const patchLocal = (id, patch) => setCards((p) => p.map((c) => (c.id === id ? { ...c, ...patch } : c)));
@@ -250,13 +250,13 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
       {}
       <div style={{ display: "flex", alignItems: "flex-end", gap: 12, borderBottom: `1px solid ${C.border}`, marginBottom: 12, flexWrap: "wrap" }}>
         <div role="group" aria-label="View" style={{ display: "flex", gap: 26, flexWrap: "wrap" }}>
-          {(joeSpace ? VIEWS.filter((v) => v.value !== "plan") : VIEWS).map((v) => {
+          {(hendraSpace ? VIEWS.filter((v) => v.value !== "plan") : VIEWS).map((v) => {
             const on = view === v.value;
             return (
               <button key={v.value} onClick={() => setView(v.value)} aria-pressed={on}
                 style={{ font: "inherit", fontSize: 15, fontWeight: on ? 800 : 700, color: on ? C.text : C.text2, background: "none", border: "none", borderBottom: `3px solid ${on ? (C.accSolid || C.violet) : "transparent"}`, padding: "10px 2px 9px", marginBottom: -1, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
                 {v.label}
-                {v.value === "ideas" && ideasWaiting > 0 && <span aria-label={`${ideasWaiting} waiting`} style={{ minWidth: 20, height: 20, padding: "0 6px", borderRadius: 999, background: C.roseFill, color: "#F5F0EB", fontSize: 12, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{ideasWaiting}</span>}
+                {v.value === "ideas" && ideasWaiting > 0 && <span aria-label={`${ideasWaiting} waiting`} style={{ minWidth: 20, height: 20, padding: "0 6px", borderRadius: 999, background: C.roseFill, color: "#FFFFFF", fontSize: 12, fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{ideasWaiting}</span>}
               </button>
             );
           })}
@@ -296,7 +296,7 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
         {view === "board" && <Segmented C={C} quiet label="Layout" options={LAYOUTS} value={layout} onChange={setLayout} />}
         <button onClick={() => setView(view === "cut" ? "board" : "cut")} aria-pressed={view === "cut"}
           style={{ font: "inherit", fontSize: 13, fontWeight: 700, height: 32, padding: "0 6px", border: "none", background: "none", color: view === "cut" ? C.text : C.text2, textDecoration: "underline", cursor: "pointer" }}>{view === "cut" ? "← Back from Cut" : `Cut (${cutCount})`}</button>
-        {!loading && !joeSpace && <ContentPipeline C={C} supabase={supabase} cards={withoutJoe(cards)} onOpenLibrary={() => setView("library")} />}
+        {!loading && !hendraSpace && <ContentPipeline C={C} supabase={supabase} cards={withoutHendra(cards)} onOpenLibrary={() => setView("library")} />}
       </div>
       {view === "board" && layout === "columns" && (
         <TileRow min={175} style={{ marginBottom: 18 }}>
@@ -310,9 +310,9 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
           tone={summary.going.length ? "teal" : null} value={loading ? "…" : summary.going.length} label="Going out in 7 days"
           sub={summary.nextOut ? `Next ${sub(summary.nextOut)}` : undefined} />
         <Tile C={C} onClick={() => setGroup((x) => (x === "posted" ? null : "posted"))} selected={group === "posted"}
-          tone={joeSpace ? null : summary.cadence.every((a) => a.met) ? "teal" : summary.cadence.some((a) => !a.met && !a.canReach) ? "amber" : null}
+          tone={hendraSpace ? null : summary.cadence.every((a) => a.met) ? "teal" : summary.cadence.some((a) => !a.met && !a.canReach) ? "amber" : null}
           value={loading ? "…" : summary.posted.length} label="Posted this week"
-          sub={joeSpace ? "@joegarner" : `Ann's World ${summary.cadence[0].posted} · House of ACME ${summary.cadence[1].posted} — min ${summary.cadence[0].min}, aim ${summary.cadence[0].aim}`} />
+          sub={hendraSpace ? "@hendra" : `Dylan's World ${summary.cadence[0].posted} · House of TenPlus ${summary.cadence[1].posted} — min ${summary.cadence[0].min}, aim ${summary.cadence[0].aim}`} />
         <Tile C={C} onClick={() => setGroup((x) => (x === "scored" ? null : "scored"))} selected={group === "scored"}
           tone={summary.scored.length ? "teal" : null} value={loading ? "…" : summary.scored.length} label="Scored" />
         </TileRow>
@@ -324,25 +324,25 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
         : typeEmpty ? (
           <Card C={C} title={emptyText(type)}>
             <div data-testid="type-empty" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", fontSize: 14, color: C.text2 }}>
-              <span style={{ flex: 1, minWidth: 220 }}>{type === "linkedin" ? "Start one with + LinkedIn post." : `None in ${joeSpace ? "Joe's space" : space === "all" ? "any space" : "Ann + ACME"} yet.`}</span>
+              <span style={{ flex: 1, minWidth: 220 }}>{type === "linkedin" ? "Start one with + LinkedIn post." : `None in ${hendraSpace ? "Hendra's space" : space === "all" ? "any space" : "Dylan + TenPlus"} yet.`}</span>
               {type === "linkedin" && liButton}
               <button onClick={() => setType("all")} style={{ font: "inherit", fontSize: 14, fontWeight: 700, height: 40, padding: "0 16px", borderRadius: 10, border: `1px solid ${C.border}`, cursor: "pointer", background: "transparent", color: C.text }}>Show all types</button>
             </div>
           </Card>
         )
-        : view === "ideas" ? <ContentIdeas C={C} supabase={supabase} cards={listed} slotCards={shownCards} person={person || "ann"} joeSpace={joeSpace} joeIdeas={ideaIsJoes(space, person)} weekRow={weekRow} today={vancouverDay()} onOpen={openCard} onDecided={decided} onPatched={patchLocal} notify={notify}
+        : view === "ideas" ? <ContentIdeas C={C} supabase={supabase} cards={listed} slotCards={shownCards} person={person || "dylan"} hendraSpace={hendraSpace} hendraIdeas={ideaIsJoes(space, person)} weekRow={weekRow} today={vancouverDay()} onOpen={openCard} onDecided={decided} onPatched={patchLocal} notify={notify}
             adding={addingIdea} setAdding={setAddingIdea} onAdded={(card) => card && setCards((p) => (p.some((x) => x.id === card.id) ? p : [{ ...card, versions: [] }, ...p]))} />
         : view === "week" ? (
           <div style={{ display: "grid", gap: 16 }}>
-            {joeSpace
-              ? <Card C={C}><div style={{ fontSize: 14, color: C.text2 }}>The week plan is Ann + ACME's. Your posts are on the Board.</div></Card>
-              : <WeekStrip C={C} cards={withoutJoe(cards)} cadenceRow={weekRow} today={vancouverDay()} onOpen={openCard} onMoveDay={moveDay} alwaysOpen />}
+            {hendraSpace
+              ? <Card C={C}><div style={{ fontSize: 14, color: C.text2 }}>The week plan is Dylan + TenPlus's. Your posts are on the Board.</div></Card>
+              : <WeekStrip C={C} cards={withoutHendra(cards)} cadenceRow={weekRow} today={vancouverDay()} onOpen={openCard} onMoveDay={moveDay} alwaysOpen />}
             <ContentShoot C={C} supabase={supabase} cards={listed} today={localDay()} onOpen={openCard} onPatched={patchLocal} notify={notify} />
           </div>
         )
         : view === "board" && layout === "list" ? <AllView C={C} cards={listed} today={vancouverDay()} onOpen={openCard} />
         : view === "board" && layout === "results" ? <ResultsView C={C} cards={listed} onOpen={openCard} />
-        : view === "plan" && !joeSpace ? <ContentPlan C={C} supabase={supabase} />
+        : view === "plan" && !hendraSpace ? <ContentPlan C={C} supabase={supabase} />
         : view === "library" ? <ContentLibrary C={C} supabase={supabase} />
         : view === "cut" ? <CutView C={C} cards={listed} onOpen={openCard} onRestore={restore} />
         : (
@@ -431,7 +431,7 @@ function BoardCard({ c, C, jobs, liBar = null, flash, dragging, onOpen, onWentOu
           {liPill && <div style={{ marginTop: 4 }}><Pill C={C} tone={liPill.tone}>{liPill.text}</Pill></div>}
           {(tag || job) && <div style={{ marginTop: 4, display: "flex", gap: 6, flexWrap: "wrap" }}>
             {tag && (tag.loud
-              ? <span data-build-tag="" style={{ fontSize: 12.5, fontWeight: 800, color: "#F5F0EB", background: "#08767A", borderRadius: 999, padding: "3px 10px", whiteSpace: "nowrap" }}>{tag.text}</span>
+              ? <span data-build-tag="" style={{ fontSize: 12.5, fontWeight: 800, color: "#FFFFFF", background: "#267A41", borderRadius: 999, padding: "3px 10px", whiteSpace: "nowrap" }}>{tag.text}</span>
               : <Pill C={C} tone={tag.tone}>{tag.text}</Pill>)}
             {job && <span title={job.detail || undefined}><Pill C={C} tone={job.tone}>{job.text}</Pill></span>}
           </div>}

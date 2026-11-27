@@ -33,7 +33,7 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
   const [pins, setPins] = useState([]);
   const now = Date.now();
   const today = new Date().toISOString().slice(0, 10);
-  const account = currentUser || "joe";
+  const account = currentUser || "hendra";
 
   useEffect(() => {
     let alive = true;
@@ -96,7 +96,7 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
   const dateLine = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   if (!d || !v) return (
     <div style={{ padding: "28px 20px 80px" }}>
-      <PageHeader C={C} eyebrow={dateLine} title="How ACME is doing" />
+      <PageHeader C={C} eyebrow={dateLine} title="How TenPlus is doing" />
       <Skeleton C={C} rows={6} />
     </div>
   );
@@ -138,7 +138,7 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {Object.keys(STAGE_LABEL).map((k) => (
-              <div key={k} style={{ flex: "1 1 76px", textAlign: "center", padding: "8px 4px", borderRadius: 10, background: k === "funded" ? C.tealTint : k === "docs" ? C.annTint : C.inset }}>
+              <div key={k} style={{ flex: "1 1 76px", textAlign: "center", padding: "8px 4px", borderRadius: 10, background: k === "funded" ? C.tealTint : k === "docs" ? C.amberTint : C.inset }}>
                 <div style={{ fontSize: 19, fontWeight: 800, color: C.text, ...NUM }}>{by[k] || 0}</div>
                 <div style={{ fontSize: 12, fontWeight: 700, color: C.text2 }}>{STAGE_LABEL[k]}</div>
               </div>
@@ -164,7 +164,7 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <Big C={C} value={shortDay(v.tl.target)} sub={[prodTentative ? tentativeNote(copackerName) : "", spare == null ? "" : spare < 0 ? `${-spare} days behind` : `${spare} day${spare === 1 ? "" : "s"} to spare`].filter(Boolean).join(" · ")} />
-          <StackBar C={C} parts={[{ n: v.counts.landed, color: C.tealDot }, { n: v.counts.moving, color: C.tealLine }, { n: v.counts.elsewhere, color: C.annDot }, { n: v.counts.waiting, color: C.goldText }, { n: v.counts.not_ordered, color: C.border }]} />
+          <StackBar C={C} parts={[{ n: v.counts.landed, color: C.tealDot }, { n: v.counts.moving, color: C.tealLine }, { n: v.counts.elsewhere, color: C.amberDot }, { n: v.counts.waiting, color: C.goldText }, { n: v.counts.not_ordered, color: C.border }]} />
           <div style={{ fontSize: 13.5, color: C.text2 }}>{INBOUND.filter((x) => v.counts[x.stage]).map((x) => `${v.counts[x.stage]} ${x.label}`).join(" · ") || "No suppliers yet"}</div>
         </div>
       );
@@ -200,7 +200,7 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
 
   return (
     <div style={{ padding: "28px 20px 80px", display: "flex", flexDirection: "column", gap: 22 }}>
-      <PageHeader C={C} eyebrow={dateLine} title="How ACME is doing" style={{ marginBottom: 0 }}
+      <PageHeader C={C} eyebrow={dateLine} title="How TenPlus is doing" style={{ marginBottom: 0 }}
         info={<MoreInfo inline style={{ fontSize: 13, color: C.text2 }}>Company performance in one place, quiet unless something is off course. Each area has a normal range (settings dashboard_ranges); it moves up when it leaves the range, and the most consequential and soonest goes first. Pin an area to keep it at the top. What needs you lives in the Gantt › List.</MoreInfo>}
         right={<button onClick={() => go("timeline", { view: "list" })} style={linkBtn(C)}>What needs you: Gantt › List ›</button>} />
 
@@ -218,7 +218,7 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
           sub={pulse ? `${pulse.runway_months == null ? "Lasts past the forecast" : pulse.runway_months + " months runway"}${readingAge ? ` · bank reading ${readingAge.days}d old` : ""}` : "Open Finance once to load cash"} />
         <Tile C={C} tone={raiseS.state === "off" ? "amber" : "gold"} value={v.raise?.round ? moneyK(v.raise.raised) : "—"} unit={v.raise?.round ? `of ${moneyK(v.raise.rollup.target)}` : undefined} label="Raised" onClick={() => fin("raise")}
           sub={v.raise?.openTier ? `${v.raise.openTier.name || "Tier"}: ${moneyK(v.raise.openTier.committed)} of ${moneyK(v.raise.openTier.size)}${raiseS.expected != null ? ` · should be ~${moneyK(raiseS.expected)}` : ""}` : null}>
-          {v.raise?.openTier && <PaceBar C={C} pct={(100 * v.raise.openTier.committed) / (v.raise.openTier.size || 1)} mark={raiseS.expected != null ? (100 * raiseS.expected) / (v.raise.openTier.size || 1) : null} color={raiseS.state === "off" ? C.annDot : C.goldText} />}
+          {v.raise?.openTier && <PaceBar C={C} pct={(100 * v.raise.openTier.committed) / (v.raise.openTier.size || 1)} mark={raiseS.expected != null ? (100 * raiseS.expected) / (v.raise.openTier.size || 1) : null} color={raiseS.state === "off" ? C.amberDot : C.goldText} />}
         </Tile>
         <Tile C={C} tone={toneOf(run1S) || "teal"} value={v.prodMs ? new Date(v.prodMs).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"} unit={v.prodMs ? (v.prodMs < now - DAY ? "· passed" : `${prodTentative ? "· tentative " : ""}· ${Math.max(0, Math.ceil((v.prodMs - now) / DAY))} days`) : undefined} label="Run 1 production" onClick={openRun1}
           sub={run1S.state === "na" ? (v.prod ? `From the ${v.prod.sourceLabel}${prodTentative ? ` · ${tentativeNote(copackerName)}` : ""}` : "No production date set") : run1S.why || (v.tl?.slipDays != null ? `On course · ${-v.tl.slipDays} days to spare` : "On course")} />
@@ -253,7 +253,7 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
       <CampaignsCard C={C} campaigns={d.campaigns || []} />
 
       {tiers.pinned.length > 0 && <Tier C={C} label="Pinned" dot={C.text}><Grid big>{tiers.pinned.map((s) => renderArea(s, true))}</Grid></Tier>}
-      {tiers.off.length > 0 && <Tier C={C} label="Off course" dot={C.annDot}><Grid big>{tiers.off.map((s) => renderArea(s, true))}</Grid></Tier>}
+      {tiers.off.length > 0 && <Tier C={C} label="Off course" dot={C.amberDot}><Grid big>{tiers.off.map((s) => renderArea(s, true))}</Grid></Tier>}
       {tiers.watch.length > 0 && <Tier C={C} label="Watching" dot={C.faint}><Grid>{tiers.watch.map((s) => renderArea(s, false))}</Grid></Tier>}
       {tiers.ok.length > 0 && (
         <Tier C={C} label="In range" dot={C.tealDot}>
@@ -301,7 +301,7 @@ function CampaignsCard({ C, campaigns }) {
               <div style={{ fontSize: 12.5, color: C.text2, marginTop: 4, ...NUM }}>{c.sentEmails} of {people * c.steps} emails sent</div>
             </div>
             <div style={{ fontSize: 13.5, color: C.text }}>
-              {c.next && <div><b>Next: {sendTime(c.next)}</b><span style={{ color: C.text2 }}> · {c.nextCount} email{c.nextCount === 1 ? "" : "s"} in Ann's Drafts</span></div>}
+              {c.next && <div><b>Next: {sendTime(c.next)}</b><span style={{ color: C.text2 }}> · {c.nextCount} email{c.nextCount === 1 ? "" : "s"} in Dylan's Drafts</span></div>}
               {c.handDrafts > 0 && <div><b>{c.handDrafts} draft{c.handDrafts === 1 ? "" : "s"}{c.handSteps.length ? ` of email ${c.handSteps.join(" / ")}` : ""} waiting to be sent</b><span style={{ color: C.text2 }}> · not scheduled, sent by hand</span></div>}
               {!c.next && !c.handDrafts && <span style={{ color: C.text2 }}>{c.running ? "Next email not drafted yet" : "Nothing waiting to send"}</span>}
               {stops.length > 0 && <div style={{ fontSize: 12.5, color: C.amber }}>{stops.map(([k, n]) => `${k} ${n}`).join(" · ")}</div>}
@@ -393,7 +393,7 @@ function flightPath(C, months, pulse, floor) {
       {actual.length > 1 && <path d={line(actual)} fill="none" stroke={C.text} strokeWidth="3" />}
       {join.length > 1 && <path d={line(join)} fill="none" stroke={C.text} strokeWidth="3" strokeDasharray="7 6" />}
       {low && <>
-        <circle cx={x(idx(low.m))} cy={y(low.cash)} r="6" fill={low.cash < floor ? C.roseFill : C.annDot} />
+        <circle cx={x(idx(low.m))} cy={y(low.cash)} r="6" fill={low.cash < floor ? C.roseFill : C.amberDot} />
         <text x={Math.min(W - 200, x(idx(low.m)) + 10)} y={y(low.cash) + 22} fontSize="12.5" fill={low.cash < floor ? C.rose : C.amber} fontWeight="800">low {money(low.cash)} · {low.label}</text>
       </>}
     </svg>

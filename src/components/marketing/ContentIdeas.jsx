@@ -13,11 +13,11 @@ import { destinationsText } from "../../lib/contentCards";
 const dayText = (d) => (d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "");
 const FILTERS = [{ value: "all", label: "All" }, { value: "you", label: "From you" }, { value: "claude", label: "From Claude" }];
 
-export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpen, onDecided, onPatched, notify, phone, adding, setAdding, onAdded, person = "ann", joeSpace = false, joeIdeas = false, slotCards }) {
-  const me = person === "joe" ? "Joe" : "you";
-  const [filter, setFilter] = useState(() => { try { return localStorage.getItem("acme_ideas_filter") || "all"; } catch { return "all"; } });
-  const [by, setBy] = useState(() => { try { return localStorage.getItem("acme_ideas_by") || "week"; } catch { return "week"; } });
-  const setByV = (v) => { setBy(v); try { localStorage.setItem("acme_ideas_by", v); } catch {  } };
+export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpen, onDecided, onPatched, notify, phone, adding, setAdding, onAdded, person = "dylan", hendraSpace = false, hendraIdeas = false, slotCards }) {
+  const me = person === "hendra" ? "Hendra" : "you";
+  const [filter, setFilter] = useState(() => { try { return localStorage.getItem("tenplus_ideas_filter") || "all"; } catch { return "all"; } });
+  const [by, setBy] = useState(() => { try { return localStorage.getItem("tenplus_ideas_by") || "week"; } catch { return "week"; } });
+  const setByV = (v) => { setBy(v); try { localStorage.setItem("tenplus_ideas_by", v); } catch {  } };
   const [playing, setPlaying] = useState(null);
   const [asking, setAsking] = useState(null);
   const [why, setWhy] = useState("");
@@ -26,14 +26,14 @@ export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpe
   const live = (cards || []).filter((c) => !c.archived);
   const counts = ideaCounts(live);
   const waiting = bySource(live.filter(needsApproval), filter, me);
-  const groups = by === "pillar" && !joeSpace ? groupByPillar(waiting).map((g) => ({ ...g, key: "p:" + (g.key || "none"), pillar: true })) : groupByWeek(waiting, today);
+  const groups = by === "pillar" && !hendraSpace ? groupByPillar(waiting).map((g) => ({ ...g, key: "p:" + (g.key || "none"), pillar: true })) : groupByWeek(waiting, today);
   const focusWeek = addDays(weekStartOf(today), 7);
   const slots = openSlots(slotCards ? slotCards.filter((c) => !c.archived) : live, focusWeek, week);
   const later = bySource(parked(live), filter, me), no = bySource(saidNo(live), filter, me);
-  const setF = (v) => { setFilter(v); try { localStorage.setItem("acme_ideas_filter", v); } catch {  } };
+  const setF = (v) => { setFilter(v); try { localStorage.setItem("tenplus_ideas_filter", v); } catch {  } };
 
   const decide = async (c, state, reason) => {
-    const res = await saveApproval(supabase, c.id, state, reason, person === "joe" ? "joe" : "ann", c);
+    const res = await saveApproval(supabase, c.id, state, reason, person === "hendra" ? "hendra" : "dylan", c);
     if (res.error) { notify("Could not save — try again"); return; }
     const label = { yes: `${c.title || "The idea"}: yes — it's on the Board now`, no: `${c.title || "The idea"}: said no`, later: `${c.title || "The idea"}: parked under Later`, "": `${c.title || "The idea"} is back on Ideas` }[state];
     onDecided({ label, id: c.id, prev: res.prev, patch: res.patch });
@@ -54,7 +54,7 @@ export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpe
   };
 
   const ideaCard = (c) => {
-    const p = joeSpace ? null : pillarInfo(pillarOf(c)), fit = joeSpace ? null : slotFit(c, week), day = shownDate(c) || "", stats = statsOf(c), notes = notesOf(c), reason = whyIdea(c);
+    const p = hendraSpace ? null : pillarInfo(pillarOf(c)), fit = hendraSpace ? null : slotFit(c, week), day = shownDate(c) || "", stats = statsOf(c), notes = notesOf(c), reason = whyIdea(c);
     const src = ideaSource(c), asked = asking === c.id, pv = previewOf(c);
     return (
       <div key={c.id} data-idea-id={c.id} data-card-id={c.id} className="tv-lift" style={{ background: C.card, border: `1px solid ${C.border}`, borderTop: `3px solid ${p ? (C[p.tone] || C.border) : C.border}`, borderRadius: 12, boxShadow: C.shadow, padding: 10, display: "flex", flexDirection: "column", gap: 7, minWidth: 0 }}>
@@ -63,7 +63,7 @@ export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpe
           {pv.kind === "thumb" && <img src={pv.thumb} alt="" loading="lazy" style={{ width: 48, height: 64, objectFit: "cover", borderRadius: 8, flex: "none" }} />}
           <div style={{ display: "grid", gap: 4, minWidth: 0 }}>
             <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text, lineHeight: 1.3, ...clamp(2) }}>{c.title || "Untitled"}</div>
-            <div style={{ fontSize: 12.5, color: C.text2, ...clamp(1) }}>{[p?.label, src === me ? "From you" : src === "you" ? "From Ann" : src === "Joe" ? "From Joe" : "From Claude", destinationsText(c) || "No account set", scriptLine(c)].filter(Boolean).join(" · ")}</div>
+            <div style={{ fontSize: 12.5, color: C.text2, ...clamp(1) }}>{[p?.label, src === me ? "From you" : src === "you" ? "From Dylan" : src === "Hendra" ? "From Hendra" : "From Claude", destinationsText(c) || "No account set", scriptLine(c)].filter(Boolean).join(" · ")}</div>
             {stats.length > 0 && <div style={{ fontSize: 12, color: C.text2, ...clamp(1) }}>{stats.map(([k, v]) => `${k} ${v}`).join(" · ")}</div>}
             {(notes || reason) && <div title={[notes && "Your notes: " + notes, reason && "Why this idea: " + reason].filter(Boolean).join("\n")} style={{ fontSize: 12.5, color: C.text2, ...clamp(2) }}>{notes ? <><b style={{ color: C.text }}>Notes:</b> {notes}</> : <><b style={{ color: C.text }}>Why:</b> {reason}</>}</div>}
           </div>
@@ -71,7 +71,7 @@ export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpe
         <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }} onClick={(e) => e.stopPropagation()}>
           {play(c)}
           {fit && <Pill C={C} tone={fit.endsWith("✓") ? "teal" : "amber"}>{fit}</Pill>}
-          {!joeSpace && <PillarPicker C={C} card={c} onPick={(v) => pick(c, v)} phone={phone} />}
+          {!hendraSpace && <PillarPicker C={C} card={c} onPick={(v) => pick(c, v)} phone={phone} />}
           <input type="date" aria-label={`Planned date for ${c.title || "idea"}`} value={day} onChange={(e) => setDate(c, e.target.value)} style={{ font: "inherit", fontSize: 12.5, color: C.text, background: C.inset, border: `1px solid ${C.border}`, borderRadius: 8, padding: "1px 6px", minHeight: phone ? 36 : undefined }} />
         </div>
         {asked ? (
@@ -117,7 +117,7 @@ export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpe
         <Tile C={C} value={counts.no} label="Said no" />
       </TileRow>
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
-        {!joeSpace && <Segmented C={C} label="Group" options={[{ value: "week", label: "By week" }, { value: "pillar", label: "By pillar" }]} value={by} onChange={setByV} />}
+        {!hendraSpace && <Segmented C={C} label="Group" options={[{ value: "week", label: "By week" }, { value: "pillar", label: "By pillar" }]} value={by} onChange={setByV} />}
         <Segmented C={C} label="From" options={FILTERS} value={filter} onChange={setF} />
         <MoreInfo>Claude only fills in, scripts or plans a post after you say Yes here. A Yes puts it on the Board; No asks why so Claude pitches better next time; Not now parks it under Later.</MoreInfo>
       </div>
@@ -132,9 +132,9 @@ export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpe
                 <CardTitle C={C} dot={g.focus ? (C.accSolid || C.text) : g.key === "past" ? C.amber : undefined}>{shut ? "▸" : "▾"} {g.label}{g.focus ? " · plan these now" : ""}</CardTitle>
                 <span style={{ fontSize: 13, color: C.text2, fontWeight: 600 }}>{[g.range, g.cards.length + (g.cards.length === 1 ? " idea" : " ideas")].filter(Boolean).join(" · ")}</span>
               </button>}
-              right={g.focus && slots.total && !joeSpace ? <Pill C={C} tone={slots.open.length ? "amber" : "teal"}>{slots.filled} of {slots.total} days planned</Pill> : null} flush>
+              right={g.focus && slots.total && !hendraSpace ? <Pill C={C} tone={slots.open.length ? "amber" : "teal"}>{slots.filled} of {slots.total} days planned</Pill> : null} flush>
               {!shut && <div style={{ borderTop: `1px solid ${C.border}`, padding: 14, display: "grid", gap: 12 }}>
-                {g.focus && !joeSpace && slots.open.length > 0 && <div style={{ fontSize: 13.5, color: C.text2 }}><b style={{ color: C.text }}>Still open:</b> {slots.open.join(" · ")}</div>}
+                {g.focus && !hendraSpace && slots.open.length > 0 && <div style={{ fontSize: 13.5, color: C.text2 }}><b style={{ color: C.text }}>Still open:</b> {slots.open.join(" · ")}</div>}
                 {g.cards.length === 0 ? <div style={{ fontSize: 14, color: C.text2 }}>No ideas dated for this week yet. Set a Planned date on an idea below, or add one with + Idea.</div>
                   : <div className="tv-stagger" style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${phone ? 260 : 240}px, 1fr))`, gap: 10 }}>{g.cards.map((c) => ideaCard(c))}</div>}
               </div>}
@@ -144,18 +144,18 @@ export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpe
         })}
       {fold("later", "Later", later)}
       {fold("no", "Said no", no)}
-      {adding && <AddIdea C={C} supabase={supabase} phone={phone} joe={joeIdeas} by={person} onClose={() => setAdding(false)} onAdded={onAdded} notify={notify} />}
+      {adding && <AddIdea C={C} supabase={supabase} phone={phone} hendra={hendraIdeas} by={person} onClose={() => setAdding(false)} onAdded={onAdded} notify={notify} />}
     </div>
   );
 }
 
-function AddIdea({ C, supabase, phone, joe, by, onClose, onAdded, notify }) {
+function AddIdea({ C, supabase, phone, hendra, by, onClose, onAdded, notify }) {
   const [link, setLink] = useState(""), [line, setLine] = useState(""), [pillar, setPillar] = useState(""), [date, setDate] = useState("");
   const [err, setErr] = useState("");
   const cancel = useCommitOnClose({ link, line, pillar, date }, (v) => !!(v.link.trim() || v.line.trim()), async (v) => {
-    const r = await addReference(supabase, v.link, v.line, { idea: true, pillar: v.pillar, publish_date: v.date, joe, by });
+    const r = await addReference(supabase, v.link, v.line, { idea: true, pillar: v.pillar, publish_date: v.date, hendra, by });
     if (r.error) { notify("Idea not saved: " + (r.error.message || "try again")); return; }
-    notify(joe ? "Idea added to Joe's @joegarner ideas" : "Idea added — it's waiting for your yes");
+    notify(hendra ? "Idea added to Hendra's @hendra ideas" : "Idea added — it's waiting for your yes");
     onAdded?.(r.card);
   });
   const inp = { font: "inherit", fontSize: 15, color: C.text, background: C.inset, border: `1px solid ${C.border}`, borderRadius: 10, padding: "0 12px", minHeight: TAP, outline: "none", width: "100%", boxSizing: "border-box" };
@@ -163,9 +163,9 @@ function AddIdea({ C, supabase, phone, joe, by, onClose, onAdded, notify }) {
     <div style={{ display: "grid", gap: 10 }}>
       <input value={link} onChange={(e) => { setLink(e.target.value); setErr(""); }} aria-label="Reference link" placeholder="Paste a reference link" inputMode="url" autoCapitalize="none" style={inp} />
       <input value={line} onChange={(e) => setLine(e.target.value)} aria-label="Your line" placeholder="Or a line, like “a comedy post like that”" style={inp} />
-      {joe && <div style={{ fontSize: 13.5, color: C.text2 }}>For Joe's Instagram, @joegarner. It stays out of Ann's plan.</div>}
+      {hendra && <div style={{ fontSize: 13.5, color: C.text2 }}>For Hendra's Instagram, @hendra. It stays out of Dylan's plan.</div>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {!joe && <select aria-label="Pillar" value={pillar} onChange={(e) => setPillar(e.target.value)} style={{ ...inp, width: "auto", flex: 1, minWidth: 150 }}>
+        {!hendra && <select aria-label="Pillar" value={pillar} onChange={(e) => setPillar(e.target.value)} style={{ ...inp, width: "auto", flex: 1, minWidth: 150 }}>
           <option value="">Pillar (optional)</option>
           {PILLARS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
         </select>}

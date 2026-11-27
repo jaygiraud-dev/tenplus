@@ -8,7 +8,7 @@ import { formatAmount, fmtDateShort, captureKind } from "../../lib/receiptUtils"
 import MoreInfo from "../MoreInfo";
 
 const CONCURRENCY = 3;
-const TEAL = "#0A8B8F", GOLD = "#C9A96E", ROSE = "#E8175D";
+const TEAL = "#2F8F4E", GOLD = "#E2F74B", ROSE = "#D7262B";
 
 export default function CurrencyAuditModal({ C, onClose }) {
   const [phase, setPhase] = useState("idle");

@@ -51,7 +51,7 @@ export default function Voice({ C, supabase, me, onClose, onOpenThread, onOpenTa
   const loadCtx = useCallback(() => {
     ctxP.current = Promise.all([
       mailCall("board").then((d) => d.rows || []).catch(() => []),
-      supabase.from("acme").select("tasks").eq("id", 2).maybeSingle().then(({ data }) => { const d = parseJson(data?.tasks); return Array.isArray(d) ? d : d?.tasks || []; }),
+      supabase.from("tenplus").select("tasks").eq("id", 2).maybeSingle().then(({ data }) => { const d = parseJson(data?.tasks); return Array.isArray(d) ? d : d?.tasks || []; }),
       mailCall("boot").catch(() => null),
     ]).then(([board, gantt, boot]) => ({ board, gantt, boot }));
     return ctxP.current;
@@ -64,7 +64,7 @@ export default function Voice({ C, supabase, me, onClose, onOpenThread, onOpenTa
     setPhase("thinking");
     try {
       const data = await (ctxP.current || loadCtx());
-      const context = voiceContext({ board: data.board, gantt: data.gantt, me: me || "joe" });
+      const context = voiceContext({ board: data.board, gantt: data.gantt, me: me || "hendra" });
       const r = await authFetch("/.netlify/functions/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transcript: said, context }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Voice failed (${r.status})`);
@@ -110,7 +110,7 @@ export default function Voice({ C, supabase, me, onClose, onOpenThread, onOpenTa
         say: `${it.say || "Email drafted."} It's in your drafts${to ? "" : " — add who it goes to before you send"}.` };
     }
     if (it.action === "task") {
-      const t = newGanttTask({ id: crypto.randomUUID(), name: it.task_name, due: it.due || null, owner: it.owner || me || "joe", subtasks: it.subtasks });
+      const t = newGanttTask({ id: crypto.randomUUID(), name: it.task_name, due: it.due || null, owner: it.owner || me || "hendra", subtasks: it.subtasks });
       await appendGanttTask(supabase, t);
       onChanged?.("tasks");
       return { intent: it, title: "Task added", sub: t.name, lines: [it.due ? `Due ${new Date(it.due + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}` : "No date — in the backlog", ...it.subtasks.map((s) => `□ ${s}`)],
@@ -127,7 +127,7 @@ export default function Voice({ C, supabase, me, onClose, onOpenThread, onOpenTa
       return { intent: it, title: "Waiting on you", list: rows.map((r) => ({ label: `${r.counterpart_name || r.counterpart_email}${r.vendor_name ? ` · ${r.vendor_name}` : ""}`, sub: r.last_said, threadId: r.thread_id })), say: spokenWaiting(data.board) };
     }
     if (it.action === "agenda") {
-      const items = filterTasks(buildTaskList({ gantt: data.gantt, board: data.board }), { me: me || "joe", who: "me" });
+      const items = filterTasks(buildTaskList({ gantt: data.gantt, board: data.board }), { me: me || "hendra", who: "me" });
       const due = items.filter((i) => i.group === "overdue" || i.group === "today");
       return { intent: it, title: "Overdue and today", list: due.map((i) => ({ label: i.title, sub: i.group === "overdue" ? "Overdue" : "Today", taskKey: i.key })), say: spokenAgenda(items) };
     }

@@ -5,8 +5,8 @@ let fails = 0;
 const ok = (cond, msg) => { if (cond) console.log("  ✓", msg); else { fails++; console.log("  ✗", msg); } };
 
 const skus = [
-  { id: "lime-hibiscus", name: "Lime UNITY", can_ml: 355, label_basis_g: 100 },
-  { id: "pear-green-tea", name: "Pear UNITY", can_ml: 355, label_basis_g: 100 },
+  { id: "lime-hibiscus", name: "Lime HYDRATION", can_ml: 355, label_basis_g: 100 },
+  { id: "pear-green-tea", name: "Pear HYDRATION", can_ml: 355, label_basis_g: 100 },
   { id: "lime-hibiscus-inspire", name: "Lime INSPIRE", can_ml: 355, label_basis_g: 100 },
   { id: "pear-green-tea-inspire", name: "Pear INSPIRE", can_ml: 355, label_basis_g: 100 },
 ];
@@ -20,7 +20,7 @@ const bom = [
 const priceIndex = { "v|JUICE-L": [{ min: 0, price: 10 }], "v|JUICE-P": [{ min: 0, price: 10 }], "v|KAVA": [{ min: 0, price: 100 }], "v|KRATOM": [{ min: 0, price: 200 }], "quartz|CIP-BATCH": [{ min: 0, price: 250 }] };
 const tiers = [{ run_size: 1000, tolling: 0.5, cleaning: 0 }, { run_size: 4000, tolling: 0.4, cleaning: 0 }];
 const run1Mix = { "lime-hibiscus": 1200, "pear-green-tea": 800 };
-const salesMix = { UNITY: 0.5, INSPIRE: 0.5 };
+const salesMix = { HYDRATION: 0.5, INSPIRE: 0.5 };
 const ratio = flavorRatioFor({ skus, runMix: run1Mix, salesMix });
 const base = { startMonth: 0, endMonth: 12, demandFor: () => 600, leadMonths: 1, coverageMonths: 2, depositPct: 50, vendorLeadDays: { v: 21 } };
 const cost = { skus, bom, priceIndex, tiers, packaging: [], rawInv0: {}, flavorRatio: ratio, copackerId: "quartz" };
@@ -29,7 +29,7 @@ const linesOfRun = (r) => [...new Set(Object.keys(r.mix).map((id) => skuLine(sku
 console.log("flavour ratio");
 ok(Math.abs(Object.values(ratio).reduce((a, b) => a + b, 0) - 1) < 1e-9, "sums to 1 over the four SKUs");
 ok(Math.abs(ratio["lime-hibiscus"] - 0.3) < 1e-9 && Math.abs(ratio["lime-hibiscus-inspire"] - 0.3) < 1e-9 && Math.abs(ratio["pear-green-tea-inspire"] - 0.2) < 1e-9, "each line's share split as run 1 splits its flavours (60/40)");
-const r1 = flavorRatioFor({ skus, runMix: run1Mix, salesMix: { UNITY: 1, INSPIRE: 0 } });
+const r1 = flavorRatioFor({ skus, runMix: run1Mix, salesMix: { HYDRATION: 1, INSPIRE: 0 } });
 ok(r1["lime-hibiscus-inspire"] === 0 && Math.abs(r1["lime-hibiscus"] - 0.6) < 1e-9, "a 100/0 sales mix is the old single-line ratio");
 const onlyI = ratioForLine(ratio, "INSPIRE", skus);
 ok(Object.keys(onlyI).join() === "lime-hibiscus-inspire,pear-green-tea-inspire" && Math.abs(onlyI["lime-hibiscus-inspire"] - 0.6) < 1e-9, "ratioForLine keeps one line, renormalised");
@@ -38,8 +38,8 @@ ok(ratioForLine(ratio, "UPBEAT", skus) === ratio && ratioForLine(ratio, null, sk
 console.log("schedule");
 const auto = buildSchedule({ ...base, run1Mix, cost, overrides: {} });
 ok(auto.runs.length >= 3, `the demand places several runs (${auto.runs.length})`);
-ok(JSON.stringify(auto.runs[0].mix) === JSON.stringify(run1Mix) && auto.runs[0].lines.join() === "UNITY", "run 1 is the entered UNITY mix");
-ok(auto.runs.slice(1).every((r) => linesOfRun(r) === "INSPIRE+UNITY"), "auto runs make both lines");
+ok(JSON.stringify(auto.runs[0].mix) === JSON.stringify(run1Mix) && auto.runs[0].lines.join() === "HYDRATION", "run 1 is the entered HYDRATION mix");
+ok(auto.runs.slice(1).every((r) => linesOfRun(r) === "HYDRATION+INSPIRE"), "auto runs make both lines");
 {
   const r = auto.runs[1], tot = r.size;
   ok(Math.abs(r.mix["lime-hibiscus-inspire"] / tot - 0.3) < 0.01 && Math.abs(r.mix["pear-green-tea"] / tot - 0.2) < 0.01, "…at the sales-mix flavour ratio");
@@ -48,13 +48,13 @@ const pinned = buildSchedule({ ...base, run1Mix, cost, overrides: { 1: { line: "
 const r2 = pinned.runs[1];
 ok(r2 && r2.lines.join() === "INSPIRE" && r2.lineOverridden, "a run pinned to INSPIRE makes only INSPIRE");
 ok(r2 && Math.abs(r2.mix["lime-hibiscus-inspire"] / r2.size - 0.6) < 0.01, "…at run 1's flavour split");
-ok(r2 && [1000, 4000].includes(r2.size), "…sized to a price break in total run cans (the co-packer's tiers are on the run, Joe 2026-11-03)");
+ok(r2 && [1000, 4000].includes(r2.size), "…sized to a price break in total run cans (the co-packer's tiers are on the run, Hendra 2026-11-03)");
 const juiceBuy = (r, code) => (r.groups.v || []).find((i) => i.cost_code === code)?.orderU || 0;
 ok(juiceBuy(pinned.runs[0], "JUICE-L") === 50 && juiceBuy(pinned.runs[0], "JUICE-P") === 50, "run 1 buys whole MOQs of the juices");
 const standalone = buildSchedule({ ...base, run1Mix: r2.mix, cost: { ...cost, flavorRatio: ratioForLine(ratio, "INSPIRE", skus) }, overrides: {} }).runs[0];
 ok(r2.cash < standalone.cash - 1, `run 2 costs less on run 1's leftover ($${Math.round(r2.cash)} vs $${Math.round(standalone.cash)} standalone)`);
 ok(!(r2.groups.v || []).some((i) => i.cost_code === "KAVA"), "…and buys no kava");
-ok(pinned.runs.slice(2).every((r) => linesOfRun(r) === "INSPIRE+UNITY"), "runs after the pin go back to both lines");
+ok(pinned.runs.slice(2).every((r) => linesOfRun(r) === "HYDRATION+INSPIRE"), "runs after the pin go back to both lines");
 
 console.log("plan assumptions: net terms for all, lowest prices");
 {

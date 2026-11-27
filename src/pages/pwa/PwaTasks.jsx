@@ -20,7 +20,7 @@ import { dueLabel as subDueLabel } from "../../lib/subtaskDue";
 import { authFetch } from "../../lib/authFetch";
 import { quickContext, normalizeQuick, fallbackDecision, placeQuick, placedText, dueChips } from "../../lib/quickTask";
 
-const WHO_KEY = "acme_pwa_tasks_who";
+const WHO_KEY = "tenplus_pwa_tasks_who";
 const parseJson = (raw) => { try { return typeof raw === "string" ? JSON.parse(raw) : raw; } catch { return null; } };
 const tasksOf = (doc) => (Array.isArray(doc) ? doc : Array.isArray(doc?.tasks) ? doc.tasks : []);
 
@@ -58,7 +58,7 @@ export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenC
   }, []);
 
   const loadGantt = useCallback(async () => {
-    const { data, error: e } = await supabase.from("acme").select("tasks, updated_at").eq("id", 2).maybeSingle();
+    const { data, error: e } = await supabase.from("tenplus").select("tasks, updated_at").eq("id", 2).maybeSingle();
     if (e) { setError(e.message); return; }
     stamp.current = data?.updated_at || null;
     const doc = parseJson(data?.tasks);
@@ -66,7 +66,7 @@ export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenC
     setTargets(Array.isArray(doc?.targets) ? doc.targets : []);
   }, [supabase]);
   const refreshGantt = useCallback(async () => {
-    const { data } = await supabase.from("acme").select("updated_at").eq("id", 2).maybeSingle();
+    const { data } = await supabase.from("tenplus").select("updated_at").eq("id", 2).maybeSingle();
     if (data?.updated_at && data.updated_at !== stamp.current) loadGantt();
   }, [supabase, loadGantt]);
   const loadOrdered = useCallback(() => Promise.all([
@@ -79,7 +79,7 @@ export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenC
   const loadBoard = useCallback(() => mailCall("board").then((d) => setBoard(d.rows || [])).catch(() => {}), []);
   const loadAll = useCallback(() => Promise.all([
     loadGantt(), loadOrdered(), loadContent(), loadInvoices(), loadBoard(),
-    supabase.from("acme").select("tasks").eq("id", 3).maybeSingle().then(({ data }) => { const d = parseJson(data?.tasks); if (Array.isArray(d?.suppliers)) setSuppliers(d.suppliers); }),
+    supabase.from("tenplus").select("tasks").eq("id", 3).maybeSingle().then(({ data }) => { const d = parseJson(data?.tasks); if (Array.isArray(d?.suppliers)) setSuppliers(d.suppliers); }),
     supabase.from("finance_settings").select("key, txt").in("key", ["production_target_date", "production_run_overrides"]).then(({ data }) => {
       const by = Object.fromEntries((data || []).map((r) => [r.key, r.txt]));
       setProdTarget(by.production_target_date || null);
@@ -92,7 +92,7 @@ export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenC
   useEffect(() => {
     loadAll();
     const ch = supabase.channel("pwa_tasks")
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "acme", filter: "id=eq.2" }, () => refreshGantt())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "tenplus", filter: "id=eq.2" }, () => refreshGantt())
       .on("postgres_changes", { event: "*", schema: "public", table: "purchase_orders" }, loadOrdered)
       .on("postgres_changes", { event: "*", schema: "public", table: "supply_order_marks" }, loadOrdered)
       .subscribe();
@@ -213,12 +213,12 @@ export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenC
   const quickAdd = async (input) => {
     if (!input?.text?.trim()) return;
     notify("Finding where it goes…");
-    const context = quickContext({ gantt: gantt || [], me: me || "ann" });
-    let decision = fallbackDecision({ text: input.text, me: me || "ann" });
+    const context = quickContext({ gantt: gantt || [], me: me || "dylan" });
+    let decision = fallbackDecision({ text: input.text, me: me || "dylan" });
     try {
       const r = await authFetch("/.netlify/functions/quick-task", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: input.text, due: input.due, start: input.start, context }) });
       const j = await r.json().catch(() => null);
-      if (r.ok && j?.decision) decision = normalizeQuick(j.decision, context, { ...input, me: me || "ann" });
+      if (r.ok && j?.decision) decision = normalizeQuick(j.decision, context, { ...input, me: me || "dylan" });
     } catch {  }
     await writeQuick(input, decision);
   };
@@ -497,7 +497,7 @@ function QuickAdd({ C, onClose, onMore }) {
 }
 
 function AddTask({ C, me, onClose }) {
-  const [d, setD] = useState({ name: "", due: "", owner: me || "joe", ws: "product", subtasks: "" });
+  const [d, setD] = useState({ name: "", due: "", owner: me || "hendra", ws: "product", subtasks: "" });
   const ref = useRef(d);
   ref.current = d;
   const nameRef = useRef(null);
@@ -512,7 +512,7 @@ function AddTask({ C, me, onClose }) {
         <label><span style={lbl}>Due</span><input type="date" value={d.due} onChange={set("due")} aria-label="Due date" style={field(C)} /></label>
         <label><span style={lbl}>Who</span>
           <select value={d.owner} onChange={set("owner")} aria-label="Owner" style={field(C)}>
-            <option value="joe">Joe</option><option value="ann">Ann</option><option value="both">Both</option>
+            <option value="hendra">Hendra</option><option value="dylan">Dylan</option><option value="both">Both</option>
           </select>
         </label>
       </div>

@@ -45,10 +45,10 @@ for t in $(node -e 'console.log(Object.keys(require("./package.json").scripts).f
 
 | Placeholder | Stands for |
 |---|---|
-| `ACME` / `Acme` / `acme` | your brand (also the `acme` database table, `acme_*` browser keys and `ACME_*` environment variables) |
-| `Evergreen Elixirs` | your legal company name |
-| `Joe` (`joe`) and `Ann` (`ann`) | the two founders the app is built around; `joe@acme.example`, `ann@acme.example` are their sign-in emails |
-| `UNITY`, `INSPIRE`, `UPBEAT` | product lines (a SKU's line is the word in its name) |
+| `TenPlus` / `TenPlus` / `tenplus` | your brand (also the `tenplus` database table, `tenplus_*` browser keys and `TENPLUS_*` environment variables) |
+| `TenPlus` | your legal company name |
+| `Hendra` (`hendra`) and `Dylan` (`dylan`) | the two founders the app is built around; `hendra@mytenplus.com`, `dylan@mytenplus.com` are their sign-in emails |
+| `HYDRATION`, `INSPIRE`, `UPBEAT` | product lines (a SKU's line is the word in its name) |
 | `Pear Green Tea`, `Lime Hibiscus` | flavours |
 | `Good Spring`, `Quartz`, `Kalani`, `CanSupply`, … | example vendors in tests and defaults |
 | `*.example` addresses | example contacts |

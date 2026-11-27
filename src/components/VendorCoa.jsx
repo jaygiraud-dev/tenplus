@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import MoreInfo from "./MoreInfo";
 import { coaGroups, lotHeadline, kavalactoneRows, panelLine, coaScope, sourceLabel, chemotypeLabel, chemotypeFrom } from "../lib/vendorCoa";
 
-const TEAL = "#0A8B8F";
+const TEAL = "#2F8F4E";
 const AMBER = "#C98A1E";
 
 export function useVendorCoa(supabase, vendorId) {

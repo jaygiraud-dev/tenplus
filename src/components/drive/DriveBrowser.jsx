@@ -243,7 +243,7 @@ export default function DriveBrowser({ C }) {
       style={{ position: "relative", borderRadius: 16, outline: dragOver ? `2px dashed ${accent(C).dot}` : "none", outlineOffset: 6 }}
     >
       <PageHeader C={C} title="Files"
-        info={<MoreInfo inline>ACME's Google Drive, through your own Google sign-in: open a drive, then its folders; drop files onto a folder to upload. Rename and trash work on the file in Drive (trash is recoverable from drive.google.com for 30 days).</MoreInfo>}
+        info={<MoreInfo inline>TenPlus's Google Drive, through your own Google sign-in: open a drive, then its folders; drop files onto a folder to upload. Rename and trash work on the file in Drive (trash is recoverable from drive.google.com for 30 days).</MoreInfo>}
         right={
           <form onSubmit={runSearch} style={{ display: "flex", gap: 8 }}>
             <input

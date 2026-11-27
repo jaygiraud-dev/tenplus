@@ -13,10 +13,10 @@ function decodeHeader(h) {
 }
 
 const CASES = [
-  "ACME credit application",
-  "ACME — credit application",
-  "ACME — credit application + green tea extract order",
-  "ACME — new customer set-up form + Hibiscus PE 60 quote",
+  "TenPlus credit application",
+  "TenPlus — credit application",
+  "TenPlus — credit application + green tea extract order",
+  "TenPlus — new customer set-up form + Hibiscus PE 60 quote",
   "Dörfler — Hibiscus PE 60 (2.95414): quote, CoA and a part-MOQ first release for the September run",
   "—".repeat(40),
   "café" + "x".repeat(60) + "—",

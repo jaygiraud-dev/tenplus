@@ -41,7 +41,7 @@ if (cmd === "notes") {
     if (!r.asks.length && r.note) console.log(`   ${r.note}`);
   }
   const todo = openAsks(card);
-  console.log(todo.length ? `\nTO DO for the next cut:\n${todo.map((a) => "  - " + a).join("\n")}` : `\nNothing open: ${card.review?.status === "review" ? "the newest cut is waiting for Ann" : card.review?.status || "no review yet"}.`);
+  console.log(todo.length ? `\nTO DO for the next cut:\n${todo.map((a) => "  - " + a).join("\n")}` : `\nNothing open: ${card.review?.status === "review" ? "the newest cut is waiting for Dylan" : card.review?.status || "no review yet"}.`);
   process.exit(0);
 }
 
@@ -83,7 +83,7 @@ if (cmd === "slides") {
   const review = reviewPatch(card.review, "review", null, [], label);
   const { error: rvErr } = await db.from("content_cards").update({ review, updated_at: now }).eq("id", card.id);
   if (rvErr) die("Slides added, but the card's review didn't reset: " + rvErr.message);
-  console.log(`✓ ${plan.length} slides (${label}) are on the card, waiting for Ann.`);
+  console.log(`✓ ${plan.length} slides (${label}) are on the card, waiting for Dylan.`);
   process.exit(0);
 }
 
@@ -97,7 +97,7 @@ const prev = card.versions[0];
 console.log(`${card.title}\n  cut ${label} → ${BUCKET}/${path} (${(size / 1e6).toFixed(1)} MB)`);
 console.log(gem ? `  Gemini: ${gem.ready === true ? "ready to post" : gem.ready === false ? "NOT ready" : "checked"}${gem.overall != null ? ` · overall ${gem.overall}/10` : ""}` : "  Gemini: not checked — the card will say so. Run the review and add it with --gemini, or later with `gemini`.");
 const todo = openAsks(card);
-if (todo.length) console.log(`  Ann's notes this cut answers (from ${prev?.label || "the last cut"}):\n${todo.map((a) => "    - " + a).join("\n")}`);
+if (todo.length) console.log(`  Dylan's notes this cut answers (from ${prev?.label || "the last cut"}):\n${todo.map((a) => "    - " + a).join("\n")}`);
 const uses = await brollUses();
 const gaps = readGaps();
 if (!apply) { console.log("Dry run. Add --apply to upload and write."); process.exit(0); }
@@ -109,7 +109,7 @@ if (insErr) { await db.storage.from(BUCKET).remove([path]); die("Could not add t
 const review = reviewPatch(card.review, "review", null, [], label);
 const { error: rvErr } = await db.from("content_cards").update({ review, updated_at: new Date().toISOString() }).eq("id", card.id);
 if (rvErr) die("Cut added, but the card's review didn't reset: " + rvErr.message);
-console.log(`✓ ${label} is on the card, waiting for Ann${geminiOf({ gemini: gem }).checked ? "" : " (no Gemini check yet)"}.`);
+console.log(`✓ ${label} is on the card, waiting for Dylan${geminiOf({ gemini: gem }).checked ? "" : " (no Gemini check yet)"}.`);
 if (gaps) {
   let saved = false;
   for (let i = 0; i < 2 && !saved; i++) {

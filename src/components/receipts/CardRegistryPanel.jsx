@@ -12,8 +12,8 @@ import { PanelHead, btnStyle, fieldStyle } from "./setupKit";
 
 const OWNER_OPTIONS = [
   { value: "company", label: "Company" },
-  { value: "joe",     label: "Joe" },
-  { value: "ann",   label: "Ann" },
+  { value: "hendra",     label: "Hendra" },
+  { value: "dylan",   label: "Dylan" },
 ];
 
 export default function CardRegistryPanel({ C }) {
@@ -268,7 +268,7 @@ function RescanModal({ C, onClose }) {
               <MoreInfo style={{ fontSize: 14.5, color: C.text, textAlign: "center" }}>
                 This will load all receipts without a Paid By tag, re-OCR each image to detect the card last-4 digits, and auto-tag them using your card registry.
               </MoreInfo>
-              <button onClick={load} style={{ padding: "9px 20px", background: "#0A8B8F", color: "#fff", border: "none", borderRadius: 5, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
+              <button onClick={load} style={{ padding: "9px 20px", background: "#2F8F4E", color: "#fff", border: "none", borderRadius: 5, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
                 LOAD UNTAGGED RECEIPTS
               </button>
             </div>
@@ -279,7 +279,7 @@ function RescanModal({ C, onClose }) {
           {phase === "confirm" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ fontSize: 14.5, color: C.text }}>
-                Found <strong style={{ color: "#0A8B8F" }}>{receipts.length}</strong> receipt{receipts.length !== 1 ? "s" : ""} without a Paid By tag.
+                Found <strong style={{ color: "#2F8F4E" }}>{receipts.length}</strong> receipt{receipts.length !== 1 ? "s" : ""} without a Paid By tag.
                 <MoreInfo inline>Each will be sent to Claude OCR to detect the card number. This takes ~{Math.ceil(receipts.length / RESCAN_CONCURRENCY * 3)} seconds.</MoreInfo>
               </div>
               {receipts.length === 0
@@ -289,7 +289,7 @@ function RescanModal({ C, onClose }) {
                       <div key={r.id} style={{ display: "flex", gap: 10, fontSize: 13, color: C.text }}>
                         <span style={{ fontFamily: "JetBrains Mono, monospace", color: C.muted, flexShrink: 0 }}>{fmtDateShort(r.date)}</span>
                         <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.vendor || "Unknown"}</span>
-                        <span style={{ fontFamily: "JetBrains Mono, monospace", color: "#C9A96E" }}>{formatAmount(r.amount, r.currency)}</span>
+                        <span style={{ fontFamily: "JetBrains Mono, monospace", color: "#E2F74B" }}>{formatAmount(r.amount, r.currency)}</span>
                       </div>
                     ))}
                   </div>
@@ -297,7 +297,7 @@ function RescanModal({ C, onClose }) {
               {receipts.length > 0 && (
                 <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
                   <button onClick={onClose} style={{ padding: "7px 14px", background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}`, borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Cancel</button>
-                  <button onClick={runScan} style={{ padding: "7px 16px", background: "#0A8B8F", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
+                  <button onClick={runScan} style={{ padding: "7px 16px", background: "#2F8F4E", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
                     SCAN {receipts.length} RECEIPTS
                   </button>
                 </div>
@@ -308,7 +308,7 @@ function RescanModal({ C, onClose }) {
           {phase === "scanning" && (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "20px 0" }}>
               <div style={{ width: 220, height: 6, background: C.border, borderRadius: 3, overflow: "hidden" }}>
-                <div style={{ height: "100%", width: `${total ? (processed / total) * 100 : 0}%`, background: "#0A8B8F", borderRadius: 3, transition: "width 0.3s" }} />
+                <div style={{ height: "100%", width: `${total ? (processed / total) * 100 : 0}%`, background: "#2F8F4E", borderRadius: 3, transition: "width 0.3s" }} />
               </div>
               <div style={{ fontSize: 13.5, color: C.muted }}>Scanning {processed} of {total}…</div>
             </div>
@@ -317,10 +317,10 @@ function RescanModal({ C, onClose }) {
           {phase === "review" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-                <Pill label="Will tag" value={tagged} color="#0A8B8F" C={C} />
-                <Pill label="Unrecognized card" value={unrecognized} color="#C9A96E" C={C} />
+                <Pill label="Will tag" value={tagged} color="#2F8F4E" C={C} />
+                <Pill label="Unrecognized card" value={unrecognized} color="#E2F74B" C={C} />
                 <Pill label="No card on receipt" value={noCard} color={C.muted} C={C} />
-                {failed > 0 && <Pill label="Scan failed" value={failed} color="#E8175D" C={C} />}
+                {failed > 0 && <Pill label="Scan failed" value={failed} color="#D7262B" C={C} />}
               </div>
               <div style={{ border: `1px solid ${C.border}`, borderRadius: 5, overflow: "hidden" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
@@ -338,15 +338,15 @@ function RescanModal({ C, onClose }) {
                       <tr key={i} style={{ borderBottom: `1px solid ${C.border}`, background: r.card ? "rgba(10,139,143,0.04)" : "transparent" }}>
                         <td style={{ padding: "6px 10px", fontFamily: "JetBrains Mono, monospace", color: C.muted }}>{fmtDateShort(r.receipt.date)}</td>
                         <td style={{ padding: "6px 10px", color: C.text, maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.receipt.vendor || "Unknown"}</td>
-                        <td style={{ padding: "6px 10px", textAlign: "right", fontFamily: "JetBrains Mono, monospace", color: "#C9A96E" }}>{formatAmount(r.receipt.amount, r.receipt.currency)}</td>
+                        <td style={{ padding: "6px 10px", textAlign: "right", fontFamily: "JetBrains Mono, monospace", color: "#E2F74B" }}>{formatAmount(r.receipt.amount, r.receipt.currency)}</td>
                         <td style={{ padding: "6px 10px" }}>
                           {r.last4
-                            ? <span style={{ fontFamily: "JetBrains Mono, monospace", fontWeight: 700, color: r.card ? "#0A8B8F" : "#C9A96E" }}>****{r.last4}</span>
+                            ? <span style={{ fontFamily: "JetBrains Mono, monospace", fontWeight: 700, color: r.card ? "#2F8F4E" : "#E2F74B" }}>****{r.last4}</span>
                             : <span style={{ color: C.muted, fontStyle: "italic" }}>{r.failed ? "failed" : "not found"}</span>}
                         </td>
                         <td style={{ padding: "6px 10px" }}>
                           {r.card
-                            ? <span style={{ color: "#0A8B8F", fontWeight: 600 }}>{r.card.label}</span>
+                            ? <span style={{ color: "#2F8F4E", fontWeight: 600 }}>{r.card.label}</span>
                             : <span style={{ color: C.muted }}>—</span>}
                         </td>
                       </tr>
@@ -357,7 +357,7 @@ function RescanModal({ C, onClose }) {
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
                 <button onClick={onClose} style={{ padding: "7px 14px", background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}`, borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Cancel</button>
                 {tagged > 0 && (
-                  <button onClick={applyUpdates} style={{ padding: "7px 16px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
+                  <button onClick={applyUpdates} style={{ padding: "7px 16px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
                     APPLY {tagged} UPDATES
                   </button>
                 )}
@@ -370,15 +370,15 @@ function RescanModal({ C, onClose }) {
           {phase === "done" && (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, padding: "20px 0" }}>
               <div style={{ fontSize: 32 }}>✓</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#0A8B8F" }}>{saveCount} receipt{saveCount !== 1 ? "s" : ""} tagged</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#2F8F4E" }}>{saveCount} receipt{saveCount !== 1 ? "s" : ""} tagged</div>
               <div style={{ fontSize: 13.5, color: C.muted }}>
                 {unrecognized > 0 ? `${unrecognized} receipt${unrecognized !== 1 ? "s" : ""} had an unrecognized card last-4 — add those cards to your registry and re-run.` : "All detected cards were matched to your registry."}
               </div>
-              <button onClick={onClose} style={{ padding: "8px 20px", background: "#0A8B8F", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>Done</button>
+              <button onClick={onClose} style={{ padding: "8px 20px", background: "#2F8F4E", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>Done</button>
             </div>
           )}
 
-          {error && <div style={{ color: "#E8175D", fontSize: 13.5, marginTop: 10 }}>{error}</div>}
+          {error && <div style={{ color: "#D7262B", fontSize: 13.5, marginTop: 10 }}>{error}</div>}
         </div>
       </div>
     </div>
@@ -399,15 +399,15 @@ function Pill({ label, value, color, C }) {
 function CentreMsg({ text, C }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "28px 0" }}>
-      <div style={{ width: 30, height: 30, borderRadius: "50%", border: `3px solid ${C.borderLight}`, borderTopColor: "#0A8B8F", animation: "acmespin 0.9s linear infinite" }} />
+      <div style={{ width: 30, height: 30, borderRadius: "50%", border: `3px solid ${C.borderLight}`, borderTopColor: "#2F8F4E", animation: "tenplusspin 0.9s linear infinite" }} />
       <div style={{ fontSize: 13.5, color: C.muted }}>{text}</div>
-      <style>{`@keyframes acmespin { to { transform: rotate(360deg) } }`}</style>
+      <style>{`@keyframes tenplusspin { to { transform: rotate(360deg) } }`}</style>
     </div>
   );
 }
 
 function CardChip({ card, C, onEdit, onDelete }) {
-  const owner = card.owner === "company" ? "Company" : card.owner === "joe" ? "Joe" : card.owner === "ann" ? "Ann" : card.owner;
+  const owner = card.owner === "company" ? "Company" : card.owner === "hendra" ? "Hendra" : card.owner === "dylan" ? "Dylan" : card.owner;
   const pill = (bg, fg, t) => <span style={{ fontSize: 12.5, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: bg, color: fg, whiteSpace: "nowrap" }}>{t}</span>;
   return (
     <div style={{ background: C.inset, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>

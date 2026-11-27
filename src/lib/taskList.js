@@ -43,7 +43,7 @@ export const STATUS = {
 };
 export const STATUS_ORDER = ["todo", "in_progress", "waiting", "blocked", "done"];
 
-const OWNER_TAG = /@(joe|ann)\s*$/i;
+const OWNER_TAG = /@(hendra|dylan)\s*$/i;
 const CHECK_DONE = /^[☑✓✅]\s/;
 const CHECK_TODO = /^□\s/;
 
@@ -183,7 +183,7 @@ export function buildTaskList({ gantt = [], board = [], content = [], invoices =
   if (needs > 0) {
     out.push({
       key: "content:needs-you", source: "content", title: postsNeedYouTitle(needs),
-      due: startOfDay(now), group: "today", owner: "ann", status: "todo", crit: false,
+      due: startOfDay(now), group: "today", owner: "dylan", status: "todo", crit: false,
       vendor: "", subtasks: [], notes: [], ref: { kind: "content" },
     });
   }
@@ -272,7 +272,7 @@ export function setSubtaskAssignee(n, idx, who) {
   }).join("\n");
 }
 
-export const nextAssignee = (who) => (who === "joe" ? "ann" : who === "ann" ? null : "joe");
+export const nextAssignee = (who) => (who === "hendra" ? "dylan" : who === "dylan" ? null : "hendra");
 
 export const WORKSTREAMS = [
   { key: "product", label: "Product & Supply" },
@@ -284,7 +284,7 @@ export const WORKSTREAMS = [
   { key: "growth", label: "Paid & Growth" },
 ];
 
-export function newGanttTask({ id, name, due = null, owner = "joe", ws = "product", subtasks = [], note = "", now = Date.now() }) {
+export function newGanttTask({ id, name, due = null, owner = "hendra", ws = "product", subtasks = [], note = "", now = Date.now() }) {
   const due0 = due == null || due === "" ? null : dateMs(due);
   const end = due0 == null ? null : startOfDay(due0);
   const lines = [note && String(note).trim(), ...subtasks.filter(Boolean).map((s) => `□ ${String(s).trim()}`)].filter(Boolean);
@@ -292,6 +292,6 @@ export function newGanttTask({ id, name, due = null, owner = "joe", ws = "produc
   return {
     id, ws: WORKSTREAMS.some((w) => w.key === ws) ? ws : "product", name: String(name || "").trim(),
     start, end, backlog: end == null,
-    deps: [], crit: false, s: "todo", o: owner || "joe", n: lines.join("\n"), src: "phone",
+    deps: [], crit: false, s: "todo", o: owner || "hendra", n: lines.join("\n"), src: "phone",
   };
 }

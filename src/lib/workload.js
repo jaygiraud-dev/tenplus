@@ -10,7 +10,7 @@ export const SIZES = {
 export const DEFAULT_SIZE = "M";
 export const DEFAULT_CAPACITY = 20;
 export const LEARN_WEEKS = 3;
-export const PEOPLE = ["ann", "joe"];
+export const PEOPLE = ["dylan", "hendra"];
 export const CAPACITY_SETTING = "task_capacity";
 
 const isDone = (t) => (t?.s || "todo") === "done";

@@ -8,7 +8,7 @@ import { loadCards, csvSignatureOf, findCardBySignature, rememberSignatureForCar
 import { snapshotMonths, receiptRestorePatch, rulesToDelete } from "./importUndo";
 import { US_BANK_ID, isUsBankFile } from "./bankAccounts";
 
-const LAST_IMPORT_KEY = "acme_last_import";
+const LAST_IMPORT_KEY = "tenplus_last_import";
 
 export async function parseCsv(file, { card = null } = {}) {
   const cards = await loadCards();

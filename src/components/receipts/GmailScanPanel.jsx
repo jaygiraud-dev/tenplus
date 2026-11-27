@@ -4,7 +4,7 @@ import { triggerGmailScan, ScanResultModal } from "./invoices";
 import MoreInfo from "../MoreInfo";
 import { panelStyle, PanelHead, btnStyle, fieldStyle } from "./setupKit";
 
-const SINCE_KEY = "acme_scan_since";
+const SINCE_KEY = "tenplus_scan_since";
 
 export default function GmailScanPanel({ C, onChanged }) {
   const [since, setSince] = useState(() => {
@@ -36,7 +36,7 @@ export default function GmailScanPanel({ C, onChanged }) {
   const checkInbox = async (dryRun = true) => {
     setArchiving(true); setArchiveErr("");
     try {
-      const r = await authFetch("/.netlify/functions/gmail-archive-receipts", { method: "POST", body: JSON.stringify({ account: "joe", days: 180, dry_run: dryRun }) });
+      const r = await authFetch("/.netlify/functions/gmail-archive-receipts", { method: "POST", body: JSON.stringify({ account: "hendra", days: 180, dry_run: dryRun }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) { setArchiveErr(data.error || `HTTP ${r.status}`); if (data.booked) setArchive(data); return; }
       setArchive(data);

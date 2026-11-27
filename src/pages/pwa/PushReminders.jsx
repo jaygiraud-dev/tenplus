@@ -3,7 +3,7 @@ import { pushSupport, pushWhy, currentSubscription, turnOn, turnOff, sendTest } 
 import { REMIND_MIN } from "../../lib/calendarPush";
 import { TAP, iconBtn } from "./kit";
 
-const HIDE_KEY = "acme_push_prompt_off";
+const HIDE_KEY = "tenplus_push_prompt_off";
 
 export function usePush() {
   const [state, setState] = useState(() => { const s = pushSupport(); return s === "ready" ? "checking" : s; });
@@ -40,9 +40,9 @@ export function PushPrompt({ C, push }) {
   if (hidden || !["off", "install", "denied", "unsupported"].includes(push.state)) return null;
   const hide = () => { setHidden(true); try { localStorage.setItem(HIDE_KEY, "1"); } catch {  } };
   const text = push.state === "install"
-    ? `Add ACME to your Home Screen (Share › Add to Home Screen) to get a reminder ${REMIND_MIN} min before your meetings.`
+    ? `Add TenPlus to your Home Screen (Share › Add to Home Screen) to get a reminder ${REMIND_MIN} min before your meetings.`
     : push.state === "denied"
-      ? "Meeting reminders are blocked — turn notifications on in Settings › Notifications › ACME."
+      ? "Meeting reminders are blocked — turn notifications on in Settings › Notifications › TenPlus."
       : push.state === "unsupported" ? pushWhy()
       : `Get a reminder ${REMIND_MIN} min before each of your meetings, even with the app closed.`;
   return (
@@ -69,8 +69,8 @@ export function PushRow({ C, push }) {
           <div style={{ fontSize: 15.5, fontWeight: 800, color: C.text }}>Meeting reminders</div>
           <div style={{ fontSize: 13, color: C.text2 }}>
             {push.state === "unsupported" ? pushWhy()
-              : push.state === "install" ? "Open ACME from its Home Screen icon (Share › Add to Home Screen) to turn these on"
-              : push.state === "denied" ? "Blocked in Settings › Notifications › ACME"
+              : push.state === "install" ? "Open TenPlus from its Home Screen icon (Share › Add to Home Screen) to turn these on"
+              : push.state === "denied" ? "Blocked in Settings › Notifications › TenPlus"
                 : push.state === "checking" ? "Checking…"
                   : on ? `On · ${REMIND_MIN} min before your own meetings` : "Off on this phone"}
           </div>

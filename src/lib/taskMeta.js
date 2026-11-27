@@ -1,5 +1,5 @@
 
-const NAMES = { joe: "Joe", ann: "Ann" };
+const NAMES = { hendra: "Hendra", dylan: "Dylan" };
 export const SOURCES = {
   chat: "Claude", "plan-v2": "the launch plan import", "marketing-launch": "the marketing launch import",
   mail: "Mail (from an email)", phone: "the phone", quick: "Quick add", campaign: "Plan a campaign",

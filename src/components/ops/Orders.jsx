@@ -50,7 +50,7 @@ function Road({ C, line }) {
 export default function Orders({ C, supabase }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState(null);
-  const [filter, setFilter] = useState(() => { try { return localStorage.getItem("acme_orders_filter") || "active"; } catch { return "active"; } });
+  const [filter, setFilter] = useState(() => { try { return localStorage.getItem("tenplus_orders_filter") || "active"; } catch { return "active"; } });
   const [syncing, setSyncing] = useState(false);
   const [note, setNote] = useState(null);
 
@@ -59,7 +59,7 @@ export default function Orders({ C, supabase }) {
     if (error) setErr(error.message); else setRows(data || []);
   };
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [supabase]);
-  useEffect(() => { try { localStorage.setItem("acme_orders_filter", filter); } catch {  } }, [filter]);
+  useEffect(() => { try { localStorage.setItem("tenplus_orders_filter", filter); } catch {  } }, [filter]);
 
   async function syncNow() {
     setSyncing(true); setNote(null);
@@ -89,7 +89,7 @@ export default function Orders({ C, supabase }) {
     <div className="tv-enter" style={wrap}>
       <PageHeader C={C} eyebrow="Operations" title="Orders"
         info={<MoreInfo inline style={{ fontSize: 13, color: C.text2 }}>
-          Every order on acme.example, read from Shopify every hour. Metro Logistics takes orders through its Shopify app; "At Metro Logistics" shows once Shopify says the order is with them, and Shipped / Delivered come from the tracking Metro Logistics adds. A pre-order waits until it's charged. "In the bank" means the Shopify Payments payout holding the order has reached the bank account. The follow-up email is a Klaviyo flow 24 hours after delivery; the page shows when it's due. An order reads amber when it sits too long: new over {STUCK_DAYS.new} days, at Metro Logistics over {STUCK_DAYS.at3pl}, shipped over {STUCK_DAYS.shipped} without delivery.
+          Every order on mytenplus.com, read from Shopify every hour. Metro Logistics takes orders through its Shopify app; "At Metro Logistics" shows once Shopify says the order is with them, and Shipped / Delivered come from the tracking Metro Logistics adds. A pre-order waits until it's charged. "In the bank" means the Shopify Payments payout holding the order has reached the bank account. The follow-up email is a Klaviyo flow 24 hours after delivery; the page shows when it's due. An order reads amber when it sits too long: new over {STUCK_DAYS.new} days, at Metro Logistics over {STUCK_DAYS.at3pl}, shipped over {STUCK_DAYS.shipped} without delivery.
         </MoreInfo>}
         right={<>
           <span style={{ fontSize: 13, color: C.text2 }}>Synced {ago(lastSync)}</span>

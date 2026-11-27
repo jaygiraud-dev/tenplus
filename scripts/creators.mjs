@@ -55,7 +55,7 @@ if (cmd === "list") {
   const have = new Set(rows.map((c) => `${c.platform}:${cleanHandle(c.handle).toLowerCase()}`));
   const add = file.creators.map((c) => ({ platform: "instagram", kind: "creator", source: "invited", batch: file.batch, stage: "shortlist", stage_why: "Tampa shortlist (Nov 26)", updated_by: BY, ...c }))
     .filter((c) => !have.has(`instagram:${c.handle.toLowerCase()}`));
-  const { data: doc } = await sb.from("acme").select("tasks").eq("id", 4).maybeSingle();
+  const { data: doc } = await sb.from("tenplus").select("tasks").eq("id", 4).maybeSingle();
   let old = [];
   try { old = JSON.parse(doc?.tasks || "{}").influencers || []; } catch { old = []; }
   const legacyHave = new Set(rows.map((c) => c.legacy_roster_id).filter(Boolean));
@@ -102,7 +102,7 @@ if (cmd === "list") {
   const posts = [...(c.posts || []), { url, at: new Date().toISOString(), found_by: BY }];
   const moves = ["shortlist", "contacted", "said_yes", "kit_sent"].includes(c.stage);
   console.log(`${nameOf(c)}: post ${url}${moves ? " → Posted" : ""}${APPLY ? "" : " — dry run, add --apply"}`);
-  if (APPLY) { const { error } = await sb.from("creators").update({ posts, updated_by: BY, ...(moves ? { stage: "posted", stage_why: "Posted about ACME" } : {}) }).eq("id", c.id); if (error) die(error.message); console.log("Saved."); }
+  if (APPLY) { const { error } = await sb.from("creators").update({ posts, updated_by: BY, ...(moves ? { stage: "posted", stage_why: "Posted about TenPlus" } : {}) }).eq("id", c.id); if (error) die(error.message); console.log("Saved."); }
 } else {
   console.log(readFileSync(new URL(import.meta.url)).toString().split("\n").filter((l) => l.startsWith("//")).join("\n"));
 }

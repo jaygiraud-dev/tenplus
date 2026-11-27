@@ -12,29 +12,29 @@ const eq = (name, got, want) => {
   else console.log(`✓ ${name}`);
 };
 
-eq("parse: names, quotes, bare", M.parseAddresses('Blake Smith <Blake@kalani.example>, "Lee, Ann" <ann@y.com>; z@z.com'),
-  [{ name: "Blake Smith", email: "blake@kalani.example" }, { name: "Lee, Ann", email: "ann@y.com" }, { name: "", email: "z@z.com" }]);
-eq("format round-trips a comma name", M.formatAddresses(M.parseAddresses('"Lee, Ann" <ann@y.com>')), '"Lee, Ann" <ann@y.com>');
+eq("parse: names, quotes, bare", M.parseAddresses('Blake Smith <Blake@kalani.example>, "Lee, Dylan" <dylan@y.com>; z@z.com'),
+  [{ name: "Blake Smith", email: "blake@kalani.example" }, { name: "Lee, Dylan", email: "dylan@y.com" }, { name: "", email: "z@z.com" }]);
+eq("format round-trips a comma name", M.formatAddresses(M.parseAddresses('"Lee, Dylan" <dylan@y.com>')), '"Lee, Dylan" <dylan@y.com>');
 eq("Send check: a quoted \"Last, First\" name is one address, not two", M.badAddresses(`"Selby, Matt" <matt.selby@usbank.com>`, "", ""), []);
 eq("Send check: every part without an address is named", M.badAddresses(`"Selby, Matt" <matt.selby@usbank.com>, matt`, "blake@x.com; nobody", ""), ["matt", "nobody"]);
 
-const msg = { from: "Blake <blake@kalani.example>", to: "joe@acme.example, Sully <sully@quartzcanning.example>", cc: "ann@acme.example, Joe <joe@acme.example>", subject: "COA" };
-eq("reply → the sender only", M.replyRecipients(msg, "joe@acme.example", "reply").to.map((a) => a.email), ["blake@kalani.example"]);
-const all = M.replyRecipients(msg, "joe@acme.example", "replyAll");
+const msg = { from: "Blake <blake@kalani.example>", to: "hendra@mytenplus.com, Sully <sully@quartzcanning.example>", cc: "dylan@mytenplus.com, Hendra <hendra@mytenplus.com>", subject: "COA" };
+eq("reply → the sender only", M.replyRecipients(msg, "hendra@mytenplus.com", "reply").to.map((a) => a.email), ["blake@kalani.example"]);
+const all = M.replyRecipients(msg, "hendra@mytenplus.com", "replyAll");
 eq("reply all → sender + other To, never me", all.to.map((a) => a.email), ["blake@kalani.example", "sully@quartzcanning.example"]);
-eq("reply all → Cc kept, me dropped", all.cc.map((a) => a.email), ["ann@acme.example"]);
-eq("reply-to header wins over From", M.replyRecipients({ ...msg, replyTo: "orders@kalani.example" }, "joe@acme.example").to.map((a) => a.email), ["orders@kalani.example"]);
-eq("replying to my own sent mail goes to its recipients", M.replyRecipients({ from: "Joe <joe@acme.example>", to: "blake@kalani.example" }, ["joe@acme.example"]).to.map((a) => a.email), ["blake@kalani.example"]);
-eq("forward starts empty", M.replyRecipients(msg, "joe@acme.example", "forward"), { to: [], cc: [] });
+eq("reply all → Cc kept, me dropped", all.cc.map((a) => a.email), ["dylan@mytenplus.com"]);
+eq("reply-to header wins over From", M.replyRecipients({ ...msg, replyTo: "orders@kalani.example" }, "hendra@mytenplus.com").to.map((a) => a.email), ["orders@kalani.example"]);
+eq("replying to my own sent mail goes to its recipients", M.replyRecipients({ from: "Hendra <hendra@mytenplus.com>", to: "blake@kalani.example" }, ["hendra@mytenplus.com"]).to.map((a) => a.email), ["blake@kalani.example"]);
+eq("forward starts empty", M.replyRecipients(msg, "hendra@mytenplus.com", "forward"), { to: [], cc: [] });
 eq("subjects", [M.replySubject("COA"), M.replySubject("RE: COA"), M.replySubject("COA", "forward"), M.replySubject("Fwd: COA", "forward")], ["Re: COA", "RE: COA", "Fwd: COA", "Fwd: COA"]);
 eq("quote escapes plain text", M.quoteHtml({ from: "a@b.c", text: "<x> & y", date: 0 }).includes("&lt;x&gt; &amp; y"), true);
 
 eq("snippet: entities decoded", M.snippetText("Hi Dina, We&#39;ll be free &amp; &quot;ready&quot; &lt;1pm&gt; &#x2014; ok"), 'Hi Dina, We\'ll be free & "ready" <1pm> \u2014 ok');
 eq("snippet: unknown entity and empty left alone", [M.snippetText("a &bogus; b"), M.snippetText(undefined)], ["a &bogus; b", ""]);
 
-eq("strip: Gmail 'On … wrote:'", M.stripQuoted("Sounds good, PO attached.\n\nOn Mon, Oct 12, 2026 at 3:14 PM Joe Garner <joe@acme.example> wrote:\n> old stuff"), "Sounds good, PO attached.");
-eq("strip: wrapped 'wrote:' line", M.stripQuoted("Yes.\nOn Mon, Oct 12, 2026 at 3:14 PM Joe Garner\n<joe@acme.example> wrote:\nold"), "Yes.");
-eq("strip: Outlook header block", M.stripQuoted("Confirmed for Nov 20.\n\nFrom: Joe Garner <joe@x.com>\nSent: Monday\nold"), "Confirmed for Nov 20.");
+eq("strip: Gmail 'On … wrote:'", M.stripQuoted("Sounds good, PO attached.\n\nOn Mon, Oct 12, 2026 at 3:14 PM Hendra <hendra@mytenplus.com> wrote:\n> old stuff"), "Sounds good, PO attached.");
+eq("strip: wrapped 'wrote:' line", M.stripQuoted("Yes.\nOn Mon, Oct 12, 2026 at 3:14 PM Hendra\n<hendra@mytenplus.com> wrote:\nold"), "Yes.");
+eq("strip: Outlook header block", M.stripQuoted("Confirmed for Nov 20.\n\nFrom: Hendra <hendra@x.com>\nSent: Monday\nold"), "Confirmed for Nov 20.");
 eq("strip: > lines dropped", M.stripQuoted("New line\n> quoted\nAnother"), "New line\nAnother");
 
 const ics = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:abc123@google.com\r\nSUMMARY:Run 1 kickoff\\, Quartz\r\nDTSTART:20261020T170000Z\r\nDTEND:20261020T173000Z\r\nORGANIZER;CN=Sully:mailto:sully@quartzcanning.example\r\nLOCATION:Zoom\r\n link\r\nEND:VEVENT\r\nEND:VCALENDAR";
@@ -74,7 +74,7 @@ eq("shipping: nothing said → no key", "shipping" in M.parseSummary(JSON.string
 eq("shipping: a bank number is never a tracking number", M.parseShipping({ status: "shipped", tracking_number: "4402 1188 7731" }, ["4402 1188 7731"]).tracking_number, "");
 eq("shipping: a date that isn't a day is dropped", M.parseShipping({ status: "scheduled", eta: "next week", ship_date: "2026-10-23" }).eta, "");
 eq("a sign-off closes the loop", ["Wonderful! Have a great weekend.", "Amazing, thanks again!", "Sounds good, will do. Thanks again!", "Understood."].map((t) => M.isCloser(t)), [true, true, true, true]);
-eq("a signature doesn't count against a sign-off", M.isCloser("Wonderful! Have a great weekend.\n\nJoe Garner\nCo-founder, COO | ACME\nEvergreen Elixirs US Ltd.\n100 Main St Ste 101, Springfield, WA 98000\nhouseofacme.com | +1 360 555 0100 | joe@acme.example"), true);
+eq("a signature doesn't count against a sign-off", M.isCloser("Wonderful! Have a great weekend.\n\nHendra\nCo-founder, COO | TenPlus\nTenPlus\n100 Main St Ste 101, Springfield, WA 98000\nwearetenplus.com | +1 360 555 0100 | hendra@mytenplus.com"), true);
 eq("a question, a long note or an attachment is not a sign-off", [M.isCloser("Thanks! Could you confirm the ship date?"), M.isCloser("Thanks. " + "x".repeat(200)), M.isCloser("Thanks, PO attached.", { attachments: 1 }), M.isCloser("Wonderful, thank you! Standing by for pricing..."), M.isCloser("Before you process PO-2026-1033, we'd like to look at one change.")], [false, false, false, false, false]);
 eq("summary with an unknown turn is refused", M.parseSummary('{"whose_turn":"maybe"}'), null);
 eq("summary that isn't JSON is refused", M.parseSummary("sorry"), null);
@@ -99,7 +99,7 @@ eq("plain mail unchanged (single text part)", /multipart/.test(plainOnly), false
 
 const icsB64 = Buffer.from("BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:x@google.com\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n").toString("base64");
 const withInvite = toMime({ to: "a@b.com", subject: "Re: Hi", body: "plain", html: "<p>rich</p>", attachments: [{ filename: "invite.ics", mime: "application/ics", content_base64: icsB64 }] });
-const altPart = withInvite.slice(withInvite.indexOf("multipart/alternative"), withInvite.indexOf("--acme_alt_", withInvite.lastIndexOf("text/calendar")) + 1);
+const altPart = withInvite.slice(withInvite.indexOf("multipart/alternative"), withInvite.indexOf("--tenplus_alt_", withInvite.lastIndexOf("text/calendar")) + 1);
 eq("invite → text, HTML and text/calendar REQUEST in the alternative, and still an invite.ics file",
   [/text\/plain[\s\S]*text\/html[\s\S]*text\/calendar; charset="UTF-8"; method=REQUEST/.test(altPart), /Content-Type: application\/ics; name="invite.ics"\r\nContent-Disposition: attachment; filename="invite.ics"/.test(withInvite)],
   [true, true]);
@@ -155,17 +155,17 @@ eq("unread in the Inbox: an Inbox email that is unread, not a draft",
     get: async ({ id }) => { gets++; return { data: { id, historyId: hist[id], messages: [{ id: id + "1", labelIds: ["INBOX"], internalDate: "1", payload: { headers: [{ name: "Subject", value: id + hist[id] }] } }] } }; },
   } } };
   const MBX = require("../netlify/functions/_lib/mailbox.js");
-  await MBX.listThreads(gmail, { folder: "INBOX", account: "joe" });
+  await MBX.listThreads(gmail, { folder: "INBOX", account: "hendra" });
   eq("First list reads each conversation", gets, 2);
   gets = 0;
-  const again = await MBX.listThreads(gmail, { folder: "INBOX", account: "joe" });
+  const again = await MBX.listThreads(gmail, { folder: "INBOX", account: "hendra" });
   eq("Listing it again reads none of them (one Gmail call, not 26)", [gets, again.rows.map((r) => r.subject)], [0, ["a10", "b20"]]);
   hist.b = "21"; gets = 0;
-  const moved = await MBX.listThreads(gmail, { folder: "INBOX", account: "joe" });
+  const moved = await MBX.listThreads(gmail, { folder: "INBOX", account: "hendra" });
   eq("A conversation that changed (new email, read, star, tag) is read again — only it", [gets, moved.rows.map((r) => r.subject)], [1, ["a10", "b21"]]);
   gets = 0;
-  await MBX.listThreads(gmail, { folder: "INBOX", account: "ann" });
-  eq("Another mailbox never gets Joe's cached rows", gets, 2);
+  await MBX.listThreads(gmail, { folder: "INBOX", account: "dylan" });
+  eq("Another mailbox never gets Hendra's cached rows", gets, 2);
 }
 {
   const asked = [];

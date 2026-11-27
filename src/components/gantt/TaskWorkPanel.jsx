@@ -309,7 +309,7 @@ export default function WorkThread({ C, iS, task, subs = [], me, supabase, about
           </button>
         </div>
         {err && <div style={{ fontSize: 12.5, color: C.red, marginTop: 6 }}>{err}</div>}
-        {!signedIn && <div style={{ fontSize: 12.5, color: C.muted, marginTop: 6 }}>Sign in as Joe or Ann to post.</div>}
+        {!signedIn && <div style={{ fontSize: 12.5, color: C.muted, marginTop: 6 }}>Sign in as Hendra or Dylan to post.</div>}
       </div>
     </div>
   );

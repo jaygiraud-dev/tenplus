@@ -42,7 +42,7 @@ assert.equal(tn.tone, "rose");
 assert.match(tn.headline, /banned in TN — never ship, sample or pitch/);
 
 assert.equal(complianceFor(CA, { line: "INSPIRE", channel: "onprem", today: T }).tone, "rose");
-const caU = complianceFor(CA, { line: "UNITY", today: T });
+const caU = complianceFor(CA, { line: "HYDRATION", today: T });
 assert.equal(caU.tone, "teal");
 assert.deepEqual(caU.bullets, []);
 
@@ -79,8 +79,8 @@ assert.deepEqual(outreachBlock(TN, { line: "INSPIRE", accountType: "retail", tod
 assert.equal(outreachBlock(NM, { line: "INSPIRE", accountType: "retail", today: T })?.code, "inspire_check");
 assert.equal(outreachBlock(NM, { line: "INSPIRE", accountType: "kava_bar", today: T })?.code, "inspire_blocked");
 assert.equal(outreachBlock(IA, { line: "INSPIRE", accountType: "retail", today: T }), null);
-assert.equal(outreachBlock(NY, { line: "UNITY" })?.code, "kava_check");
-assert.equal(outreachBlock(TN, { line: "UNITY" }), null, "kratom rules never hold an UNITY email");
+assert.equal(outreachBlock(NY, { line: "HYDRATION" })?.code, "kava_check");
+assert.equal(outreachBlock(TN, { line: "HYDRATION" }), null, "kratom rules never hold an HYDRATION email");
 const rules = byState(RULES);
 assert.equal(retailBlock({ email: "a@b.co", state: "NY" }, { rules })?.soft, true);
 assert.equal(retailBlock({ email: "a@b.co", state: "TN", account_type: "retail" }, { rules, line: "inspire" })?.code, "inspire_blocked");
@@ -88,7 +88,7 @@ assert.equal(retailBlock({ email: "a@b.co", state: "TN" }, { rules }), null);
 assert.equal(retailBlock({ email: "", state: "TN" }, { rules, line: "inspire" })?.code, "no_email", "the email checks still come first");
 
 assert.deepEqual(dueForReview([FL, { ...OR, next_review: "2026-10-01" }, { ...IA, next_review: "2026-09-01" }], T).map((r) => r.state), ["IA", "OR"]);
-assert.match(stateLine(FL, "kava_bar"), /^ {2}State rules \(FL, verified 2026-10-26\): INSPIRE in FL: on-premise caution · retail shelf ok; UNITY: no state kava restriction on file$/);
+assert.match(stateLine(FL, "kava_bar"), /^ {2}State rules \(FL, verified 2026-10-26\): INSPIRE in FL: on-premise caution · retail shelf ok; HYDRATION: no state kava restriction on file$/);
 
 console.log("state rules: all ok");
 
@@ -121,7 +121,7 @@ console.log("state rules: all ok");
   assert.deepEqual(ids(ind.groups.blocked), ["CA", "TN"]);
   assert.equal(ind.counts.reverify, 0);
   assert.equal(ind.summary, "INSPIRE: 2 states ok · 5 caution · 2 blocked");
-  const unw = distributorStates("UNITY", byState(RULES), T);
+  const unw = distributorStates("HYDRATION", byState(RULES), T);
   assert.deepEqual(ids(unw.groups.caution), ["NY"], "kava note → caution");
   assert.equal(unw.counts.ok, 8);
   assert.equal(unw.counts.blocked, 0);
@@ -132,6 +132,6 @@ console.log("state rules: all ok");
   assert.ok(late.groups.blocked.every((e) => e.stale), "stale blocked rows say so");
   assert.deepEqual(late.groups.reverify.map((e) => `${e.state}:${e.was}`), ["IA:ok", "MS:caution", "NM:caution", "NY:ok", "OR:caution", "WA:caution"]);
   assert.equal(late.summary, "INSPIRE: 0 states ok · 1 caution · 2 blocked · 6 re-verify");
-  assert.deepEqual(distributorStates("UNITY", [], T).counts, { ok: 0, caution: 0, blocked: 0, reverify: 0 });
+  assert.deepEqual(distributorStates("HYDRATION", [], T).counts, { ok: 0, caution: 0, blocked: 0, reverify: 0 });
   console.log("ok distributor states");
 }

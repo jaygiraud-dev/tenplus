@@ -18,7 +18,7 @@ ok("stored copy → chips in the write view, deck link kept as a link", () => {
   assert.equal(toEditorHtml("", "raise"), "<p><br></p>");
 });
 ok("round trip: what the write view holds goes back to the same stored copy", () => {
-  const body = '<p>Hi {{first_name}},</p><p>A kava can for <b>{{outlet}}</b>. <a href="https://acme.example">acme.example</a></p>';
+  const body = '<p>Hi {{first_name}},</p><p>A kava can for <b>{{outlet}}</b>. <a href="https://mytenplus.com">mytenplus.com</a></p>';
   assert.equal(fromEditorHtml(toEditorHtml(body, "press")), body);
 });
 ok("browser leftovers are cleaned: divs, styles, nbsp, empty paragraphs, encoded deck link", () => {
@@ -42,9 +42,9 @@ ok("length meter against the audience's playbook", () => {
   assert.equal(lengthMeter("<p>Hi {{first_name}} there</p>", "retail").words, 3);
 });
 ok("links typed in the Link box", () => {
-  assert.equal(normLink("acme.example"), "https://acme.example");
+  assert.equal(normLink("mytenplus.com"), "https://mytenplus.com");
   assert.equal(normLink("https://x.com/a"), "https://x.com/a");
-  assert.equal(normLink("ann@acme.example"), "mailto:ann@acme.example");
+  assert.equal(normLink("dylan@mytenplus.com"), "mailto:dylan@mytenplus.com");
   assert.equal(normLink("not a link"), null);
   assert.equal(normLink("javascript:alert(1)"), null);
 });

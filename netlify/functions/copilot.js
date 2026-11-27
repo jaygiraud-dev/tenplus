@@ -31,7 +31,7 @@ const resp = (statusCode, body) => ({
   headers: {
     "Content-Type": "application/json",
     "Cache-Control": "no-store",
-    "Access-Control-Allow-Origin": process.env.URL || "https://acme-gtm.netlify.app",
+    "Access-Control-Allow-Origin": process.env.URL || "https://tenplus-gtm.netlify.app",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
   },

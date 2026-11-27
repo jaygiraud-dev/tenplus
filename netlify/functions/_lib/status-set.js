@@ -18,7 +18,7 @@ async function world(sb, cardId) {
     q(sb.from("shipments").select("id,vendor_id,status,eta,ship_to,notes,delivered_on,received_at,created_at,items:shipment_items(code,description)").neq("status", "cancelled")),
     q(sb.from("company_profile").select("key,value").in("key", SITE_KEYS)),
     q(sb.from("finance_settings").select("txt").eq("key", "copacker_vendor_id")),
-    q(sb.from("acme").select("tasks").eq("id", 3)),
+    q(sb.from("tenplus").select("tasks").eq("id", 3)),
   ]);
   const po = pos.slice().sort((a, b) => (PO_ORDERED_STATUSES.includes(b.status) - PO_ORDERED_STATUSES.includes(a.status)) || String(b.created_at || "").localeCompare(String(a.created_at || "")))[0] || null;
   let card = null;

@@ -65,13 +65,13 @@ export default function AttachReceiptModal({ transaction, orphans, selectedCard,
 
   return (
       <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1100, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <div onClick={(e) => e.stopPropagation()} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: 18, width: 540, maxHeight: "85vh", overflowY: "auto", fontFamily: "'Manrope','Inter',sans-serif" }}>
+        <div onClick={(e) => e.stopPropagation()} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 8, padding: 18, width: 540, maxHeight: "85vh", overflowY: "auto", fontFamily: "'Inter','Inter',sans-serif" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
             <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}>Attach a receipt</div>
             <button onClick={onClose} style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 18, lineHeight: 1 }}>×</button>
           </div>
           <div style={{ fontSize: 13, color: C.muted, marginBottom: 14 }}>
-            {transaction.description} · <span style={{ color: "#C9A96E", fontFamily: "JetBrains Mono, monospace" }}>{formatAmount(transaction.amount, transaction.booked_currency || "CAD")}</span> · {fmtDateShort(transaction.date)}
+            {transaction.description} · <span style={{ color: "#E2F74B", fontFamily: "JetBrains Mono, monospace" }}>{formatAmount(transaction.amount, transaction.booked_currency || "CAD")}</span> · {fmtDateShort(transaction.date)}
           </div>
 
           <div style={{ fontSize: 12, color: C.muted, fontWeight: 700, marginBottom: 6 }}>
@@ -90,20 +90,20 @@ export default function AttachReceiptModal({ transaction, orphans, selectedCard,
                   const closeDate = r._dateGap < 5;
                   return (
                     <button key={r.id} disabled={busy} onClick={() => linkOrphan(r)}
-                      style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: C.inputBg, border: `1px solid ${closeAmt && closeDate ? "#0A8B8F" : C.border}`, borderRadius: 4, cursor: busy ? "wait" : "pointer", textAlign: "left", fontFamily: "inherit", opacity: busy ? 0.6 : 1 }}>
+                      style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: C.inputBg, border: `1px solid ${closeAmt && closeDate ? "#2F8F4E" : C.border}`, borderRadius: 4, cursor: busy ? "wait" : "pointer", textAlign: "left", fontFamily: "inherit", opacity: busy ? 0.6 : 1 }}>
                       {r.image_url && (isFramedDoc(r.image_url)
-                        ? <div style={{ width: 30, height: 30, borderRadius: 3, background: "#E8175D", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, flexShrink: 0 }}>PDF</div>
+                        ? <div style={{ width: 30, height: 30, borderRadius: 3, background: "#D7262B", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, flexShrink: 0 }}>PDF</div>
                         : <img src={r.image_url} alt="" style={{ width: 30, height: 30, borderRadius: 3, objectFit: "cover", border: `1px solid ${C.border}`, flexShrink: 0 }}/>
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.vendor || "Unknown"}</div>
                         <div style={{ fontSize: 12, color: C.muted }}>
-                          {fmtDateShort(r.date)} · <span style={{ color: "#C9A96E", fontFamily: "JetBrains Mono, monospace" }}>{formatAmount(r.amount, r.currency)}</span>
-                          {closeAmt && <span style={{ color: "#0A8B8F", marginLeft: 6, fontWeight: 700 }}>· amount match</span>}
-                          {closeDate && !closeAmt && <span style={{ color: "#C9A96E", marginLeft: 6 }}>· {Math.round(r._dateGap)}d gap</span>}
+                          {fmtDateShort(r.date)} · <span style={{ color: "#E2F74B", fontFamily: "JetBrains Mono, monospace" }}>{formatAmount(r.amount, r.currency)}</span>
+                          {closeAmt && <span style={{ color: "#2F8F4E", marginLeft: 6, fontWeight: 700 }}>· amount match</span>}
+                          {closeDate && !closeAmt && <span style={{ color: "#E2F74B", marginLeft: 6 }}>· {Math.round(r._dateGap)}d gap</span>}
                         </div>
                       </div>
-                      <span style={{ fontSize: 12, color: "#E8175D", fontWeight: 700 }}>Link →</span>
+                      <span style={{ fontSize: 12, color: "#D7262B", fontWeight: 700 }}>Link →</span>
                     </button>
                   );
                 })}
@@ -116,7 +116,7 @@ export default function AttachReceiptModal({ transaction, orphans, selectedCard,
           </div>
           <input ref={fileRef} type="file" accept="image/*,application/pdf" onChange={onFilePicked} style={{ display: "none" }}/>
           <button onClick={() => fileRef.current?.click()} disabled={busy}
-            style={{ width: "100%", background: "transparent", color: "#E8175D", border: "1px dashed #E8175D88", borderRadius: 4, padding: "10px 12px", fontSize: 13.5, fontWeight: 700, cursor: busy ? "wait" : "pointer", fontFamily: "inherit", opacity: busy ? 0.6 : 1 }}>
+            style={{ width: "100%", background: "transparent", color: "#D7262B", border: "1px dashed #E8175D88", borderRadius: 4, padding: "10px 12px", fontSize: 13.5, fontWeight: 700, cursor: busy ? "wait" : "pointer", fontFamily: "inherit", opacity: busy ? 0.6 : 1 }}>
             {busy ? "Working…" : "↑ Upload PDF or image"}
           </button>
 

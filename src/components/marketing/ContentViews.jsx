@@ -50,11 +50,11 @@ export function ScheduleView({ C, cards, today, onOpen }) {
   );
 }
 
-const readGroup = () => { try { return localStorage.getItem("acme_posted_by") || "post"; } catch { return "post"; } };
+const readGroup = () => { try { return localStorage.getItem("tenplus_posted_by") || "post"; } catch { return "post"; } };
 export function ResultsView({ C, cards, onOpen, now }) {
   const { rows, usual } = postedRows(cards, now);
   const [by, setByRaw] = useState(readGroup);
-  const setBy = (v) => { setByRaw(v); try { localStorage.setItem("acme_posted_by", v); } catch {  } };
+  const setBy = (v) => { setByRaw(v); try { localStorage.setItem("tenplus_posted_by", v); } catch {  } };
   if (!rows.length) return <Card C={C} title="Posted"><div style={{ color: C.text2, fontSize: 14 }}>Nothing has gone out yet.</div></Card>;
   const weekAgo = new Date(Date.parse(now || new Date().toISOString()) - 7 * 86400000).toISOString().slice(0, 10);
   const thisWeek = rows.filter((r) => (r.day || "") >= weekAgo).length;

@@ -26,7 +26,7 @@ const shortDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { 
 const FLAG_LABEL = {
   not_verified: "Not confirmed eligible",
   do_not_contact: "Do-not-contact", not_in_round: "Not in the round", no_recipient: "No email", low_score: "Under the score floor",
-  blocked_claim: "Draft held — blocked claim", joe_to_answer: "Joe to answer", db_guard: "Refused by the database", stale_draft: "Unsent draft to delete",
+  blocked_claim: "Draft held — blocked claim", hendra_to_answer: "Hendra to answer", db_guard: "Refused by the database", stale_draft: "Unsent draft to delete",
   cap_reached: "Weekly cap reached", pending_draft: "Draft already waiting", no_warm_path: "No warm path",
   draft_deleted: "Draft deleted — your call", replied: "They wrote back", connector_replied: "Connector answered",
 };
@@ -35,7 +35,7 @@ const TOUCH_STATUS = {
   replied: "answered", received: "they replied", discarded: "you deleted it",
 };
 const CASH_KINDS = Object.keys(KINDS).filter((k) => KINDS[k].cash && !KINDS[k].recurring && KINDS[k].account !== "due_to_shareholders");
-const STATUS_COLOR = { idea: "#7A7A8A", in_discussion: "#C9A96E", committed: "#7B8CDE", closed: "#0A8B8F", lost: "#8A5A5A" };
+const STATUS_COLOR = { idea: "#7A7A8A", in_discussion: "#E2F74B", committed: "#7B8CDE", closed: "#2F8F4E", lost: "#8A5A5A" };
 const STAGE_COLOR = Object.fromEntries(STAGE_ORDER.map((st) => [st, STATUS_COLOR[STAGES[st].status]]));
 const daysSince = (iso, today) => (iso ? Math.round((new Date(today + "T00:00:00") - new Date(String(iso).slice(0, 10) + "T00:00:00")) / 86400000) : null);
 const readBoardRound = () => { try { return localStorage.getItem(BOARD_ROUND_KEY) || null; } catch { return null; } };
@@ -249,13 +249,13 @@ export default function Raise({ C, supabase }) {
   };
   const saveConfig = async (next) => {
     const { error } = await supabase.from("raise_config").update({ config: next }).eq("id", 1);
-    if (error) return fail(/settings are changed by Joe/.test(error.message) ? "Only Joe can change the raise settings" : error);
+    if (error) return fail(/settings are changed by Hendra/.test(error.message) ? "Only Hendra can change the raise settings" : error);
     setCfgRaw(next);
   };
   const openProspectAnywhere = (id) => {
     const p = prospects.find((x) => x.id === id);
     if (p && inRound(p) && !atTarget(p)) {
-      try { localStorage.setItem("acme_raise_board_view", "list"); } catch {}
+      try { localStorage.setItem("tenplus_raise_board_view", "list"); } catch {}
       pickBoardRound(finById[p.event_id].parent_id); setTab("board"); setOpenInv(p.event_id);
     }
     else { setTab("prospects"); setOpenProspect(id); }
@@ -476,8 +476,8 @@ function Board({ S, production, cfg, rounds, raiseRoundId, roundId, onPickRound,
   const all = round ? investorsOf(events, round.id) : [];
   const investors = all.filter((e) => e.stage !== "target");
   const ru = round ? roundRollup(round, all) : null;
-  const [view, setView] = useState(() => { try { return localStorage.getItem("acme_raise_board_view") || "board"; } catch { return "board"; } });
-  const pickView = (v) => { setView(v); try { localStorage.setItem("acme_raise_board_view", v); } catch {} };
+  const [view, setView] = useState(() => { try { return localStorage.getItem("tenplus_raise_board_view") || "board"; } catch { return "board"; } });
+  const pickView = (v) => { setView(v); try { localStorage.setItem("tenplus_raise_board_view", v); } catch {} };
   const tiers = round ? roundTiers(round) : [];
   const openT = tiers.length ? openTier(tiers, all, today) : null;
   const openRow = (e) => {
@@ -764,7 +764,7 @@ function Pipeline({ S, cfg, prospects, inRoundIds, pathsBy, touchesBy, round, to
     const needle = q.trim().toLowerCase();
     return prospects
       .filter(byFilter)
-      .filter((p) => !needle || [p.name, p.firm, p.why_acme, p.jurisdiction, ...(p.tags || [])].some((s) => String(s || "").toLowerCase().includes(needle)))
+      .filter((p) => !needle || [p.name, p.firm, p.why_tenplus, p.jurisdiction, ...(p.tags || [])].some((s) => String(s || "").toLowerCase().includes(needle)))
       .map((p) => ({ p, prio: outreachPriority(p, pathsBy[p.id], cfg) }))
       .sort((a, b) => b.prio - a.prio || a.p.name.localeCompare(b.p.name));
   }, [prospects, filter, q, pathsBy, cfg, today]);
@@ -791,7 +791,7 @@ function Pipeline({ S, cfg, prospects, inRoundIds, pathsBy, touchesBy, round, to
     <div style={card}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
         {onAdd && <button onClick={() => setAdding(true)} style={{ ...S.bP, fontWeight: 800 }}>+ Prospect</button>}
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, firm, why ACME…" style={{ ...iS, width: 260 }} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, firm, why TenPlus…" style={{ ...iS, width: 260 }} />
         <select value={filter} onChange={(e) => setFilter(e.target.value)} style={iS}>
           {Object.entries(FILTERS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
           {tags.map((t) => <option key={t} value={"tag:" + t}>Tag · {t}</option>)}
@@ -809,7 +809,7 @@ function Pipeline({ S, cfg, prospects, inRoundIds, pathsBy, touchesBy, round, to
 
       {rows.length > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: cols, gap: 6, padding: "0 4px 4px", ...lbl }}>
-          <span /><span>Investor</span><span>Firm</span><span>Fit</span><span>Why ACME</span><span>Where</span><span>Eligibility</span><span>Step</span><span />
+          <span /><span>Investor</span><span>Firm</span><span>Fit</span><span>Why TenPlus</span><span>Where</span><span>Eligibility</span><span>Step</span><span />
         </div>
       )}
       {rows.map(({ p }) => (
@@ -835,7 +835,7 @@ function Pipeline({ S, cfg, prospects, inRoundIds, pathsBy, touchesBy, round, to
   );
 }
 
-const EDITABLE = ["name", "firm", "archetype", "email", "phone", "linkedin_url", "jurisdiction", "check_size_min_usd", "check_size_max_usd", "thesis_notes", "why_acme", "notes", "score_overrides", "do_not_contact", "do_not_contact_until", "dnc_reason", "tags"];
+const EDITABLE = ["name", "firm", "archetype", "email", "phone", "linkedin_url", "jurisdiction", "check_size_min_usd", "check_size_max_usd", "thesis_notes", "why_tenplus", "notes", "score_overrides", "do_not_contact", "do_not_contact_until", "dnc_reason", "tags"];
 const pick = (p) => Object.fromEntries(EDITABLE.map((k) => [k, k === "score_overrides" ? { ...(p[k] || {}) } : k === "tags" ? (p.tags || []).join(", ") : p[k] ?? (k === "do_not_contact" ? false : null)]));
 const profilePatch = (p, v) => ({
   ...v, name: String(v.name || "").trim() || p.name, firm: String(v.firm || "").trim() || null,
@@ -876,7 +876,7 @@ function EligibilityPicker({ S, p, isApprover, onEligibility }) {
   const { C, iS } = S;
   const eligColor = p.eligibility_status === "verified" ? C.green : p.eligibility_status === "ineligible" ? C.red : C.muted;
   return (
-    <select value={p.eligibility_status} disabled={!isApprover} title={isApprover ? "Your call" : "Only Joe confirms eligibility"}
+    <select value={p.eligibility_status} disabled={!isApprover} title={isApprover ? "Your call" : "Only an approver confirms eligibility"}
       onChange={(e) => onEligibility(p, e.target.value)} style={{ ...iS, width: 128, padding: "4px 6px", fontSize: 13, color: eligColor, fontWeight: 700 }}>
       <option value="unverified">Unconfirmed</option>
       <option value="verified">Eligible</option>
@@ -906,7 +906,7 @@ function ProspectRow({ S, cfg, p, paths, touches, inRound, onContacted, today, i
         </div>
         <input value={d.firm || ""} onChange={(e) => set({ firm: e.target.value })} placeholder="firm" style={cell} />
         <span title={fit == null ? "Not scored on all six criteria" : "Fit score"} style={{ ...mono, fontSize: 13.5, fontWeight: 700, color: fitColor(C, fit, cfg.scoring.min_score_for_outreach), textAlign: "center" }}>{fit ?? "—"}</span>
-        <span onClick={onToggle} title={d.why_acme || ""} style={{ fontSize: 12.5, color: d.why_acme ? C.text : C.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", cursor: "pointer" }}>{d.why_acme || "—"}</span>
+        <span onClick={onToggle} title={d.why_tenplus || ""} style={{ fontSize: 12.5, color: d.why_tenplus ? C.text : C.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", cursor: "pointer" }}>{d.why_tenplus || "—"}</span>
         <input value={d.jurisdiction || ""} onChange={(e) => set({ jurisdiction: e.target.value })} placeholder="BC, WA…" style={cell} />
         <EligibilityPicker S={S} p={p} isApprover={isApprover} onEligibility={onEligibility} />
         {inRound && !dnc
@@ -952,7 +952,7 @@ function ProfilePanel({ S, cfg, p, prof, paths, touches, today, showJurisdiction
           </div>
         </div>
       </div>
-      <div style={{ marginTop: 8 }}><div style={lbl}>Why ACME (one line)</div><input value={d.why_acme || ""} onChange={(e) => set({ why_acme: e.target.value })} style={{ ...iS, width: "100%" }} /></div>
+      <div style={{ marginTop: 8 }}><div style={lbl}>Why TenPlus (one line)</div><input value={d.why_tenplus || ""} onChange={(e) => set({ why_tenplus: e.target.value })} style={{ ...iS, width: "100%" }} /></div>
       <div style={{ display: "flex", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 260 }}><div style={lbl}>Thesis</div><NoteText S={S} value={d.thesis_notes} onChange={(v) => set({ thesis_notes: v })} /></div>
         <div style={{ flex: 1, minWidth: 260 }}><div style={lbl}>Notes</div><NoteText S={S} value={d.notes} onChange={(v) => set({ notes: v })} /></div>
@@ -1184,7 +1184,7 @@ function Review({ S, cfg, flags, touches, nameOf, prospects, busy, onDismiss, on
       {list.length === 0 && <div style={{ fontSize: 13.5, color: C.muted }}>{showDone ? "Nothing dismissed yet." : <>Nothing waiting.<MoreInfo inline>Drafts held back, drafts you deleted, replies and questions only you can answer land here.</MoreInfo></>}</div>}
       {list.map((f) => {
         const t = f.touch_id ? touchById[f.touch_id] : null;
-        const tone = f.code === "blocked_claim" ? C.red : f.code === "joe_to_answer" || f.code === "replied" ? C.blue : C.yellow;
+        const tone = f.code === "blocked_claim" ? C.red : f.code === "hendra_to_answer" || f.code === "replied" ? C.blue : C.yellow;
         return (
           <div key={f.id} style={{ border: "1px solid " + C.border, borderLeft: "3px solid " + tone, borderRadius: 5, padding: "8px 10px", marginBottom: 6, background: C.bg }}>
             <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
@@ -1326,7 +1326,7 @@ function Settings({ S, cfgRaw, cfg, rounds, isApprover, myEmail, onSave }) {
             <input type="checkbox" disabled={dis} checked={n.outreach.enabled} onChange={(e) => setPath(["outreach", "enabled"], e.target.checked)} /> Outreach on
           </label>
           <div><div style={lbl}>Drafts land in</div>
-            <select disabled={dis} value={n.outreach.gmail_account} onChange={(e) => setPath(["outreach", "gmail_account"], e.target.value)} style={iS}><option value="joe">Joe's Gmail</option><option value="ann">Ann's Gmail</option></select>
+            <select disabled={dis} value={n.outreach.gmail_account} onChange={(e) => setPath(["outreach", "gmail_account"], e.target.value)} style={iS}><option value="hendra">Hendra's Gmail</option><option value="dylan">Dylan's Gmail</option></select>
           </div>
           <div><div style={lbl}>Weekly cap (blank = none)</div>
             <input type="number" min="0" disabled={dis} value={n.outreach.weekly_first_touch_cap ?? ""} onChange={(e) => setPath(["outreach", "weekly_first_touch_cap"], num(e.target.value))} placeholder="no cap" style={{ ...iS, width: 110, textAlign: "right", ...mono }} />
@@ -1346,7 +1346,7 @@ function Settings({ S, cfgRaw, cfg, rounds, isApprover, myEmail, onSave }) {
 
       <div style={card}>
         <div style={head()}>What a draft may say</div>
-        <div style={lbl}>Approved facts<MoreInfo inline>— the only statements a draft may make about ACME; every number in a draft must come from one. One fact per line; drag the box's corner to make it bigger</MoreInfo></div>
+        <div style={lbl}>Approved facts<MoreInfo inline>— the only statements a draft may make about TenPlus; every number in a draft must come from one. One fact per line; drag the box's corner to make it bigger</MoreInfo></div>
         <FactsEditor S={S} disabled={dis} values={n.approved_facts} onChange={(v) => setPath(["approved_facts"], v)} placeholder={'One fact per line, e.g.\nFirst production run at Quartz Canning, Oct 2026'} />
         <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-end", marginTop: 10 }}>
           <div><div style={lbl}>Most words per email</div><input type="number" min="40" disabled={dis} value={n.outreach.max_words} onChange={(e) => setPath(["outreach", "max_words"], num(e.target.value) ?? 120)} style={{ ...iS, width: 90, textAlign: "right", ...mono }} /></div>

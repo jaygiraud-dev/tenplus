@@ -13,8 +13,8 @@ const eq = (name, got, want) => {
 
 eq("title: Re: / Fwd: come off", K.inviteTitle("Re: RE: Fwd: Kava QC call"), "Kava QC call");
 eq("guests: To + Cc + Bcc, once each, never me",
-  K.inviteGuests({ to: "Blake Lee <Blake@kalani.example>, joe@acme.example", cc: "blake@kalani.example, Ann <ann@acme.example>", bcc: "ops@kalani.example" }, ["joe@acme.example"]),
-  [{ email: "blake@kalani.example", name: "Blake Lee" }, { email: "ann@acme.example", name: "Ann" }, { email: "ops@kalani.example" }]);
+  K.inviteGuests({ to: "Blake Lee <Blake@kalani.example>, hendra@mytenplus.com", cc: "blake@kalani.example, Dylan <dylan@mytenplus.com>", bcc: "ops@kalani.example" }, ["hendra@mytenplus.com"]),
+  [{ email: "blake@kalani.example", name: "Blake Lee" }, { email: "dylan@mytenplus.com", name: "Dylan" }, { email: "ops@kalani.example" }]);
 const at = new Date(2026, 9, 14, 10, 7).getTime();
 eq("default slot: the next half hour at least 15 minutes out", K.defaultSlot(at), { date: "2026-10-14", start: "10:30", minutes: 30 });
 eq("default slot: :20 → the top of the hour", K.defaultSlot(new Date(2026, 9, 14, 10, 20).getTime()), { date: "2026-10-14", start: "11:00", minutes: 30 });
@@ -41,9 +41,9 @@ const g = {
   start: { dateTime: "2026-10-16T10:00:00-07:00" }, end: { dateTime: "2026-10-16T10:30:00-07:00" },
   organizer: { email: "blake@kalani.example", displayName: "Blake" },
   conferenceData: { entryPoints: [{ entryPointType: "phone", uri: "tel:+1" }, { entryPointType: "video", uri: "https://meet.google.com/abc-defg-hij" }] },
-  attendees: [{ email: "blake@kalani.example", organizer: true, responseStatus: "accepted" }, { email: "Joe@acme.example", responseStatus: "needsAction" }, { email: "room@resource.calendar.google.com", resource: true }],
+  attendees: [{ email: "blake@kalani.example", organizer: true, responseStatus: "accepted" }, { email: "Hendra@mytenplus.com", responseStatus: "needsAction" }, { email: "room@resource.calendar.google.com", resource: true }],
 };
-const n = K.normEvent(g, { id: "joe@acme.example", name: "Joe", primary: true, writable: true }, ["joe@acme.example"]);
+const n = K.normEvent(g, { id: "hendra@mytenplus.com", name: "Hendra", primary: true, writable: true }, ["hendra@mytenplus.com"]);
 eq("Meet link from the video entry point", n.meet, "https://meet.google.com/abc-defg-hij");
 eq("an invite I'm on: not mine, my answer, rooms left out", [n.mine, n.myAnswer, n.guests.length, n.guests[1].self], [false, "needsAction", 2, true]);
 eq("timed: ms", [n.start, n.end - n.start], [new Date("2026-10-16T17:00:00Z").getTime(), 30 * 60000]);
@@ -56,9 +56,9 @@ const os = [
   { id: "c", name: "Dropped", event_date: "2026-12-05", status: "cancelled" },
 ];
 const body = K.osEventBody(os[0]);
-eq("an OS event → all-day, free, tagged as the sync's own", [body.start, body.end, body.transparency, body.extendedProperties], [{ date: "2026-11-02" }, { date: "2026-11-05" }, "transparent", { private: { acme_source: "events", acme_event_id: "a" } }]);
+eq("an OS event → all-day, free, tagged as the sync's own", [body.start, body.end, body.transparency, body.extendedProperties], [{ date: "2026-11-02" }, { date: "2026-11-05" }, "transparent", { private: { tenplus_source: "events", tenplus_event_id: "a" } }]);
 eq("a Consideration event says so; a one-day event is one day", [K.osEventBody(os[1]).summary, K.osEventBody(os[1]).end], ["Kava Fest (considering)", { date: "2026-12-02" }]);
-eq("first sync: every event but the cancelled one", K.planOsSync(os, []).insert.map((b) => b.extendedProperties.private.acme_event_id), ["a", "b"]);
+eq("first sync: every event but the cancelled one", K.planOsSync(os, []).insert.map((b) => b.extendedProperties.private.tenplus_event_id), ["a", "b"]);
 const copy = (e, extra = {}) => ({ id: `g-${e.id}`, ...K.osEventBody(e), ...extra });
 eq("nothing changed → nothing to do", K.planOsSync(os, [copy(os[0]), copy(os[1])]), { insert: [], update: [], remove: [] });
 const moved = K.planOsSync([{ ...os[0], end_date: "2026-11-06" }, os[1]], [copy(os[0]), copy(os[1])]);
@@ -104,12 +104,12 @@ eq("badge: on from 30 min before", [K.soonCount(upItems, { now: new Date(2026, 9
 eq("badge: off once it starts", K.soonCount(upItems, { now: new Date(2026, 9, 16, 12, 0).getTime() }), 0);
 eq("badge: never the OS's Events", K.soonCount([{ ...ev("os", [10, 0], [10, 30], 16), os: true }], { now: new Date(2026, 9, 16, 9, 45).getTime() }), 0);
 eq("badge: my own calendars — primary and ones I can write, never a group's or one added by address", K.ownCalendars([
-  { id: "ann@acme.example", primary: true, writable: true },
-  { id: "joe@acme.example", writable: true },
-  { id: "ann@gmail.com", writable: true },
+  { id: "dylan@mytenplus.com", primary: true, writable: true },
+  { id: "hendra@mytenplus.com", writable: true },
+  { id: "dylan@gmail.com", writable: true },
   { id: "holidays", writable: false },
   { id: "x@y.com", writable: true, added: true },
-], [{ name: "Joe", ids: ["Joe@acme.example"] }]).map((c) => c.id), ["ann@acme.example", "ann@gmail.com"]);
+], [{ name: "Hendra", ids: ["Hendra@mytenplus.com"] }]).map((c) => c.id), ["dylan@mytenplus.com", "dylan@gmail.com"]);
 eq("day view steps a day; week a week", [K.shiftView("2026-10-31", "day", 1), K.shiftView("2026-10-16", "week", -1)], ["2026-11-01", "2026-10-09"]);
 eq("toast after a create", [K.doneText({ meet: "x" }, { invited: 2 }), K.doneText({}, { changed: true })], ["Created — invites sent to 2 guests with a Meet link", "Event updated"]);
 
@@ -121,23 +121,23 @@ eq("the email gets the time and the Meet link, escaped", K.inviteHtml({ ...ev("Q
 const gEvent = {
   id: "t368hb8m6hg1", iCalUID: "t368hb8m6hg1@google.com", sequence: 0, summary: "US product liability insurance, Q&A; call",
   start: { dateTime: "2026-11-06T12:00:00-08:00", timeZone: "America/Vancouver" }, end: { dateTime: "2026-11-06T12:45:00-08:00" },
-  organizer: { email: "joe@acme.example", self: true }, hangoutLink: "https://meet.google.com/cfw-vzgo-fzh",
-  attendees: [{ email: "tara@bank2.example", displayName: "Tyler Cole" }, { email: "joe@acme.example", organizer: true }, { email: "room@resource.calendar.google.com", resource: true }],
+  organizer: { email: "hendra@mytenplus.com", self: true }, hangoutLink: "https://meet.google.com/cfw-vzgo-fzh",
+  attendees: [{ email: "tara@bank2.example", displayName: "Tyler Cole" }, { email: "hendra@mytenplus.com", organizer: true }, { email: "room@resource.calendar.google.com", resource: true }],
   description: "Agenda:\nquotes", location: "",
 };
-const ics = K.inviteIcs(gEvent, { organizerName: "Joe Garner", now: Date.UTC(2026, 10, 5, 18, 0, 0) });
+const ics = K.inviteIcs(gEvent, { organizerName: "Hendra", now: Date.UTC(2026, 10, 5, 18, 0, 0) });
 const icsLines = ics.replace(/\r\n /g, "").split("\r\n");
 eq("invite: a REQUEST with Google's UID, so answers land on the event", [icsLines.includes("METHOD:REQUEST"), icsLines.includes("UID:t368hb8m6hg1@google.com"), icsLines.includes("SEQUENCE:0")], [true, true, true]);
 eq("invite: times in UTC", [icsLines.includes("DTSTART:20261106T200000Z"), icsLines.includes("DTEND:20261106T204500Z"), icsLines.includes("DTSTAMP:20261105T180000Z")], [true, true, true]);
 eq("invite: I organise and have said yes; each guest is asked once; no rooms",
   icsLines.filter((l) => /^(ORGANIZER|ATTENDEE)/.test(l)),
-  ["ORGANIZER;CN=Joe Garner:mailto:joe@acme.example",
-   "ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE;CN=Joe Garner:mailto:joe@acme.example",
+  ["ORGANIZER;CN=Hendra:mailto:hendra@mytenplus.com",
+   "ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE;CN=Hendra:mailto:hendra@mytenplus.com",
    "ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=Tyler Cole:mailto:tara@bank2.example"]);
 eq("invite: text escaped, Meet link in the notes", [icsLines.includes("SUMMARY:US product liability insurance\\, Q&A\\; call"), icsLines.find((l) => l.startsWith("DESCRIPTION:")), icsLines.includes("X-GOOGLE-CONFERENCE:https://meet.google.com/cfw-vzgo-fzh")],
   [true, "DESCRIPTION:Agenda:\\nquotes\\n\\nJoin with Google Meet: https://meet.google.com/cfw-vzgo-fzh", true]);
 eq("invite: no line over 75 octets, CRLF throughout", [ics.split("\r\n").every((l) => Buffer.byteLength(l, "utf8") <= 75), !/[^\r]\n/.test(ics)], [true, true]);
-const allDayIcs = K.inviteIcs({ id: "x", summary: "Expo", start: { date: "2026-11-10" }, end: { date: "2026-11-12" }, organizer: { email: "joe@acme.example" } });
+const allDayIcs = K.inviteIcs({ id: "x", summary: "Expo", start: { date: "2026-11-10" }, end: { date: "2026-11-12" }, organizer: { email: "hendra@mytenplus.com" } });
 eq("invite: an all-day event stays a date", [allDayIcs.includes("DTSTART;VALUE=DATE:20261110\r\n"), allDayIcs.includes("DTEND;VALUE=DATE:20261112\r\n"), allDayIcs.includes("UID:x@google.com")], [true, true, true]);
 const fivePm = new Date(2026, 10, 4, 17, 12).getTime();
 eq("a start already gone by is flagged; later today, all-day or blank isn't",
@@ -148,48 +148,48 @@ eq("compose asks for the invite in the email; mail.js then tells Google to send 
    /if \(inEmail\) body\.sendInvites = false;/.test(readFileSync(new URL("../netlify/functions/mail.js", import.meta.url), "utf8"))],
   [true, true]);
 
-const JOE = ["joe@acme.example", "joe@other.example", "joe.garner.example@gmail.com"];
-const gs = K.normGroups(JSON.stringify([{ name: "Joe", ids: [...JOE, "Joe@acme.example", ""] }, { name: "joe", ids: ["x@y.com"] }, { name: "", ids: ["z@y.com"] }]));
-eq("groups: names are unique, ids de-duplicated, tick on by default", gs, [{ name: "Joe", ids: JOE, shown: true, color: null }]);
+const HENDRA = ["hendra@mytenplus.com", "hendra@other.example", "hendra.personal@example.com"];
+const gs = K.normGroups(JSON.stringify([{ name: "Hendra", ids: [...HENDRA, "Hendra@mytenplus.com", ""] }, { name: "hendra", ids: ["x@y.com"] }, { name: "", ids: ["z@y.com"] }]));
+eq("groups: names are unique, ids de-duplicated, tick on by default", gs, [{ name: "Hendra", ids: HENDRA, shown: true, color: null }]);
 eq("groups: bad JSON reads as none", K.normGroups("{not json"), []);
 eq("setGroup: ticks off, adds, removes", [
-  K.setGroup(gs, "joe", { shown: false })[0].shown,
+  K.setGroup(gs, "hendra", { shown: false })[0].shown,
   K.setGroup(gs, "Team", { ids: ["a@b.com"] }).map((g) => g.name),
-  K.setGroup(gs, "Joe", {}, { remove: true }),
-  K.setGroup(gs, "Joe", { ids: JOE.slice(0, 2) })[0].ids,
-], [false, ["Joe", "Team"], [], JOE.slice(0, 2)]);
-const annList = [
-  { id: "ann@acme.example", name: "ann@acme.example", color: "#16a765", primary: true, shown: true },
-  { id: "joe@acme.example", name: "joe@acme.example", color: "#4986e7", primary: false, shown: true },
+  K.setGroup(gs, "Hendra", {}, { remove: true }),
+  K.setGroup(gs, "Hendra", { ids: HENDRA.slice(0, 2) })[0].ids,
+], [false, ["Hendra", "Team"], [], HENDRA.slice(0, 2)]);
+const dylanList = [
+  { id: "dylan@mytenplus.com", name: "dylan@mytenplus.com", color: "#16a765", primary: true, shown: true },
+  { id: "hendra@mytenplus.com", name: "hendra@mytenplus.com", color: "#4986e7", primary: false, shown: true },
   { id: "en.canadian#holiday@group.v.calendar.google.com", name: "Holidays in Canada", color: "#f83a22", primary: false, shown: false },
 ];
-const merged = K.withGroups(annList, gs);
+const merged = K.withGroups(dylanList, gs);
 eq("withGroups: members marked, one not subscribed is added, all take the group's colour",
   merged.map((c) => [c.id, c.group || null, c.color]),
-  [["ann@acme.example", null, "#16a765"], ["joe@acme.example", "Joe", "#4986e7"], ["en.canadian#holiday@group.v.calendar.google.com", null, "#f83a22"], ["joe@other.example", "Joe", "#4986e7"], ["joe.garner.example@gmail.com", "Joe", "#4986e7"]]);
-eq("withGroups: my own calendar is never grouped", K.withGroups(annList, [{ name: "Me", ids: ["ann@acme.example"] }])[0].group, undefined);
+  [["dylan@mytenplus.com", null, "#16a765"], ["hendra@mytenplus.com", "Hendra", "#4986e7"], ["en.canadian#holiday@group.v.calendar.google.com", null, "#f83a22"], ["hendra@other.example", "Hendra", "#4986e7"], ["hendra.personal@example.com", "Hendra", "#4986e7"]]);
+eq("withGroups: my own calendar is never grouped", K.withGroups(dylanList, [{ name: "Me", ids: ["dylan@mytenplus.com"] }])[0].group, undefined);
 eq("rows: the group sits where its first member was, once",
   K.calendarRows(merged, gs).map((r) => (r.kind === "group" ? `group:${r.group.name}:${r.members.length}` : r.cal.id)),
-  ["ann@acme.example", "group:Joe:3", "en.canadian#holiday@group.v.calendar.google.com"]);
-const off = K.setGroup(gs, "Joe", { shown: false });
+  ["dylan@mytenplus.com", "group:Hendra:3", "en.canadian#holiday@group.v.calendar.google.com"]);
+const off = K.setGroup(gs, "Hendra", { shown: false });
 eq("shown: the group's tick turns every member off; a member can be unticked alone; others as before", [
   merged.filter((c) => K.isCalShown(c, {}, gs)).map((c) => c.id).length,
   merged.filter((c) => K.isCalShown(c, {}, off)).map((c) => c.id),
-  merged.filter((c) => K.isCalShown(c, { "joe@other.example": false }, gs)).length,
-], [4, ["ann@acme.example"], 3]);
+  merged.filter((c) => K.isCalShown(c, { "hendra@other.example": false }, gs)).length,
+], [4, ["dylan@mytenplus.com"], 3]);
 
 const mailFn = readFileSync(new URL("../netlify/functions/mail.js", import.meta.url), "utf8");
 const calLib = readFileSync(new URL("../netlify/functions/_lib/calendar.js", import.meta.url), "utf8");
 eq("the calendar code never sends mail", [/messages\.send|drafts\.send/.test(calLib), /require\(["']\.\/mailbox-send/.test(calLib)], [false, false]);
 eq("guests are emailed only when the person said so — Create, Save, Delete and a dragged move (sendUpdates follows sendInvites)", (calLib.match(/sendUpdates: sendInvites/g) || []).length, 4);
 eq("the OS sync never emails anyone", (calLib.slice(calLib.indexOf("async function syncOsEvents")).match(/sendUpdates: "none"/g) || []).length, 3);
-eq("the sync only lists its own copies", /privateExtendedProperty: `acme_source=\$\{K\.OS_SOURCE\}`/.test(calLib), true);
+eq("the sync only lists its own copies", /privateExtendedProperty: `tenplus_source=\$\{K\.OS_SOURCE\}`/.test(calLib), true);
 eq("every calendar action is in mail.js", ["cal_boot", "cal_events", "cal_create", "cal_update", "cal_delete", "cal_move", "cal_add_meet", "cal_series", "cal_rsvp", "cal_calendar_add", "cal_calendar_remove", "cal_group_set", "cal_os_events"].every((a) => mailFn.includes(`case "${a}":`)), true);
 eq("the OAuth request asks to list calendars read-only, never full calendar access", [GOOGLE_SCOPES.includes("calendar.calendarlist.readonly"), / https:\/\/www\.googleapis\.com\/auth\/calendar( |$)/.test(" " + GOOGLE_SCOPES + " ")], [true, false]);
 
 {
   const t = (d, h, m = 0) => new Date(2026, 10, d, h, m).getTime();
-  const mine = { id: "m1", mine: true, editable: true, allDay: false, start: t(13, 10), end: t(13, 11, 30), guests: [{ email: "joe@acme.example", self: true, organizer: true }, { email: "blake@kalani.example" }] };
+  const mine = { id: "m1", mine: true, editable: true, allDay: false, start: t(13, 10), end: t(13, 11, 30), guests: [{ email: "hendra@mytenplus.com", self: true, organizer: true }, { email: "blake@kalani.example" }] };
   eq("move: only my own events on a calendar I can write — never the OS's Events or someone else's",
     [K.canMove(mine), K.canMove({ ...mine, mine: false }), K.canMove({ ...mine, editable: false }), K.canMove({ ...mine, os: true })], [true, false, false, false]);
   eq("move: dropped on another day and time keeps its length, snapped to 15 minutes",

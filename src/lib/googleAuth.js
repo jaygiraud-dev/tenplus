@@ -11,7 +11,7 @@ export const GOOGLE_SCOPES = [
 const OAUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 
 export const CONSENT_SUMMARY =
-  "One consent covers all of it: your mail on the Mail screen (read, tag, archive, move to Trash, and send what you press Send on), reading invoices, saving drafts for you to review, the retail outreach you press Send on, answering calendar invites, your calendar on Mail › Calendar (appointments you make, Meet links, the OS's Events as all-day events, and the calendars you subscribe to), and the Drive tab. ACME never sends on its own — anything Claude writes is a draft — and never deletes mail permanently.";
+  "One consent covers all of it: your mail on the Mail screen (read, tag, archive, move to Trash, and send what you press Send on), reading invoices, saving drafts for you to review, the retail outreach you press Send on, answering calendar invites, your calendar on Mail › Calendar (appointments you make, Meet links, the OS's Events as all-day events, and the calendars you subscribe to), and the Drive tab. TenPlus never sends on its own — anything Claude writes is a draft — and never deletes mail permanently.";
 
 export function googleConsentUrl({ clientId, account, origin }) {
   const params = new URLSearchParams({
@@ -30,7 +30,7 @@ export function googleConsentUrl({ clientId, account, origin }) {
 export function openGoogleConsent({ clientId, account, onClosed }) {
   const popup = window.open(
     googleConsentUrl({ clientId, account, origin: window.location.origin }),
-    "acme-google-oauth", "width=520,height=640",
+    "tenplus-google-oauth", "width=520,height=640",
   );
   const timer = setInterval(() => {
     if (!popup || popup.closed) { clearInterval(timer); onClosed?.(); }

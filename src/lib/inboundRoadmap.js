@@ -3,11 +3,11 @@ import { dayOf, fmtDay } from "./ganttDirections.js";
 import { MAT_BUFFER_DAYS } from "./poBuild.js";
 
 export const LANES = [
-  { key: "not_ordered", label: "Not ordered", color: "#E8175D" },
+  { key: "not_ordered", label: "Not ordered", color: "#D7262B" },
   { key: "waiting", label: "Waiting to ship", color: "#E39A4A" },
-  { key: "moving", label: "On the way", color: "#2DB8BD" },
+  { key: "moving", label: "On the way", color: "#3FB86A" },
   { key: "elsewhere", label: "Landed elsewhere", color: "#D9822B" },
-  { key: "landed", label: "Landed", color: "#0A8B8F" },
+  { key: "landed", label: "Landed", color: "#2F8F4E" },
 ];
 
 export function badgeFor(r, deliverBy) {

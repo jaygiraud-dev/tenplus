@@ -1,7 +1,7 @@
 
 const { createClient } = require("@supabase/supabase-js");
 
-const ACCEPTED_STATES = new Set(["joe", "ann"]);
+const ACCEPTED_STATES = new Set(["hendra", "dylan"]);
 
 exports.handler = async (event) => {
   if (event.httpMethod === "OPTIONS") return resp(204, "");
@@ -19,7 +19,7 @@ exports.handler = async (event) => {
   if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) return resp(500, { error: "Google OAuth env vars not configured" });
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY)      return resp(500, { error: "Supabase service env vars not configured" });
 
-  const redirectUri = `${SITE_URL || "https://acme-gtm.netlify.app"}/auth/callback`;
+  const redirectUri = `${SITE_URL || "https://tenplus-gtm.netlify.app"}/auth/callback`;
 
   let tokenJson;
   try {

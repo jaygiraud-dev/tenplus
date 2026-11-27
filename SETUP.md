@@ -6,11 +6,11 @@ About an hour for the core (database, sign-in, hosting), then each integration a
 
 Do this first, in one commit, so nothing you create later carries the placeholder names.
 
-1. **Brand.** Replace `ACME` / `Acme` / `acme` with your brand. This also renames the `acme` database table, the `acme.change_reason` / `acme.change_by` settings in `supabase/schema.sql`, the `acme_*` browser keys and the `ACME_*` environment variables, so replace it everywhere at once (including `supabase/schema.sql`) and the code and database stay in step.
-2. **Legal name.** Replace `Evergreen Elixirs` with your company's legal name.
-3. **The two founders.** The app is built for two people, `joe` and `ann` (stored as owners on tasks, cards, mailboxes and settings). Replace `Joe`/`joe` and `Ann`/`ann` with your two people's first names (lower case for the ids), and `joe@acme.example` / `ann@acme.example` with the emails they will sign in with. Sign-in is limited to the emails in `ALLOWED_EMAILS` in `src/App.jsx`; `scripts/person.mjs` holds each person's name, title and Slack ID.
-4. **Products.** Product lines are `UNITY`, `INSPIRE` and `UPBEAT` (a SKU's line is that word in its name, for example `Pear UNITY`); flavours are `Pear Green Tea` and `Lime Hibiscus`. Replace them with yours, or leave them and add your SKUs in the app.
-5. **Icons and wordmark.** Replace `public/favicon.png`, `public/apple-touch-icon.png`, `public/icon-*.png` and `public/acme-wordmark.png` (white on transparent; the app tints it).
+1. **Brand.** Replace `TenPlus` / `TenPlus` / `tenplus` with your brand. This also renames the `tenplus` database table, the `tenplus.change_reason` / `tenplus.change_by` settings in `supabase/schema.sql`, the `tenplus_*` browser keys and the `TENPLUS_*` environment variables, so replace it everywhere at once (including `supabase/schema.sql`) and the code and database stay in step.
+2. **Legal name.** Replace `TenPlus` with your company's legal name.
+3. **The two founders.** The app is built for two people, `hendra` and `dylan` (stored as owners on tasks, cards, mailboxes and settings). Replace `Hendra`/`hendra` and `Dylan`/`dylan` with your two people's first names (lower case for the ids), and `hendra@mytenplus.com` / `dylan@mytenplus.com` with the emails they will sign in with. Sign-in is limited to the emails in `ALLOWED_EMAILS` in `src/App.jsx`; `scripts/person.mjs` holds each person's name, title and Slack ID.
+4. **Products.** Product lines are `HYDRATION`, `INSPIRE` and `UPBEAT` (a SKU's line is that word in its name, for example `Pear HYDRATION`); flavours are `Pear Green Tea` and `Lime Hibiscus`. Replace them with yours, or leave them and add your SKUs in the app.
+5. **Icons and wordmark.** Replace `public/favicon.png`, `public/apple-touch-icon.png`, `public/icon-*.png` and `public/tenplus-wordmark.png` (white on transparent; the app tints it).
 6. **Colours and fonts** are in `src/lib/theme.js`, `src/styles/*.css` and the `C` / `B` colour objects in `src/App.jsx` and `src/Jacuzzi.jsx`.
 
 Run `npm run build` and the tests afterwards (see README.md).
@@ -49,7 +49,7 @@ Run `npm run build` and the tests afterwards (see README.md).
 | Slack posts | `SLACK_WEBHOOK_ROUTINES`, `SLACK_WEBHOOK_URL`, `SLACK_WEBHOOK_RAISE` | Slack incoming webhooks |
 | Metricool | `METRICOOL_USER_ID`, `METRICOOL_API_TOKEN` | Metricool |
 | Content engine (video edits) | `GEMINI_API_KEY` | Google AI Studio |
-| Routines and Claude Tag | `ACME_AGENT_KEY`, `ACME_RAISE_KEY` (32+ random characters each) | you make them |
+| Routines and Claude Tag | `TENPLUS_AGENT_KEY`, `TENPLUS_RAISE_KEY` (32+ random characters each) | you make them |
 
 Phone push reminders make their own keys on first use (`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` are optional).
 
@@ -62,4 +62,4 @@ Phone push reminders make their own keys on first use (`VAPID_PUBLIC_KEY` / `VAP
 
 ## 6. Claude Code
 
-Open the repository in Claude Code. `CLAUDE.md` holds the engineering conventions. The helpers in `.claude/` expect `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in the session's environment, and the Gmail and Claude Meetings connectors for `/brief` and the mail helpers. `ACME_USER=<your id>` tells a session whose it is (`scripts/person.mjs`).
+Open the repository in Claude Code. `CLAUDE.md` holds the engineering conventions. The helpers in `.claude/` expect `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in the session's environment, and the Gmail and Claude Meetings connectors for `/brief` and the mail helpers. `TENPLUS_USER=<your id>` tells a session whose it is (`scripts/person.mjs`).

@@ -71,7 +71,7 @@ eq("the slip gets its own flag", L.flags.map((f) => f.kind), ["deliver", "slip"]
 eq("window starts a week before today at most 5 weeks back", L.a, Math.max(Math.min(dayOf(today) - 7, dayOf(new Date("2026-10-05T00:00:00").getTime())), dayOf(today) - 35));
 
 const SITE = siteOf({ shipto_name: "Good Spring Bev Co", shipto_address: "200 Industrial Way, Unit 100", shipto_city: "Lakeside", shipto_state: "FL", shipto_zip: "33000" });
-const QTO = "Quartz Canning C/O Acme, 1 Example Way Drive, Riverton, CO 80000";
+const QTO = "Quartz Canning C/O TenPlus, 1 Example Way Drive, Riverton, CO 80000";
 const GLTO = "Good Spring Bev Co, 200 Industrial Way, Unit 100, Lakeside, FL 33000";
 const away = [{ id: "n1", vendor_id: "nv_nutra", status: "delivered", delivered_on: "2026-10-30", ship_to: QTO }];
 const npSup = { id: "nv_nutra", name: "NV Nutra", codes: ["STEVIA"] };

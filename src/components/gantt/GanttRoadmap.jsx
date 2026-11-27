@@ -7,7 +7,7 @@ const ZOOMS = { "6w": { before: 14, after: 47, min: 1240, monthPx: 46 }, "4m": {
 export default function GanttRoadmap({ views, doneViews, today, prod, ws, wsOrder, onOpen }) {
   const [zoom, setZoom] = useState("6w");
   const [boxRef, boxW] = useWidth();
-  const [folded, toggleFold] = useFolded("acme_roadmap_folded");
+  const [folded, toggleFold] = useFolded("tenplus_roadmap_folded");
   const Z = ZOOMS[zoom];
   const z = { a: today - Z.before, b: today + Z.after };
   const W = Math.max(boxW || 0, Z.min);
@@ -25,7 +25,7 @@ export default function GanttRoadmap({ views, doneViews, today, prod, ws, wsOrde
       if (nx <= z.a) continue;
       if (md >= z.b) break;
       const x = Math.max(X(md), 24), mm = dateOfDay(md).getUTCMonth(), withYear = first || mm === 0;
-      const room = Math.min(X(nx), X(z.b)) - x, font = `800 ${Z.monthPx}px Manrope`;
+      const room = Math.min(X(nx), X(z.b)) - x, font = `800 ${Z.monthPx}px Inter`;
       let label = MONTHS_LONG[mm];
       if (textWidth(label, font) + (withYear ? 60 : 0) + 24 > room) label = monthShort(mm);
       if (textWidth(label, font) + (withYear ? 60 : 0) + 24 > room) continue;
@@ -47,15 +47,15 @@ export default function GanttRoadmap({ views, doneViews, today, prod, ws, wsOrde
         const s = Math.max(v.a, z.a), e = Math.max(v.b + 1, v.late ? today + 0.5 : 0), x = X(s);
         const w = Math.max(X(Math.min(e, z.b)) - x, 30);
         const nm = short(v.name, 48), bt = badgeText(v);
-        const need = textWidth(nm) + 28 + avatarCount(v.o) * 20 + (bt ? textWidth(bt, "800 12px Manrope") + 38 : 0);
+        const need = textWidth(nm) + 28 + avatarCount(v.o) * 20 + (bt ? textWidth(bt, "800 12px Inter") + 38 : 0);
         const inside = w >= need;
-        const ext = inside ? w : w + 12 + textWidth(nm) + (bt ? textWidth(bt, "800 12px Manrope") + 44 : 0) + (w < 34 ? avatarCount(v.o) * 20 + 8 : 0);
+        const ext = inside ? w : w + 12 + textWidth(nm) + (bt ? textWidth(bt, "800 12px Inter") + 44 : 0) + (w < 34 ? avatarCount(v.o) * 20 + 8 : 0);
         return { v, x, w, ext, inside, nm };
       });
       const rows = packRows(items, 10);
       const ghosts = gs.map((g) => {
         const x = X(Math.max(g.a, z.a)), w = Math.max(X(Math.min(g.b + 1, z.b)) - x, 26), nm = short(g.name, 40);
-        return { g, x, w, ext: w, nm, fits: w >= textWidth(nm, "700 12px Manrope") + 44 };
+        return { g, x, w, ext: w, nm, fits: w >= textWidth(nm, "700 12px Inter") + 44 };
       });
       const grows = packRows(ghosts, 8, 2);
       const fold = folded.has(key);
@@ -76,10 +76,10 @@ export default function GanttRoadmap({ views, doneViews, today, prod, ws, wsOrde
     if (prod != null && prod - 7 > z.a && prod - 7 < z.b) flags.push({ d: prod - 7 + 0.5, l: "Materials land", s: fmtDay(prod - 7), c: "var(--text2)", fg: "var(--bg)", left: true });
     flags.sort((p, q) => p.d - q.d);
     const finLabel = prod != null ? `Run 1 production · ${fmtDay(prod)}` : "";
-    if (prod != null && prod < z.b && prod >= z.a) flags.push({ fin: true, d: prod + 0.5, wd: textWidth(finLabel, "800 14px Manrope") + textWidth(`${prod - today} days`, "700 12px Manrope") + 44 });
+    if (prod != null && prod < z.b && prod >= z.a) flags.push({ fin: true, d: prod + 0.5, wd: textWidth(finLabel, "800 14px Inter") + textWidth(`${prod - today} days`, "700 12px Inter") + 44 });
     const last = [-1e9, -1e9];
     for (const f of flags) {
-      const x = X(f.d), wd = f.wd || textWidth(f.l + " " + f.s, "800 13px Manrope") + 34;
+      const x = X(f.d), wd = f.wd || textWidth(f.l + " " + f.s, "800 13px Inter") + 34;
       const x0 = f.fin ? Math.min(x - wd / 2, W - wd - 8) : f.left ? x - wd : x;
       const lv = last[0] < x0 - 14 ? 0 : 1;
       last[lv] = x0 + wd;

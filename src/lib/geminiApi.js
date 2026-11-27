@@ -6,14 +6,14 @@ export const geminiModel = (env = {}) => env.GEMINI_MODEL || DEFAULT_MODEL;
 
 export function reviewPrompt({ context = "", silent = false, rules = "" } = {}) {
   return [
-    "You are reviewing a short vertical reel (1080x1920) for ACME (pre-launch kava sparkling drink; founder Ann is the MAIN SUBJECT, co-founder fiance Joe supports). Watch AND listen to the whole thing.",
+    "You are reviewing a short vertical reel (1080x1920) for TenPlus (pre-launch kava sparkling drink; founder Dylan is the MAIN SUBJECT, co-founder fiance Hendra supports). Watch AND listen to the whole thing.",
     `Context for this video: ${context || "none given"}`,
-    "House rules (from Ann's feedback, all mandatory):",
+    "House rules (from Dylan's feedback, all mandatory):",
     "- All text inside the safe zone x 180-900, y 220-1420. Report any text outside it with its y position.",
-    "- ONE text style in the video: Manrope 700, Bone, soft Ink shadow, one size. No second font, no italic, no pink text. A thin Electric Rose line under the hook only.",
+    "- ONE text style in the video: Inter 700, Bone, soft Ink shadow, one size. No second font, no italic, no pink text. A thin Electric Rose line under the hook only.",
     "- Text sits ABOVE her head, bottom-aligned at one y; never over her face or chest. Captions one word at a time.",
-    "- B-roll: people preferred; a thing the line names (a can, a barcode, a whiteboard) is fine without a person. Never Ann talking on camera under a voiceover from another moment.",
-    "- Ann is the subject; flag if it feels like Joe's video.",
+    "- B-roll: people preferred; a thing the line names (a can, a barcode, a whiteboard) is fine without a person. Never Dylan talking on camera under a voiceover from another moment.",
+    "- Dylan is the subject; flag if it feels like Hendra's video.",
     "- No dead air > 0.4s, no clipped words at cuts (every cut keeps the whole last word), swears bleeped, same warm grade on every shot.",
     "- No duplicate shots; every chapter label must match what is shown.",
     "- \"Kava gives you a buzz\" is ALLOWED - never flag it or suggest cutting it. Flag only claims that kava relaxes, calms, helps sleep, eases anxiety or treats anything.",

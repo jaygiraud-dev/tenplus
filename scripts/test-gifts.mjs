@@ -15,7 +15,7 @@ const throws = (name, fn, re) => { try { fn(); fails++; console.log("FAIL", name
 const addr = { address1: "6004 Golden Hive Ct", city: "Eastvale", state: "CA", zip: "92880", country: "US" };
 
 throws("Ready to order needs a full address", () => statusPatch({ status: "need_address" }, "ready_to_order"), /address/);
-eq("Ready to order with an address", statusPatch({ status: "need_address", ...addr }, "ready_to_order", { by: "ann" }), { status: "ready_to_order", status_why: null, updated_by: "ann" });
+eq("Ready to order with an address", statusPatch({ status: "need_address", ...addr }, "ready_to_order", { by: "dylan" }), { status: "ready_to_order", status_why: null, updated_by: "dylan" });
 throws("Shipped needs a ship date", () => statusPatch({ status: "order_created", ...addr }, "shipped"), /ship date/);
 eq("Shipped with a ship date", statusPatch({ status: "order_created", ...addr }, "shipped", { ship_date: "2026-12-12" }).ship_date, "2026-12-12");
 throws("Delivered needs a delivery date", () => statusPatch({ status: "shipped", ship_date: "2026-12-12", ...addr }, "delivered"), /delivery date/);
@@ -58,22 +58,22 @@ eq("Find by email", findPeople("donna@pr", people).map((p) => p.name), ["Donna L
 eq("one human once: same email across records keeps the creator", findPeople("sam", peopleFrom({ creators: [{ id: "c", name: "Sam A", email: "s@x.com" }], gifts: [{ id: "g", name: "Sam A", email: "s@x.com" }] })).map((p) => p.kind), ["creator"]);
 eq("a creator link", linkPatch(people[0]), { recipient_type: "creator", creator_id: "c1", name: "Pia Fonte", email: null, phone: null });
 
-eq("family aren't asked for a review", [reviewAskDefault("Ann's mum"), reviewAskDefault("Joe's brother"), reviewAskDefault("LMGPR")], [false, false, true]);
+eq("family aren't asked for a review", [reviewAskDefault("Dylan's mum"), reviewAskDefault("Hendra's brother"), reviewAskDefault("LMGPR")], [false, false, true]);
 eq("review state", [reviewState({ status: "shipped", review_ask_ok: true }), reviewState({ review_ask_ok: false }), reviewState({ review_received_at: "x" })], ["To ask", "Not asking", "Review in"]);
 eq("filter by type and search", filterGifts([{ name: "A", recipient_type: "creator" }, { name: "B", recipient_type: "press" }], { type: "press" }).map((g) => g.name), ["B"]);
 
 const csv = `"Name","Added by","How we know them","Email","Phone","Street address","Apt / unit","City","State","ZIP","Country","Pack","Gift note (printed in the box)","Review ask OK?","Status","Shopify order #","Ship date","On Klaviyo review list?","Notes"
-"Donna","Ann","LMGPR","","","","","","","","","","","","Need address","","","","Need last name, email and address"
-"Pia Fonte","Ann","","","","6004 Golden Hive Ct","","Eastvale","CA","92880","USA","","","","Ready to order","","","","Need an email for the review ask"
-"Ann, ""the boss""","Joe","Joe's sister","a@b.com","","","","","","","","8-pack","","","Shipped","1042","12/12/2026","Yes",""`;
+"Donna","Dylan","LMGPR","","","","","","","","","","","","Need address","","","","Need last name, email and address"
+"Pia Fonte","Dylan","","","","6004 Golden Hive Ct","","Eastvale","CA","92880","USA","","","","Ready to order","","","","Need an email for the review ask"
+"Dylan, ""the boss""","Hendra","Hendra's sister","a@b.com","","","","","","","","8-pack","","","Shipped","1042","12/12/2026","Yes",""`;
 const rows = parseCsv(csv);
-eq("csv: rows and quoted commas", [rows.length, rows[2].Name], [3, 'Ann, "the boss"']);
+eq("csv: rows and quoted commas", [rows.length, rows[2].Name], [3, 'Dylan, "the boss"']);
 const pia = sheetRowToGift(rows[1]);
-eq("every column has a home", [pia.name, pia.added_by, pia.address1, pia.city, pia.state, pia.zip, pia.country, pia.pack, pia.status, pia.notes, pia.review_ask_ok], ["Pia Fonte", "Ann", "6004 Golden Hive Ct", "Eastvale", "CA", "92880", "USA", "4-pack", "ready_to_order", "Need an email for the review ask", true]);
-const ann = sheetRowToGift(rows[2]);
-eq("a shipped row without an address is kept, at the status the OS allows, with a note", [ann.status, ann.pack, ann.ship_date, ann.shopify_order_name, !!ann.klaviyo_added_at, ann.review_ask_ok, /address/.test(ann.notes)], ["need_address", "8-pack", "2026-12-12", "1042", true, false, true]);
+eq("every column has a home", [pia.name, pia.added_by, pia.address1, pia.city, pia.state, pia.zip, pia.country, pia.pack, pia.status, pia.notes, pia.review_ask_ok], ["Pia Fonte", "Dylan", "6004 Golden Hive Ct", "Eastvale", "CA", "92880", "USA", "4-pack", "ready_to_order", "Need an email for the review ask", true]);
+const dylan = sheetRowToGift(rows[2]);
+eq("a shipped row without an address is kept, at the status the OS allows, with a note", [dylan.status, dylan.pack, dylan.ship_date, dylan.shopify_order_name, !!dylan.klaviyo_added_at, dylan.review_ask_ok, /address/.test(dylan.notes)], ["need_address", "8-pack", "2026-12-12", "1042", true, false, true]);
 const plan = importPlan(rows, { existing: [{ name: "Donna", campaign_id: "x" }], people, campaignId: "x" });
-eq("import: Donna is in already, Pia links to her creator card", [plan.add.map((g) => g.name), plan.skip.length, plan.add[0].creator_id, plan.add[0].recipient_type], [["Pia Fonte", 'Ann, "the boss"'], 1, "c1", "creator"]);
+eq("import: Donna is in already, Pia links to her creator card", [plan.add.map((g) => g.name), plan.skip.length, plan.add[0].creator_id, plan.add[0].recipient_type], [["Pia Fonte", 'Dylan, "the boss"'], 1, "c1", "creator"]);
 
 if (fails) { console.log(`\n${fails} failing`); process.exit(1); }
 console.log("\nall gifts rules pass");

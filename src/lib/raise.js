@@ -7,12 +7,12 @@ const strList = (v) => (Array.isArray(v) ? v.map((x) => String(x ?? "").trim()).
 const DAY = 86400000;
 
 export const DEFAULT_CONFIG = {
-  issuer: "Evergreen Elixirs Inc",
+  issuer: "TenPlus",
   issuer_confirmed: true,
   round_event_id: null,
   outreach: {
     enabled: false,
-    gmail_account: "joe",
+    gmail_account: "hendra",
     weekly_first_touch_cap: null,
     cap_window_days: 7,
     follow_up_days: [7, 21],
@@ -24,16 +24,16 @@ export const DEFAULT_CONFIG = {
   },
   approved_facts: [],
   eligibility: {
-    approvers: ["joe@acme.example"],
+    approvers: ["dylan@mytenplus.com", "hendra@mytenplus.com"],
   },
   blocked_terms: ["valuation", "guaranteed", "10x", "cures", "treats"],
   scoring: { warm_path_bonus: 15, warm_path_min_strength: 3, min_score_for_outreach: 60 },
 };
 export const SENDERS = {
-  joe: { account: "joe", name: "Joe", full_name: "Joe Garner", title: "Co-founder & COO, ACME" },
-  ann: { account: "ann", name: "Ann", full_name: "Ann Sutton", title: "Founder, ACME" },
+  hendra: { account: "hendra", name: "Hendra", full_name: "Hendra", title: "Co-founder & COO, TenPlus" },
+  dylan: { account: "dylan", name: "Dylan", full_name: "Dylan", title: "Founder, TenPlus" },
 };
-export const senderFor = (account) => SENDERS[account === "ann" ? "ann" : "joe"];
+export const senderFor = (account) => SENDERS[account === "dylan" ? "dylan" : "hendra"];
 
 export const RETIRED_CONFIG_KEYS = [["eligibility", "allowed_bases"], ["eligibility", "allowed_jurisdictions"], ["counsel"]];
 
@@ -50,7 +50,7 @@ export function normConfig(raw) {
     round_event_id: c.round_event_id || null,
     outreach: {
       enabled: o.enabled === true,
-      gmail_account: o.gmail_account === "ann" ? "ann" : "joe",
+      gmail_account: o.gmail_account === "dylan" ? "dylan" : "hendra",
       weekly_first_touch_cap: o.weekly_first_touch_cap == null || o.weekly_first_touch_cap === "" || !Number.isFinite(Number(o.weekly_first_touch_cap))
         ? null : Math.max(0, Math.round(Number(o.weekly_first_touch_cap))),
       cap_window_days: Math.max(1, Math.round(num(o.cap_window_days, D.outreach.cap_window_days))),
@@ -162,7 +162,7 @@ export function normProspectInput(c) {
     thesis_notes: readableText(String(src.thesis_notes || "").trim().slice(0, 2000)) || null,
     fit_breakdown: breakdown,
     fit_score: fitScore(breakdown, {}),
-    why_acme: String(src.why_acme || "").trim().split("\n")[0].slice(0, 280) || null,
+    why_tenplus: String(src.why_tenplus || "").trim().split("\n")[0].slice(0, 280) || null,
     evidence: isObj(src.evidence) ? src.evidence : {},
     source_urls: urls,
     tags: normTags(src.tags),
@@ -246,7 +246,7 @@ export function apolloEmailFrom(res) {
 
 export const STEPS = {
   sourced:         { label: "Sourced",         help: "Found by the list builder; not scored yet." },
-  scored:          { label: "Scored",          help: "Scored. Waiting for Joe to confirm eligibility." },
+  scored:          { label: "Scored",          help: "Scored. Waiting for Hendra to confirm eligibility." },
   queued:          { label: "Queued",          help: "Eligible and in the round. The drafter writes its first touch (or an intro request) next." },
   rapport:         { label: "Rapport series",  help: "Getting the rapport series — no pitch, no deck link. The pitch sequence waits; a reply stops it." },
   intro_requested: { label: "Intro requested", help: "A connector was asked for an intro. Waiting on them." },
@@ -254,7 +254,7 @@ export const STEPS = {
   follow_up:       { label: "Follow-up",       help: "Follow-up sent." },
   check_in:        { label: "Check-in",        help: "Check-in sent. No reply means nurture next." },
   nurture:         { label: "Nurture",         help: "Monthly update only — never another cold touch." },
-  replied:         { label: "Replied",         help: "They answered. The sequence stops; Joe has the thread." },
+  replied:         { label: "Replied",         help: "They answered. The sequence stops; Hendra has the thread." },
 };
 export const STEP_ORDER = Object.keys(STEPS);
 
@@ -464,8 +464,8 @@ export function checkDraft({ cfg, prospect: p, event, touches = [], paths = [], 
   if (k?.cold) {
     if (p.sourced_by === "agent" && num(p.fit_score, -1) < cfg.scoring.min_score_for_outreach) refuse("low_score", `Fit ${p.fit_score ?? "unscored"} is under ${cfg.scoring.min_score_for_outreach}`);
     if (effectiveStep(p) === "nurture") refuse("nurture", `${p.name} is in nurture: monthly update only`);
-    else if (effectiveStep(p) === "replied" || hasReplied(p, touches)) refuse("replied", `${p.name} replied — Joe has the thread`);
-    else if (pausedByDiscard(p, touches)) refuse("draft_deleted", `Joe deleted the last draft to ${p.name} — it waits for Redraft or Skip`);
+    else if (effectiveStep(p) === "replied" || hasReplied(p, touches)) refuse("replied", `${p.name} replied — Hendra has the thread`);
+    else if (pausedByDiscard(p, touches)) refuse("draft_deleted", `Hendra deleted the last draft to ${p.name} — it waits for Redraft or Skip`);
     else if (k.rapport) {
       const r = rapportDue(p, touches, series_step, now, send_at);
       if (r) refuse(r.code, r.message);
@@ -569,7 +569,7 @@ export function investorRowFor(p, round, today) {
     parent_id: round.id, kind: round.kind, terms: {},
     counterparty: p.name, label: p.firm || (p.archetype && p.archetype !== "other" ? ARCHETYPE_LABEL[p.archetype] : "") || "",
     source: p.sourced_by === "agent" ? "Raise agent" : null,
-    expected_amount: null, notes: p.why_acme || "",
+    expected_amount: null, notes: p.why_tenplus || "",
     ...stagePatch({}, "target", today),
   };
 }
@@ -618,7 +618,7 @@ export function investorSource(p, ev, paths) {
   return p?.sourced_by === "agent" ? "Raise agent" : "Your network";
 }
 
-export const BOARD_ROUND_KEY = "acme_raise_board_round";
+export const BOARD_ROUND_KEY = "tenplus_raise_board_round";
 
 export const DEAL_FIELDS = ["stage", "status", "probability_pct", "stage_changed_at", "expected_amount", "actual_amount",
   "expected_date", "closed_date", "last_contact", "next_step", "next_step_date", "pass_reason", "tier"];

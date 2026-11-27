@@ -14,7 +14,7 @@ async function messageParts(gmail, id) {
   return MB.readMessage(data);
 }
 
-const NO_FOLDER = "No Drive folder for this vendor — link one on their Vendors card (or make a \"ACME Mail attachments\" folder in My Drive). Nothing was saved.";
+const NO_FOLDER = "No Drive folder for this vendor — link one on their Vendors card (or make a \"TenPlus Mail attachments\" folder in My Drive). Nothing was saved.";
 
 class FileError extends Error { constructor(msg, status = 400) { super(msg); this.status = status; } }
 

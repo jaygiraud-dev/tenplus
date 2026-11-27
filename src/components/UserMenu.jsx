@@ -63,8 +63,8 @@ export default function UserMenu({ currentUser, ownerMap, C, onSignOut }) {
   };
 
   const disconnect = async (account) => {
-    const who = account === "joe" ? "Joe" : "Ann";
-    if (!confirm(`Disconnect ${who}'s Google account from ACME?\n\nInbox scanning and vendor-email drafting stop working for ${who} until it's reconnected.`)) return;
+    const who = account === "hendra" ? "Hendra" : "Dylan";
+    if (!confirm(`Disconnect ${who}'s Google account from TenPlus?\n\nInbox scanning and vendor-email drafting stop working for ${who} until it's reconnected.`)) return;
     setBusy(account);
     try {
       await authFetch("/.netlify/functions/gmail-status", {
@@ -101,13 +101,13 @@ export default function UserMenu({ currentUser, ownerMap, C, onSignOut }) {
           boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
           zIndex: 1500,
           padding: 12,
-          fontFamily: "'Manrope','Inter',sans-serif",
+          fontFamily: "'Inter','Inter',sans-serif",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, paddingBottom: 10, borderBottom: `1px solid ${C.border}` }}>
             <div style={{ width: 28, height: 28, borderRadius: "50%", background: me.color, color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14.5, fontWeight: 700 }}>{me.label[0]}</div>
             <div>
               <div style={{ fontSize: 13.5, fontWeight: 700, color: C.text }}>{me.label}</div>
-              <div style={{ fontSize: 12, color: C.muted }}>Signed in to ACME</div>
+              <div style={{ fontSize: 12, color: C.muted }}>Signed in to TenPlus</div>
             </div>
           </div>
 
@@ -115,7 +115,7 @@ export default function UserMenu({ currentUser, ownerMap, C, onSignOut }) {
             Google Accounts
           </div>
 
-          {["joe", "ann"].map((acct) => {
+          {["hendra", "dylan"].map((acct) => {
             const acctStatus = status?.[acct] || {};
             const email = acctStatus.email || null;
             const connected = !!acctStatus.connected;
@@ -153,7 +153,7 @@ export default function UserMenu({ currentUser, ownerMap, C, onSignOut }) {
                         style={{ background: "transparent", color: C.muted, border: "none", padding: "5px 2px", fontSize: 12, cursor: busy === acct ? "wait" : "pointer", fontFamily: "inherit", textDecoration: "underline", whiteSpace: "nowrap" }}>
                         {busy === acct ? "…" : "Re-authorize"}
                       </button>
-                      <button onClick={() => disconnect(acct)} disabled={busy === acct} title={`Disconnect ${label}'s Google account from ACME`}
+                      <button onClick={() => disconnect(acct)} disabled={busy === acct} title={`Disconnect ${label}'s Google account from TenPlus`}
                         style={{ background: "transparent", color: C.muted, border: "none", padding: "5px 2px", fontSize: 12, cursor: busy === acct ? "wait" : "pointer", fontFamily: "inherit", textDecoration: "underline", whiteSpace: "nowrap" }}>
                         Disconnect
                       </button>
@@ -188,7 +188,7 @@ export default function UserMenu({ currentUser, ownerMap, C, onSignOut }) {
               fontFamily: "inherit",
             }}
           >
-            Sign out of ACME
+            Sign out of TenPlus
           </button>
         </div>
       )}

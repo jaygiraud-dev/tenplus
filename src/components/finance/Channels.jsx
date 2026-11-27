@@ -94,7 +94,7 @@ export default function Channels({ C, supabase }) {
 
   const distChannel = channels.find((c) => c.key === DISTRIBUTOR_CHANNEL_KEY) || null;
   const distStack = distChannel ? distributorStack(packEcon[distChannel.pack] || packEcon["4-pack"] || { cans: 0, msrp: 0, cogs: 0 }, distChannel, { targetGmPct: distTarget }) : null;
-  const distGates = useMemo(() => ["UNITY", "INSPIRE"].map((l) => distributorStates(l, stateRules)), [stateRules]);
+  const distGates = useMemo(() => ["HYDRATION", "INSPIRE"].map((l) => distributorStates(l, stateRules)), [stateRules]);
   const saveSetting = (key, patch) =>
     supabase.from("finance_settings").upsert({ key, ...patch, updated_at: new Date().toISOString() }, { onConflict: "key" })
       .then(({ error }) => { if (error) console.error("finance_settings " + key, error); });
@@ -141,8 +141,8 @@ export default function Channels({ C, supabase }) {
       };
     }),
     distributors_via_keytrax: distStack ? {
-      per_can: { shelf: r2(distStack.shelf), retailer_pays: r2(distStack.retailerPays), acme_price: r2(distStack.acmePrice), cogs: r2(distStack.cogs), floor: r2(distStack.floor) },
-      acme_margin_pct: distStack.acmeGmPct != null ? Math.round(distStack.acmeGmPct * 10) / 10 : null,
+      per_can: { shelf: r2(distStack.shelf), retailer_pays: r2(distStack.retailerPays), tenplus_price: r2(distStack.tenplusPrice), cogs: r2(distStack.cogs), floor: r2(distStack.floor) },
+      tenplus_margin_pct: distStack.tenplusGmPct != null ? Math.round(distStack.tenplusGmPct * 10) / 10 : null,
       target_margin_pct: distStack.targetGmPct,
       distributor_margin_quoted_by: distQuote || "nobody yet (an assumption)",
       states: distGates.map((g) => g.summary),
@@ -200,10 +200,10 @@ export default function Channels({ C, supabase }) {
   const td = { padding: "6px 8px", verticalAlign: "middle" };
   const rt = { ...td, textAlign: "right", fontFamily: "JetBrains Mono, monospace", fontSize: 13.5, color: C.text };
   const btn = { fontSize: 13.5, fontWeight: 700, padding: "7px 14px", borderRadius: 6, cursor: "pointer", border: "none", background: C.accent, color: "#fff" };
-  const gmColor = (p) => p == null ? C.muted : p >= 40 ? "#2ECC71" : p >= 25 ? "#C9A96E" : "#E8175D";
+  const gmColor = (p) => p == null ? C.muted : p >= 40 ? "#2ECC71" : p >= 25 ? "#E2F74B" : "#D7262B";
 
   if (loading) return <div style={{ padding: 40, color: C.muted }}>Loading channels…</div>;
-  if (err) return <div style={{ padding: 24, color: "#E8175D" }}>Couldn’t load channels: {err}<div style={{ color: C.muted, fontSize: 13.5, marginTop: 6 }}>Run the Slice 5 migration (channels / retail_partners / trade_costs).</div></div>;
+  if (err) return <div style={{ padding: 24, color: "#D7262B" }}>Couldn’t load channels: {err}<div style={{ color: C.muted, fontSize: 13.5, marginTop: 6 }}>Run the Slice 5 migration (channels / retail_partners / trade_costs).</div></div>;
 
   return (
     <div style={{ padding: "18px 20px 60px", margin: "0 auto" }}>
@@ -221,11 +221,11 @@ export default function Channels({ C, supabase }) {
             <th style={{ ...th }}>Pack</th>
             <th style={{ ...th, textAlign: "right" }} title="A set wholesale price per can for this channel (empty = priced off its margins)">Price / can</th>
             <th style={{ ...th, textAlign: "right" }} title="Downstream retailer's margin off shelf (distributor lanes only — leave 0 for direct-to-retail)">Retailer margin</th>
-            <th style={{ ...th, textAlign: "right" }} title="Margin of the buyer ACME sells to (distributor, or the retailer directly)">Buyer margin</th>
+            <th style={{ ...th, textAlign: "right" }} title="Margin of the buyer TenPlus sells to (distributor, or the retailer directly)">Buyer margin</th>
             <th style={{ ...th, textAlign: "right" }} title="Broker commission / distributor inside fees on top">Commission</th>
             <th style={{ ...th }} title="Who pays outbound LTL freight — pass-through (buyer pays, default) or absorbed (we pay, FOB destination)">Freight</th>
             <th style={{ ...th, textAlign: "right" }}>Wholesale</th>
-            <th style={{ ...th, textAlign: "right" }} title="% of shelf price ACME keeps after all layers">Take rate</th>
+            <th style={{ ...th, textAlign: "right" }} title="% of shelf price TenPlus keeps after all layers">Take rate</th>
             <th style={{ ...th, textAlign: "right" }}>Your GM$</th>
             <th style={{ ...th, textAlign: "right" }}>Your GM%</th>
           </tr></thead>
@@ -256,7 +256,7 @@ export default function Channels({ C, supabase }) {
                     </select>
                   </td>
                   <td style={rt}>{money(e.wholesale)}{e.twoTier && <div style={{ fontSize: 12, color: C.muted }}>2-tier</div>}</td>
-                  <td style={{ ...rt, color: e.takeRate != null && e.takeRate < 45 ? "#E8175D" : C.text }}>{pct(e.takeRate)}</td>
+                  <td style={{ ...rt, color: e.takeRate != null && e.takeRate < 45 ? "#D7262B" : C.text }}>{pct(e.takeRate)}</td>
                   <td style={rt}>{money(e.gmD)}</td>
                   <td style={{ ...rt, color: gmColor(e.gmP), fontWeight: 700 }}>{pct(e.gmP)}</td>
                 </tr>
@@ -266,7 +266,7 @@ export default function Channels({ C, supabase }) {
         </table>
       </div>
       <MoreInfo style={{ fontSize: 13, color: C.muted, marginTop: -8, marginBottom: 24 }}>
-        Yellow = editable. <b>Price / can</b> sets a channel's wholesale price per can (Kava bars &amp; shops: $3.75 against the $7.49 single-can shelf price); the store pays it × the pack's cans and Buyer margin shows what the shelf price leaves the store. Empty = Wholesale = MSRP × (1 − retailer margin) × (1 − buyer margin), less commission. For a distributor lane set both layers (retailer + distributor); for direct-to-retail leave retailer margin at 0. <b>Take rate</b> = the share of shelf price ACME keeps. GM% is what ACME keeps after landed product COGS. Green ≥ 40% · amber ≥ 25% · red below. <b>Freight</b> defaults to <span style={{ color: "#22C55E" }}>Buyer pays</span> (pass-through — bulk LTL billed to the buyer, not in our cost); switch to <span style={{ color: "#E8A217" }}>We pay</span> only for an FOB-destination deal.
+        Yellow = editable. <b>Price / can</b> sets a channel's wholesale price per can (Kava bars &amp; shops: $3.75 against the $7.49 single-can shelf price); the store pays it × the pack's cans and Buyer margin shows what the shelf price leaves the store. Empty = Wholesale = MSRP × (1 − retailer margin) × (1 − buyer margin), less commission. For a distributor lane set both layers (retailer + distributor); for direct-to-retail leave retailer margin at 0. <b>Take rate</b> = the share of shelf price TenPlus keeps. GM% is what TenPlus keeps after landed product COGS. Green ≥ 40% · amber ≥ 25% · red below. <b>Freight</b> defaults to <span style={{ color: "#22C55E" }}>Buyer pays</span> (pass-through — bulk LTL billed to the buyer, not in our cost); switch to <span style={{ color: "#E8A217" }}>We pay</span> only for an FOB-destination deal.
       </MoreInfo>
 
       {distChannel && (
@@ -285,7 +285,7 @@ export default function Channels({ C, supabase }) {
             <thead><tr style={{ borderBottom: `1px solid ${C.border}` }}>
               <th style={{ ...th, width: "18%" }}>Channel</th>
               <th style={th}>Keg</th>
-              <th style={{ ...th, textAlign: "right" }} title="What the bar pays ACME for a pour (empty = not set yet)">Price / pour</th>
+              <th style={{ ...th, textAlign: "right" }} title="What the bar pays TenPlus for a pour (empty = not set yet)">Price / pour</th>
               <th style={{ ...th, textAlign: "right" }} title="What the bar charges for the pour (empty = the can's shelf price)">Bar charges</th>
               <th style={{ ...th, textAlign: "right" }}>Bar margin</th>
               <th style={{ ...th, textAlign: "right" }} title="The dearest flavour's liquid + keg + fill, per pour">Cost / pour</th>
@@ -322,7 +322,7 @@ export default function Channels({ C, supabase }) {
           </table>
         </div>
         <MoreInfo style={{ fontSize: 13, color: C.muted, marginTop: -8, marginBottom: 24 }}>
-          A keg lane is priced per 12 oz pour, not per can. <b>Price / pour</b> is what the bar pays ACME; <b>Bar charges</b> is their menu price for the pour (empty = the can’s single shelf price, the same 200 mg kavalactones). Cost / pour is the dearest UNITY flavour’s keg — the liquid from the BOM, the keg and the filling fee, from Unit Economics’ keg card; until Good Spring quotes the keg and the fill it shows the liquid only and your GM as an upper bound (≤). <b>Interested</b> counts Retail › Accounts with “Interested in kegs” ticked (passed accounts left out). Keg orders don’t reach the Budget yet.
+          A keg lane is priced per 12 oz pour, not per can. <b>Price / pour</b> is what the bar pays TenPlus; <b>Bar charges</b> is their menu price for the pour (empty = the can’s single shelf price, the same 200 mg kavalactones). Cost / pour is the dearest HYDRATION flavour’s keg — the liquid from the BOM, the keg and the filling fee, from Unit Economics’ keg card; until Good Spring quotes the keg and the fill it shows the liquid only and your GM as an upper bound (≤). <b>Interested</b> counts Retail › Accounts with “Interested in kegs” ticked (passed accounts left out). Keg orders don’t reach the Budget yet.
         </MoreInfo>
       </>)}
 
@@ -401,7 +401,7 @@ function BulkOrders({ p, channel, os, co, orderEcon, packEcon, C, money, pct, mL
   const small = { ...inp, padding: "4px 6px", fontSize: 13.5 };
   const smNum = { ...small, textAlign: "right", fontFamily: "JetBrains Mono, monospace", width: 70 };
   const packs = Object.keys(packEcon);
-  const gmColor = (v) => v == null ? C.muted : v >= 40 ? "#2ECC71" : v >= 25 ? "#C9A96E" : "#E8175D";
+  const gmColor = (v) => v == null ? C.muted : v >= 40 ? "#2ECC71" : v >= 25 ? "#E2F74B" : "#D7262B";
   const parse = (v) => (v === "" || v == null ? null : (isNaN(parseFloat(v)) ? null : parseFloat(v)));
   return (
     <div style={{ padding: "10px 14px 14px 40px" }}>
@@ -410,7 +410,7 @@ function BulkOrders({ p, channel, os, co, orderEcon, packEcon, C, money, pct, mL
           <b style={{ color: C.text }}>Bulk sales forecast — {p.name || "account"}</b>
           {channel
             ? <span> · prices off the <b style={{ color: C.text }}>{channel.name}</b> lane.<MoreInfo inline>Revenue, wholesale COGS and bulk freight book to the Budget on each ship month.</MoreInfo></span>
-            : <span style={{ color: "#E8175D" }}> · assign a Channel to this partner (above) to price its orders.</span>}
+            : <span style={{ color: "#D7262B" }}> · assign a Channel to this partner (above) to price its orders.</span>}
         </div>
         <button style={{ ...btn, padding: "5px 11px", fontSize: 13, opacity: channel ? 1 : 0.5 }} disabled={!channel}
           onClick={() => co.add({ partner_id: p.id, pack: channel?.pack || packs[0] || "12-pack", units: 0, start_ym: new Date().toISOString().slice(0, 7), cadence: "once", interval_months: 2, occurrences: 1, budget_mode: "forecast", sort_order: os.length })}>

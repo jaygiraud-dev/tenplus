@@ -32,7 +32,7 @@ function RefCard({ C, ref, i, phone, s, edit, idea, carousel = false, linkedin =
     <div style={{ ...inset(C), background: C.card, display: "grid", gap: 8, alignContent: "start", padding: "12px 14px", minWidth: 0 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <div style={{ ...s.lbl, margin: 0 }}>{refLabel(ref, i)}</div>
-        {kind && <span data-testid="ref-kind" style={{ display: "inline-flex", alignItems: "center", minHeight: 24, padding: "0 10px", borderRadius: 999, fontSize: FS.meta, fontWeight: 700, background: kind === "carousel" ? C.tealTint : C.annTint, color: kind === "carousel" ? C.tealText : C.amber, border: "1px solid " + (kind === "carousel" ? C.tealLine : C.annLine) }}>{kind === "carousel" ? "Carousel" : "Video"}</span>}
+        {kind && <span data-testid="ref-kind" style={{ display: "inline-flex", alignItems: "center", minHeight: 24, padding: "0 10px", borderRadius: 999, fontSize: FS.meta, fontWeight: 700, background: kind === "carousel" ? C.tealTint : C.amberTint, color: kind === "carousel" ? C.tealText : C.amber, border: "1px solid " + (kind === "carousel" ? C.tealLine : C.amberLine) }}>{kind === "carousel" ? "Carousel" : "Video"}</span>}
       </div>
       <div style={{ display: "flex", gap: 10, alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap" }}>
         <div style={{ ...s.body, fontWeight: 800 }}>{refTitle(ref)}</div>
@@ -60,7 +60,7 @@ function RefCard({ C, ref, i, phone, s, edit, idea, carousel = false, linkedin =
     </div>
   );
 }
-const flagKey = (cardId, ref) => "acme_li_bar_ok:" + cardId + ":" + (ref.url || ref.creator || "");
+const flagKey = (cardId, ref) => "tenplus_li_bar_ok:" + cardId + ":" + (ref.url || ref.creator || "");
 function LinkedInRefCard({ C, ref, i, phone, s, edit, bar, cardId }) {
   const chk = barCheck(ref, bar);
   const n = chk.numbers;
@@ -72,7 +72,7 @@ function LinkedInRefCard({ C, ref, i, phone, s, edit, bar, cardId }) {
     n.usual != null && [f(n.usual), "their usual"], n.multiple != null && [(n.worked ? "≈" : "") + n.multiple + "x", "their usual"],
     n.followers != null && [f(n.followers), "followers"],
   ].filter(Boolean);
-  const pill = (tone, text) => <span data-testid="ref-bar" style={{ display: "inline-flex", alignItems: "center", minHeight: 24, padding: "0 10px", borderRadius: 999, fontSize: FS.meta, fontWeight: 700, background: tone === "teal" ? C.tealTint : C.annTint, color: tone === "teal" ? C.tealText : C.amber, border: "1px solid " + (tone === "teal" ? C.tealLine : C.annLine) }}>{text}</span>;
+  const pill = (tone, text) => <span data-testid="ref-bar" style={{ display: "inline-flex", alignItems: "center", minHeight: 24, padding: "0 10px", borderRadius: 999, fontSize: FS.meta, fontWeight: 700, background: tone === "teal" ? C.tealTint : C.amberTint, color: tone === "teal" ? C.tealText : C.amber, border: "1px solid " + (tone === "teal" ? C.tealLine : C.amberLine) }}>{text}</span>;
   return (
     <div data-li-ref={i} style={{ ...inset(C), background: C.card, display: "grid", gap: 8, alignContent: "start", padding: "12px 14px", minWidth: 0 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -91,7 +91,7 @@ function LinkedInRefCard({ C, ref, i, phone, s, edit, bar, cardId }) {
       {ref.metrics_text && nums.length < 2 && <div style={{ fontSize: FS.meta, color: C.text2 }}>{ref.metrics_text}</div>}
       {ref.checked_at && <div style={{ fontSize: FS.meta, color: C.text2 }}>Numbers checked {day(ref.checked_at)}</div>}
       {chk.below && !hidden && (
-        <div role="status" style={{ display: "flex", alignItems: "center", gap: 8, background: C.annTint, border: "1px solid " + C.annLine, borderRadius: 12, padding: "6px 4px 6px 12px", fontSize: FS.body, color: C.amber, lineHeight: 1.45 }}>
+        <div role="status" style={{ display: "flex", alignItems: "center", gap: 8, background: C.amberTint, border: "1px solid " + C.amberLine, borderRadius: 12, padding: "6px 4px 6px 12px", fontSize: FS.body, color: C.amber, lineHeight: 1.45 }}>
           <span style={{ flex: 1, minWidth: 0 }}>Below the bar for a proven post: {chk.reasons.join("; ")}.</span>
           <button type="button" onClick={hide} aria-label="Dismiss" style={{ border: "none", background: "transparent", color: C.amber, font: "inherit", fontWeight: 700, width: phone ? 44 : 36, height: phone ? 44 : 36, borderRadius: 8, cursor: "pointer", flex: "none" }}>✕</button>
         </div>
@@ -137,11 +137,11 @@ function RefNotes({ C, ref, i, phone, s, edit, extra, carousel = false, linkedin
         placeholder="What to take from this one: the pace, the text, the cuts…"
         style={{ width: "100%", boxSizing: "border-box", background: C.inset, border: "1px solid " + C.border, borderRadius: 10, color: C.text, font: "inherit", fontSize: fieldFs(phone, FS.body), padding: "8px 10px", resize: "vertical" }} />
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-        <Button C={C} disabled={edit.busy} aria-pressed={!!ref.main} style={{ minHeight: btnH(phone), padding: "2px 10px", fontSize: FS.meta, ...(ref.main ? { background: C.accSolid || C.violetDot, color: C.accOn || "#F5F0EB", borderColor: C.accSolid || C.violetDot } : null) }}
+        <Button C={C} disabled={edit.busy} aria-pressed={!!ref.main} style={{ minHeight: btnH(phone), padding: "2px 10px", fontSize: FS.meta, ...(ref.main ? { background: C.accSolid || C.violetDot, color: C.accOn || "#FFFFFF", borderColor: C.accSolid || C.violetDot } : null) }}
           onClick={() => edit.run(ref.main ? "No main reference" : "Main reference set", { main: i })}>
           {ref.main ? (linkedin ? "★ Main · Claude maps your parts from it" : carousel ? "★ Main · Claude maps the slides from it" : "★ Main · Claude copies this edit style") : "☆ Make main"}
         </Button>
-        {ref.added_by === "ann"
+        {ref.added_by === "dylan"
           ? <Button C={C} disabled={edit.busy} style={{ minHeight: btnH(phone), padding: "2px 10px", fontSize: FS.meta }} onClick={() => edit.run("Reference removed", { remove: i })}>✕ Remove</Button>
           : <Button C={C} disabled={edit.busy} aria-expanded={drop} style={{ minHeight: btnH(phone), padding: "2px 10px", fontSize: FS.meta }} onClick={() => setDrop(!drop)}>Not relevant</Button>}
         {extra}
@@ -332,8 +332,8 @@ export function LengthBar({ C, check, noSeconds = false }) {
   const { state, words, seconds, range } = check;
   const off = state === "long" || state === "short";
   const fg = off ? C.amber : state === "ok" ? C.tealText : C.text;
-  const bg = off ? C.annTint : state === "ok" ? C.tealTint : C.inset;
-  const line = off ? C.annLine : state === "ok" ? C.tealLine : C.border;
+  const bg = off ? C.amberTint : state === "ok" ? C.tealTint : C.inset;
+  const line = off ? C.amberLine : state === "ok" ? C.tealLine : C.border;
   const scale = range ? Math.max(range.max * 1.6, words) : 1;
   const pct = (n) => Math.min(100, (n / scale) * 100) + "%";
   return (
@@ -347,7 +347,7 @@ export function LengthBar({ C, check, noSeconds = false }) {
       </span>}
       {range && (
         <span aria-hidden="true" style={{ flex: "1 1 140px", minWidth: 120, height: 6, borderRadius: 6, background: line, position: "relative" }}>
-          <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: pct(words), borderRadius: 6, background: off ? (C.annDot || C.amber) : (C.tealDot || C.tealText) }} />
+          <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: pct(words), borderRadius: 6, background: off ? (C.amberDot || C.amber) : (C.tealDot || C.tealText) }} />
           <span style={{ position: "absolute", left: pct(range.min), top: -4, bottom: -4, width: 2, background: C.text2 }} />
           <span style={{ position: "absolute", left: pct(range.max), top: -4, bottom: -4, width: 2, background: C.text2 }} />
         </span>

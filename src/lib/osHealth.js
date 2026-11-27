@@ -221,7 +221,7 @@ export function findSecrets(files = []) {
 
 export const STANDING_RULES = [
   { id: "code-names", rule: "No retired code names \"Retired Name A\" / \"Retired Name B\"", re: /retired name a|retired name b/i, allow: [] },
-  { id: "acme-beverage-co", rule: "Emails name Evergreen Elixirs US Ltd., never \"ACME Beverage Co.\"", re: /ACME Beverage Co/, allow: ["scripts/test-po-doc.mjs", "src/lib/voice.js", "netlify/functions/_lib/outreach-ai.js"] },
+  { id: "tenplus-beverage-co", rule: "Emails name TenPlus, never \"TenPlus Beverage Co.\"", re: /TenPlus Beverage Co/, allow: ["scripts/test-po-doc.mjs", "src/lib/voice.js", "netlify/functions/_lib/outreach-ai.js"] },
   { id: "six-pack-lineup", rule: "No 6-pack in the pack lineup (DEFAULT_LINEUPS)", re: /DEFAULT_LINEUPS[\s\S]{0,400}?["']6-pack["']/, whole: true, only: ["src/lib/pricing.js"] },
   { id: "parse-receipt", rule: "Receipt OCR goes through parseReceipt (src/lib/ocr.js)", re: /functions\/parse-receipt/, allow: ["src/lib/ocr.js"], under: ["src/"] },
   { id: "netlify-schedules", rule: "Schedules are [functions.\"<name>\"] schedule = … — Netlify ignores [[scheduled-functions]]", re: /^\s*\[\[scheduled-functions\]\]/, only: ["netlify.toml"] },

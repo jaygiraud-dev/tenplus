@@ -23,11 +23,11 @@ const ch = { key: "distributor_keytrax", pack: "4-pack", retail_margin_pct: 42, 
 const s = distributorStack(pe["4-pack"], ch, { targetGmPct: 40 });
 near(s.shelf, 7.49, "shelf / can");
 near(s.retailerPays, 7.49 * 0.58, "the store pays the distributor");
-near(s.acmePrice, 7.49 * 0.58 * 0.75, "the distributor pays ACME");
+near(s.tenplusPrice, 7.49 * 0.58 * 0.75, "the distributor pays TenPlus");
 near(s.cogs, 1.6545 + 0.0217, "blended COGS + inbound freight");
 near(s.floor, (1.6545 + 0.0217) / 0.6, "floor at 40%");
-near(s.acmeGmPct, (s.acmePrice - s.cogs) / s.acmePrice * 100, "ACME's margin at today's price");
-near(s.headroom, s.acmePrice - s.floor, "headroom over the floor");
+near(s.tenplusGmPct, (s.tenplusPrice - s.cogs) / s.tenplusPrice * 100, "TenPlus's margin at today's price");
+near(s.headroom, s.tenplusPrice - s.floor, "headroom over the floor");
 near(s.shelfAtFloor, s.floor / (0.58 * 0.75), "the shelf price the floor implies");
 assert.equal(s.belowFloor, false);
 assert.equal(s.retailerMarginPct, 42);
@@ -37,7 +37,7 @@ const deep = distributorStack(pe["4-pack"], { ...ch, margin_pct: 45, retail_marg
 assert.equal(deep.belowFloor, true);
 assert.ok(deep.headroom < 0);
 const fee = distributorStack(pe["4-pack"], { ...ch, commission_pct: 5 }, { targetGmPct: 40 });
-near(fee.net, fee.acmePrice * 0.95, "net after the fee");
+near(fee.net, fee.tenplusPrice * 0.95, "net after the fee");
 assert.ok(fee.floor > s.floor);
 assert.equal(distributorStack({ cans: 0, msrp: 0, cogs: 0 }, ch), null);
 

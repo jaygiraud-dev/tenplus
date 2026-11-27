@@ -1,6 +1,6 @@
 
 const FORM_RE = /credit[\s_-]*app|credit[\s_-]*application|customer[\s_-]*(account[\s_-]*)?set[\s_-]*-?up|new[\s_-]*customer|onboarding|customer[\s_-]*registration|supplier[\s_-]*registration|account[\s_-]*application/i;
-const OURS_RE = /acme|evergreen/i;
+const OURS_RE = /tenplus/i;
 const ATTACH_STATUSES = new Set(["ready_to_sign", "submitted", "on_file"]);
 const STOP_STATUSES = new Set(["approved"]);
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -45,7 +45,7 @@ function withinCaps(items) {
 async function collectVendorForms({ supabase, drive, supplierId, bucket = "vendor-docs" }) {
   const out = { attachments: [], attached: [], skipped: [] };
   if (!supplierId) return out;
-  const { data: row } = await supabase.from("acme").select("tasks").eq("id", 3).maybeSingle();
+  const { data: row } = await supabase.from("tenplus").select("tasks").eq("id", 3).maybeSingle();
   const doc = row?.tasks ? (typeof row.tasks === "string" ? JSON.parse(row.tasks) : row.tasks) : {};
   const supplier = (doc.suppliers || []).find((s) => s.id === supplierId);
   const documents = doc.documents || [];

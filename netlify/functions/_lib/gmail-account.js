@@ -1,6 +1,6 @@
 const { google } = require("googleapis");
 
-async function gmailFor(sb, account = "joe") {
+async function gmailFor(sb, account = "hendra") {
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
   if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) throw new Error("Google OAuth env vars missing");
   const token = (await sb.from("settings").select("value").eq("key", `gmail_refresh_token_${account}`).maybeSingle()).data?.value;
@@ -22,7 +22,7 @@ function plainText(payload) {
   return html ? dec(html).replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&") : "";
 }
 
-const MAIL_ACCOUNTS = ["joe", "ann"];
+const MAIL_ACCOUNTS = ["hendra", "dylan"];
 async function accountFor(sb, user) {
   const email = String(user?.email || "").toLowerCase();
   if (!email) return null;

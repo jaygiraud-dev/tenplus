@@ -58,7 +58,7 @@ vendor_communications — non-invoice email threads from known vendor domains
 
 content_pieces      — content board. status ∈ backlog|filming|editing|scheduled|posted.
                       Gantt tasks can link to content_pieces via task.linked_content_ids
-                      (stored in the acme JSONB blob — not queryable from here directly,
+                      (stored in the tenplus JSONB blob — not queryable from here directly,
                       but the user may ask "what's blocking the organic sprint?" — that
                       means looking at posted vs total content for that task's linked IDs).
                       Cols: id, short_id (V1/S2/O17/N1), title, hook, type
@@ -100,7 +100,7 @@ channels            — the 8 wholesale channel TYPES + their margin stack. key 
                       lane, 25% default). retail_margin_pct = downstream retailer
                       margin, only non-zero for the distributor lane (42%).
                       commission_pct = broker/inside fees. freight_absorbed = true
-                      means ACME prepays outbound freight (FOB dest); default false
+                      means TenPlus prepays outbound freight (FOB dest); default false
                       = buyer pays (pass-through). Cols: id, name, key, type,
                       margin_pct, retail_margin_pct, commission_pct, freight_absorbed,
                       pack, status, notes.
@@ -144,7 +144,7 @@ finance_settings    — kv finance config. key/num/txt rows. Notable keys:
 skus                — one row per SKU. Cols: id, name, flavor, can_ml, label_basis_g,
                       active, ph, brix, density_g_ml, formula_note, stage
                       ('production' | 'rnd'). PRODUCTION: pear-green-tea and
-                      lime-hibiscus (UNITY). R&D ONLY: pear-green-tea-inspire and
+                      lime-hibiscus (HYDRATION). R&D ONLY: pear-green-tea-inspire and
                       lime-hibiscus-inspire (INSPIRE kratom variants, 35 mg
                       mitragynine/can, no kava) — they have a BOM so the formula can
                       be shown, but are NOT made, costed, bought or sold: exclude
@@ -272,14 +272,14 @@ const TOOLS = [
   },
   {
     name: "set_piece_review",
-    description: "Mark a content piece as 'awaiting review from <person>'. Pass review_requested_from='' to clear. The current user passes review_requested_by as their handle ('joe' or 'ann').",
+    description: "Mark a content piece as 'awaiting review from <person>'. Pass review_requested_from='' to clear. The current user passes review_requested_by as their handle ('hendra' or 'dylan').",
     input_schema: {
       type: "object",
       required: ["piece_id"],
       properties: {
         piece_id: { type: "number" },
-        review_requested_from: { type: "string", description: "Handle of the reviewer ('joe'|'ann') or empty string to clear." },
-        review_requested_by:   { type: "string", description: "Handle of the requester. Default 'joe'." },
+        review_requested_from: { type: "string", description: "Handle of the reviewer ('hendra'|'dylan') or empty string to clear." },
+        review_requested_by:   { type: "string", description: "Handle of the requester. Default 'hendra'." },
       },
     },
   },
@@ -291,7 +291,7 @@ const TOOLS = [
       required: ["piece_id", "body"],
       properties: {
         piece_id: { type: "number" },
-        author:   { type: "string", description: "Handle ('joe'|'ann'). Default 'joe'." },
+        author:   { type: "string", description: "Handle ('hendra'|'dylan'). Default 'hendra'." },
         body:     { type: "string" },
       },
     },
@@ -336,13 +336,13 @@ const TOOLS = [
   },
   {
     name: "add_notification",
-    description: "Send an in-app notification to joe or ann. Use this when the user asks you to ping the other person about something specific.",
+    description: "Send an in-app notification to hendra or dylan. Use this when the user asks you to ping the other person about something specific.",
     input_schema: {
       type: "object",
       required: ["target_user", "type", "title"],
       properties: {
-        target_user: { type: "string", enum: ["joe", "ann"] },
-        source_user: { type: "string", description: "Handle of the sender. Default 'joe'." },
+        target_user: { type: "string", enum: ["hendra", "dylan"] },
+        source_user: { type: "string", description: "Handle of the sender. Default 'hendra'." },
         type:        { type: "string", description: "Free-form category, e.g. 'mention','reminder','fyi'." },
         title:       { type: "string" },
         body:        { type: "string" },
@@ -422,7 +422,7 @@ const runTool = async (name, input, sb) => {
     const { piece_id, review_requested_from, review_requested_by } = input;
     const patch = {
       review_requested_from: review_requested_from || null,
-      review_requested_by:   review_requested_by   || "joe",
+      review_requested_by:   review_requested_by   || "hendra",
       review_requested_at:   review_requested_from ? new Date().toISOString() : null,
     };
     const { data, error } = await sb.from("content_pieces").update(patch).eq("id", piece_id).select("id, short_id, title, review_requested_from").single();
@@ -433,7 +433,7 @@ const runTool = async (name, input, sb) => {
   if (name === "add_piece_comment") {
     const { piece_id, author, body } = input;
     if (!body) return { error: "body required" };
-    const { data, error } = await sb.from("content_comments").insert({ piece_id, author: author || "joe", body }).select().single();
+    const { data, error } = await sb.from("content_comments").insert({ piece_id, author: author || "hendra", body }).select().single();
     if (error) return { error: error.message };
     return { ok: true, summary: `comment added to piece ${piece_id}`, row: data };
   }
@@ -481,7 +481,7 @@ const runTool = async (name, input, sb) => {
   if (name === "add_notification") {
     const { target_user, source_user, type, title, body, link } = input;
     const { data, error } = await sb.from("notifications").insert({
-      target_user, source_user: source_user || "joe", type, title, body: body || null, link: link || null,
+      target_user, source_user: source_user || "hendra", type, title, body: body || null, link: link || null,
     }).select().single();
     if (error) return { error: error.message };
     return { ok: true, summary: `notified ${target_user}: ${title}`, row: data };
@@ -535,16 +535,16 @@ async function runCopilot({ messages, context, attachments } = {}) {
   try { sb = supabaseService(); } catch (e) { return out(500, { error: e.message }); }
 
   const today = new Date().toISOString().slice(0, 10);
-  const systemPrompt = `You are ACME's operational copilot — embedded in the founders' (Joe & Ann) day-to-day ops dashboard for a kava-beverage CPG company.
+  const systemPrompt = `You are TenPlus's operational copilot — embedded in the founders' (Hendra & Dylan) day-to-day ops dashboard for a kava-beverage CPG company.
 
-ABOUT ACME:
+ABOUT TenPlus:
 - A beverage brand. Its products, packs, co-packer and founders are in the database: read them with the tools rather than assuming.
 - The dashboard tracks: vendor catalog & supplier docs, receipts/invoices (OCR'd + FX-aware), bank-CSV reconciliation, a content board for organic + paid social, a Retail/channel CRM + wholesale channel economics, unit economics, production planning and the cash forecast.
 
 US GAAP (accrual): inventory is an ASSET — buying materials or manufacturing does NOT hit the P&L; COGS is recognized at the point of sale. Cash outlay ≠ expense. Keep the two distinct when reasoning about budgets/forecasts.
 
 YOUR ROLE:
-- Answer questions about Joe & Ann's actual data using the tools. Never invent numbers.
+- Answer questions about Hendra & Dylan's actual data using the tools. Never invent numbers.
 - Be concise. The UI is a narrow right-side panel — prefer short paragraphs and tight bullet lists. Use bold sparingly.
 - When asked a factual question, USE A TOOL. Don't guess.
 - When you don't know which table holds something, ask the user once instead of fishing.
@@ -572,7 +572,7 @@ ${SCHEMA_SUMMARY}
 
 You can read AND write. Write tools available:
 - set_piece_status (move a content piece between backlog/filming/editing/scheduled/posted)
-- set_piece_review (request or clear review from joe/ann)
+- set_piece_review (request or clear review from hendra/dylan)
 - add_piece_comment (post a comment on a piece's thread)
 - mark_invoice_paid (flip a receipt-row invoice to paid, with paid_from + paid_date)
 - update_receipt_category (re-categorize an expense)

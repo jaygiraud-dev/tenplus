@@ -22,14 +22,14 @@ export default function DistributorLane({ C, channel, stack, states, targetGm, q
     if (n !== Number(targetGm)) onTarget(n);
   };
   const [, setTick] = useState(0);
-  const floorKey = stack ? `acme_dist_floor_ok:${money(stack.acmePrice)}|${money(stack.floor)}` : "";
+  const floorKey = stack ? `tenplus_dist_floor_ok:${money(stack.tenplusPrice)}|${money(stack.floor)}` : "";
   const commitQuote =() => { const v = q.trim(); if (v !== (quote || "").trim()) onQuote(v || null); };
 
   return (
     <Card C={C} id="distributor-lane" title="Distributors via KeyTrax" style={{ marginBottom: 24 }}
       right={<Pill C={C} tone={src.assumption ? "amber" : "teal"}>{src.label}</Pill>}>
       <MoreInfo style={{ fontSize: 13, color: C.muted, marginBottom: 12 }}>
-        KeyTrax connects brands to beer and liquor distributors: ACME uploads its COA and label, KeyTrax checks each state, and a distributor places its PO with ACME through the platform. Three tiers off the {channel?.pack || "pack"} shelf price: the retailer keeps its margin, the distributor its margin, and ACME is paid what's left (less KeyTrax's fee, the row's Commission). Edit the margins on the "{channel?.name}" row above. The floor is the lowest price per can to a distributor that keeps ACME's target gross margin over the blended COGS/can (Production Planner's cost + inbound freight).
+        KeyTrax connects brands to beer and liquor distributors: TenPlus uploads its COA and label, KeyTrax checks each state, and a distributor places its PO with TenPlus through the platform. Three tiers off the {channel?.pack || "pack"} shelf price: the retailer keeps its margin, the distributor its margin, and TenPlus is paid what's left (less KeyTrax's fee, the row's Commission). Edit the margins on the "{channel?.name}" row above. The floor is the lowest price per can to a distributor that keeps TenPlus's target gross margin over the blended COGS/can (Production Planner's cost + inbound freight).
       </MoreInfo>
       {!stack ? (
         <div style={{ fontSize: 14, color: C.muted }}>No pack price or COGS for this lane yet.</div>
@@ -38,14 +38,14 @@ export default function DistributorLane({ C, channel, stack, states, targetGm, q
           <TileRow min={180} style={{ marginBottom: 16 }}>
             <Tile C={C} value={money(stack.shelf)} unit="/ can" label="Shelf price" sub={`Retailer keeps ${pct(stack.retailerMarginPct)}`} />
             <Tile C={C} value={money(stack.retailerPays)} unit="/ can" label="Retailer pays" sub={`Distributor keeps ${pct(stack.distributorMarginPct)}`} />
-            <Tile C={C} tone={stack.belowFloor ? "rose" : "teal"} value={money(stack.acmePrice)} unit="/ can" label="ACME's price"
-              sub={`Your margin ${pct(stack.acmeGmPct)}${stack.commissionPct ? ` after ${pct(stack.commissionPct)} fee` : ""}`} />
+            <Tile C={C} tone={stack.belowFloor ? "rose" : "teal"} value={money(stack.tenplusPrice)} unit="/ can" label="TenPlus's price"
+              sub={`Your margin ${pct(stack.tenplusGmPct)}${stack.commissionPct ? ` after ${pct(stack.commissionPct)} fee` : ""}`} />
             <Tile C={C} tone="gold" value={money(stack.floor)} unit="/ can" label="Floor price"
               sub={`${pct(stack.targetGmPct)} margin over ${money(stack.cogs)} COGS${stack.headroom != null ? ` · ${stack.headroom >= 0 ? "+" : "−"}${money(Math.abs(stack.headroom))} headroom` : ""}`} />
           </TileRow>
           {stack.belowFloor && !hidden(floorKey) && (
             <Flag C={C} tone="rose" style={{ marginBottom: 12 }} onDismiss={() => { hide(floorKey); setTick((x) => x + 1); }}>
-              <span data-below-floor>At these margins ACME's price is under the floor{stack.shelfAtFloor != null ? ` — the shelf would need ${money(stack.shelfAtFloor)} a can` : ""}.</span>
+              <span data-below-floor>At these margins TenPlus's price is under the floor{stack.shelfAtFloor != null ? ` — the shelf would need ${money(stack.shelfAtFloor)} a can` : ""}.</span>
             </Flag>
           )}
           <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginBottom: 18 }}>
@@ -78,7 +78,7 @@ function StateGate({ C, s }) {
   return (
     <details data-gate={s.line} style={{ background: C.inset || C.bg, border: `1px solid ${C.border}`, borderRadius: 12, padding: "10px 14px" }}>
       <summary style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 15, color: C.text }}>
-        <b>{s.line}</b><span style={{ color: C.muted, fontSize: 13 }}>{s.line === "UNITY" ? "kava" : "kratom · launch not decided"}</span>
+        <b>{s.line}</b><span style={{ color: C.muted, fontSize: 13 }}>{s.line === "HYDRATION" ? "kava" : "kratom · launch not decided"}</span>
         {shown.map((g) => <Pill key={g.key} C={C} tone={s.counts[g.key] ? g.tone : undefined}>{s.counts[g.key]} {g.label}</Pill>)}
       </summary>
       {s.total === 0 ? <div style={{ fontSize: 14, color: C.muted, marginTop: 8 }}>No state rules on file.</div> : (

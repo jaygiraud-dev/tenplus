@@ -204,7 +204,7 @@ export default function InvestorDeck({ C, supabase, currentUser }) {
         <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
           <input value={recipient} onChange={(e) => setRecipient(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") addLink(); }}
-            placeholder="Who is this for? e.g. Acme Ventures — Dana" style={{ ...input, flex: "1 1 260px" }} />
+            placeholder="Who is this for? e.g. TenPlus Ventures — Dana" style={{ ...input, flex: "1 1 260px" }} />
           <button onClick={addLink} disabled={busy || !recipient.trim()} style={btn(false)}>+ Create link</button>
         </div>
 

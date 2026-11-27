@@ -14,7 +14,7 @@ const CP = require("../../src/lib/companyProfile.js");
 const T = require("../../src/lib/mailTasks.js");
 const L = require("../../src/lib/mailbox.js");
 
-const ACCOUNTS = ["joe", "ann"];
+const ACCOUNTS = ["hendra", "dylan"];
 const BUCKET = "vendor-docs";
 const MAX_PER_RUN = 3;
 const DEFAULT_IMPORT_DOC = "victoria_dale_credit_app";
@@ -71,7 +71,7 @@ async function importProfile(sb, anthropic, { docId, by }) {
   const status = (s) => sb.from("company_profile").upsert({ key: "_import", value: JSON.stringify({ ...s, doc_id: docId, at: new Date().toISOString() }), updated_by: by });
   await status({ state: "working" });
   try {
-    const { data } = await sb.from("acme").select("tasks").eq("id", 3).maybeSingle();
+    const { data } = await sb.from("tenplus").select("tasks").eq("id", 3).maybeSingle();
     const doc = (JSON.parse(data?.tasks || "{}").documents || []).find((d) => d.id === docId);
     if (!doc?.storage_path) throw new Error("That document has no file in the vendor-docs bucket");
     const f = await sb.storage.from(BUCKET).download(doc.storage_path);
@@ -152,7 +152,7 @@ async function fillOne({ sb, g, me, mine, anthropic, profile, account, row, task
   const { bytes: filled, written } = await FF.writeFill(pdf, plan.fill);
   const buf = Buffer.from(filled);
   const base = String(a.filename || "form.pdf").replace(/\.pdf$/i, "").slice(0, 80);
-  const filename = `${base} - Evergreen Elixirs ${today()}.pdf`;
+  const filename = `${base} - TenPlus ${today()}.pdf`;
   const title = map.title || base;
   const left = plan.left.map((l) => l.label).slice(0, 20);
 
@@ -182,7 +182,7 @@ async function fillOne({ sb, g, me, mine, anthropic, profile, account, row, task
     } catch (err) { card_error = String(err?.message || err).slice(0, 120); card_doc_id = null; }
   }
 
-  const name = (me.name || "").split(/\s+/)[0] || (account === "ann" ? "Ann" : "Joe");
+  const name = (me.name || "").split(/\s+/)[0] || (account === "dylan" ? "Dylan" : "Hendra");
   const hi = firstName(row.counterpart_name) || "there";
   const text = `Hi ${hi},\n\nPlease find our completed ${title} attached.\n\nThanks,\n${name}`;
   const html = text.split("\n").map((l) => `<div>${l.replace(/&/g, "&amp;").replace(/</g, "&lt;") || "<br>"}</div>`).join("") + (me.signature ? `<div><br></div><div class="gmail_signature">${me.signature}</div>` : "");
@@ -203,12 +203,12 @@ async function fillOne({ sb, g, me, mine, anthropic, profile, account, row, task
 
 async function addCardDoc(sb, doc) {
   for (let i = 0; i < 4; i++) {
-    const { data, error } = await sb.from("acme").select("tasks, updated_at").eq("id", 3).maybeSingle();
+    const { data, error } = await sb.from("tenplus").select("tasks, updated_at").eq("id", 3).maybeSingle();
     if (error || !data) throw new Error(error?.message || "vendor cards unreadable");
     const d = JSON.parse(data.tasks || "{}");
     if ((d.documents || []).some((x) => x.id === doc.id)) return;
     const next = JSON.stringify({ ...d, documents: [...(d.documents || []), doc] });
-    const { data: rows, error: wErr } = await sb.from("acme").update({ tasks: next }).eq("id", 3).eq("updated_at", data.updated_at).select("id");
+    const { data: rows, error: wErr } = await sb.from("tenplus").update({ tasks: next }).eq("id", 3).eq("updated_at", data.updated_at).select("id");
     if (wErr) throw new Error(wErr.message);
     if (rows?.length) return;
   }

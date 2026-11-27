@@ -2,7 +2,7 @@
 const KEEP = ["/scan", "/auth/callback"];
 const DEEP = ["task", "card", "popout"];
 export const PHONE_MAX = 600;
-export const FULL_OS_KEY = "acme_full_os";
+export const FULL_OS_KEY = "tenplus_full_os";
 
 export const isPhone = (shortSide) => shortSide > 0 && shortSide < PHONE_MAX;
 

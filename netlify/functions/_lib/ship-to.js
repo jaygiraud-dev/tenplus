@@ -1,14 +1,14 @@
 
 const DEFAULT_SHIP_TO = {
   shipto_name: "Good Spring Bev Co",
-  shipto_attn: "Attn: House of Acme",
+  shipto_attn: "Attn: TenPlus",
   shipto_address: "200 Industrial Way, Unit 100",
   shipto_city: "Lakeside",
   shipto_state: "FL",
   shipto_zip: "33000",
   shipto_country: "United States",
   shipto_notes: [
-    "Put the PO number or \"House of Acme\" on the bill of lading.",
+    "Put the PO number or \"TenPlus\" on the bill of lading.",
     "Receiving Mon–Fri, 9am–3pm, by appointment: Mitch@goodspring.example, 555 010 0100.",
     "No loading dock: liftgate delivery required (forklift at ground level).",
   ].join("\n"),

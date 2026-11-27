@@ -23,7 +23,7 @@ const fmt$ = (n, dp = 0) => (n == null || isNaN(n) ? "—" :
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const thisMonth = () => monthOfDate(todayISO());
 
-const STATUS_COLOR = { idea: "#7A7A8A", in_discussion: "#C9A96E", committed: "#7B8CDE", closed: "#0A8B8F", lost: "#8A5A5A" };
+const STATUS_COLOR = { idea: "#7A7A8A", in_discussion: "#E2F74B", committed: "#7B8CDE", closed: "#2F8F4E", lost: "#8A5A5A" };
 const STAGE_COLOR = Object.fromEntries(STAGE_ORDER.map((st) => [st, STATUS_COLOR[STAGES[st].status]]));
 const daysSince = (iso, today) => (iso ? Math.round((new Date(today + "T00:00:00") - new Date(String(iso).slice(0, 10) + "T00:00:00")) / 86400000) : null);
 

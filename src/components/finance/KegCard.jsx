@@ -95,7 +95,7 @@ export default function KegCard({ C, supabase, card, lbl, money }) {
         ))}
       </div>
       <MoreInfo style={{ fontSize: 13, color: C.muted, marginTop: 12 }}>
-        A keg is a pack of the UNITY SKUs — the same formula, not carbonated. Liquid = the BOM per litre at the price tier the current run’s order reaches, with nothing that isn’t in the liquid (no can, end, handle, tray or pallet). The keg and the filling fee are Good Spring’s vendor_prices rows (KEG-DISP-20L, KEG-FILL); until they’re quoted the cost per keg shows the liquid plus “keg + fill”. A pour of 12 oz carries what a can carries: 200 mg kavalactones. Not in it yet: a keg-only batch’s $150 batch fee (kegs filled from a can run’s batch carry none), freight, and a returnable keg’s deposit and cleaning. Kava bars’ price per pour is set on Retail › Channel economics (“Kava bars — keg”).
+        A keg is a pack of the HYDRATION SKUs — the same formula, not carbonated. Liquid = the BOM per litre at the price tier the current run’s order reaches, with nothing that isn’t in the liquid (no can, end, handle, tray or pallet). The keg and the filling fee are Good Spring’s vendor_prices rows (KEG-DISP-20L, KEG-FILL); until they’re quoted the cost per keg shows the liquid plus “keg + fill”. A pour of 12 oz carries what a can carries: 200 mg kavalactones. Not in it yet: a keg-only batch’s $150 batch fee (kegs filled from a can run’s batch carry none), freight, and a returnable keg’s deposit and cleaning. Kava bars’ price per pour is set on Retail › Channel economics (“Kava bars — keg”).
       </MoreInfo>
     </div>
   );

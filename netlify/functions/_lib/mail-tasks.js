@@ -16,8 +16,8 @@ const INVOICE_COLS = "id,vendor,vendor_id,type,status,amount,currency,due_date,i
 async function loadWorld(sb, now = Date.now()) {
   const since = new Date(now - 180 * DAY).toISOString().slice(0, 10);
   const [gantt, cardsRow, pending, paid, pos, marks, ships] = await Promise.all([
-    q(sb.from("acme").select("tasks").eq("id", 2)),
-    q(sb.from("acme").select("tasks").eq("id", 3)),
+    q(sb.from("tenplus").select("tasks").eq("id", 2)),
+    q(sb.from("tenplus").select("tasks").eq("id", 3)),
     q(sb.from("receipts").select(INVOICE_COLS).in("type", ["invoice", "quote"]).eq("status", "pending")),
     q(sb.from("receipts").select(INVOICE_COLS).in("type", ["invoice", "quote"]).eq("status", "paid").gte("date", since)),
     q(sb.from("purchase_orders").select("vendor_id,po_number,status,order_date,created_at").neq("status", "cancelled")),
@@ -76,7 +76,7 @@ async function closeTask(sb, { account, threadId, taskId, how, by, now = Date.no
   if (error) throw new Error(error.message);
   const task = (row?.tasks || []).find((t) => t.id === taskId);
   if (!task) { const e = new Error("That task isn't on this conversation any more."); e.status = 404; throw e; }
-  const gantt = task.gantt_id ? ganttTasks((await q(sb.from("acme").select("tasks").eq("id", 2)))[0]?.tasks).find((g) => g.id === task.gantt_id) : null;
+  const gantt = task.gantt_id ? ganttTasks((await q(sb.from("tenplus").select("tasks").eq("id", 2)))[0]?.tasks).find((g) => g.id === task.gantt_id) : null;
   if (gantt) {
     const madeHere = gantt.src === "mail" && gantt.mail?.account === account;
     if (how === "done") await applyGanttOps(sb, { done: [gantt.id] });

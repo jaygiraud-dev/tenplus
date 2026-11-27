@@ -47,8 +47,8 @@ eq("two open shipments, no PO named: no guess", kind(TM.placeTracking({ number: 
 eq("no shipment: a new one on the PO named", kind(TM.placeTracking({ number: "7", vendorId: "nv_nutra", poRef: "PO-2026-1039", shipments: [], pos: POS })), "create:po1");
 eq("two open POs, none named: no guess", kind(TM.placeTracking({ number: "7", vendorId: "nv_nutra", shipments: [], pos: POS })), "unmatched (2 open POs — name the PO in the email, or add it here)");
 eq("a PO that already has a shipment isn't shipped twice", kind(TM.placeTracking({ number: "7", vendorId: "nv_nutra", poRef: "PO-2026-1039", shipments: [{ id: "s9", status: "received", po_id: "po1", tracking_number: "1" }], pos: POS })), "unmatched (PO-2026-1039 already has a shipment — another box of it?)");
-eq("…unless Joe places it: a shipment with no PO items", kind(TM.placeTracking({ number: "7", vendorId: "nv_nutra", poRef: "PO-2026-1039", shipments: [{ id: "s9", status: "received", po_id: "po1", tracking_number: "1" }], pos: POS, force: true })), "create:none");
-eq("no open PO: waits for Joe", kind(TM.placeTracking({ number: "7", vendorId: "nv_nutra", shipments: [], pos: [] })), "unmatched (No open PO for them — add it as a shipment if it's ours)");
+eq("…unless Hendra places it: a shipment with no PO items", kind(TM.placeTracking({ number: "7", vendorId: "nv_nutra", poRef: "PO-2026-1039", shipments: [{ id: "s9", status: "received", po_id: "po1", tracking_number: "1" }], pos: POS, force: true })), "create:none");
+eq("no open PO: waits for Hendra", kind(TM.placeTracking({ number: "7", vendorId: "nv_nutra", shipments: [], pos: [] })), "unmatched (No open PO for them — add it as a shipment if it's ours)");
 
 const LINES = [
   { code: "950", inv_code: "STEVIA-95", description: "Stevia P.E. 95%", qty: 10, unit: "kg", unit_price: 42, line_total: 420 },
@@ -62,7 +62,7 @@ eq("delivered by our own hand (no DL scan): waits", TM.autoReceiveCheck({ ...DEL
 eq("an LTL truck is never received by itself", TM.autoReceiveCheck({ ...DELIVERED, carrier: "LTL (frozen)", tracking_number: null }, { po: POS[0], poLines: LINES }).go, false);
 eq("PO received in Purchasing: closed, not counted twice", TM.autoReceiveCheck(DELIVERED, { po: { ...POS[0], status: "received" }, poLines: LINES }), { go: false, why: "PO-2026-1039 was received in Purchasing — the stock is already in", closeAsPo: true });
 eq("nothing to receive: says so", TM.autoReceiveCheck({ ...DELIVERED, po_id: null }, {}).why, "Delivered — add its items, then Receive into inventory");
-eq("Joe's ✕ switched it off", TM.autoReceiveCheck({ ...DELIVERED, auto_receive: false }, { po: POS[0], poLines: LINES }), { go: false, why: null });
+eq("Hendra's ✕ switched it off", TM.autoReceiveCheck({ ...DELIVERED, auto_receive: false }, { po: POS[0], poLines: LINES }), { go: false, why: null });
 const LTL = { id: "s7", status: "delivered", carrier: "LTL (frozen)", delivered_on: "2026-10-29", po_id: "po1" };
 eq("Receive on an empty LTL shipment: fills from its PO, on the day it landed", TM.receivePlan(LTL, { po: POS[0], poLines: LINES, today: "2026-11-04" }), { add: [{ code: "STEVIA-95", description: "Stevia P.E. 95%", qty: 10, unit: "kg", unit_cost: 42, sort_order: 0 }], on: "2026-10-29", why: null });
 eq("Receive with items already on it: adds nothing", TM.receivePlan(LTL, { items: [{ code: "X", qty: 1 }], po: POS[0], poLines: LINES, today: "2026-11-04" }), { add: [], on: "2026-10-29", why: null });
@@ -74,13 +74,13 @@ eq("FedEx's destination as a ship-to", TM.placeLine({ city: "LAKESIDE", state: "
 const M = require("../netlify/functions/_lib/tracking-mail.js");
 const b64 = (s) => Buffer.from(s).toString("base64url");
 const MAIL = {
-  joe: [
+  hendra: [
     { id: "m1", threadId: "t1", internalDate: String(Date.parse("2026-11-02T18:00:00Z")), payload: { headers: [{ name: "Subject", value: "PO-2026-1039 shipped" }, { name: "From", value: "Josh Scott <jess@nvnutra.example>" }], mimeType: "text/plain", body: { data: b64("Shipped FedEx Ground.\nTracking: 7712 3456 7890") } } },
     { id: "m2", threadId: "t2", internalDate: String(Date.parse("2026-11-02T19:00:00Z")), payload: { headers: [{ name: "Subject", value: "Your package is on its way" }, { name: "From", value: "FedEx <TrackingUpdates@fedex.com>" }], mimeType: "text/html", body: { data: b64('<a href="https://www.fedex.com/fedextrack/?trknbr=394800000001">Track</a>') } } },
-    { id: "m3", threadId: "t3", internalDate: String(Date.parse("2026-11-02T20:00:00Z")), payload: { headers: [{ name: "Subject", value: "Order ready" }, { name: "From", value: "Ann Young <aford@saffronflavors.example>" }], mimeType: "text/plain", body: { data: b64("Sent FedEx, tracking 3948 0000 0002") } } },
+    { id: "m3", threadId: "t3", internalDate: String(Date.parse("2026-11-02T20:00:00Z")), payload: { headers: [{ name: "Subject", value: "Order ready" }, { name: "From", value: "Dylan Young <aford@saffronflavors.example>" }], mimeType: "text/plain", body: { data: b64("Sent FedEx, tracking 3948 0000 0002") } } },
     { id: "m4", threadId: "t4", internalDate: String(Date.parse("2026-11-02T21:00:00Z")), payload: { headers: [{ name: "Subject", value: "Typo" }, { name: "From", value: "Amy <amy@fund2.example>" }], mimeType: "text/plain", body: { data: b64("FedEx tracking 3948 0000 0009") } } },
   ],
-  ann: [],
+  dylan: [],
 };
 const queries = [];
 const fakeGmail = (account) => ({ users: { messages: {
@@ -89,7 +89,7 @@ const fakeGmail = (account) => ({ users: { messages: {
 } } });
 const db = {
   settings: [],
-  acme: [{ id: 3, tasks: JSON.stringify({ suppliers: CARDS }) }],
+  tenplus: [{ id: 3, tasks: JSON.stringify({ suppliers: CARDS }) }],
   finance_settings: [{ key: "copacker_vendor_id", txt: "good_spring" }],
   purchase_orders: [{ ...POS[0] }, { id: "po3", po_number: "PO-2026-1031", vendor_id: "saffron", status: "confirmed" }],
   po_line_items: [{ ...LINES[0], po_id: "po1", sort_order: 0 }, { ...LINES[1], po_id: "po1", sort_order: 1 }],
@@ -108,14 +108,14 @@ const sb = memSupabase(db, { rpc: {
 } });
 const gfor = async (_sb, account) => ({ gmail: fakeGmail(account) });
 const part = await M.scanMail(sb, { gmailForImpl: gfor, maxMessages: 2 });
-eq("a run cut short: Joe's first two emails, no watermark yet", [part.found.map((f) => f.message_id), part.accounts.joe.complete, db.settings.some((r) => r.key === "ship_mail_after_joe")], [["m1", "m2"], false, false]);
+eq("a run cut short: Hendra's first two emails, no watermark yet", [part.found.map((f) => f.message_id), part.accounts.hendra.complete, db.settings.some((r) => r.key === "ship_mail_after_hendra")], [["m1", "m2"], false, false]);
 const rest = await M.scanMail(sb, { gmailForImpl: gfor });
-eq("the next run reads only the rest, then sets the watermark", [rest.found.map((f) => f.message_id), rest.accounts.joe.complete, db.settings.find((r) => r.key === "ship_mail_seen_joe")?.value], [["m3", "m4"], true, "[]"]);
+eq("the next run reads only the rest, then sets the watermark", [rest.found.map((f) => f.message_id), rest.accounts.hendra.complete, db.settings.find((r) => r.key === "ship_mail_seen_hendra")?.value], [["m3", "m4"], true, "[]"]);
 db.settings = [];
 const scan = await M.scanMail(sb, { gmailForImpl: gfor });
-eq("both mailboxes read; the FedEx numbers found", scan.found.map((f) => `${f.account}:${f.number}:${f.vendor?.id || "-"}`), ["joe:771234567890:nv_nutra", "joe:394800000001:-", "joe:394800000002:saffron", "joe:394800000009:orchid_tonghai"]);
+eq("both mailboxes read; the FedEx numbers found", scan.found.map((f) => `${f.account}:${f.number}:${f.vendor?.id || "-"}`), ["hendra:771234567890:nv_nutra", "hendra:394800000001:-", "hendra:394800000002:saffron", "hendra:394800000009:orchid_tonghai"]);
 eq("the search looks for FedEx, UPS and tracking mail since the last look", /^after:\d+ \(fedex OR ups OR trknbr/.test(queries[0]), true);
-eq("the watermark moves once a mailbox is read through", db.settings.filter((r) => r.key.startsWith("ship_mail_after_")).map((r) => r.key).sort(), ["ship_mail_after_ann", "ship_mail_after_joe"]);
+eq("the watermark moves once a mailbox is read through", db.settings.filter((r) => r.key.startsWith("ship_mail_after_")).map((r) => r.key).sort(), ["ship_mail_after_dylan", "ship_mail_after_hendra"]);
 
 const READ = {
   "771234567890": { status: "in_transit", code: "IT", text: "In transit", lastScan: "MEMPHIS, TN", eta: "2026-11-05", delivered: null, shipped: "2026-11-02", detail: { shipper: { company: "NV NUTRA" }, to: { city: "LAKESIDE", state: "FL", zip: "33000" }, destination: "LAKESIDE, FL", references: [] } },

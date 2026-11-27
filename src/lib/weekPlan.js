@@ -2,7 +2,7 @@ const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 
 export const PILLARS = [
-  { key: "building", label: "Building ACME", tone: "violet" },
+  { key: "building", label: "Building TenPlus", tone: "violet" },
   { key: "dry_truths", label: "Dry truths", tone: "gold" },
   { key: "the_drink", label: "The drink", tone: "teal" },
   { key: "my_week", label: "My week", tone: "rose" },
@@ -58,7 +58,7 @@ const GUESS = [
   ["my_week", /\b(carousel|my week|week in photos|photo dump)\b/i],
   ["dry_truths", /\b(one[- ]?liner|dry truths?|dry humou?r)\b/i],
   ["building", /\b(days? until|days? to launch|episode|ep\.? ?\d+|day \d+)\b/i],
-  ["the_drink", /\b(can|cans|pour|label|flavou?r|cost|ingredients?|taste|unity|upbeat|inspire|pear|lime)\b/i],
+  ["the_drink", /\b(can|cans|pour|label|flavou?r|cost|ingredients?|taste|hydration|upbeat|inspire|pear|lime)\b/i],
 ];
 export function guessPillar(card) {
   const c = isObj(card) ? card : {};

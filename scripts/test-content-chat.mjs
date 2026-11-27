@@ -16,14 +16,14 @@ assert.deepEqual(ctx.shot_plan, [{ index: 0, clip: "A", text: "Face to camera", 
 assert.match(CHAT_SYSTEM, /gives you a buzz" is fine/);
 
 const rows = [
-  { role: "user", author: "ann", text: "Is the hook strong enough?", created_at: "2026-11-19T10:00:00Z" },
+  { role: "user", author: "dylan", text: "Is the hook strong enough?", created_at: "2026-11-19T10:00:00Z" },
   { role: "claude", text: "Yes, the number does the work.", created_at: "2026-11-19T10:00:20Z" },
-  { role: "user", author: "ann", text: "Give me another ending", created_at: "2026-11-19T10:01:00Z" },
+  { role: "user", author: "dylan", text: "Give me another ending", created_at: "2026-11-19T10:01:00Z" },
 ];
 const m = chatMessages(rows, card);
 assert.deepEqual(m.map((x) => x.role), ["user", "assistant", "user"]);
 assert.match(m[0].content, /^The card right now:/);
-assert.match(m[0].content, /Ann: Is the hook strong enough\?/);
+assert.match(m[0].content, /Dylan: Is the hook strong enough\?/);
 assert.equal(chatMessages(rows.slice(0, 2), card), null);
 assert.equal(chatMessages([{ role: "user", text: "a" }, { role: "user", text: "b" }], card).length, 1);
 assert.equal(chatMessages([{ role: "user", text: "x", error: true }], card), null);

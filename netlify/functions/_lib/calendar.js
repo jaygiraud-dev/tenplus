@@ -138,7 +138,7 @@ async function syncOsEvents(sb, cal, { on = true } = {}) {
   const have = [];
   let pageToken;
   do {
-    const { data } = await cal.events.list({ calendarId: "primary", privateExtendedProperty: `acme_source=${K.OS_SOURCE}`, maxResults: 250, showDeleted: false, pageToken });
+    const { data } = await cal.events.list({ calendarId: "primary", privateExtendedProperty: `tenplus_source=${K.OS_SOURCE}`, maxResults: 250, showDeleted: false, pageToken });
     have.push(...(data.items || []));
     pageToken = data.nextPageToken;
   } while (pageToken);

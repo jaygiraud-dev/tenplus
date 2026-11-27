@@ -11,13 +11,13 @@ const card = (lines, extra = {}) => ({
   plan: { script: { lines: Object.fromEntries(lines.map((l, i) => [i, l])), broll: { 0: "selfie at the line" }, ...(extra.script || {}) } },
   caption: extra.caption,
 });
-const photos = (k, skip = []) => Object.fromEntries(Array.from({ length: k }, (_, i) => i).filter((i) => !skip.includes(i)).map((i) => [i, { path: `carousel/x/${i}.jpg`, by: "ann", at: "2026-11-23" }]));
+const photos = (k, skip = []) => Object.fromEntries(Array.from({ length: k }, (_, i) => i).filter((i) => !skip.includes(i)).map((i) => [i, { path: `carousel/x/${i}.jpg`, by: "dylan", at: "2026-11-23" }]));
 const good = [
   "The week we almost ran out of cans",
   "Monday: the barcodes came back wrong\nWe reprinted every pack size in one night.",
   "Tuesday: the safety test",
   "Wednesday: flights booked",
-  "Thursday: Joe packed the whiteboard",
+  "Thursday: Hendra packed the whiteboard",
   "Friday: 7 days to go",
   "Saturday: the first sip",
   "What would you have done first?",
@@ -26,7 +26,7 @@ const good = [
 t("the look's numbers match carousel-style.md", () => {
   assert.equal(LOOK.width, 1080); assert.equal(LOOK.height, 1440);
   assert.deepEqual(LOOK.safe, { x0: 90, x1: 990, y0: 110, y1: 1330 });
-  assert.equal(LOOK.bone, "#F5F0EB"); assert.equal(LOOK.ink, "#111118"); assert.equal(LOOK.rose, "#E8175D");
+  assert.equal(LOOK.bone, "#FFFFFF"); assert.equal(LOOK.ink, "#0B1F30"); assert.equal(LOOK.rose, "#D7262B");
   assert.deepEqual(LIMITS.slides, [7, 10]);
 });
 t("splitWords: first line is the title, the rest the supporting line, her words unchanged", () => {
@@ -129,14 +129,14 @@ t("readyToDraw: every photo in (one number slide may stay plain), words on every
 });
 t("photoPatch / lastSlidePatch / drawPatch keep everything else in plan", () => {
   const plan = { approval: { state: "yes" }, script: { lines: { 0: "a" }, broll: { 0: "b" }, photos: { 1: { path: "old" } } } };
-  const p1 = photoPatch(plan, 0, { path: " new.jpg ", by: "ann", at: "t" });
-  assert.deepEqual(p1.script.photos, { 0: { path: "new.jpg", by: "ann", at: "t" }, 1: { path: "old" } });
+  const p1 = photoPatch(plan, 0, { path: " new.jpg ", by: "dylan", at: "t" });
+  assert.deepEqual(p1.script.photos, { 0: { path: "new.jpg", by: "dylan", at: "t" }, 1: { path: "old" } });
   assert.deepEqual(p1.script.lines, { 0: "a" }); assert.deepEqual(p1.approval, { state: "yes" });
   assert.deepEqual(photoPatch(plan, 1, null).script.photos, {});
   assert.equal(lastSlidePatch(plan, "photo").script.last_slide, "photo");
   assert.equal(lastSlidePatch(plan, "nonsense").script.last_slide, "ink");
-  const d = drawPatch(plan, { by: "ann", at: "t" });
-  assert.deepEqual(d.build, { at: "t", by: "ann", kind: "slides", again: false });
+  const d = drawPatch(plan, { by: "dylan", at: "t" });
+  assert.deepEqual(d.build, { at: "t", by: "dylan", kind: "slides", again: false });
   assert.equal(drawAsked({ plan: d }), true); assert.equal(drawAsked({ plan }), false);
   assert.deepEqual(plan.script.photos, { 1: { path: "old" } });
 });

@@ -27,7 +27,7 @@ async function copackerId(sb) {
 }
 
 async function suppliers(sb) {
-  const { data } = await sb.from("acme").select("tasks").eq("id", 3).maybeSingle();
+  const { data } = await sb.from("tenplus").select("tasks").eq("id", 3).maybeSingle();
   try { return JSON.parse(data?.tasks || "{}").suppliers || []; } catch { return []; }
 }
 

@@ -1,11 +1,11 @@
 {
-  "name": "ACME",
-  "short_name": "ACME",
+  "name": "TenPlus",
+  "short_name": "TenPlus",
   "start_url": "/scan",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#111118",
-  "theme_color": "#111118",
+  "background_color": "#044368",
+  "theme_color": "#044368",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },

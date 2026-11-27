@@ -24,8 +24,8 @@ assert.equal(lastCardFor("Netlify", [{ id: "n", vendor: "Netlify, Inc.", date: "
 const viaBank = lastCardFor("Anthropic", [...rows, { id: "f", vendor: "Anthropic", date: "2026-11-22", paid_from: null, bank_account: "default-1" }], { validIds: valid });
 assert.equal(viaBank.paidFrom, "default-1");
 assert.equal(viaBank.uses, 3);
-assert.equal(lastCardFor("Lyft", [{ id: "x", vendor: "Lyft", date: "2026-11-01", paid_from: "joe_personal" }, { id: "y", vendor: "Lyft", date: "2026-11-02", paid_from: "other" }], { validIds: valid }), null);
-assert.equal(lastCardFor("Lyft", [{ id: "x", vendor: "Lyft", date: "2026-11-01", paid_from: "joe_personal" }, { id: "z", vendor: "Lyft", date: "2026-10-01", paid_from: "default-3" }], { validIds: valid }).paidFrom, "default-3");
+assert.equal(lastCardFor("Lyft", [{ id: "x", vendor: "Lyft", date: "2026-11-01", paid_from: "hendra_personal" }, { id: "y", vendor: "Lyft", date: "2026-11-02", paid_from: "other" }], { validIds: valid }), null);
+assert.equal(lastCardFor("Lyft", [{ id: "x", vendor: "Lyft", date: "2026-11-01", paid_from: "hendra_personal" }, { id: "z", vendor: "Lyft", date: "2026-10-01", paid_from: "default-3" }], { validIds: valid }).paidFrom, "default-3");
 assert.equal(lastCardFor("Good Spring", [{ id: "w", vendor: "Good Spring Bev Co", date: "2026-10-21", paid_from: "wire" }], { validIds: valid }).paidFrom, "wire");
 assert.equal(lastCardFor("Higgsfield", rows, { validIds: valid }), null);
 assert.equal(lastCardFor("", rows, { validIds: valid }), null);
@@ -55,11 +55,11 @@ assert.deepEqual(vendorsMove(reg, "default-2", "Anthropic, PBC"), [
 assert.deepEqual(vendorsMove(reg, "default-1", "Anthropic"), []);
 assert.deepEqual(vendorsMove(reg, "default-1", ""), []);
 
-const joe = { id: "default-3", last4: "4444", former_last4: ["3333"] };
-const cards = [{ id: "default-1", last4: "1111" }, joe, { id: "us-bank", last4: "" }];
-assert.deepEqual(cardNumbers(joe), ["4444", "3333"]);
-assert.ok(cardHasNumber(joe, "3333") && cardHasNumber(joe, "4444") && cardHasNumber(joe, " ****3333"));
-assert.ok(!cardHasNumber(joe, "1111") && !cardHasNumber(joe, ""));
+const hendra = { id: "default-3", last4: "4444", former_last4: ["3333"] };
+const cards = [{ id: "default-1", last4: "1111" }, hendra, { id: "us-bank", last4: "" }];
+assert.deepEqual(cardNumbers(hendra), ["4444", "3333"]);
+assert.ok(cardHasNumber(hendra, "3333") && cardHasNumber(hendra, "4444") && cardHasNumber(hendra, " ****3333"));
+assert.ok(!cardHasNumber(hendra, "1111") && !cardHasNumber(hendra, ""));
 assert.equal(cardForNumber(cards, "3333").id, "default-3");
 assert.equal(cardForNumber(cards, "4444").id, "default-3");
 assert.equal(cardForNumber(cards, "1234"), null);

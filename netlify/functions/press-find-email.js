@@ -21,7 +21,7 @@ exports.handler = async (event) => {
   const cfg = R.normConfig((await sb.from("raise_config").select("config").eq("id", 1).maybeSingle()).data?.config);
   const who = String(user.email || "").toLowerCase();
   const approvers = cfg.eligibility.approvers.map((a) => String(a).toLowerCase());
-  if (approvers.length && !approvers.includes(who)) return resp(403, { error: "Only Joe looks up emails — each lookup can cost Apollo credits" }, cors);
+  if (approvers.length && !approvers.includes(who)) return resp(403, { error: "Only Hendra looks up emails — each lookup can cost Apollo credits" }, cors);
   if (!APOLLO_API_KEY) return resp(503, { error: "Apollo isn't connected yet — add APOLLO_API_KEY in Netlify" }, cors);
 
   let body;

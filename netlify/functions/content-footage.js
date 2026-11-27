@@ -20,8 +20,8 @@ async function putSetting(supabase, key, value) {
 }
 
 async function driveFor(supabase, account) {
-  const handle = account === "joe" ? "joe" : "ann";
-  const keys = [`gmail_refresh_token_${handle}`, "gmail_refresh_token_ann", "gmail_refresh_token_joe"];
+  const handle = account === "hendra" ? "hendra" : "dylan";
+  const keys = [`gmail_refresh_token_${handle}`, "gmail_refresh_token_dylan", "gmail_refresh_token_hendra"];
   const { data: rows } = await supabase.from("settings").select("key, value").in("key", keys);
   const got = Object.fromEntries((rows || []).map((r) => [r.key, r.value]));
   const pick = keys.find((k) => got[k]);

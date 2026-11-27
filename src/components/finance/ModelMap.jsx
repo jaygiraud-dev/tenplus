@@ -8,7 +8,7 @@ const L = {
   input:  { c: "#C77F0A", label: "Inputs — what you enter" },
   engine: { c: "#1D9BB0", label: "Engines — where the math happens" },
   output: { c: "#9B5FD0", label: "Outputs — what you read & send" },
-  gtm:    { c: "#E8175D", label: "Go-to-market & execution" },
+  gtm:    { c: "#D7262B", label: "Go-to-market & execution" },
 };
 
 const W = 1280, H = 840, CX = 640, CY = 420;
@@ -183,7 +183,7 @@ export default function ModelMap({ C }) {
             const p = areaPos[a.id];
             return <Pill key={a.id} id={a.id} x={p.x} y={p.y} w={AREA_W} h={AREA_H} tone={L[a.layer].c} title={a.title} sub={a.sub} big />;
           })}
-          <Pill id="hub" x={CX} y={CY} w={150} h={52} tone={C.text} title="ACME OS" sub="one model, one source each" big />
+          <Pill id="hub" x={CX} y={CY} w={150} h={52} tone={C.text} title="TenPlus OS" sub="one model, one source each" big />
         </svg>
       </div>
 

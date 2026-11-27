@@ -3,7 +3,7 @@ import { mailCall } from "../../lib/mailApi";
 import { ANSWERS, isCalShown, setGroup, calendarRows, CLAUDE_MEETINGS_URL } from "../../lib/calendar";
 import { cachedCalBoot, putCalBoot, tickedCals, cachedCalEvents, putCalEvents, calEventsCall } from "../../lib/mailCache";
 
-export const SHOWN_KEY = "acme_cal_shown";
+export const SHOWN_KEY = "tenplus_cal_shown";
 const REFRESH = 120000;
 
 export const loadPref = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };

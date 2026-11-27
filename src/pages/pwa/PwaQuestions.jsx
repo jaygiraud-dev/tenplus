@@ -5,7 +5,7 @@ import { loadQuestions, patchQuestion, addAnswer, watchQuestions } from "../../l
 
 const fmtDay = (s) => (s ? new Date(String(s).slice(0, 10) + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "");
 const pill = (C, tone) => {
-  const m = { rose: [C.roseTint, C.rose], amber: [C.annTint, C.amber], teal: [C.tealTint, C.tealText] }[tone] || [C.inset, C.text2];
+  const m = { rose: [C.roseTint, C.rose], amber: [C.amberTint, C.amber], teal: [C.tealTint, C.tealText] }[tone] || [C.inset, C.text2];
   return { display: "inline-flex", alignItems: "center", fontSize: 12.5, fontWeight: 800, padding: "3px 10px", borderRadius: 999, background: m[0], color: m[1], whiteSpace: "nowrap" };
 };
 const bigBtn = (C) => ({ minHeight: 48, borderRadius: 12, border: "1px solid " + C.border, background: C.card, color: C.text, font: "inherit", fontSize: 16, fontWeight: 800, cursor: "pointer" });

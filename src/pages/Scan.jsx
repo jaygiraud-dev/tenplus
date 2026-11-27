@@ -23,14 +23,14 @@ import Voice, { MicButton } from "./pwa/Voice";
 import { DC, LC } from "../lib/theme";
 import MoreInfo from "../components/MoreInfo";
 
-const FONT_DISPLAY = "'Manrope', 'Inter', system-ui, sans-serif";
-const FONT_BODY    = "'Manrope', 'Inter', system-ui, sans-serif";
+const FONT_DISPLAY = "'Inter', 'Inter', system-ui, sans-serif";
+const FONT_BODY    = "'Inter', 'Inter', system-ui, sans-serif";
 const FONT_MONO    = "'JetBrains Mono', ui-monospace, monospace";
 
 const DARK = { ...BRAND_DARK, bg: BRAND_DARK.ink };
 const LIGHT = { ink: LC.bg, rose: LC.roseFill, gold: LC.goldText, bone: LC.text, teal: LC.tealDot, card: LC.card, border: LC.border, muted: LC.text2, green: LC.tealDot, yellow: LC.goldText, red: LC.rose, bg: LC.card };
 const BRAND = { ...DARK };
-const readLight = () => { try { return localStorage.getItem("acme_light") === "1"; } catch { return false; } };
+const readLight = () => { try { return localStorage.getItem("tenplus_light") === "1"; } catch { return false; } };
 
 export default function Scan() {
   const [light, setLight] = useState(readLight);
@@ -42,7 +42,7 @@ export default function Scan() {
     document.documentElement.style.colorScheme = light ? "light" : "dark";
     document.body.style.background = BRAND.ink;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? LC.nav : DC.nav);
-    try { localStorage.setItem("acme_light", light ? "1" : "0"); } catch {  }
+    try { localStorage.setItem("tenplus_light", light ? "1" : "0"); } catch {  }
   }, [light]);
   const [status, setStatus] = useState("idle");
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -62,11 +62,11 @@ export default function Scan() {
     if (typeof window === "undefined") return "mail";
     const asked = new URLSearchParams(window.location.search).get("tab");
     if (["mail", "calendar", "tasks", "scan", "content"].includes(asked)) return asked;
-    const t = localStorage.getItem("acme_scan_tab");
+    const t = localStorage.getItem("tenplus_scan_tab");
     return t === "week" ? "tasks" : ["mail", "calendar", "tasks", "scan", "content"].includes(t) ? t : "mail";
   });
   useEffect(() => {
-    if (typeof window !== "undefined") localStorage.setItem("acme_scan_tab", tab);
+    if (typeof window !== "undefined") localStorage.setItem("tenplus_scan_tab", tab);
   }, [tab]);
   const [seen, setSeen] = useState(() => new Set([tab]));
   useEffect(() => { setSeen((s) => (s.has(tab) ? s : new Set([...s, tab]))); }, [tab]);
@@ -78,7 +78,7 @@ export default function Scan() {
   const [taskKey, setTaskKey] = useState(null);
   const [voice, setVoice] = useState(false);
   const [refreshSignal, setRefreshSignal] = useState(0);
-  const me = { "joe@acme.example": "joe", "ann@acme.example": "ann" }[session?.user?.email] || null;
+  const me = { "hendra@mytenplus.com": "hendra", "dylan@mytenplus.com": "dylan" }[session?.user?.email] || null;
   const openThread = (id) => { setMailThread(id); setTab("mail"); };
   const openTask = (key) => { setTaskKey(key); setTab("tasks"); };
   const cameraRef = useRef(null);
@@ -278,12 +278,12 @@ export default function Scan() {
   if (session === null) {
     return (
       <div style={{ minHeight: "100dvh", background: BRAND.ink, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, padding: 32 }}>
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet" />
-        <div style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 28, color: BRAND.bone }}>ACME Scan</div>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet" />
+        <div style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 28, color: BRAND.bone }}>TenPlus Scan</div>
         <div style={{ color: BRAND.muted, fontSize: 14, textAlign: "center" }}>Sign in to upload receipts</div>
         <button
           onClick={() => {
-            localStorage.setItem("acme_scan_login", "1");
+            localStorage.setItem("tenplus_scan_login", "1");
             supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } } });
           }}
           style={{ background: BRAND.bone, color: BRAND.ink, border: "none", borderRadius: 8, padding: "12px 28px", fontSize: 15, fontWeight: 600, cursor: "pointer" }}>
@@ -299,7 +299,7 @@ export default function Scan() {
 @keyframes pwa-mic{0%{box-shadow:0 0 0 0 rgba(232,23,93,.55)}100%{box-shadow:0 0 0 22px rgba(232,23,93,0)}}
 .pwa-mic-live{animation:pwa-mic 1.2s ease-out infinite}
 @media (prefers-reduced-motion: reduce){.pwa-mic-live{animation:none}}`}</style>
-      <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
       {}
       <input
         ref={cameraRef}
@@ -672,7 +672,7 @@ function ProcessingState({ previewUrl, isPdf, filename }) {
         <div style={{ fontSize: 14, color: BRAND.bone, marginTop: 14 }}>Reading {isPdf ? "PDF" : "receipt"}…</div>
         {isPdf && filename && <div style={{ fontSize: 13, color: BRAND.muted, marginTop: 6, maxWidth: 260, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{filename}</div>}
       </div>
-      <style>{`@keyframes acmespin { to { transform: rotate(360deg) } }`}</style>
+      <style>{`@keyframes tenplusspin { to { transform: rotate(360deg) } }`}</style>
     </div>
   );
 }
@@ -981,7 +981,7 @@ const makeS = () => ({
     borderRadius: "50%",
     border: `3px solid ${BRAND.bone}22`,
     borderTopColor: BRAND.bone,
-    animation: "acmespin 0.9s linear infinite",
+    animation: "tenplusspin 0.9s linear infinite",
   },
   reviewWrap: {
     paddingBottom: 28,

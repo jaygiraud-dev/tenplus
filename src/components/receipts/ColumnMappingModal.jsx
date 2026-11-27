@@ -39,7 +39,7 @@ export default function ColumnMappingModal({ headers, rawRows, guess = {}, heade
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ fontSize: 13.5, color: C.text, width: 100, flexShrink: 0 }}>{rowsNameCards ? "Default card" : "Card"}</span>
             <select value={hasCard ? cardSel : ""} onChange={e => setCardSel(e.target.value)}
-              style={{ background: "transparent", color: hasCard || rowsNameCards ? C.text : "#C9A96E", border: `1px solid ${hasCard || rowsNameCards ? C.border : "#C9A96E"}`, borderRadius: 4, fontSize: 13, padding: "4px 8px", fontFamily: "inherit" }}>
+              style={{ background: "transparent", color: hasCard || rowsNameCards ? C.text : "#E2F74B", border: `1px solid ${hasCard || rowsNameCards ? C.border : "#E2F74B"}`, borderRadius: 4, fontSize: 13, padding: "4px 8px", fontFamily: "inherit" }}>
               <option value="">{rowsNameCards ? "— each line names its card —" : "— which card is this CSV? —"}</option>
               {cards.map(c => <option key={c.id} value={c.id}>{c.last4 ? `••${c.last4}` : ""}{c.name || c.label ? ` ${c.name || c.label}` : ""}</option>)}
             </select>
@@ -102,7 +102,7 @@ export default function ColumnMappingModal({ headers, rawRows, guess = {}, heade
 
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
           <button onClick={onCancel} style={{ padding: "8px 16px", background: "transparent", border: `1px solid ${C.border}`, borderRadius: 5, color: C.muted, fontSize: 13.5, cursor: "pointer" }}>Cancel</button>
-          <button onClick={confirm} disabled={!ready} style={{ padding: "8px 16px", background: ready ? "#E8175D" : C.border, border: "none", borderRadius: 5, color: "#fff", fontSize: 13.5, fontWeight: 700, cursor: ready ? "pointer" : "default", opacity: ready ? 1 : 0.5 }}>Use this mapping</button>
+          <button onClick={confirm} disabled={!ready} style={{ padding: "8px 16px", background: ready ? "#D7262B" : C.border, border: "none", borderRadius: 5, color: "#fff", fontSize: 13.5, fontWeight: 700, cursor: ready ? "pointer" : "default", opacity: ready ? 1 : 0.5 }}>Use this mapping</button>
         </div>
       </div>
     </div>

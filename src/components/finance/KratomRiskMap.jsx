@@ -28,7 +28,7 @@ export default function KratomRiskMap({ C, rules = [], head }) {
         <div style={head("Kratom risk map", C.muted)}>Kratom risk map</div>
         {m.stale.length > 0 && <Pill C={C} tone="amber">Re-verify {m.stale.length}: {m.stale.join(", ")}</Pill>}
         <MoreInfo inline style={{ fontSize: 12.5, color: C.muted }}>
-          Where INSPIRE could and couldn't sell, from the state rules table (not legal advice). UNITY is kava and isn't affected. Hover or tap a state for its rules; the same rows decide the account files, retail outreach and the site's no-ship list.
+          Where INSPIRE could and couldn't sell, from the state rules table (not legal advice). HYDRATION is kava and isn't affected. Hover or tap a state for its rules; the same rows decide the account files, retail outreach and the site's no-ship list.
         </MoreInfo>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "12px 24px", alignItems: "start" }}>

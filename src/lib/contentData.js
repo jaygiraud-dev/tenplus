@@ -7,7 +7,7 @@ import { pillarPatch } from "./weekPlan.js";
 import { approvalPatch } from "./contentIdeas.js";
 import { passedSlots } from "./contentCards.js";
 import { templateCardRow, templateById } from "./linkedinTemplates.js";
-import { joeCardFields, spacePatch } from "./contentSpaces.js";
+import { hendraCardFields, spacePatch } from "./contentSpaces.js";
 import { reviewPatch } from "./cutRounds.js";
 import { shotsPatch, takeProposalPatch, buildPatch } from "./shotPlan.js";
 import { handoffPatch } from "./contentHandoff.js";
@@ -337,9 +337,9 @@ async function markPostedNow(supabase, id, platforms, card) {
 
 export const EDITABLE = ["title", "caption", "hashtags", "pinned", "publish_date"];
 export function saveSpace(...a) { return queueFor(a[1], () => saveSpaceNow(...a)); }
-async function saveSpaceNow(supabase, id, toJoe, card) {
+async function saveSpaceNow(supabase, id, toHendra, card) {
   const row = await fresh(supabase, id, "accounts,destinations", card);
-  return apply(supabase, id, spacePatch(row, toJoe), { accounts: row.accounts ?? [], destinations: row.destinations ?? [] });
+  return apply(supabase, id, spacePatch(row, toHendra), { accounts: row.accounts ?? [], destinations: row.destinations ?? [] });
 }
 export function saveField(...a) { return queueFor(a[1], () => saveFieldNow(...a)); }
 async function saveFieldNow(supabase, id, key, value, card) {
@@ -409,7 +409,7 @@ async function saveRefsNow(supabase, id, op, card) {
   if (!res.error && op?.add) {
     const added = next.refs[next.refs.length - 1];
     const note = [added.main ? "Main reference: copy its edit style." : null, added.notes].filter(Boolean).join(" ") || null;
-    await supabase.from("content_references").insert({ url: added.url, note, creator: added.creator, source: "ann-app", status: "new", card_id: id }).then(() => {}, () => {});
+    await supabase.from("content_references").insert({ url: added.url, note, creator: added.creator, source: "dylan-app", status: "new", card_id: id }).then(() => {}, () => {});
   }
   return res;
 }
@@ -419,19 +419,19 @@ export async function addReference(supabase, url, note, extra = {}) {
   if (!link && !(extra.idea && line)) return { skipped: true };
   const m = link.match(/(?:instagram\.com|tiktok\.com)\/@?([\w.]+)/i);
   const handle = m && !["reel", "reels", "p", "tv", "explore", "video"].includes(m[1].toLowerCase()) ? "@" + m[1].replace(/^@/, "") : null;
-  const by = extra.by === "joe" || (!extra.by && extra.joe) ? "joe" : "ann";
+  const by = extra.by === "hendra" || (!extra.by && extra.hendra) ? "hendra" : "dylan";
   const mine = extra.idea ? { added_by: by, ...(extra.from_card ? { from_card: extra.from_card } : {}) } : {};
   const row = {
     title: extra.idea && line ? (line.length > 70 ? line.slice(0, 69).trimEnd() + "…" : line) : handle ? `Reference: ${handle}` : "New reference",
     reference: link ? { url: link, note: line || null, ...mine } : { note: line || null, ...mine },
-    owner: "ann", status: "not_started", publish_date: extra.publish_date || null, updated_at: nowIso(),
-    ...(extra.joe ? joeCardFields() : {}),
+    owner: "dylan", status: "not_started", publish_date: extra.publish_date || null, updated_at: nowIso(),
+    ...(extra.hendra ? hendraCardFields() : {}),
   };
-  if (extra.idea) row.plan = { ...(extra.pillar && !extra.joe ? { pillar: extra.pillar } : {}), idea_by: by };
+  if (extra.idea) row.plan = { ...(extra.pillar && !extra.hendra ? { pillar: extra.pillar } : {}), idea_by: by };
   const { data, error } = await supabase.from("content_cards").insert(row).select().single();
   if (error) return { error };
   if (!link) return { card: data };
-  const ref = { url: link, note: row.reference.note, creator: handle, source: extra.joe ? "joe-app" : "ann-app", status: "new", card_id: data.id };
+  const ref = { url: link, note: row.reference.note, creator: handle, source: extra.hendra ? "hendra-app" : "dylan-app", status: "new", card_id: data.id };
   const { error: refError } = await supabase.from("content_references").insert(ref);
   return refError ? { card: data, refError } : { card: data };
 }
@@ -454,7 +454,7 @@ async function markTextPostedNow(supabase, id, url, card) {
   return apply(supabase, id, { schedule: textPostedPatch(row.schedule, url) }, { schedule: row.schedule ?? null });
 }
 
-export const REF_DRAFT_KEY = "acme_ref_draft";
+export const REF_DRAFT_KEY = "tenplus_ref_draft";
 export function readRefDraft(store) {
   try { const v = JSON.parse(store?.getItem(REF_DRAFT_KEY) || "null"); return v && (v.link || v.note) ? { link: String(v.link || ""), note: String(v.note || "") } : null; } catch { return null; }
 }

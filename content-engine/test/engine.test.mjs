@@ -53,8 +53,8 @@ assert.equal(nextJob({ ...approved, schedule: { tiktok: { status: "posted", post
 
 {
   const f = { ...filmed, id: "c1" };
-  const row = jobRow(f, "edit", { by: "ann" });
-  assert.deepEqual(row, { card_id: "c1", kind: "edit", status: "queued", runs: "worker", version_id: null, requested_by: "ann", note: null });
+  const row = jobRow(f, "edit", { by: "dylan" });
+  assert.deepEqual(row, { card_id: "c1", kind: "edit", status: "queued", runs: "worker", version_id: null, requested_by: "dylan", note: null });
   assert.equal(jobRow(f, "watch"), null);
   const unchecked = { ...built, id: "c2", versions: [{ id: "v9", label: "v1" }] };
   assert.equal(jobRow(unchecked, "gemini_check").version_id, "v9");
@@ -82,11 +82,11 @@ assert.equal(nextJob({ ...approved, schedule: { tiktok: { status: "posted", post
   assert.equal(inp.main_reference.her_notes, "fast cuts");
   assert.ok(inp.rules.some((r) => /vertical/.test(r)));
   assert.equal(normalizeShots({ shots: [{ clip: "A", text: "" }] }), null);
-  const out = normalizeShots({ summary: "Kitchen, morning light", shots: [{ clip: "A-roll", text: "Face to camera", audio: "12 days…" }], needs_from_ann: ["a can"] });
+  const out = normalizeShots({ summary: "Kitchen, morning light", shots: [{ clip: "A-roll", text: "Face to camera", audio: "12 days…" }], needs_from_dylan: ["a can"] });
   const p = shotPlanPatch(card, out, now);
   assert.equal(p.shots.length, 1);
   assert.equal(p.script.final_at, "2026-11-19");
-  assert.deepEqual([p.summary, p.needs_from_ann, p.shot_plan_by], ["Kitchen, morning light", ["a can"], "claude"]);
+  assert.deepEqual([p.summary, p.needs_from_dylan, p.shot_plan_by], ["Kitchen, morning light", ["a can"], "claude"]);
   assert.equal(shotPlanPatch({ ...card, plan: { ...card.plan, shots: [{ text: "hers" }] } }, out), null);
   assert.equal(shotPlanPatch({ ...card, plan: { ...card.plan, summary: "Mine" } }, out).summary, "Mine");
 }
@@ -98,7 +98,7 @@ assert.equal(nextJob({ ...approved, schedule: { tiktok: { status: "posted", post
   assert.match(reviseHold({ plan: { ...card.plan, build: { at: "x" } } }), /approved to build/);
   assert.deepEqual(reviseInput(card, "shorter").shot_plan_now.shots.map((x) => x.n), [1, 2]);
   assert.equal(reviseInput(card, "").what_she_wants_changed, "Make it better; say what you changed.");
-  const out = normalizeShots({ summary: "Kitchen", shots: [{ clip: "A", text: "Face to camera, closer" }], needs_from_ann: [] });
+  const out = normalizeShots({ summary: "Kitchen", shots: [{ clip: "A", text: "Face to camera, closer" }], needs_from_dylan: [] });
   const p = proposalPatch(card, out, { ask: "tighter", note: "Cut shot 2" }, now);
   assert.equal(p.shots.length, 2);
   assert.deepEqual([p.shot_proposal.shots.length, p.shot_proposal.ask, p.shot_proposal.note], [1, "tighter", "Cut shot 2"]);
@@ -107,8 +107,8 @@ assert.equal(nextJob({ ...approved, schedule: { tiktok: { status: "posted", post
   assert.equal(takeProposalPatch(card), null);
   assert.deepEqual(shotsPatch(card, [{ clip: "", text: "" }, { clip: "C", text: " New " }]).shots, [{ clip: "C", text: "New", audio: "" }]);
   assert.equal(buildPatch(card, { takes: [] }), null);
-  const b = buildPatch(card, { takes: [{ clip_id: "drive-1", file: "IMG_1.MOV" }, { file: "x" }], note: " louder ", by: "ann" }, now);
-  assert.deepEqual([b.build.takes, b.build.note, b.build.by, b.needs_done, !!b.approved_at], [[{ clip_id: "drive-1", file: "IMG_1.MOV", drive_id: null }], "louder", "ann", true, true]);
+  const b = buildPatch(card, { takes: [{ clip_id: "drive-1", file: "IMG_1.MOV" }, { file: "x" }], note: " louder ", by: "dylan" }, now);
+  assert.deepEqual([b.build.takes, b.build.note, b.build.by, b.needs_done, !!b.approved_at], [[{ clip_id: "drive-1", file: "IMG_1.MOV", drive_id: null }], "louder", "dylan", true, true]);
 }
 
 {
@@ -141,7 +141,7 @@ assert.deepEqual(networksFor(card), ["instagram", "tiktok"]);
 const r = bookingsFor(card, { label: "v3" }, { publicUrl: "https://x.supabase.co/storage/v1/object/public/content-media/12/v3.mp4" });
 assert.equal(r.ok, true);
 assert.deepEqual(r.bookings.map((b) => [b.network, b.brandId, b.autoPublish, b.publicationDate.dateTime]), [["instagram", 6462128, false, "2026-11-20T13:00:00"], ["tiktok", 6462234, false, "2026-11-20T08:00:00"]]);
-assert.equal(r.bookings[0].instagramData.collaborators[0].username, "houseofacme");
+assert.equal(r.bookings[0].instagramData.collaborators[0].username, "wearetenplus");
 assert.equal(r.bookings[0].text, "12 days to go.\n\n#kava");
 assert.match(connectorInstructions(card, r), /createScheduledPost/);
 const held = bookingsFor({ ...card, review: { status: "review" } }, null, {});
@@ -175,17 +175,17 @@ assert.doesNotMatch(planPrompt(brief, ["take1.mov"]), /always has people/);
     { clip_id: "wb", tags: ["whiteboard", "marker"], usable: true, detail: { description: "A hand writing on a whiteboard with a marker" } },
     { clip_id: "cans", tags: ["pear", "can", "kitchen"], usable: true, detail: { description: "Pear cans on the kitchen counter" } },
     { clip_id: "boxes", tags: ["boxes", "tape"], usable: true, detail: { description: "Taping boxes in the garage, two people packing" } },
-    { clip_id: "me", tags: ["whiteboard", "marker", "talking"], usable: true, detail: { description: "Ann at the whiteboard talking to camera", is_self: true } },
+    { clip_id: "me", tags: ["whiteboard", "marker", "talking"], usable: true, detail: { description: "Dylan at the whiteboard talking to camera", is_self: true } },
     { clip_id: "raw", tags: [], detail: { description: "whiteboard marker" } },
   ];
   const card = { id: "k", plan: { script: { final_at: "x", lines: { 0: "We planned the whole launch on a whiteboard.", 1: "Then we packed every box by hand.", 2: "Pear is the favourite." },
     broll: { 0: "B-roll (1s): hand writing on a whiteboard", 2: "NONE" }, review: { broll: { 1: "Taping boxes shut, close on the tape", 2: "pear can on the counter" } } } } };
-  assert.deepEqual(wantedFor(card, 0, "We planned the whole launch on a whiteboard."), { wanted: "Hand writing on a whiteboard", from: "ann", none: false });
+  assert.deepEqual(wantedFor(card, 0, "We planned the whole launch on a whiteboard."), { wanted: "Hand writing on a whiteboard", from: "dylan", none: false });
   assert.equal(wantedFor(card, 1, "x").from, "claude");
   assert.deepEqual(wantedFor({ plan: { script: {} } }, 0, "Pear is the favourite"), { wanted: "Pear is the favourite", from: "line", none: false });
   for (const t of ["NONE", "  none ", "No b-roll", "no broll"]) assert.equal(wantedFor({ plan: { script: { broll: { 0: t } } } }, 0, "pear can").none, true, t);
   const b = briefFor(card, { footage: lib });
-  assert.deepEqual(b.beats.map((x) => [x.n, x.from, x.none, x.broll.map((c) => c.clip_id)]), [[1, "ann", false, ["wb"]], [2, "claude", false, ["boxes"]], [3, "ann", true, []]]);
+  assert.deepEqual(b.beats.map((x) => [x.n, x.from, x.none, x.broll.map((c) => c.clip_id)]), [[1, "dylan", false, ["wb"]], [2, "claude", false, ["boxes"]], [3, "dylan", true, []]]);
   assert.deepEqual(b.gaps, []);
   assert.match(planPrompt(b, ["t.mov"]), /"n":3,"none":true/);
   assert.ok(!b.beats.flatMap((x) => x.broll).some((c) => c.clip_id === "me" || c.clip_id === "raw"));
@@ -194,21 +194,21 @@ assert.doesNotMatch(planPrompt(brief, ["take1.mov"]), /always has people/);
   assert.deepEqual(brollFor({ line: "Our first kitchen test went badly wrong" }, lib).candidates, []);
   const wb = briefFor(weak, { footage: lib });
   assert.deepEqual(wb.gaps, [{ n: 1, line: "Our first kitchen test went badly wrong", wanted: "Our first kitchen test went badly wrong", from: "line" }]);
-  assert.deepEqual(brollFor({ from: "ann", wanted: "whiteboard", none: false }, lib).candidates.map((c) => c.clip_id), ["wb"]);
+  assert.deepEqual(brollFor({ from: "dylan", wanted: "whiteboard", none: false }, lib).candidates.map((c) => c.clip_id), ["wb"]);
   const air = [{ clip_id: "plane", tags: ["airplane", "boarding"], usable: true, detail: { description: "Boarding airplane, slow pull back, close on the ramp" } }];
   assert.deepEqual(brollFor({ from: "claude", wanted: "Slow pull back on the crammed whiteboard, close on the GTIN note", none: false }, air).candidates, []);
   const usedLib = [
     { clip_id: "usedBest", tags: ["whiteboard", "marker", "hand"], usable: true, detail: { description: "hand writing on whiteboard", used: [{ card: "other", at: "2026-11-20T10:00:00Z", label: "v1" }] } },
     { clip_id: "fresh", tags: ["whiteboard", "hand"], usable: true, detail: { description: "a whiteboard", used: [] } },
   ];
-  const ordered = brollFor({ from: "ann", wanted: "hand writing on a whiteboard with a marker", none: false }, usedLib).candidates;
+  const ordered = brollFor({ from: "dylan", wanted: "hand writing on a whiteboard with a marker", none: false }, usedLib).candidates;
   assert.deepEqual(ordered.map((c) => [c.clip_id, c.uses]), [["fresh", 0], ["usedBest", 1]]);
   {
     const cid = "11111111-2222-3333-4444-555555555555";
     const lib3 = [
       { clip_id: "libBest", tags: ["whiteboard", "marker", "hand", "writing"], usable: true, detail: { description: "hand writing on a whiteboard with a marker" } },
       { clip_id: "take1", tags: ["whiteboard"], usable: true, detail: { description: "the board" } },
-      { clip_id: "take2", tags: ["kitchen", "talking"], usable: true, detail: { description: "Ann talking to camera", is_self: true } },
+      { clip_id: "take2", tags: ["kitchen", "talking"], usable: true, detail: { description: "Dylan talking to camera", is_self: true } },
       { clip_id: "upl", tags: null, detail: { for_card: cid } },
       { clip_id: "other", tags: null, detail: { for_card: "99999999-2222-3333-4444-555555555555" } },
     ];
@@ -220,8 +220,8 @@ assert.doesNotMatch(planPrompt(brief, ["take1.mov"]), /always has people/);
     const c4 = { ...c3, plan: { ...c3.plan, script: { ...c3.plan.script, broll: { 0: "none" } } } };
     assert.deepEqual(briefFor(c4, { footage: lib3 }).beats[0].broll, []);
   }
-  assert.deepEqual(brollFor({ from: "ann", wanted: "whiteboard", none: false }, [{ clip_id: "ph", tags: ["whiteboard"], usable: true, detail: { kind: "photo", description: "whiteboard" } }]).candidates, []);
-  assert.deepEqual(brollFor({ from: "ann", wanted: "sunset over the ocean waves", none: false }, lib).candidates, []);
+  assert.deepEqual(brollFor({ from: "dylan", wanted: "whiteboard", none: false }, [{ clip_id: "ph", tags: ["whiteboard"], usable: true, detail: { kind: "photo", description: "whiteboard" } }]).candidates, []);
+  assert.deepEqual(brollFor({ from: "dylan", wanted: "sunset over the ocean waves", none: false }, lib).candidates, []);
 }
 assert.deepEqual(briefFor({ id: "z" }).holds, ["the script isn't Final", "no lines written"]);
 
@@ -232,14 +232,14 @@ assert.deepEqual(briefFor({ id: "z" }).holds, ["the script isn't Final", "no lin
   assert.deepEqual(look.map((x) => x.clip_id), ["a", "c", "d", "e", "f"]);
   assert.deepEqual(noSheet.map((x) => x.clip_id), ["b"]);
   const p = lookPrompt(beat, look);
-  assert.match(p, /Line 4, said by Ann: "Tick every box on this board\."/);
+  assert.match(p, /Line 4, said by Dylan: "Tick every box on this board\."/);
   assert.match(p, /Shot wanted over it \(Claude's idea\): Your hand uncapping the marker/);
   assert.match(p, /a, c, d, e, f$/);
   assert.match(lookPrompt({ ...beat, from: "line" }, look), /no shot written/);
   const content = lookContent(beat, look, (path) => "https://x.supabase.co/storage/v1/object/public/content-assets/" + path);
   assert.equal(content.filter((x) => x.type === "image").length, 5);
   assert.equal(content[2].source.url, "https://x.supabase.co/storage/v1/object/public/content-assets/footage-sheets/a.jpg");
-  assert.match(LOOK_SYSTEM, /Ann talking to camera/);
+  assert.match(LOOK_SYSTEM, /Dylan talking to camera/);
   assert.equal(LOOK_MODEL, "claude-haiku-5-5");
   assert.deepEqual(LOOK_SCHEMA.properties.clips.items.required, ["clip_id", "fits", "reason"]);
   const v = normalizeLook({ clips: [{ clip_id: "a", fits: true, reason: "hand uncaps a black marker at whiteboard today ok" }, { clip_id: "zzz", fits: true, reason: "invented" }, { clip_id: "c", fits: false, reason: "empty kitchen counter" }, { clip_id: "a", fits: false }] }, ["a", "c", "d"]);
@@ -249,7 +249,7 @@ assert.deepEqual(briefFor({ id: "z" }).holds, ["the script isn't Final", "no lin
   const after = applyLook({ ...beat, broll: look }, v);
   assert.deepEqual(after.broll.map((x) => [x.clip_id, !!x.look]), [["a", true]]);
   assert.deepEqual(after.rejected, [{ clip_id: "c", reason: "empty kitchen counter" }]);
-  const brief = { beats: [beat, { n: 1, line: "intro", none: true, broll: [] }, { n: 2, line: "x", wanted: "x", from: "line", broll: [c("h")] }, { n: 3, line: "y", wanted: "y", from: "ann", broll: [] }, { n: 5, line: "z", wanted: "z", from: "ann", broll: [c("i", false)] }], gaps: [] };
+  const brief = { beats: [beat, { n: 1, line: "intro", none: true, broll: [] }, { n: 2, line: "x", wanted: "x", from: "line", broll: [c("h")] }, { n: 3, line: "y", wanted: "y", from: "dylan", broll: [] }, { n: 5, line: "z", wanted: "z", from: "dylan", broll: [c("i", false)] }], gaps: [] };
   const calls = [];
   const ask = async ({ content, schema }) => { calls.push(content.filter((x) => x.type === "image").length); assert.equal(schema, LOOK_SCHEMA); return { clips: content.filter((x) => x.type === "text" && /^Clip /.test(x.text)).map((x) => ({ clip_id: x.text.split(" ")[1], fits: x.text.includes("Clip a"), reason: "r" })) }; };
   const out = await lookBrief(brief, { ask, urlOf: (x) => x });
@@ -276,7 +276,7 @@ assert.deepEqual(briefFor({ id: "z" }).holds, ["the script isn't Final", "no lin
   const printed = JSON.parse(out.trim().split("\n").pop());
   assert.deepEqual(printed, JSON.parse(JSON.stringify(brollReport(worker))), "run.mjs broll prints exactly the worker's picks and gaps");
   assert.deepEqual(printed.lines[1].picks[1], { clip_id: "wb-fit", title: "IMG_2", link: "https://drive.google.com/file/d/2/view", best_start: 1.5, why: "shows the wanted shot" });
-  assert.match(out, /1\. NONE · no cutaway \(Ann\)/);
+  assert.match(out, /1\. NONE · no cutaway \(Dylan\)/);
   assert.match(out, /★ take-fit/);
   assert.match(out, /Gaps: No clip for line 3/);
   assert.match(out, /1 clip skipped: no contact sheet/);
@@ -327,7 +327,7 @@ assert.equal(tw.words[2].start, 1.85);
 assert.equal(clampY(50), 300);
 assert.equal(clampY(5000), 1420);
 const ass = assFile({ words: tw.words, hook: { text: "12 days out", until: 1 }, y: 600 });
-assert.match(ass, /Style: Word,Manrope,84,&H00EBF0F5/);
+assert.match(ass, /Style: Word,Inter,84,&H00EBF0F5/);
 assert.match(ass, /Dialogue: 1,0:00:00.00,0:00:01.00,Hook,,0,0,0,,12 days out/);
 assert.ok(!/,We're$/m.test(ass), "a word under the hook isn't captioned twice");
 assert.throws(() => ffmpegArgs(plan, { t1: "a.mp4" }, "o.mp4"), /No file for t2, a/);

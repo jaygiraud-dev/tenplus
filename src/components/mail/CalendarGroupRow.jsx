@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { loadPref, keepPref } from "./useCalendar";
 
-const OPEN_KEY = "acme_cal_open_groups";
+const OPEN_KEY = "tenplus_cal_open_groups";
 
 export default function CalendarGroupRow({ C, group, members, isShown, toggle, toggleGroup, addToGroup, removeFromGroup, phone = false }) {
   const [open, setOpen] = useState(() => !!loadPref(OPEN_KEY, {})[group.name]);

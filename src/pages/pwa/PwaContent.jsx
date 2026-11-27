@@ -131,7 +131,7 @@ export default function PwaContent({ C, supabase, active, refreshSignal, me }) {
     const l = link.trim();
     if (!l || saving) return;
     setSaving(true); setRefErr("");
-    const r = await addReference(supabase, l, note, { joe: ideaIsJoes(space, me), by: me });
+    const r = await addReference(supabase, l, note, { hendra: ideaIsJoes(space, me), by: me });
     setSaving(false);
     if (r.error) { setRefErr("Not saved: " + (r.error.message || "try again") + ". Your link is still here."); return; }
     setLink(""); setNote(""); writeRefDraft(store, "", ""); setAdding(false);
@@ -261,7 +261,7 @@ export default function PwaContent({ C, supabase, active, refreshSignal, me }) {
       {ideas && !open && (
         <Screen C={C} title="Ideas" onBack={() => setIdeas(false)}>
           <button onClick={() => setAddingIdea(true)} style={{ width: "100%", minHeight: TAP, border: "none", borderRadius: 12, background: C.roseFill, color: "#fff", font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer", marginBottom: 12 }}>+ Idea</button>
-          <ContentIdeas C={C} supabase={supabase} cards={listed} slotCards={cards} person={me || "amber"} joeSpace={space === "joe"} joeIdeas={ideaIsJoes(space, me)} weekRow={weekRow} today={today} phone onOpen={(c) => setOpenId(c.id)} onDecided={({ label, id, prev, patch }) => { patchLocal(id, patch); flash(label, { label: "Undo", run: async () => { setToast(null); patchLocal(id, prev); await undo(supabase, id, prev); load(); } }); }} onPatched={patchLocal} notify={flash}
+          <ContentIdeas C={C} supabase={supabase} cards={listed} slotCards={cards} person={me || "amber"} hendraSpace={space === "hendra"} hendraIdeas={ideaIsJoes(space, me)} weekRow={weekRow} today={today} phone onOpen={(c) => setOpenId(c.id)} onDecided={({ label, id, prev, patch }) => { patchLocal(id, patch); flash(label, { label: "Undo", run: async () => { setToast(null); patchLocal(id, prev); await undo(supabase, id, prev); load(); } }); }} onPatched={patchLocal} notify={flash}
             adding={addingIdea} setAdding={setAddingIdea} onAdded={(card) => card && setCards((p) => (p.some((x) => x.id === card.id) ? p : [{ ...card, versions: [] }, ...p]))} />
         </Screen>
       )}

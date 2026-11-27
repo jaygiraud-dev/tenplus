@@ -117,7 +117,7 @@ export function MarkPaidDrawer({ inv, C, onClose, onConfirmed, sb = supabase }) 
           {inv.invoice_number ? `Invoice #${inv.invoice_number}` : "Invoice"}
         </div>
         <div style={{ fontSize: 14.5, color: C.muted, marginBottom: 14 }}>
-          {inv.vendor || "Unknown vendor"} · <span style={{ fontFamily: "JetBrains Mono, monospace", color: "#C9A96E" }}>{formatAmount(inv.amount)}</span>
+          {inv.vendor || "Unknown vendor"} · <span style={{ fontFamily: "JetBrains Mono, monospace", color: "#E2F74B" }}>{formatAmount(inv.amount)}</span>
         </div>
 
         {inv.image_url && <div style={{ marginBottom: 14 }}><DocView url={inv.image_url} path={inv.image_path} style={{ height: 220, border: `1px solid ${C.border}` }} /></div>}
@@ -135,11 +135,11 @@ export function MarkPaidDrawer({ inv, C, onClose, onConfirmed, sb = supabase }) 
           <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="confirmation #, memo…" style={inputStyle(C)} />
         </Field>
 
-        {err && <div style={{ fontSize: 13.5, color: "#E8175D", margin: "10px 0" }}>{err}</div>}
+        {err && <div style={{ fontSize: 13.5, color: "#D7262B", margin: "10px 0" }}>{err}</div>}
 
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 16 }}>
           <button onClick={onClose} disabled={saving} style={{ padding: "8px 14px", background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}`, borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Cancel</button>
-          <button onClick={confirm} disabled={saving} style={{ padding: "8px 18px", background: "#0A8B8F", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700, opacity: saving ? 0.6 : 1 }}>
+          <button onClick={confirm} disabled={saving} style={{ padding: "8px 18px", background: "#2F8F4E", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700, opacity: saving ? 0.6 : 1 }}>
             {saving ? "Confirming…" : "Confirm payment"}
           </button>
         </div>
@@ -237,10 +237,10 @@ export function EditInvoiceModal({ inv, C, onClose, onSaved, sb = supabase }) {
         </Field>
         <Field label="Payment Terms" C={C}><input value={draft.payment_terms} onChange={(e) => set("payment_terms", e.target.value)} placeholder="Net 30, Due on receipt…" style={iS} /></Field>
 
-        {err && <div style={{ fontSize: 13.5, color: "#E8175D", margin: "8px 0" }}>{err}</div>}
+        {err && <div style={{ fontSize: 13.5, color: "#D7262B", margin: "8px 0" }}>{err}</div>}
 
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 16 }}>
-          <button onClick={onClose} disabled={saving} title="Close without keeping these edits" style={{ padding: "8px 14px", background: "transparent", color: "#E8175D", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Discard edits</button>
+          <button onClick={onClose} disabled={saving} title="Close without keeping these edits" style={{ padding: "8px 14px", background: "transparent", color: "#D7262B", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 4, cursor: "pointer", fontSize: 13.5 }}>Discard edits</button>
           <button onClick={save} disabled={saving} style={{ padding: "8px 18px", background: C.accent, color: "#fff", border: "none", borderRadius: 4, cursor: saving ? "wait" : "pointer", fontSize: 13.5, fontWeight: 700, opacity: saving ? 0.7 : 1 }}>
             {saving ? "Saving…" : "Close"}
           </button>
@@ -263,7 +263,7 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
     const isInv = r.type === "invoice" || r.type === "quote";
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: `1px solid ${C.border}` }}>
-        <div style={{ width: 6, height: 6, borderRadius: "50%", flexShrink: 0, background: isInv ? "#C9A96E" : "#0A8B8F" }} />
+        <div style={{ width: 6, height: 6, borderRadius: "50%", flexShrink: 0, background: isInv ? "#E2F74B" : "#2F8F4E" }} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14.5, fontWeight: 600, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {r.vendor || "Unknown vendor"}
@@ -271,13 +271,13 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
           </div>
           <div style={{ fontSize: 13, color: C.muted, marginTop: 1 }}>
             {fmtDateShort(r.date)}
-            {r.due_date ? <span style={{ color: "#C9A96E", marginLeft: 6 }}>due {fmtDateShort(r.due_date)}</span> : null}
+            {r.due_date ? <span style={{ color: "#E2F74B", marginLeft: 6 }}>due {fmtDateShort(r.due_date)}</span> : null}
           </div>
         </div>
         <div style={{ fontSize: 14.5, fontFamily: "JetBrains Mono, monospace", color: C.text, flexShrink: 0 }}>
           {formatAmount(r.amount, r.currency)}
         </div>
-        <div style={{ fontSize: 12, fontWeight: 700, color: isInv ? "#C9A96E" : "#0A8B8F", flexShrink: 0 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: isInv ? "#E2F74B" : "#2F8F4E", flexShrink: 0 }}>
           {isInv ? "Invoice" : "Receipt"}
         </div>
       </div>
@@ -296,7 +296,7 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
             </div>
             <div style={{ fontSize: 13, color: C.muted, marginTop: 3 }}>
               {result.scanned} emails scanned · {result.already_saved} already in app
-              {hasErrors ? <span style={{ color: "#E8175D", marginLeft: 8 }}>· {result.errors.length} error{result.errors.length > 1 ? "s" : ""}</span> : null}
+              {hasErrors ? <span style={{ color: "#D7262B", marginLeft: 8 }}>· {result.errors.length} error{result.errors.length > 1 ? "s" : ""}</span> : null}
             </div>
           </div>
           <button onClick={onClose} style={{ background: "transparent", border: `1px solid ${C.borderLight}`, color: C.muted, borderRadius: 4, padding: "4px 10px", fontSize: 13, cursor: "pointer" }}>Close</button>
@@ -312,7 +312,7 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
 
           {invoices.length > 0 && (
             <>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#C9A96E", padding: "14px 0 4px" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#E2F74B", padding: "14px 0 4px" }}>
                 Invoices added to Payables ({invoices.length})
               </div>
               {invoices.map((r) => <Row key={r.id} r={r} />)}
@@ -321,7 +321,7 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
 
           {receipts.length > 0 && (
             <>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#0A8B8F", padding: "14px 0 4px" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#2F8F4E", padding: "14px 0 4px" }}>
                 Receipts added to Ledger ({receipts.length})
               </div>
               {receipts.map((r) => <Row key={r.id} r={r} />)}
@@ -339,7 +339,7 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
 
           {(result.auto_retired > 0) && (
             <>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#7B3FA0", padding: "14px 0 4px" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#055787", padding: "14px 0 4px" }}>
                 Invoices auto-retired ({result.auto_retired}) — receipt proves card was charged
               </div>
               <MoreInfo style={{ fontSize: 13, color: C.muted, paddingBottom: 8 }}>
@@ -350,9 +350,9 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
 
           {hasErrors && (
             <div style={{ marginTop: 12, padding: "10px 14px", background: "rgba(232,23,93,0.08)", border: "1px solid rgba(232,23,93,0.3)", borderRadius: 6 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#E8175D", marginBottom: 4 }}>Errors ({result.errors.length})</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#D7262B", marginBottom: 4 }}>Errors ({result.errors.length})</div>
               {result.errors.map((e, i) => (
-                <div key={i} style={{ fontSize: 13, color: "#E8175D", opacity: 0.8 }}>{e.subject || e.id}: {e.error}</div>
+                <div key={i} style={{ fontSize: 13, color: "#D7262B", opacity: 0.8 }}>{e.subject || e.id}: {e.error}</div>
               ))}
             </div>
           )}
@@ -361,7 +361,7 @@ export function ScanResultModal({ C, result, onClose, onScanAgain }) {
         {}
         <div style={{ padding: "12px 20px", borderTop: `1px solid ${C.border}`, display: "flex", alignItems: "center", gap: 10 }}>
           {hasMore && (
-            <button onClick={onScanAgain} style={{ padding: "8px 16px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+            <button onClick={onScanAgain} style={{ padding: "8px 16px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
               ↻ SCAN NEXT {result.remaining} EMAILS
             </button>
           )}

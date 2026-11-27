@@ -52,8 +52,8 @@ function variantsPrompt({ audience, base, angles, group, count, facts, style }) 
     : "the owner or buyer of an independent kava bar, premium lifestyle club or specialty store";
   return {
     system: [
-      `You write first-touch cold emails for ACME, a canned sparkling kava drink, from Joe Garner (COO). The reader is ${reader}.`,
-      `The sender company is ${A.company}. Never call it "ACME Beverage Co."`,
+      `You write first-touch cold emails for TenPlus, a canned sparkling kava drink, from Hendra (COO). The reader is ${reader}.`,
+      `The sender company is ${A.company}. Never call it "TenPlus Beverage Co."`,
       "",
       "Structure, in this order:",
       ...pb.structure.map((s, i) => `${i + 1}. ${s}`),
@@ -70,7 +70,7 @@ function variantsPrompt({ audience, base, angles, group, count, facts, style }) 
         ? "- Never state a valuation, cap, discount, projection, forecast or return. Put the literal token {{deck_link}} where the deck link goes, as <a href=\"{{deck_link}}\">the deck</a>. No other links."
         : "- No links. Do not write a footer, address or unsubscribe line — one is added automatically.",
       `- Personalise with these merge fields only: ${merge}. Greet with "Hi {{first_name}},".`,
-      "- Sign off as Joe (Joe Garner, COO" + (audience === "raise" ? ", Evergreen Elixirs Inc" : "") + ").",
+      "- Sign off as Hendra (Hendra, COO" + (audience === "raise" ? ", TenPlus" : "") + ").",
       "- body_html is basic HTML: <p>, <br>, <b>, <i>, <ul>/<li>" + (audience === "raise" ? ", <a>" : "") + " only. No styles, images or tables.",
       "",
       "Each variant must take a clearly different angle so the test teaches something.",
@@ -85,7 +85,7 @@ function variantsPrompt({ audience, base, angles, group, count, facts, style }) 
       "FACTS (the only facts you may state):",
       ...(facts.length ? facts.map((f) => `- ${f}`) : ["- (none set — write without numbers)"]),
       base ? `\nThe current best performer, to beat (keep what works, change the angle):\nSubjects: ${(base.subjects || []).map((s) => s.text).join(" | ")}\nBody:\n${O.htmlToText(O.sanitizeHtml(base.body_html))}` : "",
-      style?.length ? `\nJoe's own voice, from his sent mail (voice only, never facts):\n${style.map((x) => `---\n${x}`).join("\n")}` : "",
+      style?.length ? `\nHendra's own voice, from his sent mail (voice only, never facts):\n${style.map((x) => `---\n${x}`).join("\n")}` : "",
       "",
       "Return JSON: {\"variants\": [{\"name\": short name, \"angle\": the angle, \"subjects\": [2 subject lines], \"body_html\": the body}]}.",
     ].filter(Boolean).join("\n"),

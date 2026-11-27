@@ -10,11 +10,11 @@ const NY = row("NY", { kratom_status: "regulated", kratom_onprem: "ok", kava_not
 const RULES = [FL, TN, NM, NY];
 const T = new Date("2026-11-25T12:00:00Z");
 
-assert.deepEqual(["kratom", "INSPIRE", "kanna", "Blue lotus", "blue_lotus", "kava", "x"].map(normLine), ["inspire", "inspire", "upbeat", "blue_lotus", "blue_lotus", "unity", null]);
+assert.deepEqual(["kratom", "INSPIRE", "kanna", "Blue lotus", "blue_lotus", "kava", "x"].map(normLine), ["inspire", "inspire", "upbeat", "blue_lotus", "blue_lotus", "hydration", null]);
 assert.deepEqual(["would pre-order", "preorder", "would_preorder", "interested", "no", "clear", "huh"].map(normLevel), ["would_preorder", "would_preorder", "would_preorder", "interested", "not_interested", null, undefined]);
 
-assert.deepEqual(interestRow({ account_id: "a1", line: "kratom", level: "preorder", cases: "2", note: "  wants 4-packs ", via: "Mitch Sullivan, samples" }, "joe"),
-  { account_id: "a1", line: "inspire", level: "would_preorder", cases: 2, note: "wants 4-packs", via: "Mitch Sullivan, samples", created_by: "joe" });
+assert.deepEqual(interestRow({ account_id: "a1", line: "kratom", level: "preorder", cases: "2", note: "  wants 4-packs ", via: "Mitch Sullivan, samples" }, "hendra"),
+  { account_id: "a1", line: "inspire", level: "would_preorder", cases: 2, note: "wants 4-packs", via: "Mitch Sullivan, samples", created_by: "hendra" });
 assert.equal(interestRow({ account_id: "a1", line: "upbeat", level: null }).level, null, "a cleared chip");
 assert.throws(() => interestRow({ account_id: "a1", line: "hops", level: "interested" }), /Unknown line/);
 assert.throws(() => interestRow({ account_id: "a1", line: "upbeat", level: "keen" }), /Unknown level/);
@@ -33,7 +33,7 @@ assert.equal(stateFlag("inspire", { state: "WY" }, RULES, T).flag, "check", "no 
 assert.equal(stateFlag("inspire", {}, RULES, T).label, "No state on the account");
 assert.equal(stateFlag("inspire", { state: "FL", account_type: "kava_bar" }, [{ ...FL, next_review: "2026-11-01" }], T).label, "FL rules due for re-verifying");
 assert.deepEqual(stateFlag("upbeat", { state: "TN" }, RULES, T), { flag: null, label: null }, "no kanna rules on file");
-assert.equal(stateFlag("unity", { state: "NY" }, RULES, T).flag, "check");
+assert.equal(stateFlag("hydration", { state: "NY" }, RULES, T).flag, "check");
 
 const ACCTS = [
   { id: "a1", name: "Kava Kraft", account_type: "kava_bar", state: "FL" },
@@ -65,7 +65,7 @@ assert.deepEqual([U.accounts, U.wouldPreorder, U.cases, U.blocked.length], [3, 2
 assert.deepEqual(U.byType, { kava_bar: { accounts: 2, wouldPreorder: 1, cases: 2 }, na_bottle_shop: { accounts: 1, wouldPreorder: 1, cases: 1 } });
 assert.equal(R.blue_lotus.accounts, 1);
 assert.equal(R.blue_lotus.check.length, 0);
-assert.equal(R.unity.accounts, 0);
+assert.equal(R.hydration.accounts, 0);
 assert.deepEqual(Object.keys(rollup([], [], { lines: ["inspire", "upbeat"] })), ["inspire", "upbeat"]);
 assert.equal(lineText(I), "INSPIRE: 3 accounts interested · 1 would pre-order · 5.5 cases (132 cans) · 1 not interested · 1 in a state where it can't be sold (not counted)");
 assert.equal(lineText(rollup([], [], {}).upbeat), "UPBEAT: 0 accounts interested · 0 would pre-order · 0 cases");
@@ -102,10 +102,10 @@ function stub() {
   return { db, from };
 }
 const sb = stub();
-const a = await saveInterest(sb, { account_id: "a1", line: "inspire", level: "interested" }, { by: "joe" });
-assert.equal(a.created_by, "joe");
+const a = await saveInterest(sb, { account_id: "a1", line: "inspire", level: "interested" }, { by: "hendra" });
+assert.equal(a.created_by, "hendra");
 await saveInterest(sb, { account_id: "a1", line: "inspire", level: "would_preorder", cases: 2, via: "Mitch Sullivan, samples" });
-assert.deepEqual(sb.db.map((r) => [r.line, r.level, r.cases, r.via, r.created_by]), [["inspire", "would_preorder", 2, "Mitch Sullivan, samples", "joe"]], "one row per account per line; who made it stays");
+assert.deepEqual(sb.db.map((r) => [r.line, r.level, r.cases, r.via, r.created_by]), [["inspire", "would_preorder", 2, "Mitch Sullivan, samples", "hendra"]], "one row per account per line; who made it stays");
 await saveInterest(sb, { account_id: "a1", line: "inspire", level: null });
 assert.equal(sb.db.length, 0, "cleared and empty → gone");
 

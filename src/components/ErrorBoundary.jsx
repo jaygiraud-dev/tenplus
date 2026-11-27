@@ -18,10 +18,10 @@ export default class ErrorBoundary extends Component {
   render() {
     if (this.state.crashed) {
       return (
-        <div style={{ minHeight: "100dvh", background: "#0c0a09", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 32 }}>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 24, color: "#F5F0EB" }}>Something went wrong.</div>
-          <div style={{ color: "#8a857f", fontSize: 14, textAlign: "center", maxWidth: 360 }}>The error has been logged. Reload to continue.</div>
-          <button onClick={() => window.location.reload()} style={{ background: "#E8175D", color: "#fff", border: "none", borderRadius: 6, padding: "10px 24px", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
+        <div style={{ minHeight: "100dvh", background: "#0B1F30", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 32 }}>
+          <div style={{ fontFamily: "Georgia, serif", fontSize: 24, color: "#FFFFFF" }}>Something went wrong.</div>
+          <div style={{ color: "#86909A", fontSize: 14, textAlign: "center", maxWidth: 360 }}>The error has been logged. Reload to continue.</div>
+          <button onClick={() => window.location.reload()} style={{ background: "#D7262B", color: "#fff", border: "none", borderRadius: 6, padding: "10px 24px", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
             Reload
           </button>
         </div>

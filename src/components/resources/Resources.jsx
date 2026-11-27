@@ -10,7 +10,7 @@ import { ACCEPT, groupShares, recentShares, peopleLine, isFromDrive, linkStats, 
 import { loadResources, pageHtml, renameResource, deleteResource, addFile, addDriveFile, markSent, turnOffLink, turnOnLink } from "../../lib/resourcesData";
 
 const SOURCE = { claude_doc: "Claude doc", artifact: "Artifact", upload: "Added here", drive: "From Drive" };
-const VIEW_KEY = "acme_resources_view";
+const VIEW_KEY = "tenplus_resources_view";
 
 export default function Resources({ C, currentUser }) {
   const [data, setData] = useState(null);

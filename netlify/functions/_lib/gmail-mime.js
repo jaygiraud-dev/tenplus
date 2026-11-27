@@ -21,7 +21,7 @@ function toMime({ to, from, cc, bcc, subject, body, html, attachments, inReplyTo
 
   let mime;
   if (html && !files.length) {
-    const alt = "acme_alt_" + Buffer.from(String(subject || "mail")).toString("hex").slice(0, 16);
+    const alt = "tenplus_alt_" + Buffer.from(String(subject || "mail")).toString("hex").slice(0, 16);
     const htmlB64 = wrap(Buffer.from(String(html).replace(/\r?\n/g, "\r\n"), "utf8").toString("base64"));
     mime = head.concat([`Content-Type: multipart/alternative; boundary="${alt}"`]).join("\r\n") + "\r\n\r\n" + [
       `--${alt}`, 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", bodyB64,
@@ -34,8 +34,8 @@ function toMime({ to, from, cc, bcc, subject, body, html, attachments, inReplyTo
       "Content-Transfer-Encoding: base64",
     ]).join("\r\n") + "\r\n\r\n" + bodyB64;
   } else {
-    const boundary = "acme_" + Buffer.from(String(subject || "po")).toString("hex").slice(0, 20);
-    const alt = "acme_alt_" + Buffer.from(String(subject || "mail")).toString("hex").slice(0, 16);
+    const boundary = "tenplus_" + Buffer.from(String(subject || "po")).toString("hex").slice(0, 20);
+    const alt = "tenplus_alt_" + Buffer.from(String(subject || "mail")).toString("hex").slice(0, 16);
     const htmlB64 = html ? wrap(Buffer.from(String(html).replace(/\r?\n/g, "\r\n"), "utf8").toString("base64")) : null;
     const invite = files.find(isInvite);
     const parts = html || invite ? [

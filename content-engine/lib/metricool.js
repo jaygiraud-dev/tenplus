@@ -1,9 +1,9 @@
-export const BRANDS = { ann: { id: 6462128, name: "Ann's World" }, acme: { id: 6462234, name: "ACME" } };
+export const BRANDS = { dylan: { id: 6462128, name: "Dylan's World" }, tenplus: { id: 6462234, name: "TenPlus" } };
 export const NETWORKS = {
-  instagram: { brand: "ann", autoPublish: false, collaborators: ["houseofacme"] },
-  tiktok:    { brand: "acme",  autoPublish: false },
-  youtube:   { brand: "acme",  autoPublish: true },
-  facebook:  { brand: "acme",  autoPublish: true },
+  instagram: { brand: "dylan", autoPublish: false, collaborators: ["wearetenplus"] },
+  tiktok:    { brand: "tenplus",  autoPublish: false },
+  youtube:   { brand: "tenplus",  autoPublish: true },
+  facebook:  { brand: "tenplus",  autoPublish: true },
 };
 export const TIMEZONE = "America/Vancouver";
 const DEFAULT_TIME = "13:00";
@@ -22,7 +22,7 @@ const caption = (card) => [str(card?.caption), str(card?.hashtags)].filter(Boole
 
 export function bookingsFor(card, cut, { publicUrl = null, coverUrl = null } = {}) {
   const holds = [];
-  if (card?.review?.status !== "approved") holds.push("Ann hasn't approved the cut");
+  if (card?.review?.status !== "approved") holds.push("Dylan hasn't approved the cut");
   if (!publicUrl) holds.push("the cut has no public link (upload it with content-cut.mjs first)");
   if (!str(card?.caption)) holds.push("no caption on the card");
   const sch = isObj(card?.schedule) ? card.schedule : {};

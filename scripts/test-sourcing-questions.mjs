@@ -15,9 +15,9 @@ eq("per kg / per g", [S.perKg(10, "kg"), S.perKg(0.05, "g")], [10, 50]);
 eq("a volume or a pail is no mass → null", [S.perKg(36.6, "gal"), S.perKg(20, "pail"), S.perKg(0, "kg")], [null, null, null]);
 eq("the line's own purchase unit converts through its grams", r(S.perKg(36.6, "gal", { purchase_unit: "gal", unit_grams: 5096 }), 2), 7.18);
 
-const pear = { sku_id: "pear", sku_name: "Pear UNITY", cost_code: "213601", vendor_id: "nwn", purchase_unit: "kg", unit_grams: 1000, grams_per_can: 11.537, grams_per_100g: 3.25, cost_per_100g: 0.02 };
-const masker = { sku_id: "pear", sku_name: "Pear UNITY", cost_code: "QR51", vendor_id: "vd", purchase_unit: "lb", unit_grams: 453.592, grams_per_can: 0.71, grams_per_100g: 0.2, cost_per_100g: 0 };
-const lime = { ...masker, sku_id: "lime", sku_name: "Lime UNITY" };
+const pear = { sku_id: "pear", sku_name: "Pear HYDRATION", cost_code: "213601", vendor_id: "nwn", purchase_unit: "kg", unit_grams: 1000, grams_per_can: 11.537, grams_per_100g: 3.25, cost_per_100g: 0.02 };
+const masker = { sku_id: "pear", sku_name: "Pear HYDRATION", cost_code: "QR51", vendor_id: "vd", purchase_unit: "lb", unit_grams: 453.592, grams_per_can: 0.71, grams_per_100g: 0.2, cost_per_100g: 0 };
+const lime = { ...masker, sku_id: "lime", sku_name: "Lime HYDRATION" };
 const prices = [{ vendor_id: "nwn", product_code: "213601", min_qty: 0, price_per_unit: 7.18 }, { vendor_id: "vd", product_code: "QR51", min_qty: 10, price_per_unit: 35 }, { vendor_id: "vd", product_code: "QR51", min_qty: 0, price_per_unit: 37.25 }];
 eq("current $/kg: the lowest-quantity tier", r(S.currentPerKg(pear, prices), 2), 7.18);
 eq("…per lb tiers become $/kg", r(S.currentPerKg(masker, prices), 2), 82.12);
@@ -26,7 +26,7 @@ eq("…no vendor price → the stored cost", r(S.currentPerKg({ ...pear, cost_co
 const q1 = { cost_code: "213601", sku_id: "pear" };
 const imp = S.canImpact({ price: 3.95, unit: "lb" }, q1, [pear], prices)[0];
 eq("Greenfield pear at $3.95/lb vs NWN: ¢/can now, then, difference", [r(imp.now * 100, 2), r(imp.then * 100, 2), S.centsText(imp.delta)], [8.28, 10.05, "+1.8¢/can"]);
-eq("one line in two SKUs: one impact each", S.canImpact({ price: 40, unit: "kg" }, { cost_code: "QR51" }, [masker, lime], prices).map((x) => [x.sku_name, S.centsText(x.delta)]), [["Pear UNITY", "−3.0¢/can"], ["Lime UNITY", "−3.0¢/can"]]);
+eq("one line in two SKUs: one impact each", S.canImpact({ price: 40, unit: "kg" }, { cost_code: "QR51" }, [masker, lime], prices).map((x) => [x.sku_name, S.centsText(x.delta)]), [["Pear HYDRATION", "−3.0¢/can"], ["Lime HYDRATION", "−3.0¢/can"]]);
 eq("…a question naming its SKU sees only that one", S.canImpact({ price: 40, unit: "kg" }, { cost_code: "QR51", sku_id: "lime" }, [masker, lime], prices).length, 1);
 eq("no price, a non-mass unit or no recipe line → nothing", [S.canImpact({}, q1, [pear], prices), S.canImpact({ price: 1, unit: "gal" }, q1, [pear], prices), S.canImpact({ price: 1, unit: "kg" }, {}, [pear], prices)], [[], [], []]);
 eq("cents text", [S.centsText(0.0001), S.centsText(-0.012), S.centsText(null)], ["same cost/can", "−1.2¢/can", ""]);
@@ -43,8 +43,8 @@ eq("who to ask, one line", S.whomText([{ name: "Victoria Dale", booth: "3465" },
 eq("an answer's numbers, one line", S.numbersText({ price: 3.95, unit: "lb", moq: "4 pails", lead_days: 14 }), "$3.95/lb · MOQ 4 pails · 14 d lead");
 
 eq("an answer needs words", answerRow({ question_id: "q", said: "  " }), null);
-eq("numbers are numbers; a unit only with a price", answerRow({ question_id: "q", said: "ok", price: "3.95", unit: "lb", lead_days: "14.4", moq: " " }, "joe"),
-  { question_id: "q", said: "ok", who: null, vendor_id: null, price: 3.95, unit: "lb", moq: null, lead_days: 14, via: "show", captured_by: "joe" });
+eq("numbers are numbers; a unit only with a price", answerRow({ question_id: "q", said: "ok", price: "3.95", unit: "lb", lead_days: "14.4", moq: " " }, "hendra"),
+  { question_id: "q", said: "ok", who: null, vendor_id: null, price: 3.95, unit: "lb", moq: null, lead_days: 14, via: "show", captured_by: "hendra" });
 eq("…no price drops the unit", answerRow({ question_id: "q", said: "call me", price: "", unit: "lb" }).unit, null);
 
 console.log(fails ? `\n${fails} failing` : "\nall passing");

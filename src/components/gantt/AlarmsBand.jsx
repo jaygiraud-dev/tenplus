@@ -10,7 +10,7 @@ import { MarkPaidDrawer } from "../receipts/invoices.jsx";
 import { NOTES_READ_EVENT, announceNotesRead } from "../../lib/taskWorkData.js";
 
 const SHOW = 5;
-const OWNER = { joe: "Joe", ann: "Ann", both: "Both" };
+const OWNER = { hendra: "Hendra", dylan: "Dylan", both: "Both" };
 
 export default function AlarmsBand({ C, supabase, currentUser, viewer, tasks = [], targets = [], prodTargetDate, prodTentative = false, copackerName = null, runOverrides, suppliers = [], orderedVendors, leadRisks = [], goTo }) {
   const [inputs, setInputs] = useState(null);
@@ -71,12 +71,12 @@ export default function AlarmsBand({ C, supabase, currentUser, viewer, tasks = [
   if (!inputs) return null;
   const today = mine.filter((a) => a.priority === "today").length;
   const shown = all ? mine : mine.slice(0, SHOW);
-  const others = viewer === "joe" || viewer === "ann" ? alarms.filter((a) => a.owner !== viewer && a.owner !== "both" && visible([a], state).length).length : 0;
+  const others = viewer === "hendra" || viewer === "dylan" ? alarms.filter((a) => a.owner !== viewer && a.owner !== "both" && visible([a], state).length).length : 0;
 
   if (!mine.length) return (
     <div data-alarms="none" style={{ margin: "20px 20px 0", padding: "12px 18px", borderRadius: 14, border: "1px solid " + C.border, background: C.inset, fontSize: 14, color: C.text2, display: "flex", gap: 8, alignItems: "center" }}>
       <span style={{ width: 8, height: 8, borderRadius: "50%", background: C.tealDot }} /><b style={{ color: C.text }}>No alarms</b> — nothing needs you outside your projects.
-      {others > 0 && <span>{others} {others === 1 ? "is" : "are"} {viewer === "joe" ? "Ann's" : "Joe's"}.</span>}
+      {others > 0 && <span>{others} {others === 1 ? "is" : "are"} {viewer === "hendra" ? "Dylan's" : "Hendra's"}.</span>}
     </div>
   );
 
@@ -84,14 +84,14 @@ export default function AlarmsBand({ C, supabase, currentUser, viewer, tasks = [
     <div style={{ margin: "20px 20px 0" }} data-alarms={mine.length}>
       <Card C={C} flush tone="rose"
         title={<span style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: 20, fontWeight: 600, color: C.text }}>Alarms · {mine.length}{viewer === "joe" || viewer === "amber" ? " yours" : ""}</span>
+          <span style={{ fontFamily: "'Inter', Georgia, serif", fontSize: 20, fontWeight: 600, color: C.text }}>Alarms · {mine.length}{viewer === "hendra" || viewer === "dylan" ? " yours" : ""}</span>
           {today > 0 && <Pill C={C} tone="rose" strong>{today} today</Pill>}
-          <MoreInfo inline style={{ fontSize: 13, color: C.text2 }}>What the OS caught on every screen: bills due, supply orders, the Launch Plan's flags, content waiting on you, the month-end close, reviews and notes for you, event applications closing, receipts to check and data feeds that stopped. One alarm per cause, each with whose it is. Snooze brings it back later; ✕ clears it for both of you until the fact changes.{others > 0 ? ` ${others} more ${others === 1 ? "is" : "are"} ${viewer === "joe" ? "Ann's" : "Joe's"}.` : ""}</MoreInfo>
+          <MoreInfo inline style={{ fontSize: 13, color: C.text2 }}>What the OS caught on every screen: bills due, supply orders, the Launch Plan's flags, content waiting on you, the month-end close, reviews and notes for you, event applications closing, receipts to check and data feeds that stopped. One alarm per cause, each with whose it is. Snooze brings it back later; ✕ clears it for both of you until the fact changes.{others > 0 ? ` ${others} more ${others === 1 ? "is" : "are"} ${viewer === "hendra" ? "Dylan's" : "Hendra's"}.` : ""}</MoreInfo>
         </span>}>
         {shown.map((a, i) => (
           <div key={a.key} data-alarm={a.key} style={{ borderTop: i ? "1px solid " + C.border : "none", padding: "13px 20px" }}>
             <div style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr) auto", gap: 14, alignItems: "center" }}>
-              <span style={{ fontSize: 12, fontWeight: 800, borderRadius: 8, padding: "4px 9px", whiteSpace: "nowrap", background: a.priority === "today" ? C.roseFill : C.roseTint, color: a.priority === "today" ? "#F5F0EB" : C.rose }}>{a.priority === "today" ? "Today" : "This week"}</span>
+              <span style={{ fontSize: 12, fontWeight: 800, borderRadius: 8, padding: "4px 9px", whiteSpace: "nowrap", background: a.priority === "today" ? C.roseFill : C.roseTint, color: a.priority === "today" ? "#FFFFFF" : C.rose }}>{a.priority === "today" ? "Today" : "This week"}</span>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{a.title}</div>
                 <div style={{ fontSize: 13, color: C.text2, marginTop: 2 }}>{a.why}{" · "}<span style={{ color: C.faint }}>{a.area} · {OWNER[a.owner] || a.owner}</span></div>

@@ -19,8 +19,8 @@ import { isCashAccount, cashAccountIds } from "../../lib/cashActuals";
 import { getCards } from "../../lib/cardRegistry";
 
 const TYPE_BADGE = {
-  receipt:  { bg: "rgba(10,139,143,0.18)",  fg: "#0A8B8F", label: "Receipt" },
-  invoice:  { bg: "rgba(201,169,110,0.20)", fg: "#C9A96E", label: "Invoice" },
+  receipt:  { bg: "rgba(10,139,143,0.18)",  fg: "#2F8F4E", label: "Receipt" },
+  invoice:  { bg: "rgba(201,169,110,0.20)", fg: "#E2F74B", label: "Invoice" },
   contract: { bg: "rgba(122,122,138,0.18)", fg: "#9A9AAA", label: "Contract" },
   quote:    { bg: "rgba(122,122,138,0.18)", fg: "#9A9AAA", label: "Quote" },
   other:    { bg: "rgba(122,122,138,0.18)", fg: "#9A9AAA", label: "Other" },
@@ -28,13 +28,13 @@ const TYPE_BADGE = {
 };
 
 export const STATUS_META = {
-  needs_category: { color: "#E8175D", label: "Needs category",             hint: "A bank line with no receipt and no category yet. Book it in To do." },
-  needs_receipt:  { color: "#E8175D", label: "Needs receipt",              hint: "Booked as an expense from a bank line; the receipt is still missing. Attach it in To do." },
-  unmatched:      { color: "#C9A96E", label: "Needs bank line",            hint: "Receipt saved. Not in Budget vs Actual until it is booked or its bank line arrives." },
+  needs_category: { color: "#D7262B", label: "Needs category",             hint: "A bank line with no receipt and no category yet. Book it in To do." },
+  needs_receipt:  { color: "#D7262B", label: "Needs receipt",              hint: "Booked as an expense from a bank line; the receipt is still missing. Attach it in To do." },
+  unmatched:      { color: "#E2F74B", label: "Needs bank line",            hint: "Receipt saved. Not in Budget vs Actual until it is booked or its bank line arrives." },
   booked:         { color: "#7B61FF", label: "Counted · needs bank line",  hint: "Counts in Budget vs Actual now. Still waiting for the bank line to prove it." },
-  matched:        { color: "#0A8B8F", label: "Reconciled",                 hint: "Receipt and bank line are one row. Done." },
+  matched:        { color: "#2F8F4E", label: "Reconciled",                 hint: "Receipt and bank line are one row. Done." },
   pending:        { color: "#B8722D", label: "Invoice due",                hint: "Filed invoice, not paid yet. Mark paid to book the expense." },
-  paid:           { color: "#0A8B8F", label: "Paid",                       hint: "Invoice paid; expense booked on the payment date." },
+  paid:           { color: "#2F8F4E", label: "Paid",                       hint: "Invoice paid; expense booked on the payment date." },
 };
 const STATUS_TONE = { needs_category: "rose", needs_receipt: "rose", unmatched: "amber", booked: null, matched: "teal", pending: "amber", paid: "teal" };
 const statusOf = (r) => r._kind === "bank" ? r.status : (r.status || ((r.type === "invoice" || r.type === "quote") ? "pending" : "unmatched"));
@@ -59,7 +59,7 @@ export default function ReceiptLog({ C, refreshKey, onChanged, initialStatus = "
   useEffect(() => { load(); loadTxns(); }, [refreshKey]);
   const exportRows = () => {
     const out = filtered.map((r) => ({ date: r.date, description: r._kind === "bank" ? r._tx.description : (r.notes || ""), vendor: r.vendor, amount: r.amount, category: r.category || "" }));
-    downloadCSV(exportTransactionLogCSV(out), `acme-ledger-${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadCSV(exportTransactionLogCSV(out), `tenplus-ledger-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   const loadTxns = async () => {
@@ -267,8 +267,8 @@ export default function ReceiptLog({ C, refreshKey, onChanged, initialStatus = "
 
       {(dupeCount > 0 || junkCount > 0) && (
         <div className="tv-toast" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
-          {dupeCount > 0 && <button onClick={removeDuplicates} title="Delete duplicate copies of the same charge (keeps one)" style={{ ...quiet, color: C.amber, background: C.annTint, borderColor: C.annLine }}>Remove {dupeCount} duplicate{dupeCount === 1 ? "" : "s"}</button>}
-          {junkCount > 0 && <button onClick={cleanJunk} title={`Remove ${junkCount} zero-amount / Ignore-tagged rows`} style={{ ...quiet, color: C.amber, background: C.annTint, borderColor: C.annLine }}>Clean {junkCount} junk row{junkCount === 1 ? "" : "s"}</button>}
+          {dupeCount > 0 && <button onClick={removeDuplicates} title="Delete duplicate copies of the same charge (keeps one)" style={{ ...quiet, color: C.amber, background: C.amberTint, borderColor: C.amberLine }}>Remove {dupeCount} duplicate{dupeCount === 1 ? "" : "s"}</button>}
+          {junkCount > 0 && <button onClick={cleanJunk} title={`Remove ${junkCount} zero-amount / Ignore-tagged rows`} style={{ ...quiet, color: C.amber, background: C.amberTint, borderColor: C.amberLine }}>Clean {junkCount} junk row{junkCount === 1 ? "" : "s"}</button>}
         </div>
       )}
 
@@ -417,13 +417,13 @@ function Row({ r, C, txns, leaving, onPreview, onEdit, onUpdate, onDelete, onBoo
         )}
         {(() => {
           const who = r.uploaded_by ||
-            (/ann/i.test(r.scanned_from || "") ? "ann" :
-             /joe/i.test(r.scanned_from || "") ? "joe" : null);
+            (/dylan/i.test(r.scanned_from || "") ? "dylan" :
+             /hendra/i.test(r.scanned_from || "") ? "hendra" : null);
           const isScanned = !r.uploaded_by && r.scanned_from;
           if (!who) return null;
           return (
             <div style={{ fontSize: 12.5, color: C.faint, marginTop: 2 }}>
-              {isScanned ? "From email" : "Uploaded"} · {who === "joe" ? "Joe" : who === "ann" ? "Ann" : who}
+              {isScanned ? "From email" : "Uploaded"} · {who === "hendra" ? "Hendra" : who === "dylan" ? "Dylan" : who}
             </div>
           );
         })()}
@@ -464,7 +464,7 @@ function Row({ r, C, txns, leaving, onPreview, onEdit, onUpdate, onDelete, onBoo
       <td style={{ padding: "10px 12px" }}>
         {r.image_url ? (
           isFramedDoc(r.image_path) || isFramedDoc(r.image_url) ? (
-            <div onClick={onPreview} title={captureKind(r.image_path || r.image_url) === "email" ? "Open the email" : "Open PDF"} style={{ width: 34, height: 34, borderRadius: 8, background: "#E8175D", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: captureKind(r.image_path || r.image_url) === "email" ? 13 : 8, fontWeight: 800, cursor: "zoom-in" }}>{captureKind(r.image_path || r.image_url) === "email" ? "✉" : "PDF"}</div>
+            <div onClick={onPreview} title={captureKind(r.image_path || r.image_url) === "email" ? "Open the email" : "Open PDF"} style={{ width: 34, height: 34, borderRadius: 8, background: "#D7262B", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: captureKind(r.image_path || r.image_url) === "email" ? 13 : 8, fontWeight: 800, cursor: "zoom-in" }}>{captureKind(r.image_path || r.image_url) === "email" ? "✉" : "PDF"}</div>
           ) : (
             <img
               src={r.image_url}

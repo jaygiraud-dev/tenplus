@@ -10,7 +10,7 @@ const eq = (name, got, want) => {
 const base   = { tasks: [{ id: "t1", name: "Build V1 website", n: "", s: "in_progress" }] };
 const remote = { tasks: [{ id: "t1", name: "Build V1 website", n: "□ pick template\n□ write copy", s: "in_progress" }] };
 const local  = { tasks: [{ id: "t1", name: "Build V1 website", n: "", s: "blocked" }] };
-eq("ann's subtasks survive joe's stale save",
+eq("dylan's subtasks survive hendra's stale save",
   mergeGanttDoc(base, remote, local).tasks,
   [{ id: "t1", name: "Build V1 website", n: "□ pick template\n□ write copy", s: "blocked" }]);
 
@@ -41,8 +41,8 @@ eq("task deleted locally but edited remotely is kept (edit wins over delete)",
   [{ id: "a", n: "" }, { id: "b", n: "□ x" }]);
 
 eq("field-level merge: remote owner + local dates",
-  mergeList([{ id: "a", o: "", start: 1, end: 2 }], [{ id: "a", o: "ann", start: 1, end: 2 }], [{ id: "a", o: "", start: 5, end: 9 }]),
-  [{ id: "a", o: "ann", start: 5, end: 9 }]);
+  mergeList([{ id: "a", o: "", start: 1, end: 2 }], [{ id: "a", o: "dylan", start: 1, end: 2 }], [{ id: "a", o: "", start: 5, end: 9 }]),
+  [{ id: "a", o: "dylan", start: 5, end: 9 }]);
 
 eq("null base unions both sides",
   mergeGanttDoc(null, { tasks: [{ id: "a" }, { id: "b" }] }, { tasks: [{ id: "a" }, { id: "c" }] }).tasks,
@@ -59,11 +59,11 @@ eq("formula section parses through", parseDoc(JSON.stringify({ v: 2, tasks: [], 
 eq("a formula array blob is rejected", parseDoc(JSON.stringify({ v: 2, tasks: [], formula: [] })).formula, undefined);
 
 {
-  const L = (o) => ({ v: 2, order: ["unity", "upbeat", "inspire"], lines: { unity: { key: "unity", name: "UNITY", rev: 1, nextRound: 13, cycles: [], revisions: [], blockers: [], ...o } } });
+  const L = (o) => ({ v: 2, order: ["hydration", "upbeat", "inspire"], lines: { hydration: { key: "hydration", name: "HYDRATION", rev: 1, nextRound: 13, cycles: [], revisions: [], blockers: [], ...o } } });
   const base   = { tasks: [], formula: L({ rev: 2, revisions: [{ id: "r2", rev: 2 }] }) };
   const remote = { tasks: [], formula: L({ rev: 3, revisions: [{ id: "r2", rev: 2 }, { id: "r3", rev: 3 }], blockers: [{ id: "b1", title: "samples" }] }) };
   const local  = { tasks: [], formula: L({ rev: 2, revisions: [{ id: "r2", rev: 2 }], blockers: [{ id: "b2", title: "lab" }] }) };
-  const m = mergeGanttDoc(base, remote, local).formula.lines.unity;
+  const m = mergeGanttDoc(base, remote, local).formula.lines.hydration;
   eq("a line's rev takes the higher of the two", m.rev, 3);
   eq("a revision logged in the other tab survives", m.revisions.map(r => r.id).sort(), ["r2", "r3"]);
   eq("blockers from both tabs survive", m.blockers.map(b => b.id).sort(), ["b1", "b2"]);
@@ -73,21 +73,21 @@ eq("a formula array blob is rejected", parseDoc(JSON.stringify({ v: 2, tasks: []
 
 {
   const legacyLocal = { tasks: [], formula: { rev: 6, cycles: [{ id: "c9" }], revisions: [], blockers: [] } };
-  const remote = { tasks: [], formula: { v: 2, order: ["unity", "upbeat", "inspire"], lines: { unity: { key: "unity", rev: 4, cycles: [], revisions: [], blockers: [] }, upbeat: { key: "upbeat", rev: 2, cycles: [], revisions: [], blockers: [] }, inspire: { key: "inspire", rev: 1, cycles: [], revisions: [], blockers: [] } } } };
+  const remote = { tasks: [], formula: { v: 2, order: ["hydration", "upbeat", "inspire"], lines: { hydration: { key: "hydration", rev: 4, cycles: [], revisions: [], blockers: [] }, upbeat: { key: "upbeat", rev: 2, cycles: [], revisions: [], blockers: [] }, inspire: { key: "inspire", rev: 1, cycles: [], revisions: [], blockers: [] } } } };
   const m = mergeGanttDoc(null, remote, legacyLocal).formula;
-  eq("a legacy document's rev lands on UNITY", m.lines.unity.rev, 6);
-  eq("its cycles land on UNITY too", m.lines.unity.cycles.map(c => c.id), ["c9"]);
-  eq("a cycle with no round number gets one", m.lines.unity.cycles[0].round, 1);
+  eq("a legacy document's rev lands on HYDRATION", m.lines.hydration.rev, 6);
+  eq("its cycles land on HYDRATION too", m.lines.hydration.cycles.map(c => c.id), ["c9"]);
+  eq("a cycle with no round number gets one", m.lines.hydration.cycles[0].round, 1);
   eq("the other lines are not flattened away", [m.lines.upbeat.rev, m.lines.inspire.rev], [2, 1]);
 }
 
 {
-  const withCycles = (cs) => ({ v: 2, order: ["unity", "upbeat", "inspire"], lines: { unity: { key: "unity", rev: 1, cycles: cs, revisions: [], blockers: [] } } });
+  const withCycles = (cs) => ({ v: 2, order: ["hydration", "upbeat", "inspire"], lines: { hydration: { key: "hydration", rev: 1, cycles: cs, revisions: [], blockers: [] } } });
   eq("a build cycle logged in either tab survives",
     mergeGanttDoc({ tasks: [], formula: withCycles([{ id: "c1", status: "planned" }]) },
                   { tasks: [], formula: withCycles([{ id: "c1", status: "tasting" }]) },
                   { tasks: [], formula: withCycles([{ id: "c1", status: "planned" }, { id: "c2" }]) })
-      .formula.lines.unity.cycles, [{ id: "c1", status: "tasting", round: 1 }, { id: "c2", round: 1 }]);
+      .formula.lines.hydration.cycles, [{ id: "c1", status: "tasting", round: 1 }, { id: "c2", round: 1 }]);
 }
 
 eq("notes/targets/roadmap sections merge by id",
@@ -101,10 +101,10 @@ const sc = (o = {}) => ({ suppliers: [], documents: [], flags: [], pending_actio
 
 {
   const base   = sc({ suppliers: [{ id: "a", name: "A", contact: { email: "" } }, { id: "b", name: "B", contact: { email: "" } }] });
-  const remote = sc({ suppliers: [{ id: "a", name: "A", contact: { email: "ann@x" } }, { id: "b", name: "B", contact: { email: "" } }] });
-  const local  = sc({ suppliers: [{ id: "a", name: "A", contact: { email: "" } }, { id: "b", name: "B", contact: { email: "joe@y" } }] });
+  const remote = sc({ suppliers: [{ id: "a", name: "A", contact: { email: "dylan@x" } }, { id: "b", name: "B", contact: { email: "" } }] });
+  const local  = sc({ suppliers: [{ id: "a", name: "A", contact: { email: "" } }, { id: "b", name: "B", contact: { email: "hendra@y" } }] });
   eq("two vendors edited at once both survive", mergeSupplyDoc(base, remote, local).suppliers,
-    [{ id: "a", name: "A", contact: { email: "ann@x" } }, { id: "b", name: "B", contact: { email: "joe@y" } }]);
+    [{ id: "a", name: "A", contact: { email: "dylan@x" } }, { id: "b", name: "B", contact: { email: "hendra@y" } }]);
 }
 
 {

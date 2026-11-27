@@ -3,7 +3,7 @@ import "../../styles/gantt-directions.css";
 import GanttRoadmap from "./GanttRoadmap";
 import GanttCountdown from "./GanttCountdown";
 
-const KEY = "acme_gantt_style";
+const KEY = "tenplus_gantt_style";
 export const GANTT_STYLES = [
   { k: "a", l: "Roadmap", b: "A" },
   { k: "b", l: "Run 1", b: "B" },

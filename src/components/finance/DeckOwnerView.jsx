@@ -34,7 +34,7 @@ export default function DeckOwnerView({ C, supabase, currentUser }) {
   useEffect(() => {
     function onMessage(e) {
       if (e.origin !== window.location.origin) return;
-      if (e.data?.source !== "acme-deck-window" || e.data.type !== "changed") return;
+      if (e.data?.source !== "tenplus-deck-window" || e.data.type !== "changed") return;
       setSaved(Array.isArray(e.data.order) && e.data.order.length ? e.data.order : null);
       setErr(null);
       setNote(e.data.order ? "Slide order saved from the deck window." : "Slide order reset to the deck file.");
@@ -56,7 +56,7 @@ export default function DeckOwnerView({ C, supabase, currentUser }) {
 
   function openDeck(mode = "published") {
     if (parsed.err) return;
-    const win = window.open("", mode === "live" ? "acme-deck-live" : "acme-deck", "width=1440,height=900");
+    const win = window.open("", mode === "live" ? "tenplus-deck-live" : "tenplus-deck", "width=1440,height=900");
     if (!win) { setErr("The browser blocked the deck window — allow pop-ups for this site."); return; }
     winRef.current = win;
     (async () => {

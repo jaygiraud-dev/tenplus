@@ -1,12 +1,12 @@
 
 import { splitSub } from "./subtaskDue.js";
 
-export const PEOPLE = ["joe", "ann"];
-export const NAME = { joe: "Joe", ann: "Ann" };
+export const PEOPLE = ["hendra", "dylan"];
+export const NAME = { hendra: "Hendra", dylan: "Dylan" };
 export const STATUSES = ["review", "approval", "approved", "changes", "replaced"];
 const nameOf = (p) => NAME[p] || "someone";
 
-export const otherOf = (p) => (p === "joe" ? "ann" : p === "ann" ? "joe" : null);
+export const otherOf = (p) => (p === "hendra" ? "dylan" : p === "dylan" ? "hendra" : null);
 
 export function subKey(text) {
   const t = String(text ?? "").trim().replace(/^[□☑✓✅☐]\s*/, "");
@@ -17,7 +17,7 @@ export const isForSub = (item, text) => item.sub_text != null && subKey(item.sub
 export const isForProject = (item) => item.sub_text == null || String(item.sub_text).trim() === "";
 
 export function defaults({ owner, me } = {}) {
-  const who = PEOPLE.includes(me) ? me : PEOPLE.includes(owner) ? owner : "ann";
+  const who = PEOPLE.includes(me) ? me : PEOPLE.includes(owner) ? owner : "dylan";
   const other = otherOf(who);
   return { reviewer: other, approver: other, notify: [other] };
 }

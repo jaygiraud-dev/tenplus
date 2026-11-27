@@ -61,7 +61,7 @@ async function contacts(sb, { account, gmail, cal, mine }) {
   }
   const [{ data: threads }, { data: cards }] = await Promise.all([
     sb.from("mail_threads").select("counterpart_email,counterpart_name,last_message_at").eq("account", account).neq("status", "noise").limit(1000),
-    sb.from("acme").select("tasks").eq("id", 3).maybeSingle(),
+    sb.from("tenplus").select("tasks").eq("id", 3).maybeSingle(),
   ]);
   const vendors = [];
   try {

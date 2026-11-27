@@ -288,7 +288,7 @@ const CLOSER = /\b(thanks?|thank you|cheers|wonderful|amazing|great|perfect|awes
 export function isCloser(text, { attachments = 0 } = {}) {
   const body = [];
   for (const l of String(text || "").split("\n")) {
-    if (/^\s*--\s*$/.test(l) || /^\s*(joe|ann)(\s+(garner|sutton))?\s*[,|·-]?.*$/i.test(l) && l.trim().length < 60) break;
+    if (/^\s*--\s*$/.test(l) || /^\s*(hendra|dylan)(\s+(garner|sutton))?\s*[,|·-]?.*$/i.test(l) && l.trim().length < 60) break;
     body.push(l);
   }
   const t = body.join(" ").replace(/\s+/g, " ").trim();

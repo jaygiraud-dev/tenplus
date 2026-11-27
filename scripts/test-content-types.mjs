@@ -45,18 +45,18 @@ t("TYPES: All · Reels · Carousels · LinkedIn", () => {
 t("the pick is per person per browser, All by default, a bad value ignored, a throwing store never breaks it", () => {
   const mem = new Map();
   const store = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v) };
-  assert.equal(typeKey("ann"), "acme_content_type_ann");
-  assert.equal(readType(store, "ann"), "all");
-  writeType(store, "ann", "linkedin");
-  assert.equal(readType(store, "ann"), "linkedin");
-  assert.equal(readType(store, "joe"), "all");
-  writeType(store, "ann", "stories");
-  assert.equal(readType(store, "ann"), "linkedin");
-  mem.set("acme_content_type_joe", "junk");
-  assert.equal(readType(store, "joe"), "all");
+  assert.equal(typeKey("dylan"), "tenplus_content_type_dylan");
+  assert.equal(readType(store, "dylan"), "all");
+  writeType(store, "dylan", "linkedin");
+  assert.equal(readType(store, "dylan"), "linkedin");
+  assert.equal(readType(store, "hendra"), "all");
+  writeType(store, "dylan", "stories");
+  assert.equal(readType(store, "dylan"), "linkedin");
+  mem.set("tenplus_content_type_hendra", "junk");
+  assert.equal(readType(store, "hendra"), "all");
   const bad = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
-  assert.equal(readType(bad, "ann"), "all");
-  assert.doesNotThrow(() => writeType(bad, "ann", "reel"));
+  assert.equal(readType(bad, "dylan"), "all");
+  assert.doesNotThrow(() => writeType(bad, "dylan", "reel"));
   assert.equal(readType(null, null), "all");
 });
 t("an empty view says what's missing", () => {

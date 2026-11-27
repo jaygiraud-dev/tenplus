@@ -74,7 +74,7 @@ export function newClips(files, known, takenNames) {
   return out;
 }
 
-export const NAS_DIR = "Inbox/ACME";
+export const NAS_DIR = "Inbox/TenPlus";
 const isNasName = (s) => (typeof s === "string" && s.trim() ? s.trim() : null);
 
 export function takenNamesOf(rows) {

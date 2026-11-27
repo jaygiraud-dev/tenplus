@@ -3,8 +3,8 @@ import { normaliseRow, normaliseFile, matchRows, cleanUrl, withPostedLink, descr
 
 const AT = "2026-11-07T15:00:00Z";
 const IG = "https://www.instagram.com/reel/DfSQkMkBzJI/";
-const TT_RAW = "https://www.tiktok.com/@houseofacme/video/7702868776781401375?utm_campaign=tt4d_open_api&utm_source=6853989043827376134";
-const TT = "https://www.tiktok.com/@houseofacme/video/7702868776781401375";
+const TT_RAW = "https://www.tiktok.com/@wearetenplus/video/7702868776781401375?utm_campaign=tt4d_open_api&utm_source=6853989043827376134";
+const TT = "https://www.tiktok.com/@wearetenplus/video/7702868776781401375";
 
 assert.equal(cleanUrl(TT_RAW), TT);
 assert.equal(cleanUrl(IG + "?igsh=abc#x"), IG);

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Draws ACME carousel slides in the one approved look (project doc claude/carousel-style.md: Version A, "as native as possible").
+"""Draws TenPlus carousel slides in the one approved look (project doc claude/carousel-style.md: Version A, "as native as possible").
 
 Called by scripts/carousel-draw.mjs with one JSON spec; not meant to be run by hand.
-Pillow + OpenCV + ffmpeg (all already on Ann's Mac VM; Chrome can't be installed there).
+Pillow + OpenCV + ffmpeg (all already on Dylan's Mac VM; Chrome can't be installed there).
 
 Spec: { "fonts": dir, "yunet": path, "grade": path, "wordmark": path, "out_dir": dir,
         "look": LOOK from src/lib/carouselLook.js,

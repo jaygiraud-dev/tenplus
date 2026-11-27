@@ -197,9 +197,9 @@ export function whoseMove(card, versions = [], now = new Date(), cadence = null)
     const sentBack = rev === "changes" || rev === "declined";
     if (hasShots && !plan.approved_at && !plan.build?.at && !sentBack) return out("you", "Film it, then Approve & build", "shot plan ready, not approved to build");
     if (versions.length && (!rev || rev === "review")) return out("you", "Watch the cut", "a cut is waiting for review");
-    const need = plan?.needs_from_ann;
+    const need = plan?.needs_from_dylan;
     const needDone = plan?.needs_done === true || (isObj(need) && need.done === true);
-    if (need && has(need) && !needDone) return out("you", "Film this", "needs a shot or voice-over from Ann");
+    if (need && has(need) && !needDone) return out("you", "Film this", "needs a shot or voice-over from Dylan");
   }
 
   if ((stage === "Scheduled" || stage === "Posted") && passedSlots(c, now).length) return out("you", "Did it go out?", "scheduled time passed");
@@ -212,7 +212,7 @@ export function whoseMove(card, versions = [], now = new Date(), cadence = null)
     return out("claude", "Match and score the result", "posted 7+ days ago, no verdict");
   }
 
-  if (rev === "changes" || rev === "declined") return out("claude", rev === "changes" ? "Make Ann's changes" : "Rework or cut", `review: ${rev}`);
+  if (rev === "changes" || rev === "declined") return out("claude", rev === "changes" ? "Make Dylan's changes" : "Rework or cut", `review: ${rev}`);
   if (stage === "Build" && rev === "approved") return out("claude", "Schedule it", "approved cut, nothing scheduled");
   if ((stage === "Build" || stage === "Shot Plan") && (plan?.build?.at || plan?.approved_at) && !versions.length) return out("claude", "Build the cut", "approved to build, no cut yet");
   if (stage === "Idea" || stage === "Scripting") {
@@ -230,8 +230,8 @@ export function whoseMove(card, versions = [], now = new Date(), cadence = null)
 const bare = (a) => String(a || "").trim().replace(/^@/, "");
 export function destinationsFrom(platforms, accounts) {
   const accs = (accounts || []).map(bare);
-  const ann = accs.includes("itsannsworld_");
-  const brand = accs.includes("houseofacme");
+  const dylan = accs.includes("dylan");
+  const brand = accs.includes("wearetenplus");
   const out = [];
   const seen = new Set();
   for (const raw of platforms || []) {
@@ -239,11 +239,11 @@ export function destinationsFrom(platforms, accounts) {
     let d = null;
     if (s.startsWith("instagram")) {
       d = /collab/.test(s)
-        ? { platform: "instagram", account: "itsannsworld_", collab: true }
-        : { platform: "instagram", account: ann ? "itsannsworld_" : "houseofacme", collab: ann && brand };
-    } else if (s.startsWith("tiktok")) d = { platform: "tiktok", account: "houseofacme" };
+        ? { platform: "instagram", account: "dylan", collab: true }
+        : { platform: "instagram", account: dylan ? "dylan" : "wearetenplus", collab: dylan && brand };
+    } else if (s.startsWith("tiktok")) d = { platform: "tiktok", account: "wearetenplus" };
     else if (s.startsWith("linkedin")) d = { platform: "linkedin", account: null };
-    else if (s.startsWith("youtube")) d = { platform: "youtube", account: "houseofacme" };
+    else if (s.startsWith("youtube")) d = { platform: "youtube", account: "wearetenplus" };
     if (d && !seen.has(d.platform)) { seen.add(d.platform); out.push(d); }
   }
   return out;
@@ -326,7 +326,7 @@ export function studioToCard(post) {
     verdict: has(p.result) ? { result: p.result } : null,
     brief: briefText(p.brief),
     workspace: isObj(p.brief) ? p.brief : null,
-    owner: "ann",
+    owner: "dylan",
     studio_extra: extraOf(p),
   };
   card.status = statusOf(card, versions);
@@ -400,11 +400,11 @@ export function planImport({ studio, existing } = {}) {
   return { cards, rules, footage, references, stageDiffs };
 }
 
-export const ACCOUNTS = ["itsannsworld_", "houseofacme"];
+export const ACCOUNTS = ["dylan", "wearetenplus"];
 export function accountsOf(card) {
   const out = new Set();
   for (const d of (card && card.destinations) || []) {
-    if (d.platform === "instagram" && d.collab) { out.add("itsannsworld_"); out.add("houseofacme"); }
+    if (d.platform === "instagram" && d.collab) { out.add("dylan"); out.add("wearetenplus"); }
     else if (d.account) out.add(d.account);
   }
   return [...out];
@@ -436,7 +436,7 @@ export function weekStartOf(day) {
 const addDays = (day, n) => { const d = new Date(day + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const PLATFORM = { instagram: "IG", tiktok: "TikTok", youtube: "YouTube", linkedin: "LinkedIn" };
 export function destinationsText(card) {
-  return ((card && card.destinations) || []).map((d) => `${PLATFORM[d.platform] || d.platform}${d.platform === "instagram" && d.collab ? " collab" : ""}${d.account === "joegarner" ? " @joegarner" : ""}`).join(" · ");
+  return ((card && card.destinations) || []).map((d) => `${PLATFORM[d.platform] || d.platform}${d.platform === "instagram" && d.collab ? " collab" : ""}${d.account === "hendra" ? " @hendra" : ""}`).join(" · ");
 }
 export function postedItems(cards) {
   const out = [];

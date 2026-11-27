@@ -50,22 +50,22 @@ import MoreInfo from "./components/MoreInfo";
 import { eventBudgetMode } from "./lib/eventBudget";
 
 const BRAND = {
-  ink: "#111118",
-  rose: "#E8175D",
-  gold: "#C9A96E",
-  bone: "#F5F0EB",
-  teal: "#0A8B8F",
-  amethyst: "#7B3FA0",
+  ink: "#0B1F30",
+  rose: "#D7262B",
+  gold: "#E2F74B",
+  bone: "#FFFFFF",
+  teal: "#2F8F4E",
+  amethyst: "#055787",
   amber: "#B8722D",
-  surface: "#1A1A24",
-  surfaceLight: "#22222E",
-  border: "#2A2A36",
-  borderBright: "#3A3A48",
-  muted: "#A8A29C",
-  mutedLight: "#C4BEB8",
+  surface: "#0F2840",
+  surfaceLight: "#163A57",
+  border: "#1E4562",
+  borderBright: "#2D5A7C",
+  muted: "#A0A9B2",
+  mutedLight: "#C4CBD2",
   red: "#FF4D6A",
   green: "#2ECC71",
-  greenDim: "#0A8B8F",
+  greenDim: "#2F8F4E",
 };
 
 const USE_LIVE_SHOPIFY = false;
@@ -108,8 +108,8 @@ const STRATEGY = {
 };
 
 const FONT = {
-  display: "'Manrope', 'Inter', 'system-ui', sans-serif",
-  body: "'Manrope', 'Inter', 'system-ui', sans-serif",
+  display: "'Inter', 'Inter', 'system-ui', sans-serif",
+  body: "'Inter', 'Inter', 'system-ui', sans-serif",
   mono: "'JetBrains Mono', 'Fira Code', monospace",
 };
 
@@ -286,8 +286,8 @@ function statusPill(variancePct, b) {
 
 
 export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChainComponent, RnDComponent, fcStartDate, navTarget, currentUser, onNavChange }) {
-  const [layer, setLayer] = useState(() => (typeof window !== "undefined" && localStorage.getItem("acme_pd_layer")) || "financial");
-  useEffect(() => { try { localStorage.setItem("acme_pd_layer", layer); } catch {} }, [layer]);
+  const [layer, setLayer] = useState(() => (typeof window !== "undefined" && localStorage.getItem("tenplus_pd_layer")) || "financial");
+  useEffect(() => { try { localStorage.setItem("tenplus_pd_layer", layer); } catch {} }, [layer]);
   const [selectedMonth, setSelectedMonth] = useState(() => {
     const now = new Date();
     const m = (now.getFullYear() - 2026) * 12 + (now.getMonth() + 1);
@@ -315,7 +315,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
   const [prPitches, setPrPitches] = useState({});
   const [editingMeta, setEditingMeta] = useState(null);
   const SHOW_FC = false;
-  const [marketingSub, setMarketingSub] = useState(() => (typeof window !== "undefined" && localStorage.getItem("acme_pd_marketing_sub")) || "content");
+  const [marketingSub, setMarketingSub] = useState(() => (typeof window !== "undefined" && localStorage.getItem("tenplus_pd_marketing_sub")) || "content");
   useEffect(() => {
     if (!supabase || (marketingSub !== "pr" && marketingSub !== "influencer")) return;
     let gone = false;
@@ -329,24 +329,24 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
     const ch = supabase.channel?.("press_pitches_list")?.on("postgres_changes", { event: "*", schema: "public", table: "press_pitches" }, load).subscribe();
     return () => { gone = true; if (ch) supabase.removeChannel(ch); };
   }, [supabase, marketingSub]);
-  useEffect(() => { try { localStorage.setItem("acme_pd_marketing_sub", marketingSub); } catch {} }, [marketingSub]);
+  useEffect(() => { try { localStorage.setItem("tenplus_pd_marketing_sub", marketingSub); } catch {} }, [marketingSub]);
   useEffect(() => { if (!SHOW_FC && marketingSub === "founders") setMarketingSub("content"); }, [marketingSub]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const p = new URLSearchParams(window.location.search);
     let pending = false;
-    try { pending = !!localStorage.getItem("acme_deeplink_card"); } catch {}
+    try { pending = !!localStorage.getItem("tenplus_deeplink_card"); } catch {}
     if (p.get("card") || pending) { setLayer("marketing"); setMarketingSub("content"); }
   }, []);
-  const [financialSub, setFinancialSub] = useState(() => (typeof window !== "undefined" && localStorage.getItem("acme_pd_financial_sub")) || "overview");
-  useEffect(() => { try { localStorage.setItem("acme_pd_financial_sub", financialSub); } catch {} }, [financialSub]);
+  const [financialSub, setFinancialSub] = useState(() => (typeof window !== "undefined" && localStorage.getItem("tenplus_pd_financial_sub")) || "overview");
+  useEffect(() => { try { localStorage.setItem("tenplus_pd_financial_sub", financialSub); } catch {} }, [financialSub]);
   useEffect(() => {
-    if (financialSub === "outreach") { try { localStorage.setItem("acme_pd_financial_sub", "raise"); } catch {} setFinancialSub("raise"); }
-    if (marketingSub === "retail_outreach") { try { localStorage.setItem("acme_pd_marketing_sub", "crm"); } catch {} setMarketingSub("crm"); }
-    if (marketingSub === "press_outreach") { try { localStorage.setItem("acme_pd_marketing_sub", "pr"); } catch {} setMarketingSub("pr"); }
+    if (financialSub === "outreach") { try { localStorage.setItem("tenplus_pd_financial_sub", "raise"); } catch {} setFinancialSub("raise"); }
+    if (marketingSub === "retail_outreach") { try { localStorage.setItem("tenplus_pd_marketing_sub", "crm"); } catch {} setMarketingSub("crm"); }
+    if (marketingSub === "press_outreach") { try { localStorage.setItem("tenplus_pd_marketing_sub", "pr"); } catch {} setMarketingSub("pr"); }
   }, [financialSub, marketingSub]);
-  const [supplySub, setSupplySub]       = useState(() => (typeof window !== "undefined" && localStorage.getItem("acme_pd_supply_sub")) || "vendors");
+  const [supplySub, setSupplySub]       = useState(() => (typeof window !== "undefined" && localStorage.getItem("tenplus_pd_supply_sub")) || "vendors");
   useEffect(() => {
     if (!navTarget) return;
     if (navTarget.layer) setLayer(navTarget.layer);
@@ -354,7 +354,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
     if (navTarget.marketingSub) setMarketingSub(navTarget.marketingSub);
     if (navTarget.supplySub) setSupplySub(navTarget.supplySub);
   }, [navTarget]);
-  useEffect(() => { try { localStorage.setItem("acme_pd_supply_sub", supplySub); } catch {} }, [supplySub]);
+  useEffect(() => { try { localStorage.setItem("tenplus_pd_supply_sub", supplySub); } catch {} }, [supplySub]);
   useEffect(() => {
     onNavChange?.({ layer, sub: layer === "financial" ? financialSub : layer === "marketing" ? marketingSub : supplySub });
   }, [layer, financialSub, marketingSub, supplySub]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -394,10 +394,10 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
   const [actualsSource, setActualsSource] = useState("supabase");
   const [viewMonths, setViewMonths] = useState(1);
   const [collapsedSections, setCollapsedSections] = useState(() => {
-    try { const s = JSON.parse(localStorage.getItem("acme_budget_collapsed")); if (Array.isArray(s)) return new Set(s); } catch {}
+    try { const s = JSON.parse(localStorage.getItem("tenplus_budget_collapsed")); if (Array.isArray(s)) return new Set(s); } catch {}
     return new Set();
   });
-  useEffect(() => { try { localStorage.setItem("acme_budget_collapsed", JSON.stringify([...collapsedSections])); } catch {} }, [collapsedSections]);
+  useEffect(() => { try { localStorage.setItem("tenplus_budget_collapsed", JSON.stringify([...collapsedSections])); } catch {} }, [collapsedSections]);
   const toggleSection = (name) => setCollapsedSections((prev) => {
     const next = new Set(prev); next.has(name) ? next.delete(name) : next.add(name); return next;
   });
@@ -405,11 +405,11 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
 
   const isLight = C.mode ? C.mode === "light" : (C.bg?.startsWith("#F") || C.bg?.startsWith("#E"));
   const B = isLight ? {
-    ink: "#E8E1D7", bone: "#111118", surface: "#F5F0EB", surfaceLight: "#EFE9E1",
-    border: "#DDD4C8", borderBright: "#CFC6BA",
-    muted: "#4E4842", mutedLight: "#2A2622",
-    rose: "#E8175D", gold: "#C9A96E", teal: "#0A8B8F", amethyst: "#7B3FA0", amber: "#B8722D",
-    red: "#E8175D", green: "#0A8B8F", greenDim: "#0A8B8F",
+    ink: "#F2F4F6", bone: "#0B1F30", surface: "#FFFFFF", surfaceLight: "#F7F8F9",
+    border: "#DFDFDF", borderBright: "#CCCCCC",
+    muted: "#3F4A55", mutedLight: "#2A2622",
+    rose: "#D7262B", gold: "#E2F74B", teal: "#2F8F4E", amethyst: "#055787", amber: "#B8722D",
+    red: "#D7262B", green: "#2F8F4E", greenDim: "#2F8F4E",
   } : BRAND;
 
   const loaded = useRef(false);
@@ -425,7 +425,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
         supabase.from("budget_actuals").select("model_month,fkey,value"),
         supabase.from("budget_manual").select("model_month,fkey,value"),
         supabase.from("cash_anchors").select("model_month,balance"),
-        supabase.from("acme").select("tasks").eq("id", 4).maybeSingle(),
+        supabase.from("tenplus").select("tasks").eq("id", 4).maybeSingle(),
       ]);
       if (!dirty.current) {
         const cellMap = (rows) => { const o = {}; for (const r of (rows || [])) { if (r.value == null) continue; (o[r.model_month] = o[r.model_month] || {})[r.fkey] = Number(r.value); } return o; };
@@ -459,7 +459,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
         Object.entries(month || {}).map(([fkey, value]) => ({ model_month: Number(m), fkey, value: num(value), updated_at: now })));
       const manualRows = cellRows(manualBudget);
       const payload = JSON.stringify({ ...blobRest.current, influencers, prLog, metaAds, freight, inventory, invoices3pl });
-      const ops = [supabase.from("acme").upsert({ id: 4, tasks: payload })];
+      const ops = [supabase.from("tenplus").upsert({ id: 4, tasks: payload })];
       if (manualRows.length) ops.push(supabase.from("budget_manual").upsert(manualRows, { onConflict: "model_month,fkey" }));
       try {
         const err = (await Promise.all(ops)).map(r => r?.error).find(Boolean);
@@ -1005,7 +1005,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
     }
     const monthName = (m) => (m == null ? null : `${MONTHS[(m - 1) % 12]?.short || "?"} ${2026 + Math.floor((m - 1) / 12)}`);
     return {
-      screen: "Budget / Cash Cockpit (ACME OS)",
+      screen: "Budget / Cash Cockpit (TenPlus OS)",
       now_month: nowMonth,
       now_month_label: monthName(nowMonth),
       selected_month_label: monthName(selectedMonth),
@@ -1627,7 +1627,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
             {}
             {cashAnchorMonth != null && (() => {
               const asOf = readingDate(cashAnchorMonth), age = ageOf(asOf);
-              return <div style={{ display: "flex" }}><span style={{ fontSize: 12.5, fontWeight: 800, color: age?.stale ? C.amber : C.tealText, background: age?.stale ? C.annTint : C.tealTint, padding: "3px 10px", borderRadius: 999 }}>
+              return <div style={{ display: "flex" }}><span style={{ fontSize: 12.5, fontWeight: 800, color: age?.stale ? C.amber : C.tealText, background: age?.stale ? C.amberTint : C.tealTint, padding: "3px 10px", borderRadius: 999 }}>
                 Bank reading {MONTHS[cashAnchorMonth - 1]?.short} 1 · {age?.days} days old</span></div>;
             })()}
             {}
@@ -1698,8 +1698,8 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
             {signals.map((s, i) => (
               <div key={i} style={{
                 display: "flex", alignItems: "flex-start", gap: 10, padding: "9px 12px", borderRadius: 10,
-                background: s.severity === "critical" ? C.roseTint : s.severity === "warning" ? C.annTint : s.severity === "positive" ? C.tealTint : C.inset,
-                border: `1px solid ${s.severity === "critical" ? C.roseLine : s.severity === "warning" ? C.annLine : "transparent"}`,
+                background: s.severity === "critical" ? C.roseTint : s.severity === "warning" ? C.amberTint : s.severity === "positive" ? C.tealTint : C.inset,
+                border: `1px solid ${s.severity === "critical" ? C.roseLine : s.severity === "warning" ? C.amberLine : "transparent"}`,
               }}>
                 <span style={{ fontSize: 14, flexShrink: 0 }}>{s.icon}</span>
                 <span style={{ fontFamily: FONT.body, fontSize: 14.5, color: B.bone, lineHeight: 1.5 }}>{s.msg}</span>
@@ -2097,7 +2097,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
   return (
     <div style={{ background: B.ink, minHeight: "calc(100vh - 60px)", padding: "20px 24px", fontFamily: FONT.body, color: B.bone }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
         .pm-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
         .pm-scroll::-webkit-scrollbar-track { background: ${B.ink}; }
         .pm-scroll::-webkit-scrollbar-thumb { background: ${B.border}; border-radius: 2px; }

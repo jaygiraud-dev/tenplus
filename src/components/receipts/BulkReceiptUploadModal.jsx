@@ -26,8 +26,8 @@ function initItem(file, idx) {
 }
 
 const UPLOADER_OPTIONS = [
-  { value: "joe",   label: "Joe" },
-  { value: "ann", label: "Ann" },
+  { value: "hendra",   label: "Hendra" },
+  { value: "dylan", label: "Dylan" },
 ];
 
 export default function BulkReceiptUploadModal({ C, files, onClose, onSaved, currentUser }) {
@@ -199,12 +199,12 @@ export default function BulkReceiptUploadModal({ C, files, onClose, onSaved, cur
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             {duplicateReviewCount > 0 && (
-              <button onClick={skipAllDuplicates} style={{ padding: "6px 14px", background: "transparent", color: "#C9A96E", border: "1px solid rgba(201,169,110,0.5)", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
+              <button onClick={skipAllDuplicates} style={{ padding: "6px 14px", background: "transparent", color: "#E2F74B", border: "1px solid rgba(201,169,110,0.5)", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
                 SKIP DUPLICATES ({duplicateReviewCount})
               </button>
             )}
             {pendingReview > 0 && (
-              <button onClick={saveAll} style={{ padding: "6px 14px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
+              <button onClick={saveAll} style={{ padding: "6px 14px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
                 SAVE ALL ({pendingReview})
               </button>
             )}
@@ -219,18 +219,18 @@ export default function BulkReceiptUploadModal({ C, files, onClose, onSaved, cur
           <div style={{ width: 220, borderRight: `1px solid ${C.border}`, overflowY: "auto", flexShrink: 0 }}>
             {items.map((item) => {
               const isActive = item.id === activeIdx;
-              const statusColor = { queued: C.muted, processing: "#C9A96E", review: "#0A8B8F", saving: "#C9A96E", saved: "#2ECC71", skipped: C.muted, error: "#E8175D" }[item.status];
+              const statusColor = { queued: C.muted, processing: "#E2F74B", review: "#2F8F4E", saving: "#E2F74B", saved: "#2ECC71", skipped: C.muted, error: "#D7262B" }[item.status];
               const statusIcon = { queued: "○", processing: "⟳", review: "✎", saving: "↑", saved: "✓", skipped: "–", error: "✕" }[item.status];
               return (
                 <div key={item.id}
                   onClick={() => item.status !== STATUS.queued && setActiveIdx(item.id)}
                   style={{ padding: "10px 12px", borderBottom: `1px solid ${C.border}`, background: isActive ? `${C.accent}18` : "transparent", cursor: item.status !== STATUS.queued ? "pointer" : "default", display: "flex", gap: 8, alignItems: "center" }}>
-                  <div style={{ width: 18, height: 18, borderRadius: "50%", background: isActive ? "#E8175D" : C.card, border: `2px solid ${statusColor}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: isActive ? "#fff" : statusColor, flexShrink: 0 }}>
+                  <div style={{ width: 18, height: 18, borderRadius: "50%", background: isActive ? "#D7262B" : C.card, border: `2px solid ${statusColor}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: isActive ? "#fff" : statusColor, flexShrink: 0 }}>
                     {statusIcon}
                   </div>
                   <div style={{ flex: 1, overflow: "hidden" }}>
                     <div style={{ fontSize: 12, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 4 }}>
-                      {item.extracted?.duplicates?.length > 0 && <span title="Possible duplicate" style={{ color: "#C9A96E", fontSize: 12 }}>⚠</span>}
+                      {item.extracted?.duplicates?.length > 0 && <span title="Possible duplicate" style={{ color: "#E2F74B", fontSize: 12 }}>⚠</span>}
                       {item.extracted?.vendor || item.file.name.replace(/\.[^.]+$/, "")}
                     </div>
                     <div style={{ fontSize: 12, color: statusColor, fontWeight: 600 }}>
@@ -253,9 +253,9 @@ export default function BulkReceiptUploadModal({ C, files, onClose, onSaved, cur
             )}
             {active && active.status === STATUS.processing && (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", gap: 14 }}>
-                <div style={{ width: 36, height: 36, borderRadius: "50%", border: `3px solid ${C.borderLight}`, borderTopColor: "#E8175D", animation: "acmespin 0.9s linear infinite" }} />
+                <div style={{ width: 36, height: 36, borderRadius: "50%", border: `3px solid ${C.borderLight}`, borderTopColor: "#D7262B", animation: "tenplusspin 0.9s linear infinite" }} />
                 <div style={{ fontSize: 14.5, color: C.muted }}>Reading {isPdfFile(active.file) ? "PDF" : "receipt"}…</div>
-                <style>{`@keyframes acmespin { to { transform: rotate(360deg) } }`}</style>
+                <style>{`@keyframes tenplusspin { to { transform: rotate(360deg) } }`}</style>
               </div>
             )}
             {active && (active.status === STATUS.review || active.status === STATUS.saving || active.status === STATUS.saved || active.status === STATUS.skipped) && active.extracted && (
@@ -269,7 +269,7 @@ export default function BulkReceiptUploadModal({ C, files, onClose, onSaved, cur
           {["queued", "processing", "review", "saved", "skipped", "error"].map((s) => {
             const n = items.filter((it) => it.status === s).length;
             if (!n) return null;
-            const col = { queued: C.muted, processing: "#C9A96E", review: "#0A8B8F", saved: "#2ECC71", skipped: C.muted, error: "#E8175D" }[s];
+            const col = { queued: C.muted, processing: "#E2F74B", review: "#2F8F4E", saved: "#2ECC71", skipped: C.muted, error: "#D7262B" }[s];
             return <span key={s} style={{ color: col, fontWeight: 600 }}>{n} {s}</span>;
           })}
         </div>
@@ -282,7 +282,7 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
   const { id, file, extracted, error, status, previewUrl } = item;
   const pdf = isPdfFile(file);
   const conf = extracted?.confidence || "low";
-  const confColor = conf === "high" ? "#0A8B8F" : conf === "medium" ? "#C9A96E" : "#E8175D";
+  const confColor = conf === "high" ? "#2F8F4E" : conf === "medium" ? "#E2F74B" : "#D7262B";
   const isSaved = status === STATUS.saved;
   const outcome = item.outcome;
   const outcomeLine = !isSaved ? null : !outcome || outcome.status === "matching" ? "Saved · matching against bank lines…"
@@ -321,7 +321,7 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
             <div style={{ display: "flex", borderRadius: 4, overflow: "hidden", border: `1px solid ${C.borderLight}`, flexShrink: 0 }}>
               {["USD", "CAD"].map((cur) => (
                 <button key={cur} disabled={isSaved} onClick={() => setF(id, "currency", cur)}
-                  style={{ padding: "0 10px", background: extracted.currency === cur ? (cur === "CAD" ? "#0A8B8F" : "#1a5fa8") : C.inputBg, color: extracted.currency === cur ? "#fff" : C.muted, border: "none", cursor: isSaved ? "default" : "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit" }}>
+                  style={{ padding: "0 10px", background: extracted.currency === cur ? (cur === "CAD" ? "#2F8F4E" : "#1a5fa8") : C.inputBg, color: extracted.currency === cur ? "#fff" : C.muted, border: "none", cursor: isSaved ? "default" : "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit" }}>
                   {cur}
                 </button>
               ))}
@@ -337,13 +337,13 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
           {extracted.detectedCard && (
             <div style={{ marginBottom: 4, fontSize: 12, padding: "2px 7px", borderRadius: 3, display: "inline-flex", alignItems: "center", gap: 4,
               background: extracted.detectedCard.label ? "rgba(10,139,143,0.12)" : "rgba(232,23,93,0.10)",
-              color: extracted.detectedCard.label ? "#0A8B8F" : "#E8175D" }}>
+              color: extracted.detectedCard.label ? "#2F8F4E" : "#D7262B" }}>
               {extracted.detectedCard.label ? `✓ ****${extracted.detectedCard.last4} → ${extracted.detectedCard.label}` : `⚠ ****${extracted.detectedCard.last4} not in registry`}
             </div>
           )}
           {!extracted.detectedCard && extracted.fromHistory && extracted.paidFrom === extracted.fromHistory.paidFrom && (
             <div style={{ marginBottom: 4, fontSize: 12, padding: "2px 7px", borderRadius: 3, display: "inline-flex", alignItems: "center", gap: 4,
-              background: "rgba(10,139,143,0.12)", color: "#0A8B8F" }}>
+              background: "rgba(10,139,143,0.12)", color: "#2F8F4E" }}>
               ✓ {historyNote(extracted.fromHistory, findCardById(extracted.fromHistory.paidFrom)?.label)}
             </div>
           )}
@@ -354,7 +354,7 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
         </BField>
         {extracted.paidFrom === UNPAID && (
           <>
-            <MoreInfo style={{ fontSize: 12, color: "#C9A96E", margin: "-2px 0 6px", lineHeight: 1.45 }}>Files as an invoice: To do › Invoices due, booked when you mark it paid.</MoreInfo>
+            <MoreInfo style={{ fontSize: 12, color: "#E2F74B", margin: "-2px 0 6px", lineHeight: 1.45 }}>Files as an invoice: To do › Invoices due, booked when you mark it paid.</MoreInfo>
             <BField C={C} label="Due date"><input type="date" disabled={isSaved} value={extracted.due_date || ""} onChange={(e) => setF(id, "due_date", e.target.value)} style={iS} /></BField>
             <BField C={C} label="Terms"><input disabled={isSaved} value={extracted.payment_terms || ""} onChange={(e) => setF(id, "payment_terms", e.target.value)} placeholder="Net 30, Due on receipt…" style={iS} /></BField>
             <BField C={C} label="Invoice #"><input disabled={isSaved} value={extracted.invoice_number || ""} onChange={(e) => setF(id, "invoice_number", e.target.value)} style={iS} /></BField>
@@ -369,20 +369,20 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
 
         {extracted.duplicates?.length > 0 && (
           <div style={{ background: "rgba(201,169,110,0.10)", border: "1px solid rgba(201,169,110,0.35)", borderRadius: 5, padding: "6px 10px", marginTop: 6, fontSize: 12 }}>
-            <span style={{ color: "#C9A96E", fontWeight: 700 }}>⚠ Possible duplicate</span>
+            <span style={{ color: "#E2F74B", fontWeight: 700 }}>⚠ Possible duplicate</span>
             {extracted.duplicates.map((d) => (
-              <div key={d.id} style={{ color: "#C9A96E", marginTop: 2 }}>{duplicateLine(d)}</div>
+              <div key={d.id} style={{ color: "#E2F74B", marginTop: 2 }}>{duplicateLine(d)}</div>
             ))}
           </div>
         )}
-        {error && <div style={{ background: "rgba(232,23,93,0.12)", border: "1px solid #E8175D55", color: "#E8175D", padding: "7px 10px", borderRadius: 5, fontSize: 13, marginTop: 8 }}>{error}</div>}
+        {error && <div style={{ background: "rgba(232,23,93,0.12)", border: "1px solid #E8175D55", color: "#D7262B", padding: "7px 10px", borderRadius: 5, fontSize: 13, marginTop: 8 }}>{error}</div>}
 
         <div style={{ marginTop: 14, display: "flex", justifyContent: "flex-end", gap: 8, alignItems: "center" }}>
-          {isSaved && <div style={{ fontSize: 13.5, fontWeight: 700, color: outcome?.status === "matched" ? "#0A8B8F" : "#2ECC71" }}>{outcome?.status === "matched" ? "✓ Reconciled" : "✓ Saved"}<div style={{ fontSize: 12, fontWeight: 500, color: C.muted, letterSpacing: 0, marginTop: 2 }}>{outcomeLine}</div></div>}
+          {isSaved && <div style={{ fontSize: 13.5, fontWeight: 700, color: outcome?.status === "matched" ? "#2F8F4E" : "#2ECC71" }}>{outcome?.status === "matched" ? "✓ Reconciled" : "✓ Saved"}<div style={{ fontSize: 12, fontWeight: 500, color: C.muted, letterSpacing: 0, marginTop: 2 }}>{outcomeLine}</div></div>}
           {isSkipped && (
             <>
               <div style={{ fontSize: 13.5, fontWeight: 700, color: C.muted }}>– Skipped</div>
-              <button onClick={() => onSave(item)} style={{ padding: "6px 14px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
+              <button onClick={() => onSave(item)} style={{ padding: "6px 14px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
                 SAVE ANYWAY
               </button>
             </>
@@ -390,11 +390,11 @@ function ReviewPane({ C, item, iS, setF, onSave, onSkip }) {
           {!isSaved && !isSkipped && (
             <>
               {hasDupes && (
-                <button onClick={() => onSkip(item)} style={{ padding: "8px 14px", background: "transparent", color: "#C9A96E", border: "1px solid rgba(201,169,110,0.5)", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
+                <button onClick={() => onSkip(item)} style={{ padding: "8px 14px", background: "transparent", color: "#E2F74B", border: "1px solid rgba(201,169,110,0.5)", borderRadius: 4, cursor: "pointer", fontSize: 13.5, fontWeight: 700 }}>
                   SKIP
                 </button>
               )}
-              <button onClick={() => onSave(item)} disabled={isSaving} style={{ padding: "8px 18px", background: "#E8175D", color: "#fff", border: "none", borderRadius: 4, cursor: isSaving ? "wait" : "pointer", fontSize: 13.5, fontWeight: 700, opacity: isSaving ? 0.7 : 1 }}>
+              <button onClick={() => onSave(item)} disabled={isSaving} style={{ padding: "8px 18px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, cursor: isSaving ? "wait" : "pointer", fontSize: 13.5, fontWeight: 700, opacity: isSaving ? 0.7 : 1 }}>
                 {isSaving ? "Saving…" : "Save"}
               </button>
             </>

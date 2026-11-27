@@ -3,8 +3,8 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (e) => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch { d = { title: "ACME", body: e.data ? e.data.text() : "" }; }
-  const shown = self.registration.showNotification(d.title || "ACME", {
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: "TenPlus", body: e.data ? e.data.text() : "" }; }
+  const shown = self.registration.showNotification(d.title || "TenPlus", {
     body: d.body || "",
     tag: d.tag || undefined,
     icon: "/icon-192.png",

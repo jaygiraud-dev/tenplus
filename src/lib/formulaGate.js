@@ -4,13 +4,13 @@ import { LINE_COLOR } from "./bom.js";
 export const DAY = 86400000;
 
 export const DEFAULT_LINES = [
-  { key: "unity",  name: "UNITY",  color: LINE_COLOR.UNITY,  rev: 1, nextRound: 13 },
+  { key: "hydration",  name: "HYDRATION",  color: LINE_COLOR.HYDRATION,  rev: 1, nextRound: 13 },
   { key: "upbeat",  name: "UPBEAT",  color: LINE_COLOR.UPBEAT,  rev: 1, nextRound: 1 },
   { key: "inspire", name: "INSPIRE", color: LINE_COLOR.INSPIRE, rev: 1, nextRound: 2 },
   { key: "blue_lotus", name: "Blue lotus", color: "#B8722D", rev: 1, nextRound: 1 },
 ];
 
-export const LEGACY_LINE = "unity";
+export const LEGACY_LINE = "hydration";
 
 const emptyLine = (d) => ({
   key: d.key, name: d.name, color: d.color,
@@ -293,10 +293,10 @@ export function applyReformulation(tasks, impact, { newRev, reason = "", lineNam
 }
 
 export const BLOCKER_KINDS = {
-  sample:     { label: "Sample round",   color: "#C9A96E" },
-  regulatory: { label: "Regulatory/lab", color: "#7B3FA0" },
+  sample:     { label: "Sample round",   color: "#E2F74B" },
+  regulatory: { label: "Regulatory/lab", color: "#055787" },
   vendor:     { label: "Vendor",         color: "#B8722D" },
-  cost:       { label: "Cost",           color: "#0A8B8F" },
+  cost:       { label: "Cost",           color: "#2F8F4E" },
   other:      { label: "Other",          color: "#7B8CDE" },
 };
 

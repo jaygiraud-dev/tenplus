@@ -13,8 +13,8 @@ const CHANGELOG = [
 const TAG_COLOR = {
   New:        "#22C55E",
   Production: "#B8722D",
-  Content:    "#0A8B8F",
-  Fix:        "#E8175D",
+  Content:    "#2F8F4E",
+  Fix:        "#D7262B",
   Finance:    "#7B61FF",
 };
 
@@ -23,7 +23,7 @@ export default function WhatsNew({ C }) {
     <div style={{ padding: "20px 24px 80px", margin: "0 auto" }}>
       <div style={{ marginBottom: 20 }}>
         <div style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 24, color: C.text }}>What's New</div>
-        <div style={{ fontSize: 14, color: C.muted, marginTop: 4 }}>Recent updates to the ACME app.</div>
+        <div style={{ fontSize: 14, color: C.muted, marginTop: 4 }}>Recent updates to the TenPlus app.</div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

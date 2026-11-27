@@ -1,0 +1,157 @@
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Supabase URL + publishable anon key are public identifiers, not secrets.
+  # The actual secret is SUPABASE_SERVICE_KEY (server-side only).
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL,SUPABASE_ANON_KEY,VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY"
+  SUPABASE_URL = "https://your-project-ref.supabase.co"
+  SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY"
+
+[functions]
+  node_bundler = "esbuild"
+  directory = "netlify/functions"
+
+# Schedules are [functions."<name>"] schedule = "<cron, UTC>" — the only form
+# Netlify reads. The old [[scheduled-functions]] blocks were silently ignored,
+# so until 2026-11-07 no scheduled job had ever run on its own (Joe: "fix the
+# Shopify sync first"). Runs on the published (production) deploy only, 30 s
+# limit. `npm run test:schedules` and the weekly health check guard this.
+#
+# A schedule goes on `<name>-tick`, NEVER on a function the app calls:
+# Netlify answers every URL call to a scheduled function with an empty 403 on
+# the published site, which took Mail, Calendar and every Sync now button
+# down on 2026-11-09. `<name>-tick.js` hands `<name>.js` Netlify's tick
+# (netlify/functions/_lib/scheduleRun.js).
+
+# The investor deck template ships alongside its function (esbuild only bundles
+# JS, so the HTML has to be declared). Keep it in sync with deck/template.html
+# via `npm run deck:sync`.
+[functions.deck]
+  included_files = ["netlify/functions/deck-template.html"]
+
+# The content engine's Gemini check reads Ann's editing rules, verbatim.
+[functions."content-job-background"]
+  included_files = ["content-engine/rules/edit-rules.md"]
+
+# Gmail inbox scan: daily at 6am PST (14:00 UTC). Each run files up to 6
+# new documents (10s function limit) and re-invokes itself until the
+# backlog is drained. Results are saved to settings.last_weekly_scan_result.
+# On since 2026-11-08 (Joe: "Inbox scan for receipts should be happening
+# daily as part of its regular inbox sweeps").
+[functions."scan-inbox-tick"]
+  schedule = "0 14 * * *"
+
+# Daily 8am EST (1pm UTC) digest to Slack — overdue invoices, reviews, etc.
+# OFF until Joe says yes (2026-11-07) — it posts a daily Slack report ("no scheduled department reports", 2026-10-13). To turn it on,
+# add netlify/functions/daily-digest-tick.js (like mail-tick.js) and:
+# [functions."daily-digest-tick"]
+#   schedule = "0 13 * * *"
+
+# Ad-spend sync: daily at 5am PST (13:00 UTC). Pulls Meta + Google Ads daily
+# spend into `transactions` → Digital Ads Actual. No-op until env vars are set.
+[functions."ad-spend-sync-tick"]
+  schedule = "0 13 * * *"
+
+# FedEx tracking on open shipments (Operations › Inventory & Freight): three
+# times a day, 6am / 12pm / 6pm PT — first the mailboxes are read for new
+# FedEx numbers (filed onto shipments), then FedEx is asked about every open
+# FedEx shipment, then what FedEx delivered is received into stock. No-op
+# (503) until FEDEX_API_KEY and FEDEX_SECRET_KEY are set.
+[functions."fedex-track-tick"]
+  schedule = "0 1,13,19 * * *"
+
+# Retail outreach (Sales & Marketing › Retail › Outreach): every 5 minutes,
+# send what Joe queued that is now due (at most 3 a tick, 25 a day), and on the
+# hour read replies. Sends nothing Joe didn't queue with Send.
+[functions."outreach-send-tick"]
+  schedule = "*/5 * * * *"
+
+# Mail's conversation board: every 5 minutes, read what changed in each
+# connected mailbox (Gmail history) and update whose turn it is. Reads and
+# summarises only — never sends, drafts or moves mail.
+[functions."mail-tick"]
+  schedule = "*/5 * * * *"
+
+# Meeting reminders: every 5 minutes, one notification per
+# meeting on a person's own calendars that starts within 30 minutes, to each
+# phone they turned reminders on for (push.js, src/lib/calendarPush.js).
+[functions."push-tick"]
+  schedule = "*/5 * * * *"
+
+# Investor deck — /deck/<per-investor token> is served by the deck function,
+# NOT by the React app (investors have no account and the app is behind OAuth).
+# This must precede the SPA fallback.
+# Company Resources: a shared page, one secret link per person per page
+# (netlify/functions/resource.js). Public by design, like the deck.
+[[redirects]]
+  from = "/r/*"
+  to = "/.netlify/functions/resource/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/deck/*"
+  to = "/.netlify/functions/deck/:splat"
+  status = 200
+
+# SPA fallback — let React handle /scan and any in-app routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Never cache the HTML entry point or the manifest, so a new deploy's
+# hashed JS bundles are picked up on the next normal refresh (avoids stale
+# PWA/browser cache serving old code after a deploy).
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Shopify orders (Launch Plan v2, PR 3): hourly at :17, one row per order in
+# shopify_orders — the Scoreboard's first-time buyers, repeats and pack mix.
+# No-op (503) until SHOPIFY_SHOP and SHOPIFY_ACCESS_TOKEN are set.
+[functions."shopify-orders-tick"]
+  schedule = "17 * * * *"
+
+# Klaviyo (Scoreboard: email list growth, signup rate): daily at 13:30 UTC,
+# list size, new subscribers and form views / submits into klaviyo_daily.
+# No-op (503) until KLAVIYO_API_KEY is set.
+[functions."klaviyo-sync-tick"]
+  schedule = "30 13 * * *"
+
+# Content results (Content module): daily at 13:50 UTC, the last 35 days of
+# Instagram reels and TikTok posts from Metricool into content_results, by post
+# URL. No-op (503) until METRICOOL_API_TOKEN and METRICOOL_USER_ID are set.
+[functions."content-results-tick"]
+  schedule = "50 13 * * *"
+
+# B-roll (Content › Library): hourly at :41, new videos in the Drive B-roll
+# folder go into content_footage untagged. No-op until the folder is picked.
+[functions."content-footage-tick"]
+  schedule = "41 * * * *"
+
+# Store sessions and QR scans from Shopify's own analytics (ShopifyQL), daily
+# at 13:40 UTC into store_sessions_daily. Needs the Shopify app's read_reports
+# scope; until then the Scoreboard says analytics aren't available.
+[functions."shopify-sessions-tick"]
+  schedule = "40 13 * * *"
+
+# Competitor watch (Sales & Marketing › Market › Competitors): the 1st of each
+# month at 14:10 UTC, each competitor's public Shopify price list and Google News
+# RSS into competitor_facts. No keys. The summary is written the 2nd by a Claude
+# routine (docs/routines/competitor-watch.md).
+[functions."competitor-sync-tick"]
+  schedule = "10 14 1 * *"

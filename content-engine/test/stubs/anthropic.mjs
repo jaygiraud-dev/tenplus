@@ -1,0 +1,2 @@
+export const fakeVerdicts = (content) => ({ clips: content.filter((x) => x.type === "text" && /^Clip /.test(x.text)).map((x) => { const id = x.text.split(" ")[1]; return { clip_id: id, fits: /-fit$/.test(id), reason: /-fit$/.test(id) ? "shows the wanted shot" : "something else on screen" }; }) });
+export default class Anthropic { constructor() { this.messages = { create: async ({ messages }) => ({ content: [{ type: "text", text: JSON.stringify(fakeVerdicts(messages[0].content)) }] }) }; } }

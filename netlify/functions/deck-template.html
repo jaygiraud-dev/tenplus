@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor deck</title>
+<style>/* fonts: add @font-face rules here */</style>
+<style>
+:root{--ink:#111118;--bone:#F5F0EB;--accent:#C8A24B;--muted:rgba(245,240,235,0.6);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--ink);color:var(--bone);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+</style>
+<style>
+#deck-stage{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#deck-scaler{width:1280px;height:720px;position:relative;}
+#deck-scaler>section{position:absolute;inset:0;padding:80px;display:none;flex-direction:column;justify-content:center;gap:24px;}
+#deck-scaler>section.on{display:flex;}
+h1{font-size:72px;line-height:1.05;} h2{font-size:48px;} p{font-size:24px;line-height:1.45;color:var(--muted);}
+.big{font-size:64px;font-weight:700;color:var(--accent);}
+.foot{position:absolute;bottom:40px;right:80px;font-size:14px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div id="deck-stage"><div id="deck-scaler"><section data-label="Cover" data-slide-id="cover" data-screen-label="01" class="on">
+  <h1>Your Company</h1>
+  <p>One line on what you make and who it is for.</p>
+</section><section data-label="Unit economics" data-slide-id="unit-economics" data-screen-label="02">
+  <h2>Unit economics</h2>
+  <p>Shelf price per can <span class="big" data-live="ue.list_per_can$">$0.00</span></p>
+  <p>Cost to make a can at scale <span class="big" data-live="ue.mfg_cogs_at_scale$">$0.00</span></p>
+  <p>Customer acquisition cost <span data-live="ue.cac$,">$0</span> · repeat rate <span data-live="ue.repeat_pct%">0%</span></p>
+  <span class="foot" data-slide-no>02</span>
+</section><section data-label="Growth" data-slide-id="growth" data-screen-label="03">
+  <h2>Growth</h2>
+  <p>Revenue run rate <span class="big" data-live="gr.run_rate$m">$0.0M</span></p>
+  <p>Wholesale doors <span data-live="gr.wholesale_doors#">0</span> · blended contribution <span data-live="gr.blended_contribution_pct%">0%</span></p>
+  <span class="foot" data-slide-no>03</span>
+</section><section data-label="Contact" data-slide-id="contact" data-screen-label="04">
+  <h2>Thank you</h2>
+  <p>name@yourcompany.com</p>
+</section></div></div>
+<script>
+(function(){var s=[].slice.call(document.querySelectorAll('#deck-scaler>section')),i=0;
+function go(n){s[i].classList.remove('on');i=Math.max(0,Math.min(s.length-1,n));s[i].classList.add('on');}
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')go(i+1);if(e.key==='ArrowLeft')go(i-1);});
+function fit(){var k=Math.min(innerWidth/1280,innerHeight/720);document.getElementById('deck-scaler').style.transform='scale('+k+')';}
+addEventListener('resize',fit);fit();})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "content_cards": [{ "id": "11111111-2222-3333-4444-555555555555", "studio_id": null, "title": "Parity card",
+    "reference": { "structure": [{ "beat": "Hook" }, { "beat": "Board" }, { "beat": "Barcode" }] },
+    "plan": { "build": { "at": "2026-11-24T10:00:00Z", "takes": [{ "clip_id": "take-fit" }] },
+      "script": { "final_at": "2026-11-23T10:00:00Z", "lines": { "0": "I made a drink.", "1": "Every task went on the whiteboard.", "2": "We needed a barcode for every pack." },
+        "broll": { "0": "NONE", "1": "hand writing on the whiteboard with a marker" }, "review": { "broll": { "2": "a barcode label held next to a can" } } } } }],
+  "content_versions": [],
+  "content_footage": [
+    { "clip_id": "take-fit", "file": "IMG_1.MOV", "path": "Inbox/ACME/IMG_1.MOV", "tags": ["whiteboard"], "usable": true, "detail": { "description": "the whiteboard", "sheet": { "path": "footage-sheets/take-fit.jpg" } } },
+    { "clip_id": "wb-fit", "file": "IMG_2.MOV", "path": "Inbox/ACME/IMG_2.MOV", "tags": ["whiteboard", "marker", "hand"], "usable": true, "detail": { "description": "hand writing on a whiteboard", "best_start": 1.5, "drive": { "link": "https://drive.google.com/file/d/2/view" }, "sheet": { "path": "footage-sheets/wb-fit.jpg" } } },
+    { "clip_id": "wb-wrong", "file": "IMG_3.MOV", "path": "Inbox/ACME/IMG_3.MOV", "tags": ["whiteboard", "marker"], "usable": true, "detail": { "description": "a whiteboard and marker on a shelf", "sheet": { "path": "footage-sheets/wb-wrong.jpg" } } },
+    { "clip_id": "wb-nosheet", "file": "IMG_4.MOV", "path": "Inbox/ACME/IMG_4.MOV", "tags": ["whiteboard", "marker", "hand"], "usable": true, "detail": { "description": "hand and marker at the whiteboard" } },
+    { "clip_id": "barcode-wrong", "file": "IMG_5.MOV", "path": "Inbox/ACME/IMG_5.MOV", "tags": ["barcode", "label"], "usable": true, "detail": { "description": "barcode label on a box", "sheet": { "path": "footage-sheets/barcode-wrong.jpg" } } },
+    { "clip_id": "me", "file": "IMG_6.MOV", "path": "Inbox/ACME/IMG_6.MOV", "tags": ["whiteboard", "marker", "hand", "barcode"], "usable": true, "detail": { "is_self": true, "sheet": { "path": "footage-sheets/me.jpg" } } }
+  ]
+}

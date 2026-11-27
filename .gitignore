@@ -1,0 +1,22 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+.DS_Store
+.netlify
+deploy-*
+*.zip
+supply-chain
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/agents/
+!.claude/skills/
+supabase/.temp/
+ACME_CLAUDE_CODE_HANDOFF.md
+
+# rendered slide PNGs from scripts/shoot-deck-slides.mjs
+deck/review/
+content-engine/out/

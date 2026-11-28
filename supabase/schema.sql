@@ -3,7 +3,6 @@ create extension if not exists pgcrypto with schema extensions;
 
 -- PostgreSQL database dump
 
-\restrict bSU5Zh2PHb57M6PvI1cvYn2B48EKXakgtTtxco8mJzhlmaI21yg8WOSPW87G7fQ
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -7454,7 +7453,6 @@ GRANT ALL ON TABLE public.vendor_lead_times TO service_role;
 
 -- PostgreSQL database dump complete
 
-\unrestrict bSU5Zh2PHb57M6PvI1cvYn2B48EKXakgtTtxco8mJzhlmaI21yg8WOSPW87G7fQ
 
 -- ===== Storage buckets =====
 insert into storage.buckets (id, name, public) values ('brand-docs', 'brand-docs', true) on conflict (id) do nothing;
@@ -7473,7 +7471,7 @@ create policy "auth storage write" on storage.objects as PERMISSIVE for insert t
 drop policy if exists "brand-docs delete" on storage.objects;
 create policy "brand-docs delete" on storage.objects as PERMISSIVE for delete to authenticated using ((bucket_id = 'brand-docs'::text));
 drop policy if exists "brand-docs read" on storage.objects;
-create policy "brand-docs read" on storage.objects as PERMISSIVE for select to public using ((bucket_id = 'brand-docs'::text));
+create policy "brand-docs read" on storage.objects as PERMISSIVE for select to authenticated using ((bucket_id = 'brand-docs'::text));
 drop policy if exists "brand-docs update" on storage.objects;
 create policy "brand-docs update" on storage.objects as PERMISSIVE for update to authenticated using ((bucket_id = 'brand-docs'::text));
 drop policy if exists "brand-docs write" on storage.objects;
@@ -7481,7 +7479,7 @@ create policy "brand-docs write" on storage.objects as PERMISSIVE for insert to 
 drop policy if exists "content-assets delete" on storage.objects;
 create policy "content-assets delete" on storage.objects as PERMISSIVE for delete to authenticated using ((bucket_id = 'content-assets'::text));
 drop policy if exists "content-assets read" on storage.objects;
-create policy "content-assets read" on storage.objects as PERMISSIVE for select to public using ((bucket_id = 'content-assets'::text));
+create policy "content-assets read" on storage.objects as PERMISSIVE for select to authenticated using ((bucket_id = 'content-assets'::text));
 drop policy if exists "content-assets update" on storage.objects;
 create policy "content-assets update" on storage.objects as PERMISSIVE for update to authenticated using ((bucket_id = 'content-assets'::text));
 drop policy if exists "content-assets write" on storage.objects;
@@ -7489,7 +7487,7 @@ create policy "content-assets write" on storage.objects as PERMISSIVE for insert
 drop policy if exists "receipts bucket delete" on storage.objects;
 create policy "receipts bucket delete" on storage.objects as PERMISSIVE for delete to authenticated using ((bucket_id = 'receipts'::text));
 drop policy if exists "receipts bucket read" on storage.objects;
-create policy "receipts bucket read" on storage.objects as PERMISSIVE for select to public using ((bucket_id = 'receipts'::text));
+create policy "receipts bucket read" on storage.objects as PERMISSIVE for select to authenticated using ((bucket_id = 'receipts'::text));
 drop policy if exists "receipts bucket update" on storage.objects;
 create policy "receipts bucket update" on storage.objects as PERMISSIVE for update to authenticated using ((bucket_id = 'receipts'::text));
 drop policy if exists "receipts bucket write" on storage.objects;

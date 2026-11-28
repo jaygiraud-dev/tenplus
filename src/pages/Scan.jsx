@@ -279,8 +279,9 @@ export default function Scan() {
     return (
       <div style={{ minHeight: "100dvh", background: BRAND.ink, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, padding: 32 }}>
         <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet" />
-        <div style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 28, color: BRAND.bone }}>TenPlus Scan</div>
-        <div style={{ color: BRAND.muted, fontSize: 14, textAlign: "center" }}>Sign in to upload receipts</div>
+        <div style={{ fontFamily: "inherit", fontWeight: 800, fontSize: 28, color: BRAND.bone }}>TenPlus</div>
+        <PhonePasswordSignIn />
+        <div style={{ color: BRAND.muted, fontSize: 13 }}>or</div>
         <button
           onClick={() => {
             localStorage.setItem("tenplus_scan_login", "1");
@@ -1035,3 +1036,26 @@ const makeS = () => ({
   },
 });
 let S = makeS();
+
+// Email + password, for before Google sign-in is set up.
+function PhonePasswordSignIn() {
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault(); setErr(""); setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: pw });
+    if (error) setErr(error.message);
+    setBusy(false);
+  };
+  const field = { width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", color: "#FFFFFF", font: "inherit", fontSize: 16 };
+  return (
+    <form onSubmit={submit} style={{ display: "grid", gap: 10, width: "100%", maxWidth: 300 }}>
+      <input type="email" placeholder="Email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required style={field} />
+      <input type="password" placeholder="Password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required style={field} />
+      {err && <div style={{ color: "#FF7A7D", fontSize: 13 }}>{err}</div>}
+      <button type="submit" disabled={busy} style={{ padding: "12px 16px", minHeight: 44, borderRadius: 8, border: "none", background: "#E2F74B", color: "#0B1F30", font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>{busy ? "Signing in…" : "Sign in"}</button>
+    </form>
+  );
+}

@@ -7526,3 +7526,23 @@ alter publication supabase_realtime add table public.supply_order_marks;
 alter publication supabase_realtime add table public.task_work;
 alter publication supabase_realtime add table public.tenplus;
 alter publication supabase_realtime add table public.transactions;
+
+-- Access for the app's signed-in role and the server functions. Row-level
+-- security above decides what each can see; these grants only let them ask.
+-- (The SQL editor usually grants these by default; this makes sure, whoever runs it.)
+do $grants$
+declare r record;
+begin
+  for r in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p') and c.relname = lower(c.relname) and c.relname <> '_prisma_migrations'
+  loop
+    execute format('grant select, insert, update, delete on public.%I to authenticated, service_role', r.relname);
+  end loop;
+  for r in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relkind = 'S' and c.relname = lower(c.relname)
+  loop
+    execute format('grant usage, select on sequence public.%I to authenticated, service_role', r.relname);
+  end loop;
+end $grants$;
+grant usage on schema public to anon, authenticated, service_role;
+grant execute on all functions in schema public to authenticated, service_role;

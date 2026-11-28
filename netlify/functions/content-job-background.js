@@ -30,7 +30,7 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Bad JSON" }, cors); }
   if (!body.job_id) return resp(400, { error: "No job" }, cors);
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return resp(500, { error: "Supabase service env vars missing" }, cors);
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return resp(500, { error: "Not set up yet: this needs the database server key (SUPABASE_SERVICE_KEY) in Netlify. Press ? › Setting up the connections." }, cors);
   const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
 
   const { data: wjob } = await sb.from("content_jobs").select("*").eq("id", body.job_id).eq("status", "queued").in("kind", WORKER_KINDS).maybeSingle();

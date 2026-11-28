@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { RAISE_ON } from "../../lib/features";
 import { Card, Tile, TileRow, Pill, PageHeader, Segmented, StackBar, Skeleton, tone, DISPLAY, NUM } from "../ui.jsx";
 import MoreInfo from "../MoreInfo.jsx";
 import { loadDashboard, saveSetting } from "../../lib/dashboardData.js";
@@ -101,9 +102,10 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
     </div>
   );
 
+  const signs = v.signs.filter((s) => RAISE_ON || s.key !== "raise");
   const sign = (k) => v.signs.find((s) => s.key === k);
-  const tiers = rank(v.signs.filter((s) => s.key !== "cash"), pins);
-  const sentence = statusSentence(v.signs);
+  const tiers = rank(signs.filter((s) => s.key !== "cash"), pins);
+  const sentence = statusSentence(signs);
   const pulse = d.pulse;
   const raiseS = sign("raise"), run1S = sign("run1"), buyS = sign("buyers"), cashS = sign("cash");
   const toneOf = (s) => (s.state === "off" ? "amber" : undefined);
@@ -216,10 +218,10 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
       <TileRow min={230} style={{ marginBottom: 0 }}>
         <Tile C={C} tone={cashS.state === "off" ? "amber" : "gold"} value={pulse?.cash_now != null ? money(pulse.cash_now) : "—"} label="Cash now" onClick={() => fin("overview")}
           sub={pulse ? `${pulse.runway_months == null ? "Lasts past the forecast" : pulse.runway_months + " months runway"}${readingAge ? ` · bank reading ${readingAge.days}d old` : ""}` : "Open Finance once to load cash"} />
-        <Tile C={C} tone={raiseS.state === "off" ? "amber" : "gold"} value={v.raise?.round ? moneyK(v.raise.raised) : "—"} unit={v.raise?.round ? `of ${moneyK(v.raise.rollup.target)}` : undefined} label="Raised" onClick={() => fin("raise")}
+        {RAISE_ON && (<Tile C={C} tone={raiseS.state === "off" ? "amber" : "gold"} value={v.raise?.round ? moneyK(v.raise.raised) : "—"} unit={v.raise?.round ? `of ${moneyK(v.raise.rollup.target)}` : undefined} label="Raised" onClick={() => fin("raise")}
           sub={v.raise?.openTier ? `${v.raise.openTier.name || "Tier"}: ${moneyK(v.raise.openTier.committed)} of ${moneyK(v.raise.openTier.size)}${raiseS.expected != null ? ` · should be ~${moneyK(raiseS.expected)}` : ""}` : null}>
           {v.raise?.openTier && <PaceBar C={C} pct={(100 * v.raise.openTier.committed) / (v.raise.openTier.size || 1)} mark={raiseS.expected != null ? (100 * raiseS.expected) / (v.raise.openTier.size || 1) : null} color={raiseS.state === "off" ? C.amberDot : C.goldText} />}
-        </Tile>
+        </Tile>)}
         <Tile C={C} tone={toneOf(run1S) || "teal"} value={v.prodMs ? new Date(v.prodMs).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"} unit={v.prodMs ? (v.prodMs < now - DAY ? "· passed" : `${prodTentative ? "· tentative " : ""}· ${Math.max(0, Math.ceil((v.prodMs - now) / DAY))} days`) : undefined} label="Run 1 production" onClick={openRun1}
           sub={run1S.state === "na" ? (v.prod ? `From the ${v.prod.sourceLabel}${prodTentative ? ` · ${tentativeNote(copackerName)}` : ""}` : "No production date set") : run1S.why || (v.tl?.slipDays != null ? `On course · ${-v.tl.slipDays} days to spare` : "On course")} />
         <Tile C={C} tone={toneOf(buyS) || "violet"} value={`${v.ftb?.total ?? 0}`} unit={`/ ${TARGET.buyers}`} label="First-time buyers" onClick={() => mkt("scoreboard")}

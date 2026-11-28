@@ -411,7 +411,7 @@ function EventRow({ e, investors, C, iS, bG, bP, lbl, mono, prime, asOfM, today,
                 <div style={{ ...lbl, marginBottom: 0 }}>Investors · {investors.length}</div>
                 {isRound && <div style={{ fontSize: 12, color: C.muted }}>{ru.live} live · {ru.funded} funded · {ru.lost} lost{Object.entries(ru.byStage).filter(([st, n]) => n && !STAGES[st].lost && st !== "funded").map(([st, n]) => ` · ${n} ${STAGES[st].label.toLowerCase()}`).join("")}</div>}
                 <div style={{ flex: 1 }} />
-                <button onClick={onOpenRaise} style={bG} title="Investors — their stage, amount, Mark funded and the person — are managed on Finance › Raise">{investors.length ? "Manage on Raise ›" : "Add investors on Raise ›"}</button>
+                {onOpenRaise && <button onClick={onOpenRaise} style={bG} title="Investors — their stage, amount, Mark funded and the person — are managed on Finance › Raise">{investors.length ? "Manage on Raise ›" : "Add investors on Raise ›"}</button>}
               </div>
               {investors.length === 0 && (
                 <div style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.5 }}>No investors yet.<MoreInfo inline>Until there are, the round carries its own stage above. Add each person or fund on Finance › Raise › Board; they inherit this round's instrument and terms and move through the stages there.</MoreInfo></div>

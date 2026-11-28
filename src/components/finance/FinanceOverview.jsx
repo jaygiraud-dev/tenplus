@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { RAISE_ON } from "../../lib/features";
 import { Card, CardTitle, Tile, TileRow, Pill, Dot, StackBar, PageHeader, NUM, Skeleton } from "../ui";
 import { derive } from "../../lib/cashOnHand";
 import { normEvents, roundsOf, investorsOf, roundRollup } from "../../lib/financing";
@@ -155,12 +156,12 @@ export default function FinanceOverview({ C, supabase, budget, go }) {
         <Tile C={C} loud={runwayTone !== "teal"} tone={runwayTone} value={runway != null ? runway.toFixed(1) : "36+"} unit="mo" label="Runway"
           sub={runway == null ? "Survives the 36-month horizon without sales" : "At planned spend, before sales"} onClick={() => go("budget")} />
         <Tile C={C} value={budget.hasBurnData ? short(budget.monthlyBurn) : "—"} label="Net burn / month" sub={budget.hasBurnData ? "Trailing 3 active months" : "No actuals yet"} onClick={() => go("budget")} />
-        <Tile C={C} value={raise ? short(raise.fundedAmount) : "—"} unit={raise?.target ? `of ${short(raise.target)}` : null}
+        {RAISE_ON && (<Tile C={C} value={raise ? short(raise.fundedAmount) : "—"} unit={raise?.target ? `of ${short(raise.target)}` : null}
           label={raise ? `${raise.round.label || "Round"} raised${raise.round.expected_date ? ` · close ${new Date(raise.round.expected_date + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}` : "No open round"}
           onClick={() => go("raise")}>
           {raise && raise.target > 0 && <StackBar C={C} height={8} parts={[{ n: raise.fundedAmount, color: C.goldText }, { n: raise.committedAmount, color: C.amberDot }, { n: Math.max(0, raise.target - raise.fundedAmount - raise.committedAmount), color: "transparent" }]} />}
           {raise && <div style={{ fontSize: 13.5, color: C.text2 }}>{raise.count} investor{raise.count === 1 ? "" : "s"} in the round · {raise.count - (raise.byStage.target || 0)} past Target</div>}
-        </Tile>
+        </Tile>)}
       </TileRow>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>

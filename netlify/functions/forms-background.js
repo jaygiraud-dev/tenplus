@@ -30,7 +30,7 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }, cors); }
   if (body.action === "import_profile" && user.service) return resp(403, { error: "A person imports the profile" }, cors);
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY, ANTHROPIC_API_KEY } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return resp(500, { error: "Supabase service env vars missing" }, cors);
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return resp(500, { error: "Not set up yet: this needs the database server key (SUPABASE_SERVICE_KEY) in Netlify. Press ? › Setting up the connections." }, cors);
   if (!ANTHROPIC_API_KEY) return resp(503, { error: "ANTHROPIC_API_KEY is not set" }, cors);
   const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
   const anthropic = new Anthropic({ apiKey: ANTHROPIC_API_KEY });

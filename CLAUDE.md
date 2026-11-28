@@ -26,6 +26,9 @@ The company's operating system: one React app (Vite) on Netlify, with Netlify fu
 - **Every TenPlus table and bucket is members-only** (a RESTRICTIVE "team members only" policy on top of each table's own). A new table gets that policy too, in the same change.
 - **What a role means is Dylan's call** (super admin). Change roles in the app, not in code; never widen a role or add a team member from a chat unless Dylan asked. Section visibility (`src/lib/teamAccess.js`, `canOpen`) hides menu sections; it is not a data lock — say so if someone treats it as one.
 
+## Sections that are switched off
+- `src/lib/features.js` turns whole sections off without deleting them. **Raise is off** (Jay, 2026-11-28: "remove the Raise section"): Finance › Raise (investors, investor outreach, the investor deck) is out of the menu, the Finance Overview and Dashboard raise tiles, Financing's "Manage on Raise" button and Mail › Outreach's Investors audience. Its code and tables stay; `RAISE_ON = true` brings it all back.
+
 ## Data model, in short
 - The Gantt document, vendor cards and the creator/press roster are JSON documents in the `tenplus` table (rows 2, 3 and 4). Write them with compare-and-swap on `updated_at` and keep each task's `u` stamp; prefer `src/lib/ganttPatch.js`.
 - People are the two ids in `scripts/person.mjs`; `TENPLUS_USER` says whose session it is.

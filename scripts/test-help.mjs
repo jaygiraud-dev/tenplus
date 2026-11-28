@@ -7,7 +7,7 @@ const ok = (name, cond) => { if (!cond) { fail++; console.log("FAIL", name); } }
 
 // TopNav.jsx is JSX, so read its page keys from the source rather than import it.
 const nav = readFileSync(new URL("../src/components/TopNav.jsx", import.meta.url), "utf8");
-const navBlock = nav.slice(nav.indexOf("export const NAV"), nav.indexOf("const QUIET"));
+const navBlock = nav.slice(nav.indexOf("const RAW_NAV"), nav.indexOf("const QUIET"));
 const keys = [...navBlock.matchAll(/\bk: "([a-z_]+)"/g)].map((m) => m[1]).filter((k) => !["powerman", "timeline"].includes(k));
 ok("found the menu's pages", keys.length > 30);
 const MOVED = new Set(["outreach", "retail_outreach", "press_outreach"]);

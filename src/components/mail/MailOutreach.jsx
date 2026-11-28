@@ -3,9 +3,10 @@ import { supabase } from "../../lib/supabase";
 import { Segmented } from "../ui";
 import Outreach from "../outreach/Outreach";
 import { openApp, OUTREACH_AUDIENCE_KEY } from "../../lib/appNav";
+import { RAISE_ON } from "../../lib/features";
 
 export const OUTREACH_AUDIENCES = [
-  { value: "raise", label: "Investors" },
+  ...(RAISE_ON ? [{ value: "raise", label: "Investors" }] : []),
   { value: "retail", label: "Retailers" },
   { value: "vendor", label: "Vendors" },
   { value: "press", label: "Press" },
@@ -13,7 +14,7 @@ export const OUTREACH_AUDIENCES = [
 ];
 
 const saved = () => {
-  try { const v = localStorage.getItem(OUTREACH_AUDIENCE_KEY); return OUTREACH_AUDIENCES.some((a) => a.value === v) ? v : "raise"; } catch { return "raise"; }
+  try { const v = localStorage.getItem(OUTREACH_AUDIENCE_KEY); return OUTREACH_AUDIENCES.some((a) => a.value === v) ? v : OUTREACH_AUDIENCES[0].value; } catch { return OUTREACH_AUDIENCES[0].value; }
 };
 
 export default function MailOutreach({ C }) {

@@ -16,7 +16,7 @@ exports.handler = async (event) => {
 
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env;
   if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) return resp(500, { error: "Google OAuth env vars missing" });
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY)     return resp(500, { error: "Supabase service env vars missing" });
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY)     return resp(500, { error: "Not set up yet: this needs the database server key (SUPABASE_SERVICE_KEY) in Netlify. Press ? › Setting up the connections." });
 
   let body;
   try { body = JSON.parse(event.body || "{}"); } catch { return resp(400, { error: "Invalid JSON" }); }

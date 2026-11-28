@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback, Fragment } from "react";
+import { RAISE_ON, RAISE_SUBS } from "./lib/features";
 import { softwareRunRate, monthIndexOf } from "./lib/recurring";
 import { cleanNum } from "./lib/num";
 import { SELLING, rollForward } from "./lib/cashModel";
@@ -342,6 +343,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
   const [financialSub, setFinancialSub] = useState(() => (typeof window !== "undefined" && localStorage.getItem("tenplus_pd_financial_sub")) || "overview");
   useEffect(() => { try { localStorage.setItem("tenplus_pd_financial_sub", financialSub); } catch {} }, [financialSub]);
   useEffect(() => {
+    if (!RAISE_ON && RAISE_SUBS.includes(financialSub)) { try { localStorage.setItem("tenplus_pd_financial_sub", "overview"); } catch {} setFinancialSub("overview"); return; }
     if (financialSub === "outreach") { try { localStorage.setItem("tenplus_pd_financial_sub", "raise"); } catch {} setFinancialSub("raise"); }
     if (marketingSub === "retail_outreach") { try { localStorage.setItem("tenplus_pd_marketing_sub", "crm"); } catch {} setMarketingSub("crm"); }
     if (marketingSub === "press_outreach") { try { localStorage.setItem("tenplus_pd_marketing_sub", "pr"); } catch {} setMarketingSub("pr"); }
@@ -2145,7 +2147,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
           {financialSub === "budget"    && renderFinancialOps()}
           {(financialSub === "growth" || financialSub === "forecast") && <GrowthEngine C={C} supabase={supabase} budgetCash={budgetCashByMonth} onProjection={handleGeProjection} />}
           {financialSub === "cash"      && <CashOnHand C={C} supabase={supabase} cashNow={endingCashByMonth[nowMonth] ?? null} />}
-          {financialSub === "financing" && <Financing C={C} supabase={supabase} onOpenRaise={() => setFinancialSub("raise")} />}
+          {financialSub === "financing" && <Financing C={C} supabase={supabase} onOpenRaise={RAISE_ON ? () => setFinancialSub("raise") : null} />}
           {financialSub === "raise"     && <Raise C={C} supabase={supabase} />}
                     {financialSub === "pnl"       && <ProfitAndLoss C={C} supabase={supabase} />}
           {financialSub === "balance"   && <BalanceSheet C={C} supabase={supabase} />}

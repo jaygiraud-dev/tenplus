@@ -3,6 +3,7 @@ import Wordmark from "./Wordmark";
 import { sectionAccent, accentTokens } from "../lib/theme";
 import { openOutreach } from "../lib/appNav";
 import { canOpen } from "../lib/teamAccess";
+import { RAISE_ON } from "../lib/features";
 
 const MOVED = {
   outreach: "raise", retail_outreach: "retail",
@@ -11,7 +12,7 @@ const MOVED = {
 export const movedTo = (k, cur) => { const v = MOVED[k]; return typeof v === "function" ? v(cur) : v; };
 
 
-export const NAV = [
+const RAW_NAV = [
   { k: "thisweek", label: "Dashboard" },
   {
     k: "timeline",
@@ -99,6 +100,9 @@ export const NAV = [
     ],
   },
 ];
+
+// Sections switched off in src/lib/features.js are left out of the menu.
+export const NAV = RAW_NAV.map((n) => (n.subs && !RAISE_ON ? { ...n, subs: n.subs.filter((s) => s.g !== "Raise") } : n));
 
 const QUIET = [
   { k: "changes", label: "Change Requests", path: <><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></> },

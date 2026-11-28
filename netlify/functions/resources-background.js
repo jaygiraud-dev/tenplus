@@ -32,7 +32,7 @@ exports.handler = async (event) => {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return resp(400, { error: "id required" }, cors);
 
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY, ANTHROPIC_API_KEY } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return resp(500, { error: "Supabase service env vars missing" }, cors);
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return resp(500, { error: "Not set up yet: this needs the database server key (SUPABASE_SERVICE_KEY) in Netlify. Press ? › Setting up the connections." }, cors);
   const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
   const fail = async (msg) => {
     await sb.from("company_resources").update({ convert_status: "error", convert_error: String(msg).slice(0, 300) }).eq("id", id);

@@ -12,7 +12,7 @@ export const SPACES = [
 ];
 const VALID = new Set(SPACES.map((s) => s.value));
 
-export const personOf = (email) => ({ "hendra@mytenplus.com": "hendra", "dylan@mytenplus.com": "dylan" })[String(email || "").toLowerCase()] || null;
+export const personOf = (email) => ({ "hendra@gherbal.com": "hendra", "dylan@gherbal.com": "dylan" })[String(email || "").toLowerCase()] || null;
 
 export const defaultSpace = (person) => (person === "hendra" ? "hendra" : "dylan");
 export const spaceKey = (person) => `tenplus_content_space_${person || "anon"}`;

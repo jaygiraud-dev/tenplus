@@ -63,8 +63,8 @@ exports.handler = async (event) => {
   }
 
   const accounts = [
-    { handle: "hendra",   refreshToken: settings.gmail_refresh_token_hendra,   email: settings.gmail_email_hendra   || "hendra@mytenplus.com"   },
-    { handle: "dylan", refreshToken: settings.gmail_refresh_token_dylan, email: settings.gmail_email_dylan || "dylan@mytenplus.com" },
+    { handle: "hendra",   refreshToken: settings.gmail_refresh_token_hendra,   email: settings.gmail_email_hendra   || "hendra@gherbal.com"   },
+    { handle: "dylan", refreshToken: settings.gmail_refresh_token_dylan, email: settings.gmail_email_dylan || "dylan@gherbal.com" },
   ].filter((a) => !!a.refreshToken);
 
   if (accounts.length === 0) {

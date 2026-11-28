@@ -57,7 +57,7 @@ eq("sender: anything else falls back to Hendra", senderFor("bob").account, "hend
 }
 eq("config: a blank cap is no cap", normConfig({ outreach: { weekly_first_touch_cap: "" } }).outreach.weekly_first_touch_cap, null);
 eq("config: a number turns the cap on", normConfig({ outreach: { weekly_first_touch_cap: "15" } }).outreach.weekly_first_touch_cap, 15);
-eq("config: the removed counsel's checklist isn't read", [normConfig({ eligibility: { allowed_bases: ["x"], allowed_jurisdictions: ["BC"] }, counsel: { exemptions: "y" } }).eligibility, "counsel" in normConfig({ counsel: {} })], [{ approvers: ["dylan@mytenplus.com", "hendra@mytenplus.com"] }, false]);
+eq("config: the removed counsel's checklist isn't read", [normConfig({ eligibility: { allowed_bases: ["x"], allowed_jurisdictions: ["BC"] }, counsel: { exemptions: "y" } }).eligibility, "counsel" in normConfig({ counsel: {} })], [{ approvers: ["dylan@gherbal.com", "hendra@gherbal.com"] }, false]);
 eq("config: its keys are listed for the next Settings save to drop", RETIRED_CONFIG_KEYS, [["eligibility", "allowed_bases"], ["eligibility", "allowed_jurisdictions"], ["counsel"]]);
 eq("default: the handoff's blocked terms", D.blocked_terms, ["valuation", "guaranteed", "10x", "cures", "treats"]);
 
@@ -185,7 +185,7 @@ eq("holds: a claim and a number in one place count once", draftHolds("a 10x retu
 eq("length: words counted", wordCount("one two  three\nfour"), 4);
 eq("length: over the limit → refused, quietly (the drafter rewrites)", (() => { const v = draft({ body: CLEAN + " word".repeat(120) }); return [codes(v), QUIET_REFUSALS.has("too_long")]; })(), [["too_long"], true]);
 eq("length: Hendra's own edit isn't held to it", draft({ body: CLEAN + " word".repeat(120), agent: false }).ok, true);
-eq("style sample: addresses and phone numbers masked, dates and figures kept", styleExample("Hi Dana,\nReach me at hendra@mytenplus.com or +1 (360) 555-0142.\nRun 1 is 2026-10-09, 21,334 cans.\nHendra"), "Hi Dana,\nReach me at [email] or [phone].\nRun 1 is 2026-10-09, 21,334 cans.\nHendra");
+eq("style sample: addresses and phone numbers masked, dates and figures kept", styleExample("Hi Dana,\nReach me at hendra@gherbal.com or +1 (360) 555-0142.\nRun 1 is 2026-10-09, 21,334 cans.\nHendra"), "Hi Dana,\nReach me at [email] or [phone].\nRun 1 is 2026-10-09, 21,334 cans.\nHendra");
 eq("need: refused, quietly (the drafter rewords)", (() => { const v = draft({ body: CLEAN.replace("this month", "this month — we need a partner") }); return [codes(v), QUIET_REFUSALS.has("says_need")]; })(), [["says_need"], true]);
 eq("need: in the subject too", codes(draft({ subject: "What we need" })), ["says_need"]);
 eq("need: every form counts, other words don't", ["Needs", "needed", "needing", "needn't", "needle", "needless", "kneed"].map((w) => NEED_RE.test(w)), [true, true, true, true, false, false, false]);
@@ -209,9 +209,9 @@ const touch0 = { created_at: new Date(T0).toISOString() };
 eq("sent: the SENT message from the draft's time", sentMessageFor(touch0, [gm("a", ["SENT"], T0 - 86400000, {}), gm("b", ["SENT"], T0 + 3600000, {}), gm("c", ["SENT"], T0 + 7200000, {})])?.id, "b");
 eq("sent: nothing sent → null (the draft was deleted)", sentMessageFor(touch0, [gm("a", ["INBOX"], T0 + 1000, {})]), null);
 eq("auto-reply: header or out-of-office subject", [isAutoReply(gm("x", [], 0, { "Auto-Submitted": "auto-replied" })), isAutoReply(gm("x", [], 0, { Subject: "Out of Office: back Monday" })), isAutoReply(gm("x", [], 0, { "Auto-Submitted": "no", Subject: "Re: TenPlus" }))], [true, true, false]);
-const inbox = [gm("own", ["SENT"], T0 + 1000, { From: "hendra@mytenplus.com" }), gm("ooo", ["INBOX"], T0 + 2000, { From: "Dana <dana@fizz.vc>", Subject: "Automatic reply" }), gm("real", ["INBOX"], T0 + 3000, { From: "Dana Lee <dana@fizz.vc>", Subject: "Re: TenPlus" }), gm("other", ["INBOX"], T0 + 4000, { From: "spam@x.com" })];
-eq("reply: their first real answer — not Hendra's, not an auto-reply, from them", firstReply(inbox, { since: T0, me: "hendra@mytenplus.com", from: ["dana@fizz.vc"] })?.id, "real");
-eq("reply: nothing before the send counts", firstReply(inbox, { since: T0 + 3000, me: "hendra@mytenplus.com", from: ["dana@fizz.vc"] }), null);
+const inbox = [gm("own", ["SENT"], T0 + 1000, { From: "hendra@gherbal.com" }), gm("ooo", ["INBOX"], T0 + 2000, { From: "Dana <dana@fizz.vc>", Subject: "Automatic reply" }), gm("real", ["INBOX"], T0 + 3000, { From: "Dana Lee <dana@fizz.vc>", Subject: "Re: TenPlus" }), gm("other", ["INBOX"], T0 + 4000, { From: "spam@x.com" })];
+eq("reply: their first real answer — not Hendra's, not an auto-reply, from them", firstReply(inbox, { since: T0, me: "hendra@gherbal.com", from: ["dana@fizz.vc"] })?.id, "real");
+eq("reply: nothing before the send counts", firstReply(inbox, { since: T0 + 3000, me: "hendra@gherbal.com", from: ["dana@fizz.vc"] }), null);
 eq("step after send: forward only", [stepAfterSend({ step: "queued" }, "first_touch"), stepAfterSend({ step: "follow_up" }, "first_touch"), stepAfterSend({ step: "replied" }, "check_in"), stepAfterSend({ step: "first_touch" }, "update")], ["first_touch", null, null, null]);
 eq("style: Hendra's new text, no quoted history", styleExample("Hi Dana,\n\nGreat to meet you.\n\nHendra\n\nOn Mon, Oct 5, 2026 at 9:00 AM Dana <dana@fizz.vc> wrote:\n> earlier\n> more"), "Hi Dana,\n\nGreat to meet you.\n\nHendra");
 eq("config: approved facts, word limit, update gap", [normConfig({ approved_facts: [" a ", "", "b"] }).approved_facts, D.outreach.max_words, D.outreach.update_gap_days, D.approved_facts], [["a", "b"], 120, 25, []]);
@@ -300,9 +300,9 @@ const dropDraft = (draftId) => {
   MAIL.threads.set(d.threadId, (MAIL.threads.get(d.threadId) || []).filter((m) => m.id !== d.msgId));
   return d;
 };
-const hendraSends = (draftId, at = Date.now()) => { const d = dropDraft(draftId); return addMessage({ threadId: d.threadId, labelIds: ["SENT"], at, from: "hendra@mytenplus.com", to: d.to, subject: d.subject, body: d.body }); };
+const hendraSends = (draftId, at = Date.now()) => { const d = dropDraft(draftId); return addMessage({ threadId: d.threadId, labelIds: ["SENT"], at, from: "hendra@gherbal.com", to: d.to, subject: d.subject, body: d.body }); };
 const hendraDeletes = (draftId) => { dropDraft(draftId); };
-const theyWrite = ({ from, subject, at = Date.now(), extra = {} }) => addMessage({ threadId: `in${MAIL.n + 1}`, labelIds: ["INBOX"], at, from, to: "hendra@mytenplus.com", subject, extra });
+const theyWrite = ({ from, subject, at = Date.now(), extra = {} }) => addMessage({ threadId: `in${MAIL.n + 1}`, labelIds: ["INBOX"], at, from, to: "hendra@gherbal.com", subject, extra });
 const googleStub = {
   google: {
     auth: { OAuth2: class { setCredentials() {} } },
@@ -312,7 +312,7 @@ const googleStub = {
           gmailCalls.push({ op: "drafts.create", args });
           const raw = decodeRaw(args);
           const id = `draft${++MAIL.n}`, threadId = args.requestBody.message.threadId || `thread${MAIL.n}`;
-          const m = addMessage({ threadId, labelIds: ["DRAFT"], at: Date.now(), from: "hendra@mytenplus.com", to: rawHeader(raw, "To"), subject: rawHeader(raw, "Subject") });
+          const m = addMessage({ threadId, labelIds: ["DRAFT"], at: Date.now(), from: "hendra@gherbal.com", to: rawHeader(raw, "To"), subject: rawHeader(raw, "Subject") });
           MAIL.drafts.set(id, { id, threadId, msgId: m.id, to: rawHeader(raw, "To"), subject: rawHeader(raw, "Subject"), body: "" });
           return { data: { id, message: { id: m.id, threadId } } };
         },
@@ -351,7 +351,7 @@ const resetDb = (cfg = LIVE_RAW) => {
     raise_prospects: [], raise_touches: [], raise_warm_paths: [], raise_flags: [], raise_audit: [], deck_links: [],
     financing_events: [{ id: "round", parent_id: null, kind: "safe", label: "Seed Round", expected_amount: 1000000, expected_date: "2026-11-30", stage: null, status: "idea" },
                        { id: "jon", parent_id: "round", kind: "safe", counterparty: "Jon Smith", label: "angel", stage: "target", status: "idea" }],
-    settings: [{ key: "gmail_refresh_token_hendra", value: "refresh" }, { key: "gmail_email_hendra", value: "hendra@mytenplus.com" }],
+    settings: [{ key: "gmail_refresh_token_hendra", value: "refresh" }, { key: "gmail_email_hendra", value: "hendra@gherbal.com" }],
   };
   gmailCalls.length = 0;
 };
@@ -398,7 +398,7 @@ function exec(table, st) {
 }
 const supabaseStub = {
   createClient: () => ({
-    auth: { getUser: async (t) => (t === USER_TOKEN ? { data: { user: { id: "u1", email: "hendra@mytenplus.com" } }, error: null } : { data: { user: null }, error: { message: "invalid JWT" } }) },
+    auth: { getUser: async (t) => (t === USER_TOKEN ? { data: { user: { id: "u1", email: "hendra@gherbal.com" } }, error: null } : { data: { user: null }, error: { message: "invalid JWT" } }) },
     from: (t) => q(t),
   }),
 };
@@ -546,7 +546,7 @@ r = await call(raiseAgent, { action: "draft", prospect_id: dana.id, kind: "check
 eq("reply: no follow-up is drafted after an inbound message", [r.json.ok, r.json.refused.map((x) => x.code).includes("replied"), gmailCalls.length], [false, true, 0]);
 dana.step = "replied";
 
-addMessage({ threadId: "style1", labelIds: ["SENT"], at: Date.now() - 20 * DAY, from: "hendra@mytenplus.com", to: "dana@fizz.vc", subject: "Kava, canned",
+addMessage({ threadId: "style1", labelIds: ["SENT"], at: Date.now() - 20 * DAY, from: "hendra@gherbal.com", to: "dana@fizz.vc", subject: "Kava, canned",
   body: "Hi Dana,\n\nGreat to meet you at the Expo yesterday. Here is the short version of what we are building at TenPlus.\n\nHendra\n\nOn Mon, Oct 5, 2026 at 9:00 AM Dana <dana@fizz.vc> wrote:\n> earlier note" });
 r = await call(raiseAgent, { action: "style" });
 eq("style: Hendra's sent mail to the round's investors, quoted history cut", [r.json.examples.length, r.json.examples[0]?.text.includes("wrote:"), r.json.examples[0]?.text.startsWith("Hi Dana")], [1, false, true]);
@@ -776,7 +776,7 @@ eq("…and leaves out what wasn't given", Object.keys(newInvestorProfile({ name:
   for (let i = 0; i < N; i++) {
     DB.raise_prospects.push({ id: `bp${i}`, name: `Batch ${i}`, firm: "Fund", email: `b${i}@fund.vc`, step: "rapport", eligibility: "eligible", created_at: new Date().toISOString() });
     DB.raise_touches.push({ id: `bt${i}`, prospect_id: `bp${i}`, kind: "rapport", series_step: 1, status: "drafted", gmail_draft_id: `gone${i}`, gmail_thread_id: `bth${i}`, created_at: new Date(Date.now() - 2 * hour).toISOString() });
-    addMessage({ threadId: `bth${i}`, labelIds: ["SENT"], at: Date.now() - hour, from: "dylan@mytenplus.com", to: `b${i}@fund.vc`, subject: "The third option" });
+    addMessage({ threadId: `bth${i}`, labelIds: ["SENT"], at: Date.now() - hour, from: "dylan@gherbal.com", to: `b${i}@fund.vc`, subject: "The third option" });
   }
   process.env.RAISE_SYNC_BUDGET_MS = "1"; MAIL.delayMs = 5;
   let r = await call(raiseAgent, { action: "sync" });
@@ -795,12 +795,12 @@ eq("…and leaves out what wasn't given", Object.keys(newInvestorProfile({ name:
     DB.raise_touches.push({ id: `nt${i}`, prospect_id: `np${i}`, kind: "rapport", series_step: 1, status, to_email: `n${i}@fund.vc`, gmail_draft_id: `nd${i}`, gmail_thread_id: `ndth${i}`, created_at: new Date(Date.now() - 5 * hour).toISOString() });
   };
   mk(0, "drafted"); MAIL.drafts.set("nd0", { threadId: "ndth0", to: "n0@fund.vc", subject: "The third option", body: "x", msgId: "none" });
-  const fresh = addMessage({ threadId: "newth0", labelIds: ["SENT"], at: Date.now() - 2 * hour, from: "dylan@mytenplus.com", to: "n0@fund.vc", subject: "The third option" });
+  const fresh = addMessage({ threadId: "newth0", labelIds: ["SENT"], at: Date.now() - 2 * hour, from: "dylan@gherbal.com", to: "n0@fund.vc", subject: "The third option" });
   mk(1, "drafted"); MAIL.drafts.set("nd1", { threadId: "ndth1", to: "n1@fund.vc", subject: "s", body: "x", msgId: "none" });
   mk(2, "drafted");
-  addMessage({ threadId: "newth2", labelIds: ["SENT"], at: Date.now() - hour, from: "dylan@mytenplus.com", to: "n2@fund.vc", subject: "The third option" });
+  addMessage({ threadId: "newth2", labelIds: ["SENT"], at: Date.now() - hour, from: "dylan@gherbal.com", to: "n2@fund.vc", subject: "The third option" });
   mk(3, "discarded"); DB.raise_flags.push({ id: "f3", prospect_id: "np3", touch_id: "nt3", code: "draft_deleted", message: "deleted", created_at: new Date().toISOString(), dismissed_at: null });
-  addMessage({ threadId: "newth3", labelIds: ["SENT"], at: Date.now() - hour, from: "dylan@mytenplus.com", to: "n3@fund.vc", subject: "What's the third option?" });
+  addMessage({ threadId: "newth3", labelIds: ["SENT"], at: Date.now() - hour, from: "dylan@gherbal.com", to: "n3@fund.vc", subject: "What's the third option?" });
   const r = await call(raiseAgent, { action: "sync" });
   const st = (i) => DB.raise_touches.find((t) => t.id === `nt${i}`);
   eq("new email: the draft still in Drafts, the investor emailed → sent, in that email's thread", [st(0).status, st(0).sent_at, st(0).gmail_message_id, st(0).gmail_thread_id], ["sent", new Date(Number(fresh.internalDate)).toISOString(), fresh.id, "newth0"]);

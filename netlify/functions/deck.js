@@ -85,7 +85,7 @@ exports.handler = async (event) => {
     body: `<!doctype html><meta name="robots" content="noindex"><title>TenPlus</title>
 <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B1F30;color:#FFFFFF;font-family:system-ui,sans-serif">
 <div style="text-align:center"><div style="font-size:15px">${msg}</div>
-<div style="font-size:12px;opacity:.5;margin-top:8px">Contact hendra@mytenplus.com</div></div></body>`,
+<div style="font-size:12px;opacity:.5;margin-top:8px">Contact hendra@gherbal.com</div></div></body>`,
   });
 
   if (!token || token === "deck") return deny(404, "This link isn’t valid.");

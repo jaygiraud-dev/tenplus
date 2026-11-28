@@ -20,7 +20,7 @@ assert.deepEqual(withTarget(wsecs, "posts_per_week", 5).week, [{ day: "mon", pil
 assert.equal("week" in withTarget(secs, "posts_per_week", 5), false);
 assert.equal(withTarget(secs, "posts_per_week", "").posts_per_week, 4);
 
-assert.deepEqual([whoLabel("claude"), whoLabel("dylan.personal@example.com"), whoLabel("hendra@mytenplus.com"), whoLabel(""), whoLabel("seed")], ["Claude", "Dylan", "Hendra", "someone", "the starting plan"]);
+assert.deepEqual([whoLabel("claude"), whoLabel("dylan.personal@example.com"), whoLabel("hendra@gherbal.com"), whoLabel(""), whoLabel("seed")], ["Claude", "Dylan", "Hendra", "someone", "the starting plan"]);
 assert.equal(lastChanged({ updated_at: "2026-11-07T18:00:00Z", updated_by: "claude" }), "Last changed Nov 7 by Claude");
 assert.equal(lastChanged({}), "");
 

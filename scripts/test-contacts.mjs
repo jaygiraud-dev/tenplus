@@ -11,9 +11,9 @@ eq("remember: counts each time, keeps the name", [book["sully@quartzcanning.exam
 
 const list = C.buildBook({
   book: { ...book, "old@a.com": { name: "Old", n: 1, at: NOW - 300 * D } },
-  threads: [{ counterpart_email: "wendyt@northwind.example", counterpart_name: "Wendy Tate", last_message_at: new Date(NOW).toISOString() }, { counterpart_email: "hendra@mytenplus.com" }],
+  threads: [{ counterpart_email: "wendyt@northwind.example", counterpart_name: "Wendy Tate", last_message_at: new Date(NOW).toISOString() }, { counterpart_email: "hendra@gherbal.com" }],
   vendors: [{ email: "custserv@northwind.example", name: "Northwind Naturals (NWN)" }],
-  mine: ["Hendra@mytenplus.com"], now: NOW,
+  mine: ["Hendra@gherbal.com"], now: NOW,
 });
 eq("book: often + lately first, never me", list.map((c) => c.email), ["sully@quartzcanning.example", "blake@kalani.example", "old@a.com", "wendyt@northwind.example", "custserv@northwind.example"]);
 eq("suggest: by address start", C.suggest(list, "sul").map((c) => c.email), ["sully@quartzcanning.example"]);

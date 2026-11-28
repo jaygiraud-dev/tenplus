@@ -71,7 +71,7 @@ const gmail = { users: {
   drafts: {
     create: async (args) => draftWrite("create", args),
     update: async (args) => draftWrite("update", args),
-    get: async ({ id }) => { calls.push(`drafts.get ${id}`); return { data: { id, message: { id: lastMsg, threadId: "t1", labelIds: ["DRAFT"], payload: { headers: [{ name: "To", value: "blake@kalani.example" }, { name: "Subject", value: "PO" }, { name: "From", value: "hendra@mytenplus.com" }], parts: stored.get(lastMsg).payload.parts } } } }; },
+    get: async ({ id }) => { calls.push(`drafts.get ${id}`); return { data: { id, message: { id: lastMsg, threadId: "t1", labelIds: ["DRAFT"], payload: { headers: [{ name: "To", value: "blake@kalani.example" }, { name: "Subject", value: "PO" }, { name: "From", value: "hendra@gherbal.com" }], parts: stored.get(lastMsg).payload.parts } } } }; },
   },
 } };
 let lastMsg = null, lastWrite = null;
@@ -90,7 +90,7 @@ const drive = { files: {
 } };
 
 calls.length = 0;
-const out = await MF.writeDraft({ gmail, drive, from: "Hendra <hendra@mytenplus.com>", msg: { to: "blake@kalani.example", subject: "PO", text: "hi", html: "<p>hi</p>", threadId: "t1" },
+const out = await MF.writeDraft({ gmail, drive, from: "Hendra <hendra@gherbal.com>", msg: { to: "blake@kalani.example", subject: "PO", text: "hi", html: "<p>hi</p>", threadId: "t1" },
   refs: [up, { ...gm, attachmentId: "A1-stale" }, dr, F.fileRef({ fileId: "d3", name: "Price list.pdf", mimeType: "application/pdf", size: 8 })], draftId: null });
 const raw = Buffer.from(lastWrite.requestBody.message.raw, "base64url").toString("utf8");
 eq("draft written with all four files (upload, email, exported Doc, Drive PDF)", [...raw.matchAll(/filename="([^"]+)"/g)].map((m) => m[1]), ["quote.pdf", "COA.pdf", "Spec sheet.pdf", "Price list.pdf"]);

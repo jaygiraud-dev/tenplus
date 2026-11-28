@@ -20,6 +20,12 @@ The company's operating system: one React app (Vite) on Netlify, with Netlify fu
 - Build screens from the kit in `src/components/ui.jsx` (`Card`, `Tile`, `TileRow`, `Pill`, `Flag`, `Row`, `Button`, `Segmented`). Theme colours come from `C`, never a hard-coded hex. Light and dark both work.
 - Explanations go behind `<MoreInfo>`, not as subtext under titles.
 
+## The team and who decides (Dylan + Hendra)
+- **Dylan is the super admin, Hendra an admin.** Both change the OS with Claude Code: open this repository in Claude Code (claude.ai/code, or the desktop app) and ask for the change. Work on a branch, keep `npm run build` and the tests green, open a pull request; merging to `main` deploys (Netlify).
+- **Who can sign in is data, not code**: `app_users` (email, name, person id, role) and `app_roles` (which sections a role can open, whether it manages the team), in `supabase/team-access.sql`. Dylan manages both in the app: his initial at the top right › **Team & access**. A new person is added there, then presses "New here? Create an account" on the sign-in screen (`create_team_account`, which only works for an email on the team). Never add people by editing `ALLOWED_EMAILS` — that is only the fallback for a database without the team tables.
+- **Every TenPlus table and bucket is members-only** (a RESTRICTIVE "team members only" policy on top of each table's own). A new table gets that policy too, in the same change.
+- **What a role means is Dylan's call** (super admin). Change roles in the app, not in code; never widen a role or add a team member from a chat unless Dylan asked. Section visibility (`src/lib/teamAccess.js`, `canOpen`) hides menu sections; it is not a data lock — say so if someone treats it as one.
+
 ## Data model, in short
 - The Gantt document, vendor cards and the creator/press roster are JSON documents in the `tenplus` table (rows 2, 3 and 4). Write them with compare-and-swap on `updated_at` and keep each task's `u` stamp; prefer `src/lib/ganttPatch.js`.
 - People are the two ids in `scripts/person.mjs`; `TENPLUS_USER` says whose session it is.

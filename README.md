@@ -48,7 +48,7 @@ for t in $(node -e 'console.log(Object.keys(require("./package.json").scripts).f
 | Done | |
 |---|---|
 | Name, colours, icons | TenPlus navy, lime and white, light and dark themes |
-| People | Dylan and Hendra, both admins. Sign-in emails are `dylan@mytenplus.com` and `hendra@mytenplus.com` in `ALLOWED_EMAILS` (`src/App.jsx`) and `scripts/person.mjs` — **check these are your real addresses** |
+| People | Dylan and Hendra, both admins. Sign-in emails are `dylan@gherbal.com` and `hendra@gherbal.com` in `ALLOWED_EMAILS` (`src/App.jsx`) and `scripts/person.mjs` — **check these are your real addresses** |
 | Products | Five HYDRATION flavours (Tropical Citrus, Mango Peach, Sea Salt Lemonade, Orange, Mixed Berry) as 7 g sachets; 3- and 12-sachet packs at the shop's rupiah prices |
 | Ingredients | Every ingredient on mytenplus.com under Operations › R&D / Formulation. Only the electrolytes have published amounts; fill in the rest from your formula sheet |
 

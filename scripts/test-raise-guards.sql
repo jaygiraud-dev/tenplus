@@ -21,8 +21,8 @@ declare
   rid uuid; eid uuid; pid3 uuid; d date; s2 text;
 begin
   svc := current_setting('request.jwt.claims', true);
-  hendra_claims   := '{"role":"authenticated","email":"hendra@mytenplus.com"}';
-  dylan_claims := '{"role":"authenticated","email":"dylan@mytenplus.com"}';
+  hendra_claims   := '{"role":"authenticated","email":"hendra@gherbal.com"}';
+  dylan_claims := '{"role":"authenticated","email":"dylan@gherbal.com"}';
 
   -- 1. a job adds an unverified prospect
   insert into raise_prospects (name, firm, sourced_by) values ('Guard Test', 'Guard Fund', 'agent') returning id into pid;
@@ -43,7 +43,7 @@ begin
   end;
 
   -- 4. nor forge the stamp; other fields are fine
-  update raise_prospects set fit_score = 70, eligibility_set_by = 'hendra@mytenplus.com' where id = pid;
+  update raise_prospects set fit_score = 70, eligibility_set_by = 'hendra@gherbal.com' where id = pid;
   select eligibility_set_by into s from raise_prospects where id = pid;
   report := report || case when s is null then E'\nok   4. score update allowed, eligibility stamp not forgeable' else E'\nFAIL 4. stamp forged: ' || s end;
 
@@ -89,9 +89,9 @@ begin
   update raise_config set config = jsonb_set(config, '{outreach,weekly_first_touch_cap}', '2') where id = 1;
   update raise_prospects set eligibility_status = 'verified' where id = pid;
   select eligibility_set_by into s from raise_prospects where id = pid;
-  select count(*) into n from raise_audit where prospect_id = pid and action = 'eligibility' and actor = 'hendra@mytenplus.com';
-  report := report || case when s = 'hendra@mytenplus.com' and n = 1 then E'\nok   10. Hendra verifies: stamped and audited' else E'\nFAIL 10. stamp=' || coalesce(s, 'null') || ' audit=' || n end;
-  select count(*) into n from raise_audit where action = 'config' and actor = 'hendra@mytenplus.com' and at >= now();
+  select count(*) into n from raise_audit where prospect_id = pid and action = 'eligibility' and actor = 'hendra@gherbal.com';
+  report := report || case when s = 'hendra@gherbal.com' and n = 1 then E'\nok   10. Hendra verifies: stamped and audited' else E'\nFAIL 10. stamp=' || coalesce(s, 'null') || ' audit=' || n end;
+  select count(*) into n from raise_audit where action = 'config' and actor = 'hendra@gherbal.com' and at >= now();
   report := report || case when n >= 1 then E'\nok   10b. Hendra''s settings change audited' else E'\nFAIL 10b. settings change not audited' end;
   insert into raise_prospects (name, firm, eligibility_status) values ('Guard Test 3', 'Other Fund', 'verified') returning id into pid2;
 
@@ -188,7 +188,7 @@ begin
     report := report || E'\nFAIL 18. redrafted after Hendra deleted the draft';
   exception when insufficient_privilege then report := report || E'\nok   18. a deleted draft pauses the sequence';
   end;
-  update raise_touches set released_at = now(), released_by = 'hendra@mytenplus.com' where id = tid;
+  update raise_touches set released_at = now(), released_by = 'hendra@gherbal.com' where id = tid;
   begin
     insert into raise_touches (prospect_id, kind, status, body) values (pid3, 'follow_up', 'drafting', 'again, released') returning id into tid;
     report := report || E'\nok   18b. after Redraft the next one goes through';

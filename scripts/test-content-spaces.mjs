@@ -39,8 +39,8 @@ t("Hendra opens on his own; Dylan and anyone else on Dylan + TenPlus; a stored p
   assert.equal(readSpace(null, "hendra"), "hendra");
 });
 t("sign-in email → person", () => {
-  assert.equal(personOf("Hendra@mytenplus.com"), "hendra");
-  assert.equal(personOf("dylan@mytenplus.com"), "dylan");
+  assert.equal(personOf("Hendra@gherbal.com"), "hendra");
+  assert.equal(personOf("dylan@gherbal.com"), "dylan");
   assert.equal(personOf("x@y.com"), null);
 });
 t("a new idea is Hendra's in his space, or his own in All", () => {

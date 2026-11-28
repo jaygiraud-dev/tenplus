@@ -33,7 +33,7 @@ eq("another gmail user is not Kalani", matchSupplier("someone@gmail.com", book),
 eq("Kalani's own gmail address is Kalani", matchSupplier("Blake <blake@gmail.com>", book)?.id, "kalani");
 eq("a stranger is nobody", matchSupplier("sales@randomcorp.com", book), null);
 
-const reply = "Thanks Hendra, attached is the quote.\nLead time is one week.\n\nMichael\n\nOn Wed, Oct 1, 2026 at 9:14 AM Hendra <hendra@mytenplus.com> wrote:\n> Hi Michael,\n> Could you quote...";
+const reply = "Thanks Hendra, attached is the quote.\nLead time is one week.\n\nMichael\n\nOn Wed, Oct 1, 2026 at 9:14 AM Hendra <hendra@gherbal.com> wrote:\n> Hi Michael,\n> Could you quote...";
 eq("quoted history after 'On … wrote:' is cut", cleanBody(reply), "Thanks Hendra, attached is the quote.\nLead time is one week.\n\nMichael");
 eq("Outlook-style history is cut", cleanBody("Confirmed for Nov 13.\n\nFrom: Hendra\nSent: Tuesday, Sept 30\nTo: JT"), "Confirmed for Nov 13.");
 eq("long bodies are capped with a marker", cleanBody("x".repeat(50), 20), "x".repeat(20) + " …");

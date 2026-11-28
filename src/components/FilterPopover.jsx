@@ -92,7 +92,7 @@ export default function FilterPopover({
     chips.push({ label: lbl, onClear: () => setFilter("all") });
   }
   if (ownerFilter !== "all") {
-    chips.push({ label: ownerFilter === "dylan" ? "Dylan" : "Hendra", onClear: () => setOwnerFilter("all") });
+    chips.push({ label: ownerFilter === "dylan" ? "Dylan" : ownerFilter === "hendra" ? "Hendra" : ownerFilter === "both" ? "Both" : ownerFilter, onClear: () => setOwnerFilter("all") });
   }
   if (wsKey !== "all") {
     const ws = workstreams[wsKey];

@@ -1,0 +1,26 @@
+import * as T from "../src/lib/teamAccess.js";
+let fail = 0;
+const eq = (name, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log("FAIL", name, JSON.stringify(a), "≠", JSON.stringify(b)); } };
+const sa = { role: "super_admin", sections: [] }, admin = { role: "admin", sections: ["gantt", "finance"] }, member = { role: "member", sections: ["mail"] };
+eq("super admin opens everything, whatever is stored", T.sectionsOf(sa), T.ALL_SECTIONS);
+eq("admin opens what Dylan ticked, in menu order", T.sectionsOf(admin), ["gantt", "finance"]);
+eq("finance tab is the finance section", T.sectionOf("powerman", "financial"), "finance");
+eq("operations", T.sectionOf("powerman", "supply"), "operations");
+eq("company resources sit under Files", T.sectionOf("resources"), "files");
+eq("What's New is always open", T.canOpen(member, "whatsnew"), true);
+eq("member can't open finance", T.canOpen(member, "powerman", "financial"), false);
+eq("admin can", T.canOpen(admin, "powerman", "financial"), true);
+eq("no roles table yet: everything opens", T.canOpen(null, "powerman", "financial"), true);
+eq("first page for a member without the dashboard", T.firstOpenTab(member), { tab: "mail" });
+eq("first page with the dashboard", T.firstOpenTab(sa), { tab: "thisweek" });
+eq("only managers manage the team", [T.canManageTeam(sa), T.canManageTeam(admin), T.canManageTeam({ role: "admin", can_manage_team: true })], [true, false, true]);
+eq("toggle keeps menu order", T.toggleSection(["mail"], "dashboard"), ["dashboard", "mail"]);
+eq("toggle off", T.toggleSection(["dashboard", "mail"], "mail"), ["dashboard"]);
+eq("errors read plainly", T.accountError("not_invited").startsWith("That email isn't on the TenPlus team"), true);
+eq("wrong password", T.accountError("Invalid login credentials"), "Wrong email or password.");
+eq("person from the team row first", T.personFor({ person: "jay" }, "x@y.com"), "jay");
+eq("built-in people", T.personFor(null, " Dylan@Gherbal.com "), "dylan");
+eq("new member checks", T.memberErrors({ email: "dylan@gherbal.com", role: "admin" }, [{ email: "Dylan@gherbal.com" }]), ["Already on the team"]);
+eq("bad email", T.memberErrors({ email: "nope", role: "admin" }), ["Enter an email address"]);
+if (fail) { console.log(fail + " failed"); process.exit(1); }
+console.log("all passed");

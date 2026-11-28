@@ -510,7 +510,7 @@ function renderPoHtml(po, lines) {
   <div style="margin-top:28px;font-size:11px;color:#888;border-top:1px solid #eee;padding-top:12px;line-height:1.6">
     <div>Prices in ${esc(po.currency || "USD")}. This purchase order is a commitment to purchase the goods listed above at the stated prices. Please confirm receipt, pricing, and delivery date.</div>
     ${po.notes ? `<div style="margin-top:8px">${esc(po.notes)}</div>` : ""}
-    <div style="margin-top:12px">Questions: hendra@mytenplus.com</div>
+    <div style="margin-top:12px">Questions: hendra@gherbal.com</div>
   </div>
 </body></html>`;
 }

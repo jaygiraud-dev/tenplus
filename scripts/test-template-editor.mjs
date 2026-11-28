@@ -44,7 +44,7 @@ ok("length meter against the audience's playbook", () => {
 ok("links typed in the Link box", () => {
   assert.equal(normLink("mytenplus.com"), "https://mytenplus.com");
   assert.equal(normLink("https://x.com/a"), "https://x.com/a");
-  assert.equal(normLink("dylan@mytenplus.com"), "mailto:dylan@mytenplus.com");
+  assert.equal(normLink("dylan@gherbal.com"), "mailto:dylan@gherbal.com");
   assert.equal(normLink("not a link"), null);
   assert.equal(normLink("javascript:alert(1)"), null);
 });

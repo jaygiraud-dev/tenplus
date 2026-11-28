@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 export const PEOPLE = {
-  hendra:   { key: "hendra",   name: "Hendra",    first: "Hendra",   email: "hendra@mytenplus.com",   title: "Admin", slack: "SLACK_ID_HENDRA" },
-  dylan: { key: "dylan", name: "Dylan", first: "Dylan", email: "dylan@mytenplus.com", title: "Admin", slack: "SLACK_ID_DYLAN" },
+  hendra:   { key: "hendra",   name: "Hendra",    first: "Hendra",   email: "hendra@gherbal.com",   title: "Admin", slack: "SLACK_ID_HENDRA" },
+  dylan: { key: "dylan", name: "Dylan", first: "Dylan", email: "dylan@gherbal.com", title: "Super admin", slack: "SLACK_ID_DYLAN" },
 };
 
 export function person(env = process.env) {

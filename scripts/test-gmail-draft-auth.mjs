@@ -19,7 +19,7 @@ const supabaseStub = {
   createClient: () => ({
     auth: {
       getUser: async (token) => token === USER_TOKEN
-        ? { data: { user: { id: "u1", email: "hendra@mytenplus.com" } }, error: null }
+        ? { data: { user: { id: "u1", email: "hendra@gherbal.com" } }, error: null }
         : { data: { user: null }, error: { message: "invalid JWT" } },
     },
     from: () => ({
@@ -27,7 +27,7 @@ const supabaseStub = {
         eq: (_col, key) => ({
           maybeSingle: async () => ({
             data: key.startsWith("gmail_refresh_token_") ? { value: "refresh" }
-                : key.startsWith("gmail_email_") ? { value: "hendra@mytenplus.com" } : null,
+                : key.startsWith("gmail_email_") ? { value: "hendra@gherbal.com" } : null,
           }),
         }),
       }),

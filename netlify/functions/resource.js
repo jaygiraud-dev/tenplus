@@ -19,7 +19,7 @@ function message(code, msg) {
     body: `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>TenPlus</title>
 <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B1F30;color:#FFFFFF;font-family:system-ui,sans-serif;padding:20px;box-sizing:border-box">
 <div style="text-align:center"><div style="font-size:15px">${msg}</div>
-<div style="font-size:12.5px;opacity:.6;margin-top:8px">Contact hendra@mytenplus.com</div></div></body>`,
+<div style="font-size:12.5px;opacity:.6;margin-top:8px">Contact hendra@gherbal.com</div></div></body>`,
   };
 }
 

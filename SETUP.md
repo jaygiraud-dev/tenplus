@@ -8,7 +8,7 @@ About an hour for the core (database, sign-in, hosting), then each integration a
 
 The name, colours, products and the two admin users (Dylan and Hendra) are already set. Check:
 
-1. **Sign-in emails.** `ALLOWED_EMAILS` in `src/App.jsx` and `scripts/person.mjs` list `dylan@mytenplus.com` and `hendra@mytenplus.com`. Change them to the addresses you'll actually sign in with.
+1. **The team.** Dylan (`dylan@gherbal.com`, super admin) and Hendra (`hendra@gherbal.com`, admin) are on it once `schema.sql` has run. Each opens the site, presses **New here? Create an account**, and picks a password. Dylan adds anyone else, and decides what each role can open, in the app: his initial at the top right › **Team & access**.
 2. **Slack IDs** in `scripts/person.mjs` (`SLACK_ID_DYLAN`, `SLACK_ID_HENDRA`), if you use Slack.
 3. **Colours** live in `src/lib/theme.js` and `src/styles/*.css`; icons in `public/`.
 
@@ -17,7 +17,7 @@ The name, colours, products and the two admin users (Dylan and Hendra) are alrea
 1. Create a project at supabase.com.
 2. SQL editor → paste all of `supabase/schema.sql` → Run. It creates every table, function, trigger, row-level-security policy, the storage buckets and the realtime publication.
 3. Then paste `supabase/seed-tenplus-products.sql` → Run. It loads the five flavours, the sachet packs, every ingredient and the company's legal name. Safe to run again.
-4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Every signed-in user can read and write the company's data, so only your own people should have accounts. Add them under Authentication → Users (Add user → with a password, or Send invitation). Until Google sign-in is set up, they use "Sign in with email and password" on the sign-in screen.
+4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Every signed-in user can read and write the company's data, so only your own people should have accounts. Nobody needs adding here: people on the team create their own account from the sign-in screen, and the database lets only them in.
 5. Optional, for "Sign in with Google": enable the Google provider with a Google Cloud OAuth client.
 6. Note the project URL, the anon (publishable) key and the service-role key (Settings → API).
 
@@ -59,6 +59,14 @@ Phone push reminders make their own keys on first use (`VAPID_PUBLIC_KEY` / `VAP
 3. Finance → **Plan › Unit economics**: set prices and pack sizes. Finance → **Cash › Bank**: import a bank CSV.
 4. **Gantt**: add your first projects.
 
-## 6. Claude Code
+## 6. Changing the OS with Claude
+
+Dylan and Hendra both change the OS by asking Claude:
+
+1. Give each of them access to this GitHub repository (Settings › Collaborators › Add people, with their GitHub usernames).
+2. Each connects GitHub in Claude (claude.ai › Settings › Connectors, or the Claude desktop app) and opens a Claude Code session on this repository.
+3. They ask for the change in plain words. Claude works on a branch, runs the build and tests, and opens a pull request; merging it to `main` deploys.
+
+## 7. Claude Code
 
 Open the repository in Claude Code. `CLAUDE.md` holds the engineering conventions. The helpers in `.claude/` expect `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in the session's environment, and the Gmail and Claude Meetings connectors for `/brief` and the mail helpers. `TENPLUS_USER=<your id>` tells a session whose it is (`scripts/person.mjs`).

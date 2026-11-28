@@ -20,7 +20,7 @@ f = parseForward({ subject: "Fwd: Your Amazon.com order #112-3", bodyText: apple
 eq("Apple Mail forward: sender read even with Subject before Date", f.from, "\"Amazon.com\" <auto-confirm@amazon.com>");
 eq("Apple Mail forward: the date is read after the subject", f.date, "September 3, 2026 at 9:02:11 AM PDT");
 
-const outlookFwd = "-----Original Message----- From: Shopify <billing@shopify.com> Sent: Monday, September 1, 2026 6:00 AM To: hendra@mytenplus.com Subject: Your Shopify bill Amount charged: $39.00";
+const outlookFwd = "-----Original Message----- From: Shopify <billing@shopify.com> Sent: Monday, September 1, 2026 6:00 AM To: hendra@gherbal.com Subject: Your Shopify bill Amount charged: $39.00";
 f = parseForward({ subject: "FW: Your Shopify bill", bodyText: outlookFwd });
 eq("Outlook forward: Sent: serves as the date", [f.from, f.date], ["Shopify <billing@shopify.com>", "Monday, September 1, 2026 6:00 AM"]);
 

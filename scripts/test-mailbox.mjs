@@ -18,22 +18,22 @@ eq("format round-trips a comma name", M.formatAddresses(M.parseAddresses('"Lee, 
 eq("Send check: a quoted \"Last, First\" name is one address, not two", M.badAddresses(`"Selby, Matt" <matt.selby@usbank.com>`, "", ""), []);
 eq("Send check: every part without an address is named", M.badAddresses(`"Selby, Matt" <matt.selby@usbank.com>, matt`, "blake@x.com; nobody", ""), ["matt", "nobody"]);
 
-const msg = { from: "Blake <blake@kalani.example>", to: "hendra@mytenplus.com, Sully <sully@quartzcanning.example>", cc: "dylan@mytenplus.com, Hendra <hendra@mytenplus.com>", subject: "COA" };
-eq("reply → the sender only", M.replyRecipients(msg, "hendra@mytenplus.com", "reply").to.map((a) => a.email), ["blake@kalani.example"]);
-const all = M.replyRecipients(msg, "hendra@mytenplus.com", "replyAll");
+const msg = { from: "Blake <blake@kalani.example>", to: "hendra@gherbal.com, Sully <sully@quartzcanning.example>", cc: "dylan@gherbal.com, Hendra <hendra@gherbal.com>", subject: "COA" };
+eq("reply → the sender only", M.replyRecipients(msg, "hendra@gherbal.com", "reply").to.map((a) => a.email), ["blake@kalani.example"]);
+const all = M.replyRecipients(msg, "hendra@gherbal.com", "replyAll");
 eq("reply all → sender + other To, never me", all.to.map((a) => a.email), ["blake@kalani.example", "sully@quartzcanning.example"]);
-eq("reply all → Cc kept, me dropped", all.cc.map((a) => a.email), ["dylan@mytenplus.com"]);
-eq("reply-to header wins over From", M.replyRecipients({ ...msg, replyTo: "orders@kalani.example" }, "hendra@mytenplus.com").to.map((a) => a.email), ["orders@kalani.example"]);
-eq("replying to my own sent mail goes to its recipients", M.replyRecipients({ from: "Hendra <hendra@mytenplus.com>", to: "blake@kalani.example" }, ["hendra@mytenplus.com"]).to.map((a) => a.email), ["blake@kalani.example"]);
-eq("forward starts empty", M.replyRecipients(msg, "hendra@mytenplus.com", "forward"), { to: [], cc: [] });
+eq("reply all → Cc kept, me dropped", all.cc.map((a) => a.email), ["dylan@gherbal.com"]);
+eq("reply-to header wins over From", M.replyRecipients({ ...msg, replyTo: "orders@kalani.example" }, "hendra@gherbal.com").to.map((a) => a.email), ["orders@kalani.example"]);
+eq("replying to my own sent mail goes to its recipients", M.replyRecipients({ from: "Hendra <hendra@gherbal.com>", to: "blake@kalani.example" }, ["hendra@gherbal.com"]).to.map((a) => a.email), ["blake@kalani.example"]);
+eq("forward starts empty", M.replyRecipients(msg, "hendra@gherbal.com", "forward"), { to: [], cc: [] });
 eq("subjects", [M.replySubject("COA"), M.replySubject("RE: COA"), M.replySubject("COA", "forward"), M.replySubject("Fwd: COA", "forward")], ["Re: COA", "RE: COA", "Fwd: COA", "Fwd: COA"]);
 eq("quote escapes plain text", M.quoteHtml({ from: "a@b.c", text: "<x> & y", date: 0 }).includes("&lt;x&gt; &amp; y"), true);
 
 eq("snippet: entities decoded", M.snippetText("Hi Dina, We&#39;ll be free &amp; &quot;ready&quot; &lt;1pm&gt; &#x2014; ok"), 'Hi Dina, We\'ll be free & "ready" <1pm> \u2014 ok');
 eq("snippet: unknown entity and empty left alone", [M.snippetText("a &bogus; b"), M.snippetText(undefined)], ["a &bogus; b", ""]);
 
-eq("strip: Gmail 'On … wrote:'", M.stripQuoted("Sounds good, PO attached.\n\nOn Mon, Oct 12, 2026 at 3:14 PM Hendra <hendra@mytenplus.com> wrote:\n> old stuff"), "Sounds good, PO attached.");
-eq("strip: wrapped 'wrote:' line", M.stripQuoted("Yes.\nOn Mon, Oct 12, 2026 at 3:14 PM Hendra\n<hendra@mytenplus.com> wrote:\nold"), "Yes.");
+eq("strip: Gmail 'On … wrote:'", M.stripQuoted("Sounds good, PO attached.\n\nOn Mon, Oct 12, 2026 at 3:14 PM Hendra <hendra@gherbal.com> wrote:\n> old stuff"), "Sounds good, PO attached.");
+eq("strip: wrapped 'wrote:' line", M.stripQuoted("Yes.\nOn Mon, Oct 12, 2026 at 3:14 PM Hendra\n<hendra@gherbal.com> wrote:\nold"), "Yes.");
 eq("strip: Outlook header block", M.stripQuoted("Confirmed for Nov 20.\n\nFrom: Hendra <hendra@x.com>\nSent: Monday\nold"), "Confirmed for Nov 20.");
 eq("strip: > lines dropped", M.stripQuoted("New line\n> quoted\nAnother"), "New line\nAnother");
 
@@ -74,7 +74,7 @@ eq("shipping: nothing said → no key", "shipping" in M.parseSummary(JSON.string
 eq("shipping: a bank number is never a tracking number", M.parseShipping({ status: "shipped", tracking_number: "4402 1188 7731" }, ["4402 1188 7731"]).tracking_number, "");
 eq("shipping: a date that isn't a day is dropped", M.parseShipping({ status: "scheduled", eta: "next week", ship_date: "2026-10-23" }).eta, "");
 eq("a sign-off closes the loop", ["Wonderful! Have a great weekend.", "Amazing, thanks again!", "Sounds good, will do. Thanks again!", "Understood."].map((t) => M.isCloser(t)), [true, true, true, true]);
-eq("a signature doesn't count against a sign-off", M.isCloser("Wonderful! Have a great weekend.\n\nHendra\nCo-founder, COO | TenPlus\nTenPlus\n100 Main St Ste 101, Springfield, WA 98000\nwearetenplus.com | +1 360 555 0100 | hendra@mytenplus.com"), true);
+eq("a signature doesn't count against a sign-off", M.isCloser("Wonderful! Have a great weekend.\n\nHendra\nCo-founder, COO | TenPlus\nTenPlus\n100 Main St Ste 101, Springfield, WA 98000\nwearetenplus.com | +1 360 555 0100 | hendra@gherbal.com"), true);
 eq("a question, a long note or an attachment is not a sign-off", [M.isCloser("Thanks! Could you confirm the ship date?"), M.isCloser("Thanks. " + "x".repeat(200)), M.isCloser("Thanks, PO attached.", { attachments: 1 }), M.isCloser("Wonderful, thank you! Standing by for pricing..."), M.isCloser("Before you process PO-2026-1033, we'd like to look at one change.")], [false, false, false, false, false]);
 eq("summary with an unknown turn is refused", M.parseSummary('{"whose_turn":"maybe"}'), null);
 eq("summary that isn't JSON is refused", M.parseSummary("sorry"), null);

@@ -13,7 +13,7 @@ import { previewRetireVendor, retireVendor, reactivateVendor, planLines, withCar
 const gmailHref = (email) => {
   if (!email) return "#";
   const params = new URLSearchParams({
-    authuser: "hendra@mytenplus.com",
+    authuser: "hendra@gherbal.com",
     view:     "cm",
     fs:       "1",
     to:       email,

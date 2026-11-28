@@ -5,6 +5,9 @@ import Copilot from "./components/copilot/Copilot";
 import DriveBrowser from "./components/drive/DriveBrowser";
 import Resources from "./components/resources/Resources";
 import HelpPanel from "./components/HelpPanel";
+import PasswordSignIn from "./components/PasswordSignIn";
+import TeamAccess from "./components/TeamAccess";
+import { canOpen, canManageTeam, firstOpenTab, personFor, normEmail } from "./lib/teamAccess";
 import { helpKey } from "./lib/helpContent";
 import Mail from "./components/mail/Mail";
 import { onOpenApp } from "./lib/appNav";
@@ -376,7 +379,7 @@ import { SIZES, DEFAULT_SIZE, PEOPLE, CAPACITY_SETTING } from "./lib/workload.js
 import { completeTask, priorityOf, priorityPatch, REPEAT, addDefaults, settleDates, inListFor, withFittedSubtasks, fitDue } from "./lib/taskAgenda.js";
 import { eventTasks, isEventTaskId, eventIdOf, eventDatesFromBar } from "./lib/eventBars";
 import { pingModelSync } from "./lib/modelSync";
-const ALLOWED_EMAILS = { "hendra@mytenplus.com": "hendra", "dylan@mytenplus.com": "dylan" };
+const ALLOWED_EMAILS = { "hendra@gherbal.com": "hendra", "dylan@gherbal.com": "dylan" };
 const C={...DC};
 const STATUS_DC={todo:{label:"To Do",color:"#7A7A8A",icon:"\u25CB"},in_progress:{label:"In Progress",color:"#E2F74B",icon:"\u25C9"},done:{label:"Done",color:"#2F8F4E",icon:"\u2713"},blocked:{label:"Blocked",color:"#D7262B",icon:"\u2298"},waiting:{label:"Waiting On",color:"#B8722D",icon:"\u25F7"}};
 const STATUS_LC={todo:{label:"To Do",color:"#5E6873",icon:"\u25CB"},in_progress:{label:"In Progress",color:"#0B1F30",icon:"\u25C9"},done:{label:"Done",color:"#2F8F4E",icon:"\u2713"},blocked:{label:"Blocked",color:"#D7262B",icon:"\u2298"},waiting:{label:"Waiting On",color:"#B8722D",icon:"\u25F7"}};
@@ -407,19 +410,6 @@ const countChecks=n=>{if(!n)return{done:0,total:0};const lines=n.split("\n");let
 const taskPct=n=>{const{done,total}=countChecks(n);return total>0?Math.round(done/total*100):0};
 
 const SEED_TARGETS=[];
-
-// Email + password, for before Google sign-in is set up (Supabase › Authentication › Users makes the account).
-function PasswordSignIn({C}){
-  const[email,setEmail]=useState("");const[pw,setPw]=useState("");const[err,setErr]=useState("");const[busy,setBusy]=useState(false);
-  const submit=async e=>{e.preventDefault();setErr("");setBusy(true);const{error}=await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password:pw});if(error)setErr(error.message);setBusy(false);};
-  const field={width:"100%",boxSizing:"border-box",padding:"10px 12px",borderRadius:8,border:"1px solid "+C.border,background:C.inputBg||C.card,color:C.text,font:"inherit",fontSize:16};
-  return <form onSubmit={submit} style={{display:"grid",gap:10,width:280}}>
-    <input type="email" placeholder="Email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required style={field}/>
-    <input type="password" placeholder="Password" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} required style={field}/>
-    {err&&<div style={{color:C.rose||C.red,fontSize:13}}>{err}</div>}
-    <button type="submit" disabled={busy} style={{padding:"11px 16px",borderRadius:8,border:"none",background:C.accent,color:C.accentOn,font:"inherit",fontSize:14,fontWeight:700,cursor:"pointer"}}>{busy?"Signing in…":"Sign in"}</button>
-  </form>;
-}
 
 function LoginScreen(){
   const[email,setEmail]=useState("");const[pw,setPw]=useState("");const[err,setErr]=useState("");const[loading,setLoading]=useState(false);
@@ -711,20 +701,11 @@ const toggleCollapse=useCallback(wsKey=>setCollapsed(p=>{const n=new Set(p);n.ha
 useEffect(()=>{
   supabase.auth.getSession().then(({data:{session}})=>{
     setSession(session);
-    if(session?.user?.email){
-      const u=ALLOWED_EMAILS[session.user.email];
-      if(u&&!currentUser){setCurrentUser(u);setOwnerFilter(u);localStorage.setItem("tenplus_user",u);}
-    }
     setAuthReady(true);
   });
   const{data:{subscription}}=supabase.auth.onAuthStateChange((_,s)=>{
     setSession(s);
-    if(s?.user?.email){
-      const u=ALLOWED_EMAILS[s.user.email];
-      if(u){setCurrentUser(u);setOwnerFilter(u);localStorage.setItem("tenplus_user",u);}
-    } else {
-      setCurrentUser(null);localStorage.removeItem("tenplus_user");
-    }
+    if(!s?.user?.email){setCurrentUser(null);setTeam({state:"none"});localStorage.removeItem("tenplus_user");}
   });
   return()=>subscription.unsubscribe();
 },[]);
@@ -1042,7 +1023,31 @@ const filters=[{k:"all",l:"All"},{k:"focus",l:"\u25CE Focus"},{k:"thisweek",l:"T
 const[headerH,setHeaderH]=useState(110);const headerRef=useRef(null);useEffect(()=>{const el=headerRef.current;if(!el||typeof ResizeObserver==="undefined")return;const ro=new ResizeObserver(()=>setHeaderH(el.offsetHeight));ro.observe(el);return()=>ro.disconnect();},[loaded,session]);
 const[pdNav,setPdNav]=useState(()=>{try{const layer=localStorage.getItem("tenplus_pd_layer")||"financial";const sub=localStorage.getItem(layer==="financial"?"tenplus_pd_financial_sub":layer==="marketing"?"tenplus_pd_marketing_sub":"tenplus_pd_supply_sub");return{layer,sub};}catch{return{layer:"financial",sub:"budget"}}});
 Object.assign(C,accentTokens(lightMode?"light":"dark",sectionAccent(activeTab,pdNav?.layer)));
-const mailWho=session?.user?.email&&ALLOWED_EMAILS[session.user.email]?session.user.email:null;
+// Who's signed in, on the team (app_users) and with what role (app_roles). Before the
+// team tables exist, the built-in ALLOWED_EMAILS still lets the founders in.
+const[team,setTeam]=useState({state:"loading"});const[teamOpen,setTeamOpen]=useState(false);
+const sessionEmailKey=normEmail(session?.user?.email);
+const loadTeam=useCallback(async()=>{
+  if(!sessionEmailKey){setTeam({state:"none"});return}
+  const{data:me,error}=await supabase.from("app_users").select("email,name,person,role").eq("email",sessionEmailKey).maybeSingle();
+  if(error&&/app_users|does not exist|schema cache/i.test(error.message||"")){setTeam({state:"no-table"});return}
+  if(error){setTeam({state:"error",error:error.message});return}
+  if(!me){setTeam({state:"none"});return}
+  const{data:role}=await supabase.from("app_roles").select("role,label,sections,can_manage_team").eq("role",me.role).maybeSingle();
+  setTeam({state:"ok",me,role:role||{role:me.role,sections:[]}});
+},[sessionEmailKey]);
+useEffect(()=>{loadTeam()},[loadTeam]);
+useEffect(()=>{
+  if(!sessionEmailKey)return;
+  const person=team.state==="ok"?personFor(team.me,sessionEmailKey):team.state==="no-table"?ALLOWED_EMAILS[sessionEmailKey]:null;
+  if(!person)return;
+  if(!OW[person]){const nm=team.me?.name||person;OW[person]={label:nm,short:nm.slice(0,1).toUpperCase(),color:"#86909A"}}
+  setCurrentUser(person);setOwnerFilter(f=>person!=="dylan"&&person!=="hendra"?"all":f&&f!=="all"&&f!==person&&OW[f]?f:person);localStorage.setItem("tenplus_user",person);
+},[team,sessionEmailKey]);
+const myRole=team.state==="ok"?team.role:null;
+useEffect(()=>{if(!myRole)return;const layer=activeTab==="powerman"?pdNav?.layer:null;if(canOpen(myRole,activeTab,layer))return;const f=firstOpenTab(myRole);if(!f)return;setActiveTab(f.tab);if(f.layer)setJacuzziNav({layer:f.layer,_t:Date.now()})},[myRole,activeTab,pdNav?.layer]);
+
+const mailWho=session?.user?.email&&(team.state==="ok"||ALLOWED_EMAILS[normEmail(session.user.email)])?session.user.email:null;
 useEffect(()=>{if(!mailWho)return;return startMailPrefetch();},[mailWho]);
 
 const signInWithGoogle=()=>supabase.auth.signInWithOAuth({
@@ -1058,7 +1063,8 @@ if(!authReady)return(
 );
 
 const sessionEmail=session?.user?.email||null;
-const isAllowed=sessionEmail&&ALLOWED_EMAILS[sessionEmail];
+if(session&&team.state==="loading")return <div style={{background:C.bg,minHeight:"100vh"}}/>;
+const isAllowed=!!sessionEmail&&(team.state==="ok"||(team.state==="no-table"&&!!ALLOWED_EMAILS[normEmail(sessionEmail)]));
 
 if(!session||!isAllowed){
   const denied=session&&!isAllowed;
@@ -1070,11 +1076,11 @@ if(!session||!isAllowed){
         {denied?"Access denied":"Sign in to TenPlus"}
       </div>
       {denied&&<div style={{fontSize:14.5,color:C.muted,maxWidth:280,textAlign:"center",lineHeight:1.5}}>
-        {sessionEmail} is not an authorized account.<br/>Sign in with your mytenplus.com email.
+        {sessionEmail} isn't on the TenPlus team.<br/>Ask Dylan to add it (his initial at the top right › Team &amp; access), or sign in with another email.
       </div>}
     </div>
     {!denied&&<div style={{display:"grid",gap:14,justifyItems:"center",marginTop:-12}}>
-      <PasswordSignIn C={C}/>
+      <PasswordSignIn colors={{text:C.text,muted:C.muted,field:C.inputBg||C.card,border:C.border,accent:C.accent,accentOn:C.accentOn,error:C.rose||C.red}}/>
       <div style={{color:C.muted,fontSize:13}}>or</div>
     </div>}
     <button onClick={denied?()=>supabase.auth.signOut().then(signInWithGoogle):signInWithGoogle}
@@ -1096,7 +1102,7 @@ return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
 <div style={{flex:1,display:"flex",flexDirection:"column",minWidth:0}}>
 <div ref={headerRef} className="tn-sticky">
-<TopNav C={C} activeTab={activeTab} setActiveTab={setActiveTab} activeView={activeView} setActiveView={setActiveView} pdNav={pdNav} setJacuzziNav={setJacuzziNav}
+<TopNav C={C} role={myRole} activeTab={activeTab} setActiveTab={setActiveTab} activeView={activeView} setActiveView={setActiveView} pdNav={pdNav} setJacuzziNav={setJacuzziNav}
   subRight={activeTab==="timeline"?<div style={{flex:"none"}}>
     <FilterPopover
       C={C} bG={bG}
@@ -1128,7 +1134,8 @@ return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'
         ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.4" fill="currentColor" fillOpacity="0.2"/><g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>
         : <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5z" stroke="currentColor" strokeWidth="1.3" fill="currentColor" fillOpacity="0.15"/></svg>}
     </button>
-    <UserMenu currentUser={currentUser} ownerMap={OW} C={C} onSignOut={signOut}/>
+    <UserMenu currentUser={currentUser} ownerMap={OW} C={C} onSignOut={signOut} onTeam={canManageTeam(myRole)?()=>setTeamOpen(true):null}/>
+    {teamOpen&&<TeamAccess C={C} supabase={supabase} me={team.me} onClose={()=>{setTeamOpen(false);loadTeam()}}/>}
     <button onClick={()=>setMenuOpen(true)} style={{background:"none",border:"none",cursor:"pointer",color:C.muted,padding:"2px 4px",lineHeight:1,display:"flex",flexDirection:"column",gap:3}} title="Menu"><div style={{width:14,height:2,background:C.muted,borderRadius:1}}/><div style={{width:14,height:2,background:C.muted,borderRadius:1}}/><div style={{width:14,height:2,background:C.muted,borderRadius:1}}/></button>
   </>}/>
 

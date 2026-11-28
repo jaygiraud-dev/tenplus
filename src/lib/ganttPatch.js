@@ -110,7 +110,7 @@ export function stampDocString(raw, next, now = Date.now(), by = null) {
   } catch { return next; }
 }
 
-const PEOPLE = { "hendra@mytenplus.com": "hendra", "dylan@mytenplus.com": "dylan" };
+const PEOPLE = { "hendra@gherbal.com": "hendra", "dylan@gherbal.com": "dylan" };
 async function writerOf(supabase) {
   try { const v = typeof localStorage !== "undefined" ? localStorage.getItem("tenplus_user") : null; if (v === "hendra" || v === "dylan") return v; } catch {  }
   try { const { data } = await supabase.auth.getSession(); return PEOPLE[String(data?.session?.user?.email || "").toLowerCase()] || null; } catch { return null; }

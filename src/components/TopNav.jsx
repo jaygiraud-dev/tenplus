@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Wordmark from "./Wordmark";
 import { sectionAccent, accentTokens } from "../lib/theme";
 import { openOutreach } from "../lib/appNav";
+import { canOpen } from "../lib/teamAccess";
 
 const MOVED = {
   outreach: "raise", retail_outreach: "retail",
@@ -143,7 +144,7 @@ export function SectionTabs({ C, layer, sub, onPick }) {
   );
 }
 
-export default function TopNav({ C, activeTab, setActiveTab, activeView, setActiveView, pdNav, setJacuzziNav, right, subRight }) {
+export default function TopNav({ C, role = null, activeTab, setActiveTab, activeView, setActiveView, pdNav, setJacuzziNav, right, subRight }) {
   const isActive = (item) => {
     if (item.layer) return activeTab === "powerman" && pdNav?.layer === item.layer;
     return activeTab === item.k || !!item.subs?.some((s) => s.tab && s.k === activeTab);
@@ -199,7 +200,7 @@ export default function TopNav({ C, activeTab, setActiveTab, activeView, setActi
           <Wordmark size={18} />
         </button>
         <div className="tn-subs" style={{ display: "flex", gap: 4, overflowX: "auto", flex: "1 1 360px", minWidth: 0 }}>
-          {NAV.map(tabBtn)}
+          {NAV.filter((item) => canOpen(role, item.layer ? "powerman" : item.k, item.layer)).map(tabBtn)}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginLeft: "auto" }}>
           {right}

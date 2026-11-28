@@ -24,7 +24,7 @@ export const DEFAULT_CONFIG = {
   },
   approved_facts: [],
   eligibility: {
-    approvers: ["dylan@mytenplus.com", "hendra@mytenplus.com"],
+    approvers: ["dylan@gherbal.com", "hendra@gherbal.com"],
   },
   blocked_terms: ["valuation", "guaranteed", "10x", "cures", "treats"],
   scoring: { warm_path_bonus: 15, warm_path_min_strength: 3, min_score_for_outreach: 60 },

@@ -5,7 +5,7 @@ import MoreInfo from "./MoreInfo";
 
 
 
-export default function UserMenu({ currentUser, ownerMap, C, onSignOut }) {
+export default function UserMenu({ currentUser, ownerMap, C, onSignOut, onTeam = null }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(null);
@@ -173,6 +173,14 @@ export default function UserMenu({ currentUser, ownerMap, C, onSignOut }) {
             </div>
           </MoreInfo>
 
+          {onTeam && (
+            <button
+              onClick={() => { setOpen(false); onTeam(); }}
+              style={{ width: "100%", marginBottom: 8, background: C.accent, color: C.accentOn, border: "none", borderRadius: 4, padding: "8px 10px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+            >
+              Team &amp; access
+            </button>
+          )}
           <button
             onClick={() => { setOpen(false); onSignOut(); }}
             style={{

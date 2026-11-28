@@ -12,7 +12,7 @@ const eq = (name, got, want) => {
 
 const now = new Date(2026, 10, 24, 13, 0).getTime();
 const at = (min) => now + min * 60000;
-const ev = (id, startMin, extra = {}) => ({ id, calendarId: "hendra@mytenplus.com", title: id, start: at(startMin), end: at(startMin + 30), allDay: false, ...extra });
+const ev = (id, startMin, extra = {}) => ({ id, calendarId: "hendra@gherbal.com", title: id, start: at(startMin), end: at(startMin + 30), allDay: false, ...extra });
 
 const events = [
   ev("on now", -5), ev("in 10", 10), ev("in 30", 30), ev("in 31", 31),
@@ -20,7 +20,7 @@ const events = [
   ev("os", 15, { os: true }), { id: "allday", title: "allday", allDay: true, date: "2026-11-24", last: "2026-11-24" },
   ev("in 10", 10, { calendarId: "hendra.personal@example.com" }),
 ];
-eq("due: starting within 30 min, once each — not on now, later, declined, cancelled, the OS's Events or all-day", P.dueReminders(events, { now }).map((e) => [e.title, e.calendarId]), [["in 10", "hendra@mytenplus.com"], ["in 30", "hendra@mytenplus.com"]]);
+eq("due: starting within 30 min, once each — not on now, later, declined, cancelled, the OS's Events or all-day", P.dueReminders(events, { now }).map((e) => [e.title, e.calendarId]), [["in 10", "hendra@gherbal.com"], ["in 30", "hendra@gherbal.com"]]);
 eq("due: never one already sent", P.dueReminders(events, { now, sent: new Set([P.reminderKey(ev("in 10", 10))]) }).map((e) => e.title), ["in 30"]);
 eq("due: a meeting moved to a new time is reminded again", P.reminderKey(ev("Call", 10)) === P.reminderKey(ev("Call", 20)), false);
 

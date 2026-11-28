@@ -237,7 +237,7 @@ export default function MailCalendar({ C, notify }) {
           <input value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="+ Add a calendar (email)" aria-label="Add a calendar by its address"
             style={{ width: "100%", boxSizing: "border-box", background: "transparent", border: "none", borderBottom: "1px solid " + C.border, color: C.text, font: "inherit", fontSize: 13.5, padding: "6px 0" }} />
         </form>
-        <MoreInfo style={{ fontSize: 12.5, color: C.text2, marginTop: 6 }}>Add anyone's calendar by their address (dylan@mytenplus.com) — it shows once they've shared it with you. Ticks are remembered in this browser. A group (▸) is several calendars as one row: its tick is kept in the OS, so your phone follows it; unfold it to tick its calendars one by one or add another.</MoreInfo>
+        <MoreInfo style={{ fontSize: 12.5, color: C.text2, marginTop: 6 }}>Add anyone's calendar by their address (dylan@gherbal.com) — it shows once they've shared it with you. Ticks are remembered in this browser. A group (▸) is several calendars as one row: its tick is kept in the OS, so your phone follows it; unfold it to tick its calendars one by one or add another.</MoreInfo>
         {boot && <label style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 12, paddingTop: 12, borderTop: "1px solid " + C.border, cursor: "pointer", fontSize: 13.5, lineHeight: 1.4 }}>
           <input type="checkbox" checked={!!boot.osEvents} onChange={(e) => setOsSync(e.target.checked)} style={{ marginTop: 3 }} />
           <span>Put the OS's Events on my Google Calendar</span>

@@ -182,7 +182,7 @@ async function renderPoPdf(po, lines, shipTo = shipToFrom(null)) {
     y -= 6;
   }
   if (po.notes) { page.drawText(String(po.notes), { x: M, y, size: 8.5, font, color: muted }); y -= 14; }
-  page.drawText("Questions: hendra@mytenplus.com", { x: M, y, size: 8.5, font, color: muted });
+  page.drawText("Questions: hendra@gherbal.com", { x: M, y, size: 8.5, font, color: muted });
 
   return doc.save();
 }

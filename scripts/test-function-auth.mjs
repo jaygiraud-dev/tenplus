@@ -49,7 +49,7 @@ const googleStub = {
 
 const SETTINGS = [
   { key: "gmail_refresh_token_hendra", value: "refresh" },
-  { key: "gmail_email_hendra", value: "hendra@mytenplus.com" },
+  { key: "gmail_email_hendra", value: "hendra@gherbal.com" },
 ];
 const query = (table) => {
   let op = "select";
@@ -73,7 +73,7 @@ const supabaseStub = {
   createClient: () => ({
     auth: {
       getUser: async (token) => token === USER_TOKEN
-        ? { data: { user: { id: "u1", email: "hendra@mytenplus.com" } }, error: null }
+        ? { data: { user: { id: "u1", email: "hendra@gherbal.com" } }, error: null }
         : { data: { user: null }, error: { message: "invalid JWT" } },
     },
     from: (table) => query(table),

@@ -77,7 +77,7 @@ export default function UserMenu({ currentUser, ownerMap, C, onSignOut, onTeam =
   };
 
   if (!currentUser) return null;
-  const me = ownerMap[currentUser];
+  const me = ownerMap[currentUser] || { label: String(currentUser || "?").replace(/^./, (c) => c.toUpperCase()), color: "#86909A" };
 
   return (
     <div ref={panelRef} style={{ position: "relative" }}>

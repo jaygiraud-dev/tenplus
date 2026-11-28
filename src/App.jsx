@@ -1034,6 +1034,7 @@ const loadTeam=useCallback(async()=>{
   if(error){setTeam({state:"error",error:error.message});return}
   if(!me){setTeam({state:"none"});return}
   const{data:role}=await supabase.from("app_roles").select("role,label,sections,can_manage_team").eq("role",me.role).maybeSingle();
+  const pid=personFor(me,sessionEmailKey);if(pid&&!OW[pid]){const nm=me.name||pid;OW[pid]={label:nm,short:nm.slice(0,1).toUpperCase(),color:"#86909A"}}
   setTeam({state:"ok",me,role:role||{role:me.role,sections:[]}});
 },[sessionEmailKey]);
 useEffect(()=>{loadTeam()},[loadTeam]);

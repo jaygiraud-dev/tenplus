@@ -7,7 +7,7 @@ export const SETUP = {
   sections: [
     { id: "core", title: "The core (needed first)", items: [
       "Supabase: create a project, run supabase/schema.sql in its SQL editor, then supabase/seed-tenplus-products.sql for the TenPlus products and ingredients.",
-      "In Supabase › Authentication, turn off \"Allow new users to sign up\" and invite Dylan and Hendra. Only the emails in ALLOWED_EMAILS (src/App.jsx) can get in.",
+      "In Supabase › Authentication, turn off \"Allow new users to sign up\" and add Dylan and Hendra under Users with a password; they can sign in with email and password until Google is set up. Only the emails in ALLOWED_EMAILS (src/App.jsx) can get in.",
       "Netlify: SUPABASE_URL and SUPABASE_ANON_KEY (public), SUPABASE_SERVICE_KEY (secret, server only).",
       "ANTHROPIC_API_KEY (console.anthropic.com): every AI feature — the Copilot, mail summaries, script reviews, shot plans, quick tasks, form filling, voice.",
     ] },

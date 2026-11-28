@@ -17,7 +17,7 @@ The name, colours, products and the two admin users (Dylan and Hendra) are alrea
 1. Create a project at supabase.com.
 2. SQL editor → paste all of `supabase/schema.sql` → Run. It creates every table, function, trigger, row-level-security policy, the storage buckets and the realtime publication.
 3. Then paste `supabase/seed-tenplus-products.sql` → Run. It loads the five flavours, the sachet packs, every ingredient and the company's legal name. Safe to run again.
-4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Every signed-in user can read and write the company's data, so only your own people should have accounts. Invite them under Authentication → Users.
+4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Every signed-in user can read and write the company's data, so only your own people should have accounts. Add them under Authentication → Users (Add user → with a password, or Send invitation). Until Google sign-in is set up, they use "Sign in with email and password" on the sign-in screen.
 5. Optional, for "Sign in with Google": enable the Google provider with a Google Cloud OAuth client.
 6. Note the project URL, the anon (publishable) key and the service-role key (Settings → API).
 

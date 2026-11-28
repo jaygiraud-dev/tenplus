@@ -37,6 +37,7 @@ import { hooksOf, hookLabel, addHook, editHook, removeHook, MAX_HOOKS } from "..
 import { saveApproval, saveFormat, askFormat, dismissBrollGap } from "../../lib/contentData";
 import { openGaps, gapText, gapKey } from "../../lib/brollGaps";
 import { authFetch } from "../../lib/authFetch";
+import { HelpTip } from "../HelpPanel";
 
 const MONO = "'JetBrains Mono', ui-monospace, monospace";
 const lines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
@@ -1155,6 +1156,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
         <InlineTitle C={C} card={card} phone={phone} onSave={(t) => rename(t, card.workspace?.what || "")} />
         <Button C={C} onClick={() => setChatOpen(true)} style={{ minHeight: btnH(phone), padding: "4px 14px", marginLeft: "auto" }}>Talk to Claude</Button>
       </div>
+      <div><HelpTip C={C} page="content" section="flow" label="How a post goes from idea to posted" /></div>
       <NowBar C={C} card={card} phone={phone} supabase={supabase} me={me} now={now} tab={tab} onAction={runNow} onPatched={onPatched} setError={setError} busy={busy} />
       {error && <Flag C={C} tone="rose" onDismiss={() => setError("")}>{error}</Flag>}
       {info && <Flag C={C} tone="teal" onDismiss={() => setInfo("")}>{info}</Flag>}

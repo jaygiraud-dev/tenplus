@@ -4,6 +4,8 @@ import GrowthEngine from "./components/finance/GrowthEngine";
 import Copilot from "./components/copilot/Copilot";
 import DriveBrowser from "./components/drive/DriveBrowser";
 import Resources from "./components/resources/Resources";
+import HelpPanel from "./components/HelpPanel";
+import { helpKey } from "./lib/helpContent";
 import Mail from "./components/mail/Mail";
 import { onOpenApp } from "./lib/appNav";
 import { startMailPrefetch, stopMailPrefetch } from "./lib/mailCache";
@@ -1300,7 +1302,8 @@ return <div style={{position:"fixed",bottom:0,left:0,right:0,background:C.card,b
 <UpdatePrompt C={C}/>
 
 {}
-{!copilotOpen&&<button onClick={()=>setCopilotOpen(true)} title="Ask TenPlus (⌘K)" style={{position:"fixed",right:18,bottom:18,zIndex:1499,width:48,height:48,borderRadius:"50%",border:"none",cursor:"pointer",background:"radial-gradient(circle at 30% 30%, #ff6196 0%, #D7262B 60%, #b3104a 100%)",color:"#fff",fontSize:18,fontWeight:700,boxShadow:"0 6px 24px rgba(226,247,75,0.5), inset 0 0 0 1px rgba(255,255,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit"}}>✦</button>}
+<HelpPanel C={C} pageKey={helpKey({activeTab,activeView,pdNav})}/>
+{!copilotOpen&&<button onClick={()=>setCopilotOpen(true)} title="Ask TenPlus (⌘K)" style={{position:"fixed",right:18,bottom:18,zIndex:1499,width:48,height:48,borderRadius:"50%",border:"none",cursor:"pointer",background:"radial-gradient(circle at 30% 30%, #2E7DB5 0%, #044368 60%, #0B1F30 100%)",color:"#fff",fontSize:18,fontWeight:700,boxShadow:"0 6px 24px rgba(226,247,75,0.5), inset 0 0 0 1px rgba(255,255,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit"}}>✦</button>}
 <Copilot open={copilotOpen} onClose={()=>setCopilotOpen(false)} C={C} context={{
   tab: activeTab,
   view: activeView,

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card, Tile, TileRow, Pill, Button, Segmented, Skeleton, Flag } from "../ui";
 import MoreInfo from "../MoreInfo";
+import { HelpTip } from "../HelpPanel";
 import { authFetch } from "../../lib/authFetch";
 import { FOLDER_SETTING, STATUS_SETTING, CLEANUP_SETTING, DEFAULT_CLEANUP, librarySummary, searchClips, sortClips, isTagged, addedAt, clipTitle, whereItLives, whereText, leaveDrivePlan, gb, pageAll } from "../../lib/footage";
 
@@ -105,6 +106,7 @@ export default function ContentLibrary({ C, supabase }) {
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
+      <div><HelpTip C={C} page="content" section="broll" label="How the Library works" /></div>
       <TileRow min={175}>
         <Tile C={C} value={sum.total} label="Clips" sub={sum.fromDrive ? `${sum.fromDrive} from Drive` : "None from Drive yet"} />
         <Tile C={C} value={sum.untagged} label="Waiting to be tagged" tone={sum.untagged ? "amber" : "teal"} loud={sum.untagged > 0 && sum.waitingDays > 2}

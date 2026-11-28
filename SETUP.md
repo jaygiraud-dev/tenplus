@@ -1,27 +1,25 @@
 # Setup
 
+The same steps are in the app: press **?** on any page › *Setting up the connections*.
+
 About an hour for the core (database, sign-in, hosting), then each integration as you need it. Claude Code can do most of these steps if you open this repo in it and point it at this file.
 
-## 1. Make it yours (find and replace)
+## 1. Check the TenPlus details
 
-Do this first, in one commit, so nothing you create later carries the placeholder names.
+The name, colours, products and the two admin users (Dylan and Hendra) are already set. Check:
 
-1. **Brand.** Replace `TenPlus` / `TenPlus` / `tenplus` with your brand. This also renames the `tenplus` database table, the `tenplus.change_reason` / `tenplus.change_by` settings in `supabase/schema.sql`, the `tenplus_*` browser keys and the `TENPLUS_*` environment variables, so replace it everywhere at once (including `supabase/schema.sql`) and the code and database stay in step.
-2. **Legal name.** Replace `TenPlus` with your company's legal name.
-3. **The two founders.** The app is built for two people, `hendra` and `dylan` (stored as owners on tasks, cards, mailboxes and settings). Replace `Hendra`/`hendra` and `Dylan`/`dylan` with your two people's first names (lower case for the ids), and `hendra@mytenplus.com` / `dylan@mytenplus.com` with the emails they will sign in with. Sign-in is limited to the emails in `ALLOWED_EMAILS` in `src/App.jsx`; `scripts/person.mjs` holds each person's name, title and Slack ID.
-4. **Products.** Product lines are `HYDRATION`, `INSPIRE` and `UPBEAT` (a SKU's line is that word in its name, for example `Pear HYDRATION`); flavours are `Pear Green Tea` and `Lime Hibiscus`. Replace them with yours, or leave them and add your SKUs in the app.
-5. **Icons and wordmark.** Replace `public/favicon.png`, `public/apple-touch-icon.png`, `public/icon-*.png` and `public/tenplus-wordmark.png` (white on transparent; the app tints it).
-6. **Colours and fonts** are in `src/lib/theme.js`, `src/styles/*.css` and the `C` / `B` colour objects in `src/App.jsx` and `src/Jacuzzi.jsx`.
-
-Run `npm run build` and the tests afterwards (see README.md).
+1. **Sign-in emails.** `ALLOWED_EMAILS` in `src/App.jsx` and `scripts/person.mjs` list `dylan@mytenplus.com` and `hendra@mytenplus.com`. Change them to the addresses you'll actually sign in with.
+2. **Slack IDs** in `scripts/person.mjs` (`SLACK_ID_DYLAN`, `SLACK_ID_HENDRA`), if you use Slack.
+3. **Colours** live in `src/lib/theme.js` and `src/styles/*.css`; icons in `public/`.
 
 ## 2. Database (Supabase)
 
 1. Create a project at supabase.com.
-2. SQL editor → paste all of `supabase/schema.sql` → Run. It creates every table, function, trigger, row-level-security policy, the storage buckets and the realtime publication. It inserts no rows.
-3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Every signed-in user can read and write the company's data, so only your own people should have accounts. Invite them under Authentication → Users.
-4. Optional, for "Sign in with Google": enable the Google provider with a Google Cloud OAuth client.
-5. Note the project URL, the anon (publishable) key and the service-role key (Settings → API).
+2. SQL editor → paste all of `supabase/schema.sql` → Run. It creates every table, function, trigger, row-level-security policy, the storage buckets and the realtime publication.
+3. Then paste `supabase/seed-tenplus-products.sql` → Run. It loads the five flavours, the sachet packs, every ingredient and the company's legal name. Safe to run again.
+4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Every signed-in user can read and write the company's data, so only your own people should have accounts. Invite them under Authentication → Users.
+5. Optional, for "Sign in with Google": enable the Google provider with a Google Cloud OAuth client.
+6. Note the project URL, the anon (publishable) key and the service-role key (Settings → API).
 
 ## 3. Hosting (Netlify)
 
@@ -48,7 +46,8 @@ Run `npm run build` and the tests afterwards (see README.md).
 | Meta / Google ads spend | `META_ACCESS_TOKEN`, `META_AD_ACCOUNT_ID`, `GOOGLE_ADS_*` | Meta Business, Google Ads API |
 | Slack posts | `SLACK_WEBHOOK_ROUTINES`, `SLACK_WEBHOOK_URL`, `SLACK_WEBHOOK_RAISE` | Slack incoming webhooks |
 | Metricool | `METRICOOL_USER_ID`, `METRICOOL_API_TOKEN` | Metricool |
-| Content engine (video edits) | `GEMINI_API_KEY` | Google AI Studio |
+| Content engine (video checks and edit plans) | `GEMINI_API_KEY` | Google AI Studio |
+| Content engine (automatic edits) | `CONTENT_WORKER_FIRE_URL`, `CONTENT_WORKER_TOKEN` | the API trigger of a Claude Code scheduled task that runs `content-engine/run.mjs` (in-app: ? › Setting up the connections › The editing worker) |
 | Routines and Claude Tag | `TENPLUS_AGENT_KEY`, `TENPLUS_RAISE_KEY` (32+ random characters each) | you make them |
 
 Phone push reminders make their own keys on first use (`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` are optional).
@@ -56,7 +55,7 @@ Phone push reminders make their own keys on first use (`VAPID_PUBLIC_KEY` / `VAP
 ## 5. First run in the app
 
 1. Sign in, open the hamburger menu → **Company profile** and fill it in: legal name, addresses, ship-to, officers, trade references. Purchase orders and vendor forms read from it.
-2. Operations → **Vendors**: add your suppliers. Operations → **R&D / Formulation**: add your SKUs and their bill of materials.
+2. Operations → **Vendors**: add your suppliers. Operations → **R&D / Formulation**: the five flavours are there; fill in the ingredient amounts the website doesn't publish (botanicals, vitamins, flavour).
 3. Finance → **Plan › Unit economics**: set prices and pack sizes. Finance → **Cash › Bank**: import a bank CSV.
 4. **Gantt**: add your first projects.
 

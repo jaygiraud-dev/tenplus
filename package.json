@@ -133,7 +133,8 @@
     "test:content-chat": "node --no-warnings scripts/test-content-chat.mjs",
     "test:trial-hooks": "node --no-warnings scripts/test-trial-hooks.mjs",
     "test:creators": "node --no-warnings scripts/test-creators.mjs",
-    "test:gifts": "node --no-warnings scripts/test-gifts.mjs"
+    "test:gifts": "node --no-warnings scripts/test-gifts.mjs",
+    "test:help": "node scripts/test-help.mjs"
   },
   "keywords": [],
   "author": "",

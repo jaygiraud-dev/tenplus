@@ -1,11 +1,12 @@
 import { authFetch } from "./authFetch";
+import { allRows } from "./pageRows.js";
 
 export const ORDER_COLS = "id, name, created_at, financial_status, fulfillment_status, cancelled_at, test, customer_key, total_price, cans, packs, subscription, channel, attributed_via, attributed_ref, discount_codes, charged, is_first_order, free_sample";
 
 export async function loadSales(supabase) {
   const [orders, accounts, activities] = await Promise.all([
     supabase.from("shopify_order_facts").select(ORDER_COLS).order("created_at", { ascending: false }),
-    supabase.from("crm_accounts").select("id, name, account_type, stage"),
+    allRows(() => supabase.from("crm_accounts").select("id, name, account_type, stage").order("id")),
     supabase.from("crm_activities").select("account_id, kind, occurred_at").eq("kind", "order"),
   ]);
   return { orders: orders.data || [], accounts: accounts.data || [], activities: activities.data || [], error: orders.error?.message || null };

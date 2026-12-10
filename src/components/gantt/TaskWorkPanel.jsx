@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PEOPLE, NAME, defaults, startStatus, canAct, patchFor, requestPatch, editPatch, newVersion, versionOf, isReplaced, otherOf, statusLine, chipFor, isOpen, isComment, isForSub, postError } from "../../lib/taskWork.js";
+import { PEOPLE, NAME, defaults, startStatus, canAct, patchFor, requestPatch, editPatch, newVersion, versionOf, isReplaced, otherOf, statusLine, chipFor, isOpen, isComment, isForSub, postError, isTodoLine } from "../../lib/taskWork.js";
 import { loadWork, watchWork, addPost, updateWork, removeWork, sendNotifications, markTaskNotesRead } from "../../lib/taskWorkData.js";
 
 const IMG = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
@@ -130,7 +130,7 @@ function Post({ C, iS, post, me, busy, version = 1, onAct, onRequest, onRemove, 
   );
 }
 
-export default function WorkThread({ C, iS, task, subs = [], me, supabase, aboutReq, onFocusSub, onApproved, onChanged, onNotice }) {
+export default function WorkThread({ C, iS, task, subs = [], me, supabase, aboutReq, onFocusSub, onApproved, onTodo, onChanged, onNotice }) {
   const [posts, setPosts] = useState([]);
   const [missing, setMissing] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -173,7 +173,7 @@ export default function WorkThread({ C, iS, task, subs = [], me, supabase, about
     noteRef.current?.focus();
   }, [aboutReq?.n]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const aboutOptions = useMemo(() => [...new Set(subs.map((s) => s.trim()).filter(Boolean))], [subs]);
+  const aboutOptions = useMemo(() => [...new Set(subs.map((s) => s.trim()).filter((s) => s && !isTodoLine(s)))], [subs]);
   const aboutValue = aboutOptions.includes(about) ? about : "";
   const pending = files.length + links.length;
   const turnReviewOn = () => {};
@@ -205,6 +205,7 @@ export default function WorkThread({ C, iS, task, subs = [], me, supabase, about
     const r = await addPost(supabase, base, { files, links: pendingLinks });
     if (r.error) { setErr(r.error.message); setPosting(false); return; }
     if (r.missing) { setMissing(true); setPosting(false); return; }
+    onTodo?.(null, r.row);
     const sent = await sendNotifications(r.row, "post", me, { project: task.name, sub: aboutValue || null });
     onNotice?.(sent ? "Posted — " + sent + (sent === 1 ? " person" : " people") + " told" : "Posted");
     setNote(""); setFiles([]); setLinks([]); setLinkText(""); setLinkOpen(false); setAsk(false); setPosting(false);
@@ -218,6 +219,7 @@ export default function WorkThread({ C, iS, task, subs = [], me, supabase, about
     const { error } = await updateWork(supabase, item.id, patch);
     if (error) { onNotice?.("Couldn't save: " + error.message); setBusy(null); return; }
     const next = { ...item, ...patch };
+    onTodo?.(item, next);
     await sendNotifications(next, action, me, { project: task.name, sub: item.sub_text });
     if (next.status === "approved" && item.sub_text
       && !posts.some((w) => w.id !== item.id && isForSub(w, item.sub_text) && isOpen(w))) onApproved?.(item.sub_text);
@@ -229,6 +231,7 @@ export default function WorkThread({ C, iS, task, subs = [], me, supabase, about
     setBusy(item.id);
     const { error } = await updateWork(supabase, item.id, patch);
     if (error) { onNotice?.("Couldn't save: " + error.message); setBusy(null); return; }
+    onTodo?.(item, { ...item, ...patch });
     const sent = await sendNotifications({ ...item, ...patch }, "request", me, { project: task.name, sub: item.sub_text });
     onNotice?.(sent ? "Sent for review" : "Sent for review (no one told)");
     setBusy(null); await load(); onChanged?.();
@@ -241,6 +244,8 @@ export default function WorkThread({ C, iS, task, subs = [], me, supabase, about
     if (r.error || r.missing) { onNotice?.("Couldn't send: " + (r.error?.message || "not set up")); setBusy(null); return false; }
     const { error } = await updateWork(supabase, item.id, plan.oldPatch);
     if (error) onNotice?.("Sent, but the old version couldn't be closed: " + error.message);
+    else onTodo?.(item, { ...item, ...plan.oldPatch });
+    onTodo?.(null, r.row);
     const sent = await sendNotifications(r.row, "post", me, { project: task.name, sub: item.sub_text });
     onNotice?.(sent ? "New version sent" : "New version saved");
     setBusy(null); await load(); onChanged?.();
@@ -253,11 +258,14 @@ export default function WorkThread({ C, iS, task, subs = [], me, supabase, about
     setPosts((ps) => ps.map((p) => (p.id === item.id ? { ...p, ...patch } : p)));
     const { error } = await updateWork(supabase, item.id, patch);
     if (error) onNotice?.("Couldn't save: " + error.message);
+    else onTodo?.(item, { ...item, ...patch });
     await load(); onChanged?.();
   };
   const remove = async (item) => {
     if (!confirm("Remove this post" + ((item.files || []).length ? " and its files" : "") + "?")) return;
-    await removeWork(supabase, item); await load(); onChanged?.();
+    const r = await removeWork(supabase, item);
+    if (!r?.error) onTodo?.(item, null, { remove: true });
+    await load(); onChanged?.();
   };
 
   if (missing) return <div style={{ fontSize: 13, color: C.muted }}>Comments and work aren't set up yet.</div>;

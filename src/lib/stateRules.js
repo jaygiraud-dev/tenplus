@@ -19,7 +19,7 @@ const up = (s) => String(s || "").trim().toUpperCase();
 export function channelsFor(accountType) {
   const t = String(accountType || "");
   const ch = [];
-  if (!["retail", "na_bottle_shop"].includes(t)) ch.push("onprem");
+  if (!["retail", "na_bottle_shop", "grocery", "liquor_store", "wellness"].includes(t)) ch.push("onprem");
   if (!["lifestyle_club", "bar", "hotel_bar"].includes(t)) ch.push("retail");
   return ch;
 }

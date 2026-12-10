@@ -299,6 +299,36 @@ export function isCloser(text, { attachments = 0 } = {}) {
 
 export const turnFromLastWord = (lastFromUs) => (lastFromUs ? "them" : "us");
 
+export const BOARD_QUIET_DAYS = 14;
+export function boardCloses(rows, { now = Date.now(), newestByVendor = {} } = {}) {
+  const out = [];
+  const day = 86400000;
+  for (const r of rows || []) {
+    if (!r || r.status !== "open" || !r.thread_id) continue;
+    const t = new Date(r.last_message_at || 0).getTime();
+    if (!t) continue;
+    const newer = r.vendor_id ? newestByVendor[r.vendor_id] : null;
+    if (newer && newer.thread_id !== r.thread_id && new Date(newer.at || 0).getTime() > t) {
+      out.push({ thread_id: r.thread_id, reason: `${r.vendor_name || "This vendor"} has a newer conversation` });
+      continue;
+    }
+    if (r.whose_turn !== "them" && now - t > BOARD_QUIET_DAYS * day) {
+      out.push({ thread_id: r.thread_id, reason: `No new email in ${BOARD_QUIET_DAYS} days` });
+    }
+  }
+  return out;
+}
+
+export function newestByVendor(rows) {
+  const out = {};
+  for (const r of rows || []) {
+    if (!r?.vendor_id || r.status === "noise" || !r.last_message_at) continue;
+    const cur = out[r.vendor_id];
+    if (!cur || new Date(r.last_message_at) > new Date(cur.at)) out[r.vendor_id] = { thread_id: r.thread_id, at: r.last_message_at };
+  }
+  return out;
+}
+
 export function sortBoard(rows) {
   const rank = { us: 0, them: 1, none: 2 };
   return [...(rows || [])].sort((a, b) => {

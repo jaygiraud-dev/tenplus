@@ -186,3 +186,46 @@ export function versionOf(item, all) {
   while (cur && cur.replaces && byId.has(cur.replaces) && guard++ < 50) { n++; cur = byId.get(cur.replaces); }
   return n;
 }
+
+const TODO_WORDS = 60;
+const todoClean = (s, max = TODO_WORDS) => excerpt(String(s ?? "")
+  .replace(/[□☑✓✅☐❗📅]/gu, "").replace(/@(hendra|dylan)\b/gi, "$1"), max);
+
+export function todoFor(item) {
+  if (!item || isComment(item)) return null;
+  const note = todoClean(item.note);
+  const what = note ? `“${note}”` : (attachments(item) || "work");
+  const on = item.sub_text ? ` · on ${todoClean(item.sub_text, 40)}` : "";
+  const from = nameOf(item.added_by);
+  let t = null;
+  if (item.status === "review") t = { kind: "review", owner: item.reviewer, text: `Review ${from}'s ${what}${on}` };
+  else if (item.status === "approval") t = { kind: "approval", owner: item.approver, text: `Approve ${from}'s ${what}${on}` };
+  else if (item.status === "changes") {
+    const asked = todoClean(item.review_note);
+    t = { kind: "changes", owner: item.added_by, text: `Make changes: ${asked || what}${on}` };
+  }
+  return t && PEOPLE.includes(t.owner) ? t : null;
+}
+
+export const isTodoLine = (text) => /^(Review|Approve) (Hendra|Dylan)'s |^Make changes: /.test(splitSub(String(text ?? "").replace(/^[□☑✓✅☐]\s*/, "")).text);
+
+export const todayIso = (now = new Date()) =>
+  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+export function todoPlan(subs, before, after, { today = todayIso(), remove = false } = {}) {
+  const was = todoFor(before), next = remove ? null : todoFor(after);
+  if (!was && !next) return subs || [];
+  let out = [...(subs || [])];
+  const find = (t) => out.findIndex((s) => !s.done && s.owner === t.owner && subKey(s.text) === subKey(t.text));
+  if (was && next && was.owner === next.owner && subKey(was.text) === subKey(next.text)) return subs || [];
+  if (was && next && was.owner === next.owner && was.kind === next.kind) {
+    const i = find(was);
+    if (i >= 0) { out[i] = { ...out[i], text: next.text }; return out; }
+  }
+  if (was) {
+    const i = find(was);
+    if (i >= 0) out = remove ? out.filter((_, j) => j !== i) : out.map((s, j) => (j === i ? { ...s, done: true } : s));
+  }
+  if (next && find(next) < 0) out = [...out, { text: next.text, done: false, due: today, owner: next.owner }];
+  return out;
+}

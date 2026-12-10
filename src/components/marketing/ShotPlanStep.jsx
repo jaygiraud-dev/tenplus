@@ -9,7 +9,7 @@ import { FS, R, btnH, Button } from "./cardSizes";
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
 
-export default function ShotPlanStep({ C, card, phone, supabase, decide, busy, jobs, setJobs, part = "all" }) {
+export default function ShotPlanStep({ C, card, phone, supabase, decide, busy, jobs, setJobs, part = "all", btsNeeded = false }) {
   const plan = isObj(card.plan) ? card.plan : {};
   const built = isObj(plan.build) && plan.build.at;
   const shots = Array.isArray(plan.shots) ? plan.shots.filter(isObj) : [];
@@ -57,7 +57,12 @@ export default function ShotPlanStep({ C, card, phone, supabase, decide, busy, j
     const res = await startJob(supabase, card, "edit", { note: note || null });
     if (res.error) setErr(res.error); else setJobs((js) => [res.job, ...js]);
   }} />;
-  const approveBtn = <Button C={C} kind="primary" disabled={busy || !rows.length} style={tap} onClick={() => setPicking(true)}>Approve &amp; build</Button>;
+  const approveBtn = (
+    <div style={{ display: "grid", gap: 6 }}>
+      <div><Button C={C} kind="primary" data-testid="approve-build" disabled={busy || !rows.length || !!btsNeeded} style={tap} onClick={() => setPicking(true)}>Approve &amp; build</Button></div>
+      {btsNeeded && <span data-testid="bts-first" style={{ fontSize: FS.meta, color: C.text2 }}>Answer BTS photos (step 1) first.</span>}
+    </div>
+  );
 
   const donePart = built ? (
     <div style={{ display: "grid", gap: 6 }}>
@@ -66,7 +71,7 @@ export default function ShotPlanStep({ C, card, phone, supabase, decide, busy, j
     </div>
   ) : part === "done" ? (
     <div style={{ display: "grid", gap: 8 }}>
-      {rows.length > 0 ? <div>{approveBtn}</div>
+      {rows.length > 0 ? approveBtn
         : planBusy ? <b style={{ fontSize: FS.body, color: C.amber }}>Claude is writing the shot plan… Approve &amp; build shows here when it's in (about a minute).</b>
         : <div style={{ display: "grid", gap: 8 }}>
             <div style={{ fontSize: FS.body, color: C.text2, lineHeight: 1.5 }}>

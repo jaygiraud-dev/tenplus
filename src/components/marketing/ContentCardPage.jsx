@@ -4,7 +4,7 @@ import { onFocusLeave } from "../../lib/useAutoSave";
 import { Screen } from "../../pages/pwa/kit";
 import { useLiveFields, useSaveState, saveLabel } from "../../lib/liveSave";
 import { SaveMark, GrowArea } from "./LiveBits";
-import { flagsOf, stageOf, isTextPost, isCarousel } from "../../lib/contentCards";
+import { flagsOf, stageOf, isTextPost, isCarousel, isOneLiner } from "../../lib/contentCards";
 import { PillarPicker } from "./WeekPlanUI";
 import { pillarInfo, pillarOf } from "../../lib/weekPlan";
 import { isHendraCard } from "../../lib/contentSpaces";
@@ -14,10 +14,10 @@ import {
   reviewCut, cutIt, restoreCard, dismissFlag, saveField, saveReference, saveCoverShot, savePillar, saveSpace, saveScriptLine, saveBrollLine, addBeat, changeBeat, shiftBeat, saveWhat, markWentOut, markTextPosted, deleteCard, saveHooks,
 } from "../../lib/contentData";
 import {
-  PLATFORM_NAME, whenLabel, dayLabel, scheduleRows, referenceLines, soundLists, qaOf, resultsOf,
+  PLATFORM_NAME, whenLabel, dayLabel, scheduleRows, referenceLines, qaOf, resultsOf,
   resultNumbers, imageOf, latestCut, exampleUrl, exampleLabel, wordCount, isHttp, needsReupload,
   scriptBeats, blankParts, isV2, liveRefs, shownDateInfo,
-  mainRef, beatsSource, filmWaitText, slideSets, cameraOf, cameraPatch, downloadHref, cutFileName } from "../../lib/contentView";
+  mainRef, beatsSource, filmWaitText, slideSets, cameraOf, cameraPatch, downloadHref, cutFileName, readTime, otherLines, earlierLines, soundPicks, soundPlan, soundPickPatch, savedPatch, songRows, embedUrl, oneLinerFilmPatch, oneLinerFilmValues, filmedInAppPatch, cameraWayPatch, frameBoxes, frameTickPatch, pickedSound } from "../../lib/contentView";
 import { RefsStep, LessonBox, LengthBar, BeatHelpers, hasHelpers, ScriptStep, FilmLines, FilmExample, HaveNeed, ForTheEdit, ReviewStep, BeforeYouFilm, TakeCheck, PhoneCheck, approveScript, sendScriptFor, MainRefPeek } from "./ContentBriefSteps";
 import FilmingView from "./FilmingView";
 import { ruleChecks, wordRange, lengthCheck, beatWarnings, wordsIn } from "../../lib/scriptChecks";
@@ -31,10 +31,17 @@ import { nowOf, actionAllowed, tabsOf } from "../../lib/cardNow";
 import { brollMetaOf, brollHistoryOf, editedLine, versionLine } from "../../lib/brollHistory";
 import { startJob } from "../../lib/contentJobsData";
 import { FS, R, fieldFs, btnH, chipH, tapLink, Button, CardPhone, MoreInfo } from "./cardSizes";
-import { linkedinStage, BAR_KEY, readBar, barLines, barCheck, LI_FORMATS, formatOf, formatInfo, formatReviewState, canAskFormat, postText, seeMoreCut, postFiles, downloadUrl } from "../../lib/linkedinPost";
+import { linkedinStage, BAR_KEY, readBar, barLines, barCheck, LI_FORMATS, formatOf, formatInfo, formatReviewState, canAskFormat, postText, seeMoreCut, postFiles, downloadUrl, fromCarousel } from "../../lib/linkedinPost";
 import { approvalOf } from "../../lib/contentIdeas";
-import { hooksOf, hookLabel, addHook, editHook, removeHook, MAX_HOOKS } from "../../lib/trialHooks";
-import { saveApproval, saveFormat, askFormat, dismissBrollGap } from "../../lib/contentData";
+import { hooksOf, hookLabel, addHook, editHook, removeHook, MAX_HOOKS, liveHooks } from "../../lib/trialHooks";
+import { canSend, reviewState } from "../../lib/scriptReview";
+import { typeOf, cardTypeOf, cardFormatPlan, typeChipFor, typeChipKey } from "../../lib/contentTypes";
+import { saveAltLine, swapAltLine } from "../../lib/contentData";
+import { saveApproval, saveFormat, askFormat, dismissBrollGap, saveOneLiner, saveAudio, saveExtra, markAppPosted, approveBuild, takeShotProposal, dropShotProposal } from "../../lib/contentData";
+import TakesPicker from "./TakesPicker";
+import BtsTick from "./BtsTick";
+import { btsAnswered } from "../../lib/btsPhotos";
+import { EditState } from "./ShotPlanStep";
 import { openGaps, gapText, gapKey } from "../../lib/brollGaps";
 import { authFetch } from "../../lib/authFetch";
 import { HelpTip } from "../HelpPanel";
@@ -49,7 +56,7 @@ const TAB_OF = {
   "cc-shoot": "plan", "cc-plan": "plan", "cc-shot-proposal": "plan",
   "cc-film": "film", "cc-before": "film", "cc-done-filming": "film",
   "cc-approve": "approve", "cc-review": "approve", "cc-qa": "approve",
-  "cc-post": "post", "cc-sound": "post", "cc-schedule": "post", "cc-caption": "post", "cc-result": "post", "cc-hypothesis": "post",
+  "cc-post": "post", "cc-schedule": "post", "cc-caption": "post", "cc-result": "post", "cc-hypothesis": "post",
 };
 const TAB_OF_CAROUSEL = {
   "cc-refs": "reference", "cc-reference": "reference", "cc-lesson": "reference",
@@ -64,7 +71,13 @@ const TAB_OF_LINKEDIN = {
   "cc-write": "write", "cc-beats": "write", "cc-script": "write", "cc-review2": "write", "cc-preview": "write",
   "cc-post": "post", "cc-posted": "post", "cc-schedule": "post", "cc-result": "post", "cc-caption": "post", "cc-review": "post", "cc-approve": "post",
 };
-const TAB_LABELS = { write: "Write", plan: "Plan the shoot", film: "Film", approve: "Approve", post: "Post", reference: "Reference", slides: "Plan the slides", make: "Make it", idea: "Idea", format: "Format" };
+const TAB_OF_ONE_LINER = {
+  "cc-line": "line", "cc-other-lines": "line", "cc-earlier": "line", "cc-refs": "line", "cc-reference": "line", "cc-lesson": "line", "cc-review2": "line", "cc-beats": "line", "cc-write": "line", "cc-script": "line", "cc-brief": "line",
+  "cc-film": "film", "cc-before": "film", "cc-done-filming": "film", "cc-plan": "film", "cc-shot-proposal": "film",
+  "cc-approve": "approve", "cc-review": "approve", "cc-qa": "approve",
+  "cc-sound": "line", "cc-post": "post", "cc-songs": "post", "cc-posted": "post", "cc-schedule": "post", "cc-caption": "post", "cc-result": "post", "cc-hypothesis": "post",
+};
+const TAB_LABELS = { line: "Line", write: "Write", plan: "Plan the shoot", film: "Film", approve: "Approve", post: "Post", reference: "Reference", slides: "Plan the slides", make: "Make it", idea: "Idea", format: "Format" };
 
 function useLinkedInBar(supabase, on) {
   const [bar, setBar] = useState(() => readBar(null));
@@ -92,6 +105,8 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
   const [briefPick, setBriefOpen] = useState(null);
   const rootRef = useRef(null);
   const [liveLines, setLiveLines] = useState(null);
+  const [editAgain, setEditAgain] = useState(false);
+  useEffect(() => { setEditAgain(false); }, [card.id]);
   const [chatOpen, setChatOpen] = useState(false);
   const [refsSheet, setRefsSheet] = useState(false);
   const [filming, setFilming] = useState(false);
@@ -109,12 +124,20 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
   const flags = flagsOf(card).filter((f) => !gone.has(f.src + f.i));
   const textPost = isTextPost(card);
   const carousel = isCarousel(card);
+  const oneLiner = isOneLiner(card);
   const bar = useLinkedInBar(supabase, textPost);
   const [info, setInfo] = useState("");
   const tabs = tabsOf(card);
   const now = nowOf(card, { viewer: me, jobs, now: Date.now() });
   const [tab, setTabRaw] = useState(() => (now.note?.tab && tabs.includes(now.note.tab) ? now.note.tab : now.tab) || tabs[0]);
   const setTab = (t) => { if (tabs.includes(t)) setTabRaw(t); };
+  const kindKey = typeOf(card);
+  const lastKind = useRef(kindKey);
+  useEffect(() => {
+    if (lastKind.current === kindKey) return;
+    lastKind.current = kindKey;
+    setTabRaw(now.tab && tabs.includes(now.tab) ? now.tab : tabs[0]);
+  }, [kindKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const lastStep = useRef(now?.tab || null);
   useEffect(() => {
     if (lastStep.current && now.tab && now.tab !== lastStep.current) setTab(now.tab);
@@ -181,7 +204,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
   const jump = (id) => {
     const el = [].concat(id).map((x) => rootRef.current?.querySelector("#" + x)).find(Boolean);
     if (!el) {
-      const t = [].concat(id).map((x) => (textPost ? TAB_OF_LINKEDIN : carousel ? TAB_OF_CAROUSEL : TAB_OF)[x]).find(Boolean);
+      const t = [].concat(id).map((x) => (textPost ? TAB_OF_LINKEDIN : carousel ? TAB_OF_CAROUSEL : oneLiner ? TAB_OF_ONE_LINER : TAB_OF)[x]).find(Boolean);
       if (t) setTab(t);
       return;
     }
@@ -212,8 +235,9 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
     if (a.do === "ideas") { (onIdeas || onClose)?.(); return; }
     if (a.do === "film") { setTab("film"); setFilming(true); return; }
     if (a.do === "send") { await sendScriptFor(supabase, card, decide); return; }
-    if (a.do === "approve_script" || a.do === "approve_post") { await approveScript(supabase, card, decide); return; }
+    if (a.do === "approve_script" || a.do === "approve_post" || a.do === "lock_line") { await approveScript(supabase, card, decide); return; }
     if (a.do === "idea_yes") { await answerIdea("yes"); return; }
+    if (a.do === "posted_link") { jump("cc-posted"); return; }
     if (a.do === "copy_post") { await copyPost(); return; }
     if (a.do === "restore") { await undoBack(); return; }
     if (a.do === "posted" || a.do === "not_posted") {
@@ -277,7 +301,6 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
   const older = versions.slice(1);
   const reup = needsReupload(card);
   const back = rev.status === "changes" || rev.status === "declined" || card.archived;
-  const sound = soundLists(card.audio);
   const player = (ver, preload, big) => (ver.src
     ? <video controls playsInline preload={preload} poster={ver.posterSrc || cover || undefined} src={ver.src} style={{ width: "100%", maxWidth: big ? 360 : 240, aspectRatio: "9 / 16", background: C.inset, borderRadius: R.box, display: "block" }} />
     : <div role="note" style={{ ...gap, maxWidth: big ? 360 : 240, aspectRatio: big ? undefined : "9 / 16", display: "flex", flexDirection: "column", gap: 4, alignItems: "center", justifyContent: "center", textAlign: "center" }}>
@@ -325,27 +348,6 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
         {older.map((o, i) => <figure key={o.id || i} style={{ margin: 0 }}>{player(o, "none", false)}<figcaption style={{ ...lbl, marginTop: 4 }}>{o.label}</figcaption>{downloadLink(o)}</figure>)}
       </div>
     </details>
-  ) : null;
-  const hasSound = sound.tiktok.length > 0 || sound.instagram.length > 0 || !!sound.note;
-  const soundBody = hasSound ? (
-    <div>
-      {sound.note && <p style={{ ...note, marginTop: 0 }}>{sound.note}</p>}
-      <div style={{ display: "grid", gridTemplateColumns: phone ? "1fr" : "1fr 1fr", gap: 16, marginTop: 10 }}>
-        {[["TikTok · @wearetenplus (commercial sounds only)", sound.tiktok], ["Instagram", sound.instagram]].map(([t, list]) => (
-          <div key={t}>
-            <p style={{ ...lbl, color: C.text }}>{t}</p>
-            {list.length === 0 && <div style={{ ...body, color: C.text2 }}>—</div>}
-            <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 8 }}>
-              {list.map((s, i) => (
-                <li key={i} style={body}><b>{s.name}</b>{s.artist ? " · " + s.artist : ""}{s.ok && <span style={{ marginLeft: 6, fontSize: FS.meta, fontWeight: 700, color: C.tealText }}>{s.ok}</span>}
-                  {s.why && <div style={{ fontSize: FS.body, color: C.text2 }}>{s.why}</div>}
-                  {s.beat && <div style={{ fontSize: FS.body, color: C.text2 }}>♩ {s.beat}</div>}</li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </div>
-    </div>
   ) : null;
   const deciding = v && rev.status !== "approved" && !card.archived;
   const callButtons = deciding ? (
@@ -497,9 +499,9 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
   let v2Body = null, tabDone = null;
   {
     const final = !!(plan.script && plan.script.final_at);
+    const wBuilt = !!plan.build?.at || versions.length > 0;
+    const wLocked = (final && !editAgain) || (final && wBuilt);
     const sCaptionPost = <CaptionFields C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} lbl={lbl} note={note} />;
-    const sSound = hasSound ? <div>{sound.checked && <p style={{ ...lbl, marginTop: 0 }}>Checked {sound.checked}</p>}{soundBody}</div>
-      : <p style={{ ...body, color: C.text2, margin: 0 }}>No sound picks on this post yet. You pick the sound in the app when you post.</p>;
     const hasPlan = shots.length > 0 || !!plan.summary;
     const hasTakes = Array.isArray(plan.take_check?.rows) && plan.take_check.rows.length > 0;
     const hasReview = !!plan.script?.review?.at;
@@ -516,17 +518,18 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
     };
     const beatsBlock = (
       <div style={{ minWidth: 0 }}>
-        <ScriptFields key={card.id + ":" + scriptBeats(card).map((b) => b.beat).join("|")} C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} lbl={lbl} gap={gap} locked={final} refs={liveRefs(card)}
+        <ScriptFields key={card.id + ":" + scriptBeats(card).map((b) => b.beat).join("|")} C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} lbl={lbl} gap={gap} locked={wLocked} refs={liveRefs(card)} viewer={me}
           marks={marks} onLive={setLiveLines} openReq={rowReq} slides={carousel} textPost={textPost}
-          beatOps={!final && supabase ? { busy, run: (index, patch) => decide(patch === null ? (carousel ? "Slide removed" : "Beat removed") : "Beat changed", () => changeBeat(supabase, card.id, index, patch, card)),
+          beatOps={!wLocked && supabase ? { busy, run: (index, patch) => decide(patch === null ? (carousel ? "Slide removed" : "Beat removed") : "Beat changed", () => changeBeat(supabase, card.id, index, patch, card)),
             move: (from, to) => decide(carousel ? "Slide moved" : "Beat moved", () => shiftBeat(supabase, card.id, from, to, card)) } : null} />
-        {!final && supabase && scriptBeats(card).length > 0 && <AddBeat C={C} card={card} phone={phone} lbl={lbl} busy={busy} noun={textPost ? "part" : carousel ? "slide" : "beat"}
+        {!wLocked && supabase && scriptBeats(card).length > 0 && <AddBeat C={C} card={card} phone={phone} lbl={lbl} busy={busy} noun={textPost ? "part" : carousel ? "slide" : "beat"}
           run={(after, beat) => decide("Beat added", () => addBeat(supabase, card.id, after, beat, card))} />}
       </div>
     );
     const footer = (
       <div id="cc-script" style={{ marginTop: 4, position: "sticky", bottom: phone ? 0 : 8, zIndex: 3 }}>
-        <ScriptStep C={C} card={card} phone={phone} supabase={supabase} decide={decide} busy={busy} setError={setError} s={sty} live={liveLines} />
+        <ScriptStep C={C} card={card} phone={phone} supabase={supabase} decide={decide} busy={busy} setError={setError} s={sty} live={liveLines}
+          editing={final && !wLocked} onEdit={final && !wBuilt && supabase ? setEditAgain : null} />
       </div>
     );
     const refsAndRules = (
@@ -548,8 +551,11 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
         </div>
       </details>
     );
+    const fromCar = textPost ? fromCarousel(card) : null;
+    const carBox = fromCar ? <CarouselSource C={C} phone={phone} supabase={supabase} src={fromCar} setError={setError} /> : null;
     const mainCol = (
       <>
+        {carBox}
         {proposed}
         {(hasReview || sent) && <div id="cc-review2"><ReviewStep C={C} card={card} phone={phone} s={sty} onShow={showBeat} /></div>}
         <div id="cc-beats">
@@ -612,13 +618,18 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
             <ShotPlanStep C={C} card={card} phone={phone} supabase={supabase} decide={decide} busy={busy} jobs={jobs} setJobs={setJobs} part="done" />
           ) : (
             <>
+              {}
               <div style={{ display: "grid", gap: 10 }}>
-                {stepHead("1", "Upload your clips", "Every take, plus any B-roll you shot")}
+                {stepHead("1", "BTS photos for Saturday", "Did you snap the setup, the can and the lights? Put them in with Upload below so they're in the Library.")}
+                <BtsTick C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} me={me} />
+              </div>
+              <div style={{ display: "grid", gap: 10 }}>
+                {stepHead("2", "Upload your clips", "Every take, plus any B-roll and BTS photos you shot")}
                 <UploadTakes C={C} supabase={supabase} phone={phone} cardId={card.id} />
               </div>
               <div style={{ display: "grid", gap: 10 }}>
-                {stepHead("2", "Pick your takes", "Press Approve & build and tick this video's clips (the ones you uploaded here are already picked: you just check them). Claude and Gemini start the edit.")}
-                {final ? <ShotPlanStep C={C} card={card} phone={phone} supabase={supabase} decide={decide} busy={busy} jobs={jobs} setJobs={setJobs} part="done" />
+                {stepHead("3", "Pick your takes", "Press Approve & build and tick this video's clips (the ones you uploaded here are already picked: you just check them). Claude and Gemini start the edit.")}
+                {final ? <ShotPlanStep C={C} card={card} phone={phone} supabase={supabase} decide={decide} busy={busy} jobs={jobs} setJobs={setJobs} part="done" btsNeeded={!btsAnswered(card)} />
                   : <p style={{ ...body, color: C.text2, margin: 0 }}>Approve your script on Write first.</p>}
               </div>
             </>
@@ -638,7 +649,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
           <h3 style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: FS.card, color: C.text, margin: 0 }}>Shot by shot</h3>
           <p style={{ ...body, color: C.text2, margin: 0 }}>{final ? "For each line: what the camera does while you say it, and any extra B-roll to capture. Click a box to change it." : "Approve your script on Write first. Each line then gets its camera and B-roll here."}</p>
         </div>
-        {final && <ScriptFields key={card.id + ":shoot:" + scriptBeats(card).map((b) => b.beat).join("|")} C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} lbl={lbl} gap={gap} locked refs={liveRefs(card)} mode="shoot" />}
+        {final && <ScriptFields key={card.id + ":shoot:" + scriptBeats(card).map((b) => b.beat).join("|")} C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} lbl={lbl} gap={gap} locked refs={liveRefs(card)} mode="shoot" viewer={me} />}
         <div id="cc-plan" style={{ display: "grid", gap: 14 }}>
           {planShots ? (
             <details data-testid="shot-plan-fold" key={card.plan?.shot_proposal?.at || "plan"} open={!!card.plan?.shot_proposal && !filmBuilt} style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 12, padding: "0 16px" }}>
@@ -751,6 +762,23 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
       post: rows.some((r) => r.state === "posted"),
     };
     const pane = (key, node) => <div key={key} data-tab-pane={key} id={"cc-tab-" + key} role="tabpanel" aria-labelledby={"cc-tabbtn-" + key} hidden={tab !== key} style={{ display: tab === key ? "grid" : undefined, gap: 14 }}>{node}</div>;
+    const reelPostTab = (
+      <div id="cc-post" style={phone ? { display: "grid", gap: 14 } : { display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
+        <div style={{ flex: "999 1 560px", minWidth: 0, display: "grid", gap: 14 }}>
+          <Card C={C} id="cc-caption" title={cardTitle(C, "Caption")}>{sCaptionPost}</Card>
+          <Card C={C} id="cc-schedule" title={cardTitle(C, "Schedule")}>{sSchedule}</Card>
+        </div>
+        <div style={{ flex: "1 1 340px", maxWidth: phone ? undefined : 420, minWidth: 0, display: "grid", gap: 14 }}>
+          <Card C={C} id="cc-result" title={cardTitle(C, "Result")}>{sResult}</Card>
+          <Card C={C} bodyStyle={phone ? { padding: "0 14px" } : { padding: "0 20px" }}>
+            <details id="cc-hypothesis" data-testid="the-bet">
+              <summary style={{ cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>The bet</summary>
+              <div style={{ paddingBottom: 16 }}>{sHyp}</div>
+            </details>
+          </Card>
+        </div>
+      </div>
+    );
     if (textPost) {
       const fmt = formatOf(card);
       const fInfo = formatInfo(fmt.pick);
@@ -840,6 +868,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
             <summary style={{ fontSize: FS.body, fontWeight: 700, color: C.text, minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer" }}>Format and reference</summary>
             <div style={{ display: "grid", gap: 12, paddingBottom: 12 }}>{fmtBox}{leadBox}</div>
           </details>
+          {carBox}
           {(hasReview || sent) && <div id="cc-review2"><ReviewStep C={C} card={card} phone={phone} s={sty} onShow={showBeat} /></div>}
           <div id="cc-beats">
             <h3 style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: FS.card, color: C.text, margin: "6px 0 12px" }}>Your post</h3>
@@ -902,6 +931,114 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
         {pane("post", postTab)}
       </>;
       tabDone = { idea: appr?.state === "yes" || anyPart || !!final, format: !!fmt.pick, write: final, post: posted };
+    } else if (oneLiner) {
+      const ol = plan.one_liner && typeof plan.one_liner === "object" ? plan.one_liner : {};
+      const nEarlier = earlierLines(card).length;
+      const draftFold = sPlanDraft ? (
+        <details data-testid="ol-draft" style={{ background: C.inset, border: "1px solid " + C.border, borderRadius: 12, padding: phone ? "0 12px" : "0 14px" }}>
+          <summary style={{ ...h3, margin: 0, minHeight: phone ? 44 : 40, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", cursor: "pointer" }}>Claude's draft <span style={{ fontSize: FS.meta, fontWeight: 600, color: C.text2 }}>read only</span></summary>
+          <div style={{ paddingBottom: 12 }}>{sPlanDraft}</div>
+        </details>
+      ) : null;
+      const earlierFold = nEarlier > 0 ? (
+        <details id="cc-earlier" data-testid="ol-earlier" style={{ background: C.inset, border: "1px solid " + C.border, borderRadius: 12, padding: phone ? "0 10px" : "0 14px" }}>
+          <summary style={{ ...h3, margin: 0, minHeight: phone ? 44 : 40, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", cursor: "pointer" }}>From an earlier idea ({nEarlier} {nEarlier === 1 ? "line" : "lines"}) <span style={{ fontSize: FS.meta, fontWeight: 600, color: C.text2 }}>kept, not on screen</span></summary>
+          <div id="cc-beats" style={{ display: "grid", gap: 12, paddingBottom: 14 }}>
+            <ScriptFields key={card.id + ":earlier:" + scriptBeats(card).map((b) => b.beat).join("|")} C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} lbl={lbl} gap={gap} locked={final} refs={liveRefs(card)} viewer={me} skipFirst
+              beatOps={!final && supabase ? { busy, run: (index, patch) => decide(patch === null ? "Beat removed" : "Beat changed", () => changeBeat(supabase, card.id, index, patch, card)),
+                move: (from, to) => decide("Beat moved", () => shiftBeat(supabase, card.id, from, to, card)) } : null} />
+            {!final && supabase && <AddBeat C={C} card={card} phone={phone} lbl={lbl} busy={busy} noun="beat"
+              run={(after, beat) => decide("Beat added", () => addBeat(supabase, card.id, after, beat, card))} />}
+          </div>
+        </details>
+      ) : null;
+      const lineOnly = <OneLinerLine C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} decide={decide} busy={busy} s={sty} draft={draftFold} earlier={earlierFold} viewer={me} />;
+      const soundBox = <OneLinerSound C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} decide={decide} busy={busy} s={sty} me={me} />;
+      const lineMain = phone ? <div style={{ display: "grid", gap: 18 }}>{lineOnly}{soundBox}</div> : (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start" }}>
+          <div style={{ flex: "3 1 420px", minWidth: 0 }}>{lineOnly}</div>
+          <div style={{ flex: "2 1 320px", minWidth: 0 }}>{soundBox}</div>
+        </div>
+      );
+      const lineTab = phone ? (
+        <div style={{ display: "grid", gap: 16 }}>
+          <button type="button" aria-haspopup="dialog" aria-expanded={refsSheet} onClick={() => setRefsSheet(true)}
+            style={{ font: "inherit", fontSize: FS.body, fontWeight: 700, color: C.text, background: C.inset, border: "1px solid " + C.border, borderRadius: R.box, minHeight: 44, padding: "0 14px", display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" }}>
+            <span>Reference and rules</span><span aria-hidden="true">›</span>
+          </button>
+          <div data-refs-sheet hidden={!refsSheet} role="dialog" aria-modal="true" aria-label="Reference and rules"
+            onKeyDown={(e) => { if (e.key === "Escape") setRefsSheet(false); }}
+            style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(11, 31, 48,0.45)", display: refsSheet ? "flex" : "none", alignItems: "flex-end" }}
+            onClick={(e) => { if (e.target === e.currentTarget) setRefsSheet(false); }}>
+            <div style={{ width: "100%", maxHeight: "92vh", overflowY: "auto", background: C.bg, borderRadius: "16px 16px 0 0", boxShadow: C.shadow, paddingBottom: "env(safe-area-inset-bottom)" }}>
+              <div style={{ position: "sticky", top: 0, zIndex: 2, background: C.card, borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px 4px 16px" }}>
+                <h2 style={{ margin: 0, fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>Reference and rules</h2>
+                <button type="button" onClick={() => setRefsSheet(false)} style={{ font: "inherit", fontSize: FS.body, fontWeight: 800, color: C.text, background: "none", border: "none", minHeight: 44, minWidth: 44, padding: "0 10px", cursor: "pointer" }}>Done</button>
+              </div>
+              <div style={{ padding: 12, display: "grid", gap: 16 }}>{refsAndRules}</div>
+            </div>
+          </div>
+          {lineMain}
+        </div>
+      ) : (
+        <div className="cc-write" style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
+          <div style={{ flex: "999 1 600px", minWidth: 0, display: "grid", gap: 18 }}>{lineMain}</div>
+          <aside aria-label="Reference and rules" className="cc-side" style={{ flex: "1 1 340px", maxWidth: 420, minWidth: 0, display: "grid", gap: 16, position: "sticky", top: 12, maxHeight: "calc(100vh - 24px)", overflowY: "auto" }}>
+            <h2 style={{ margin: 0, fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>Reference and rules</h2>
+            {refsAndRules}
+          </aside>
+        </div>
+      );
+      const olBuilt = !!plan.build?.at;
+      const songs = songRows(card);
+      const songTable = songs ? (
+        <div data-testid="songs" style={{ display: "grid", gap: 10 }}>
+          {songs.map((r) => (
+            <div key={r.where} style={{ display: "grid", gridTemplateColumns: phone ? "1fr" : "150px 1fr", gap: phone ? 2 : 12, borderTop: "1px solid " + C.border, paddingTop: 10 }}>
+              <span style={{ ...lbl, margin: 0, color: C.text }}>{r.where}</span>
+              <span style={{ ...body }}><b>{r.song}</b><br /><span style={{ color: C.text2 }}>{r.how}</span></span>
+            </div>
+          ))}
+        </div>
+      ) : <p style={{ ...body, color: C.text2, margin: 0 }}>No sound picked yet. Pick it on Line.</p>;
+      const olPostTab = (
+        <div id="cc-post" style={phone ? { display: "grid", gap: 14 } : { display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
+          <div style={{ flex: "999 1 560px", minWidth: 0, display: "grid", gap: 14 }}>
+            {ol.filmed_at && !rows.some((r) => r.state === "posted") && (
+              <Card C={C} id="cc-posted" title={cardTitle(C, "Post it from the app")}>
+                <PostedBox C={C} phone={phone} busy={busy} label="Link to your Instagram reel (optional)" placeholder="https://www.instagram.com/reel/…"
+                  help="You filmed it in the app: add the song, paste your line, post it there. Press this once it's out and the card moves to Posted. Claude then sends it to YouTube and Facebook."
+                  onPosted={(url) => decide("Marked posted", () => markAppPosted(supabase, card.id, url, card))} />
+              </Card>
+            )}
+            <Card C={C} id="cc-songs" title={cardTitle(C, "Which song goes where")}>{songTable}</Card>
+            {!tabs.includes("approve") && sQa && <Card C={C} id="cc-qa" title={cardTitle(C, "Before it posts")}>{sQa}</Card>}
+            <Card C={C} id="cc-caption" title={cardTitle(C, "Caption")}>{sCaptionPost}</Card>
+            <Card C={C} id="cc-schedule" title={cardTitle(C, "Schedule")}>{sSchedule}</Card>
+          </div>
+          <div style={{ flex: "1 1 340px", maxWidth: phone ? undefined : 420, minWidth: 0, display: "grid", gap: 14 }}>
+            <Card C={C} id="cc-result" title={cardTitle(C, "Result")}>{sResult}</Card>
+            <Card C={C} bodyStyle={phone ? { padding: "0 14px" } : { padding: "0 20px" }}>
+              <details id="cc-hypothesis" data-testid="the-bet">
+                <summary style={{ cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>The bet</summary>
+                <div style={{ paddingBottom: 16 }}>{sHyp}</div>
+              </details>
+            </Card>
+          </div>
+        </div>
+      );
+      const olFilm = <OneLinerFilm C={C} card={card} phone={phone} supabase={supabase} onPatched={onPatched} setError={setError} decide={decide} busy={busy} s={sty} me={me} jobs={jobs} setJobs={setJobs}
+        cover={sCoverShotFolded} example={mainRef(card) ? <FilmExample C={C} card={card} phone={phone} s={sty} /> : null}
+        before={<BeforeYouFilm C={C} card={card} s={sty} phone={phone} />} forEdit={ol.make === "app" ? null : <ForTheEdit C={C} card={card} phone={phone} supabase={supabase} decide={decide} busy={busy} s={sty} />}
+        takeCheck={hasTakes ? <TakeCheck C={C} card={card} s={sty} /> : null} onAsk={() => setChatOpen(true)} />;
+      v2Body = <>
+        {}
+        {pane("line", <Card C={C} id="cc-write" style={{ overflow: "visible" }} bodyStyle={phone ? { padding: "14px 10px" } : undefined}>{lineTab}</Card>)}
+        {pane("film", <Card C={C} id="cc-film">{olFilm}</Card>)}
+        {tabs.includes("approve") && pane("approve", <Card C={C} id="cc-approve" style={{ overflow: "visible" }} bodyStyle={phone ? { padding: "14px 10px" } : undefined}>{approve}</Card>)}
+        {pane("post", olPostTab)}
+      </>;
+      tabDone = { line: final || ol.no_line === true, film: olBuilt || versions.length > 0 || !!ol.filmed_at, approve: rev.status === "approved", post: rows.some((r) => r.state === "posted") };
     } else if (carousel) {
       const sets = slideSets(card);
       const latest = sets[0] || null;
@@ -1057,22 +1194,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
       {pane("film", <Card C={C} id="cc-film">{v2 ? film : oldFilm}</Card>)}
       {}
       {pane("approve", <Card C={C} id="cc-approve" style={{ overflow: "visible" }} bodyStyle={phone ? { padding: "14px 10px" } : undefined}>{approve}</Card>)}
-      {pane("post", <div id="cc-post" style={phone ? { display: "grid", gap: 14 } : { display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
-        <div style={{ flex: "999 1 560px", minWidth: 0, display: "grid", gap: 14 }}>
-          <Card C={C} id="cc-caption" title={cardTitle(C, "Caption")}>{sCaptionPost}</Card>
-          <Card C={C} id="cc-sound" title={cardTitle(C, "Sound")}>{sSound}</Card>
-          <Card C={C} id="cc-schedule" title={cardTitle(C, "Schedule")}>{sSchedule}</Card>
-        </div>
-        <div style={{ flex: "1 1 340px", maxWidth: phone ? undefined : 420, minWidth: 0, display: "grid", gap: 14 }}>
-          <Card C={C} id="cc-result" title={cardTitle(C, "Result")}>{sResult}</Card>
-          <Card C={C} bodyStyle={phone ? { padding: "0 14px" } : { padding: "0 20px" }}>
-            <details id="cc-hypothesis" data-testid="the-bet">
-              <summary style={{ cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>The bet</summary>
-              <div style={{ paddingBottom: 16 }}>{sHyp}</div>
-            </details>
-          </Card>
-        </div>
-      </div>)}
+      {pane("post", reelPostTab)}
       {filming && v2 && <FilmingView card={card} supabase={supabase} onPatched={onPatched} setError={setError}
         onClose={() => { setFilming(false); setTab("film"); }} />}
     </>;
@@ -1112,8 +1234,33 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
         style={{ font: "inherit", fontSize: fieldFs(phone, FS.meta), fontWeight: 700, color: C.text, background: "transparent", border: "none", minHeight: phone ? 40 : 30, cursor: "pointer", colorScheme: C.mode === "dark" ? "dark" : "light" }} />
     </label>
   );
-  const statusLine = [textPost ? linkedinStage(card) : carousel && stage === "Shot Plan" ? "Make it" : stage, ...(dayFixed ? [dateText] : []), ...dests, ...(pillar && !jays ? [pillar.label] : [])].join(" · ");
-  const guessChip = !jays ? <PillarPicker C={C} card={card} phone={phone} onPick={pickPillar} show="guess" /> : null;
+  const statusLine = [textPost ? linkedinStage(card) : oneLiner ? "One-liner" : carousel && stage === "Shot Plan" ? "Make it" : stage, ...(dayFixed ? [dateText] : []), ...dests, ...(pillar && !jays ? [pillar.label] : [])].join(" · ");
+  const pillarGuess = !jays ? <PillarPicker C={C} card={card} phone={phone} onPick={pickPillar} show="guess" /> : null;
+  const cardType = cardTypeOf(card);
+  const setFormat = (v, ask = true) => {
+    if (!cardType || v === cardType) return;
+    if (ask && !window.confirm(v === "one_liner"
+      ? "Make this a one-liner? The page becomes Line · Film · Post. Nothing you wrote is lost, and you can switch back in Details."
+      : "Make this a talking video again? The reel page comes back with everything on it.")) return;
+    decide(v === "one_liner" ? "Now a one-liner" : "Now a talking video", () => saveOneLiner(supabase, card.id, (plan) => cardFormatPlan(plan, v), card));
+  };
+  const [chipOff, setChipOff] = useState(() => { try { return localStorage.getItem(typeChipKey(card.id)) === "1"; } catch { return false; } });
+  const typeChip = !chipOff && typeChipFor(card, versions) ? (
+    <span data-testid="type-chip" style={{ display: "inline-flex", alignItems: "center", gap: 2, background: C.inset, border: "1px solid " + C.border, borderRadius: R.pill, minHeight: btnH(phone), flex: "none" }}>
+      <button type="button" disabled={busy} onClick={() => setFormat("one_liner", false)}
+        style={{ font: "inherit", fontSize: FS.meta, fontWeight: 700, color: C.text, background: "none", border: "none", padding: "0 4px 0 12px", minHeight: btnH(phone), cursor: "pointer" }}>Type? One-liner ›</button>
+      <button type="button" aria-label="Hide this suggestion" onClick={() => { setChipOff(true); try { localStorage.setItem(typeChipKey(card.id), "1"); } catch {  } }}
+        style={{ font: "inherit", fontSize: FS.meta, color: C.text2, background: "none", border: "none", padding: "0 10px 0 4px", minHeight: btnH(phone), cursor: "pointer" }}>✕</button>
+    </span>
+  ) : null;
+  const guessChip = (pillarGuess || typeChip) ? <>{typeChip}{pillarGuess}</> : null;
+  const typeSelect = cardType ? (
+    <select aria-label="Card type" data-testid="card-type" disabled={busy} value={cardType} onChange={(e) => setFormat(e.target.value)}
+      style={{ font: "inherit", fontSize: fieldFs(phone, FS.body), color: C.text, background: C.inset, border: "1px solid " + C.border, borderRadius: R.control, padding: "0 12px", minHeight: phone ? 44 : 36, height: phone ? 44 : 36, boxSizing: "border-box", width: "100%" }}>
+      <option value="reel">Talking video</option>
+      <option value="one_liner">One-liner</option>
+    </select>
+  ) : null;
   const detailsBtn = (
     <button type="button" aria-expanded={detailsOpen} aria-controls="cc-details" onClick={() => setDetailsOpen(!detailsOpen)}
       style={{ font: "inherit", fontSize: phone ? FS.body : FS.meta, fontWeight: 700, color: C.text, background: phone ? C.inset : "none", border: phone ? "1px solid " + C.border : "none", borderRadius: R.control, padding: phone ? "0 16px" : "0 4px", minHeight: btnH(phone), cursor: "pointer", textDecoration: phone ? "none" : "underline", flex: "none" }}>
@@ -1124,7 +1271,7 @@ export default function ContentCardPage({ C, card, phone, supabase, onClose, onD
     <CardDetails C={C} card={card} phone={phone} open={detailsOpen} onClose={() => setDetailsOpen(false)} busy={busy} statusLine={statusLine}
       rename={rename} shown={shown} onPickDate={pickDate} whose={whoseSelect({ borderRadius: R.control, fontSize: fieldFs(phone, FS.body), minHeight: phone ? 44 : 36, width: "100%" })}
       pillar={!jays ? <PillarPicker C={C} card={card} phone={phone} onPick={pickPillar} show="select" /> : null}
-      remove={onDeleted ? remove : null} />
+      cardType={typeSelect} remove={onDeleted ? remove : null} />
   );
   const tabRow = (
     <div style={{ display: "grid", gap: 8 }}>
@@ -1384,7 +1531,7 @@ function CardTabs({ C, phone, tab, done, onPick, keys = ["write", "film", "appro
   );
 }
 
-function CardDetails({ C, card, phone, open, onClose, busy, statusLine, rename, shown, onPickDate, whose, pillar, remove }) {
+function CardDetails({ C, card, phone, open, onClose, busy, statusLine, rename, shown, onPickDate, whose, pillar, cardType, remove }) {
   const close = () => { document.activeElement?.blur?.(); onClose(); };
   useEffect(() => {
     if (!open) return undefined;
@@ -1412,6 +1559,7 @@ function CardDetails({ C, card, phone, open, onClose, busy, statusLine, rename, 
           : <input id="cc-d-date" type="date" disabled={busy} value={dateVal} onChange={(e) => { if (e.target.value !== dateVal) onPickDate(e.target.value || null); }} style={field} />, false, fixedDate ? null : "cc-d-date")}
         {row("Whose post", whose)}
         {pillar && row("Pillar", pillar)}
+        {cardType && row("Card type", cardType)}
       </div>
       {remove && (
         <div style={{ borderTop: "1px solid " + C.border, paddingTop: 14, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -1695,17 +1843,62 @@ function FormatStep({ C, card, phone, supabase, decide, busy, me, s }) {
   );
 }
 
-function PostedBox({ C, phone, busy, onPosted }) {
+function CarouselSource({ C, phone, supabase, src, setError }) {
+  const [srcCard, setSrcCard] = useState(null);
+  useEffect(() => {
+    if (!src.cardId || !supabase) return undefined;
+    let off = false;
+    supabase.from("content_cards").select("id,title,caption,reference,plan").eq("id", src.cardId).maybeSingle()
+      .then(({ data }) => { if (!off && data) setSrcCard(data); }).catch(() => {});
+    return () => { off = true; };
+  }, [supabase, src.cardId]);
+  const body = { fontSize: FS.body, color: C.text, lineHeight: 1.5 };
+  const lbl = { fontSize: FS.meta, fontWeight: 800, color: C.text2, margin: "0 0 4px" };
+  const slides = srcCard ? scriptBeats(srcCard).map((b) => b.mine.trim()).filter(Boolean) : [];
+  const caption = srcCard && typeof srcCard.caption === "string" ? srcCard.caption.trim() : "";
+  const copy = async () => { try { await navigator.clipboard.writeText(caption); } catch { setError("Couldn't copy. Select the text and copy it."); } };
+  return (
+    <section data-testid="li-carousel" style={{ background: C.inset, border: "1px solid " + C.border, borderRadius: 12, padding: phone ? 12 : 16, display: "grid", gap: 12 }}>
+      <h3 style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: FS.card, color: C.text, margin: 0 }}>Your carousel · ready</h3>
+      <p style={{ ...body, margin: 0, color: C.text2 }}>The slides are done. Write the few lines that go with them below, then attach the PDF when you post.</p>
+      {src.files.map((f) => (
+        <div key={f.url} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+          <span style={{ ...body, flex: "1 1 200px", minWidth: 0, overflowWrap: "anywhere", fontWeight: 700 }}>{f.name}</span>
+          <a href={f.url} target="_blank" rel="noreferrer" style={{ color: C.tealText, fontWeight: 700, ...tapLink(phone), display: "inline-flex", alignItems: "center", minHeight: btnH(phone) }}>Open ↗</a>
+          <a href={downloadUrl(f)} download={f.name} target="_blank" rel="noreferrer" style={{ color: C.tealText, fontWeight: 700, ...tapLink(phone), display: "inline-flex", alignItems: "center", minHeight: btnH(phone) }}>Download ↓</a>
+        </div>
+      ))}
+      {srcCard && (
+        <div style={{ fontSize: FS.meta, color: C.text2 }}>Made from the Instagram carousel “{srcCard.title}” · <a href={"/?card=" + srcCard.id} target="_blank" rel="noreferrer" style={{ color: C.tealText, fontWeight: 700 }}>Open it ↗</a></div>
+      )}
+      {slides.length > 0 && (
+        <details>
+          <summary style={{ ...body, fontWeight: 700, cursor: "pointer", minHeight: phone ? 44 : 32, display: "flex", alignItems: "center" }}>What the slides say ({slides.length})</summary>
+          <ol style={{ ...body, margin: "4px 0 0", paddingLeft: 20, display: "grid", gap: 4 }}>{slides.map((t, i) => <li key={i} style={{ whiteSpace: "pre-wrap" }}>{t}</li>)}</ol>
+        </details>
+      )}
+      {caption && (
+        <div>
+          <p style={lbl}>Your Instagram caption, to start from</p>
+          <div style={{ ...body, whiteSpace: "pre-wrap", background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: "8px 12px" }}>{caption}</div>
+          <Button C={C} style={{ marginTop: 8, minHeight: btnH(phone), padding: "0 14px" }} onClick={copy}>Copy caption</Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PostedBox({ C, phone, busy, onPosted, label = "Link to your LinkedIn post (optional)", placeholder = "https://www.linkedin.com/posts/…", help = "Copy the post above, paste it into LinkedIn and post it yourself. Nothing here posts for you. Press this once it's out and the card moves to Posted." }) {
   const [url, setUrl] = useState("");
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      <label htmlFor="cc-li-url" style={{ fontSize: FS.meta, fontWeight: 700, color: C.text2 }}>Link to your LinkedIn post (optional)</label>
+      <label htmlFor="cc-li-url" style={{ fontSize: FS.meta, fontWeight: 700, color: C.text2 }}>{label}</label>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <input id="cc-li-url" type="url" inputMode="url" autoCapitalize="none" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.linkedin.com/posts/…"
+        <input id="cc-li-url" type="url" inputMode="url" autoCapitalize="none" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={placeholder}
           style={{ flex: "1 1 260px", minWidth: 0, boxSizing: "border-box", background: C.inset, border: "1px solid " + C.border, borderRadius: 12, color: C.text, font: "inherit", fontSize: fieldFs(phone), padding: "10px 12px", minHeight: phone ? 44 : undefined }} />
         <Button C={C} kind="primary" disabled={busy} style={{ minHeight: btnH(phone), padding: "4px 14px" }} onClick={() => onPosted(url)}>✓ I posted it</Button>
       </div>
-      <MoreInfo style={{ fontSize: FS.meta, color: C.text2 }}>Copy the post above, paste it into LinkedIn and post it yourself. Nothing here posts for you. Press this once it's out and the card moves to Posted.</MoreInfo>
+      <MoreInfo style={{ fontSize: FS.meta, color: C.text2 }}>{help}</MoreInfo>
     </div>
   );
 }
@@ -1740,7 +1933,8 @@ function ClaudeVersion({ C, phone, box, n, text, onUse, cardId, beat, mine = "",
 }
 
 const PERSON = { dylan: "Dylan", hendra: "Hendra" };
-function TrialHooks({ C, phone, box, card, supabase, onPatched, setError, me, mainText, onMakeMain, locked, canSwap = true }) {
+function TrialHooks({ C, phone, box, card, supabase, onPatched, setError, me, mainText, onMakeMain, locked, canSwap = true, noun = "hook" }) {
+  const Noun = noun === "line" ? "Line" : "Hook";
   const cardId = card.id;
   const list = hooksOf(card.plan?.script);
   const keys = list.map((h) => h.id);
@@ -1761,30 +1955,30 @@ function TrialHooks({ C, phone, box, card, supabase, onPatched, setError, me, ma
   const who = (h) => [PERSON[h.by] || null, h.at ? new Date(h.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : null].filter(Boolean).join(" · ");
   return (
     <div data-testid="trial-hooks" style={{ display: "grid", gap: 8, borderTop: "1px dashed " + C.border, paddingTop: 10 }}>
-      <div style={{ fontSize: FS.meta, fontWeight: 800, color: C.text }}>Trial hooks <span style={{ fontWeight: 600, color: C.text2 }}>· other first lines to film and test as trial reels. Hook A is your line above.</span></div>
+      <div style={{ fontSize: FS.meta, fontWeight: 800, color: C.text }}>{noun === "line" ? "Trial lines" : "Trial hooks"} <span style={{ fontWeight: 600, color: C.text2 }}>{noun === "line" ? "· other lines to film as trial reels, one take each. Line A is your line above." : "· other first lines to film and test as trial reels. Hook A is your line above."}</span></div>
       {list.map((h, i) => {
         const t = String(f.vals[h.id] ?? "").trim();
         return (
           <div key={h.id} data-hook={hookLabel(i)} style={{ display: "grid", gap: 6, borderLeft: "3px solid " + C.border, paddingLeft: 10 }}>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", fontSize: FS.meta, color: C.text2 }}>
-              <b style={{ color: C.text }}>Hook {hookLabel(i)}</b>
+              <b style={{ color: C.text }}>{Noun} {hookLabel(i)}</b>
               {who(h) && <span>{who(h)}</span>}
               {!locked && <SaveMark C={C} status={f.status[h.id]} onRetry={() => f.retry(h.id)} />}
             </div>
             {locked
               ? <div style={{ fontSize: FS.row, color: C.text, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{h.text || "—"}</div>
-              : <GrowArea aria-label={"Trial hook " + hookLabel(i)} rows={1} value={f.vals[h.id] ?? ""} placeholder="Another way to open this reel" autoCapitalize="sentences" spellCheck
+              : <GrowArea aria-label={"Trial " + noun + " " + hookLabel(i)} rows={1} value={f.vals[h.id] ?? ""} placeholder={noun === "line" ? "Another line to try" : "Another way to open this reel"} autoCapitalize="sentences" spellCheck
                   onChange={(e) => f.set(h.id, e.target.value)} onBlur={() => f.flush(h.id)} style={{ ...box, fontSize: fieldFs(phone, FS.row), minHeight: 44 }} />}
             {!locked && (
               <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                 {canSwap && <Button C={C} disabled={!t} style={{ minHeight: btnH(phone), padding: "2px 12px" }} onClick={() => {
-                  if (!window.confirm(`Make Hook ${hookLabel(i)} the main line? Your line above becomes Hook ${hookLabel(i)}, so nothing is lost.`)) return;
+                  if (!window.confirm(`Make ${Noun} ${hookLabel(i)} the main line? Your line above becomes ${Noun} ${hookLabel(i)}, so nothing is lost.`)) return;
                   f.flush(h.id);
                   const old = mainText;
                   onMakeMain(t);
                   run((sc, by, at) => editHook(sc, h.id, old, by, at), "Could not swap the hooks");
                 }}>Make this the main line</Button>}
-                <button type="button" onClick={() => { if ((!t || window.confirm(`Remove Hook ${hookLabel(i)}?`))) run((sc) => removeHook(sc, h.id), "Could not remove the hook"); }}
+                <button type="button" onClick={() => { if ((!t || window.confirm(`Remove ${Noun} ${hookLabel(i)}?`))) run((sc) => removeHook(sc, h.id), "Could not remove the hook"); }}
                   style={{ background: "none", border: 0, padding: 0, color: C.text2, fontSize: FS.meta, textDecoration: "underline", cursor: "pointer", minHeight: phone ? 44 : undefined }}>Remove</button>
               </div>
             )}
@@ -1792,16 +1986,455 @@ function TrialHooks({ C, phone, box, card, supabase, onPatched, setError, me, ma
         );
       })}
       {!locked && list.length < MAX_HOOKS && (
-        <span><Button C={C} data-testid="add-hook" style={{ minHeight: btnH(phone), padding: "2px 12px" }} onClick={() => run((sc, by, at) => addHook(sc, "", by, at), "Could not add a hook")}>+ Try another hook</Button></span>
+        <span><Button C={C} data-testid="add-hook" style={{ minHeight: btnH(phone), padding: "2px 12px" }} onClick={() => run((sc, by, at) => addHook(sc, "", by, at), "Could not add a hook")}>+ Try another {noun}</Button></span>
       )}
     </div>
   );
 }
 
-function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap, locked = false, refs = [], beatOps = null, marks = null, onLive = null, openReq = null, slides = false, textPost = false, mode = "write" }) {
+function OneLinerLine({ C, card, phone, supabase, onPatched, setError, decide, busy, s, draft, earlier, viewer }) {
+  const cardId = card.id;
+  const plan = card.plan && typeof card.plan === "object" ? card.plan : {};
+  const sc = plan.script && typeof plan.script === "object" ? plan.script : {};
+  const ol = plan.one_liner && typeof plan.one_liner === "object" ? plan.one_liner : {};
+  const approved = !!sc.final_at;
+  const noLine = ol.no_line === true;
+  const built = !!plan.build?.at || (card.versions || []).length > 0;
+  const [editing, setEditing] = useState(false);
+  const final = approved && (!editing || built);
+  const signedMe = useMe(supabase);
+  const me = viewer !== undefined ? viewer : signedMe;
+  const [info, setInfo] = useState("");
+  const f = useLiveFields({
+    id: cardId, keys: ["0"],
+    stored: () => ({ 0: typeof sc.lines?.[0] === "string" ? sc.lines[0] : "" }),
+    save: async (k, v) => {
+      const res = await saveScriptLine(supabase, cardId, 0, v, card);
+      if (res?.error) setError(res.error.message || "Could not save your line"); else onPatched?.(cardId, res.patch);
+      return res;
+    },
+  });
+  const text = String(f.vals["0"] ?? "");
+  const rt = readTime(text);
+  const warns = beatWarnings(ruleChecks(card.workspace?.rules, [{ n: 1, text }]), 1);
+  const first = scriptBeats(card)[0];
+  const main = mainRef(card);
+  const refSaid = (first && first.index === 0 && first.words) || "";
+  const refBy = [main?.creator, main?.views != null && Number.isFinite(+main.views) ? (+main.views >= 1000 ? Math.round(+main.views / 1000) + "K plays" : main.views + " plays") : null].filter(Boolean).join(" · ");
+  const claudeLines = otherLines(card).filter((x) => x.from !== "trial");
+  const rs = reviewState(card);
+  const rv = sc.review && typeof sc.review === "object" ? sc.review : null;
+  const src = beatsSource(card);
+  const box = { background: C.inset, border: "1px solid " + C.border, borderRadius: R.box, padding: phone ? 12 : 14, display: "grid", gap: 6, alignContent: "start", minWidth: 0 };
+  const lbl = { fontSize: FS.meta, fontWeight: 700, color: C.text2, margin: 0 };
+  const lineBox = { width: "100%", boxSizing: "border-box", font: "inherit", fontSize: FS.page, fontWeight: 800, lineHeight: 1.25, color: C.text, background: C.mode === "dark" ? C.inset : "#FFFFFF", border: "1px solid " + C.border, borderRadius: R.box, padding: phone ? 14 : 18, resize: "vertical" };
+  const btn = { minHeight: btnH(phone), padding: "0 14px" };
+  const takeLine = async (t) => {
+    const old = text.trim();
+    if (old && old !== t) {
+      if (hooksOf(sc).length >= MAX_HOOKS) { setError("There are six trial lines already. Remove one first, so your line has somewhere to go."); return; }
+      if (!window.confirm("Make this your line? Yours moves to the trial lines below, so nothing is lost.")) return;
+    }
+    f.flush("0");
+    await decide("Line changed", () => saveHooks(supabase, cardId, (scr, by, at) => {
+      let next = scr;
+      if (old && old !== t) { next = addHook(scr, old, by, at); if (!next) return null; }
+      return { ...next, lines: { ...(scr.lines && typeof scr.lines === "object" ? scr.lines : {}), 0: t }, updated_at: at };
+    }, card, me));
+  };
+  const copyLine = async () => {
+    try { await navigator.clipboard.writeText(text.trim()); setInfo("Line copied."); setTimeout(() => setInfo(""), 2500); }
+    catch { setError("Could not copy. Select the line and copy it by hand."); }
+  };
+  const toggleNoLine = (on) => decide(on ? "No words on this one" : "Words back on", () => saveOneLiner(supabase, cardId, (p) => ({ ...p, one_liner: { ...(p.one_liner && typeof p.one_liner === "object" ? p.one_liner : {}), no_line: on } }), card));
+  const askable = !final && !noLine && !!text.trim() && canSend(card);
+  return (
+    <div style={{ display: "grid", gap: 16, minWidth: 0 }}>
+      {src.stale && <div role="note" data-testid="beats-stale" style={{ fontSize: FS.body, color: C.amber, fontWeight: 600 }}>! These beats came from a different video than your main reference.</div>}
+      {draft}
+      {(rv || rs === "reviewing" || rs === "error" || rs === "stuck") && (
+        <section id="cc-review2" data-testid="ol-review" style={{ ...box, background: C.card }}>
+          <p style={{ ...lbl, color: C.text }}>Claude's read</p>
+          {rs === "reviewing" ? <p style={{ ...s.body, margin: 0, color: C.text2 }}>Claude is reading your line. About a minute.</p>
+            : rs === "error" || rs === "stuck" ? <p style={{ ...s.body, margin: 0, color: C.amber }}>Claude's read didn't come back{sc.review_error?.message ? ": " + sc.review_error.message : "."}</p>
+            : (
+              <>
+                {rv.verdict && <p style={{ ...s.body, margin: 0, fontWeight: 600 }}>{rv.verdict}</p>}
+                {rv.notes?.[0] && <p style={{ ...s.body, margin: 0, color: C.text2 }}>{rv.notes[0]}</p>}
+                {(rv.missing || []).filter((m) => m && m.index === 0 && m.ask).map((m, i) => <p key={i} style={{ ...s.body, margin: 0 }}><b>Ask yourself:</b> {m.ask}</p>)}
+                {rv.lines?.[0] && (
+                  <div style={{ display: "grid", gap: 6, borderTop: "1px solid " + C.border, paddingTop: 8 }}>
+                    <span style={lbl}>Claude's version</span>
+                    <span style={{ fontSize: FS.line, fontWeight: 700, color: C.text }}>{rv.lines[0]}</span>
+                    {!final && <span><Button C={C} disabled={busy || rv.lines[0] === text.trim()} style={btn} onClick={() => takeLine(rv.lines[0])}>Use this as my line</Button></span>}
+                  </div>
+                )}
+                {(rv.flags || []).map((fl, i) => <p key={i} style={{ ...s.body, margin: 0, color: C.amber, fontWeight: 600 }}>! {fl}</p>)}
+              </>
+            )}
+        </section>
+      )}
+      <section id="cc-line" style={{ display: "grid", gap: 8 }}>
+        <span style={{ fontSize: FS.meta, fontWeight: 800, color: C.text }}>Your line · on screen</span>
+        {noLine ? <div style={{ ...box, fontSize: FS.line, color: C.text2 }}>No words on this one. The clip and the sound carry it.</div>
+          : final ? <div data-testid="ol-line" style={{ ...lineBox, border: "1px solid " + C.border, whiteSpace: "pre-wrap" }}>{text || "—"}</div>
+          : <GrowArea id="cc-ol-line" data-testid="ol-line" aria-label="Your line, on screen" rows={2} value={text} placeholder="Your line" autoCapitalize="sentences" spellCheck
+              onChange={(e) => f.set("0", e.target.value)} onBlur={() => f.flush("0")} style={lineBox} />}
+        {!noLine && (
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+            <span data-testid="read-time" style={{ fontSize: FS.body, fontWeight: 700, color: !rt.words ? C.text2 : rt.ok ? C.tealText : C.amber }}>{rt.words ? (rt.ok ? "✓ " : "! ") : ""}{rt.text}{rt.words && !rt.ok ? " · aim for under 2s" : ""}</span>
+            {!final && <SaveMark C={C} status={f.status["0"]} onRetry={() => f.retry("0")} />}
+          </div>
+        )}
+        {warns.map((w, j) => <div key={j} data-testid="beat-warn" style={{ fontSize: FS.meta, fontWeight: 600, color: C.amber, lineHeight: 1.45 }}>! {w}</div>)}
+        {first?.move && first.index === 0 && !noLine && <div style={{ fontSize: FS.meta, color: C.text2 }}>{first.move}</div>}
+      </section>
+      <div style={{ display: "grid", gridTemplateColumns: phone ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: 12, alignItems: "start" }}>
+        <div data-testid="ol-ref-said" style={box}>
+          <p style={lbl}>The reference said</p>
+          <p style={{ ...s.body, margin: 0 }}>{refSaid || <span style={{ color: C.text2 }}>Not mapped from the reference.</span>}</p>
+          {refBy && <p style={{ ...lbl, fontWeight: 600 }}>{refBy}</p>}
+        </div>
+        <div id="cc-other-lines" data-testid="ol-other-lines" style={box}>
+          <p style={lbl}>Other lines to try</p>
+          {claudeLines.length === 0 && !hooksOf(sc).length && <p style={{ ...s.body, margin: 0, color: C.text2 }}>None yet. Ask Claude, or try one of your own below.</p>}
+          {claudeLines.map((x, i) => (
+            <div key={i} data-other-line style={{ display: "grid", gap: 4, borderLeft: "3px solid " + C.border, paddingLeft: 10 }}>
+              <span style={{ fontSize: FS.row, color: C.text }}>{x.text}</span>
+              <span style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ fontSize: FS.meta, color: C.text2 }}>{x.from === "review" ? "Claude's idea" : "Claude, in a chat"}</span>
+                {!final && <Button C={C} disabled={busy} style={btn} onClick={() => takeLine(x.text)}>Make this the main line</Button>}
+              </span>
+            </div>
+          ))}
+          <TrialHooks C={C} phone={phone} box={{ width: "100%", boxSizing: "border-box", font: "inherit", color: C.text, background: C.card, border: "1px solid " + C.border, borderRadius: R.control, padding: "8px 10px", resize: "vertical" }}
+            card={card} supabase={supabase} onPatched={onPatched} setError={setError} me={me} locked={built} canSwap={!final && !noLine} noun="line"
+            mainText={text} onMakeMain={(t) => { f.set("0", t); f.flush("0"); }} />
+        </div>
+      </div>
+      {!noLine && <AltVersion C={C} phone={phone} box={{ background: C.inset, border: "1px solid " + C.border, borderRadius: R.control, color: C.text, font: "inherit", padding: "8px 12px", width: "100%", boxSizing: "border-box" }}
+        card={card} index={0} supabase={supabase} onPatched={onPatched} setError={setError} me={me} built={built} mine={text.trim()} onSwapped={() => f.reset?.("0")} />}
+      {earlier}
+      {!final && (
+        <label style={{ display: "flex", gap: 10, alignItems: "center", minHeight: phone ? 44 : 32, fontSize: FS.body, color: C.text, cursor: "pointer" }}>
+          <input type="checkbox" data-testid="ol-no-line" checked={noLine} disabled={busy} onChange={(e) => toggleNoLine(e.target.checked)} style={{ width: 18, height: 18 }} />
+          No words on this one
+        </label>
+      )}
+      <div id="cc-script" data-testid="ol-footer" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", borderTop: "1px solid " + C.border, paddingTop: 14 }}>
+        {!noLine && <span style={{ fontSize: FS.meta, fontWeight: 700, color: C.text2 }}>{text.trim() ? `Line written · ${rt.text.replace(/^(\d+ words?) · /, "$1 · ")}` : "No line yet"}</span>}
+        <span style={{ flex: "1 1 auto" }} />
+        {info && <span role="status" style={{ fontSize: FS.meta, fontWeight: 700, color: C.tealText }}>{info}</span>}
+        {!noLine && <Button C={C} disabled={!text.trim()} style={btn} onClick={copyLine}>Copy line</Button>}
+        {askable && <Button C={C} disabled={busy} style={btn} onClick={() => { f.flush("0"); sendScriptFor(supabase, card, decide); }}>Ask Claude</Button>}
+        {approved && !built && <Button C={C} data-testid="edit-again" disabled={busy} style={btn} onClick={() => { if (editing) f.flush("0"); setEditing(!editing); }}>{editing ? "✓ Done editing" : "✎ Edit line"}</Button>}
+        {approved ? <span style={{ fontSize: FS.body, fontWeight: 800, color: C.tealText }}>{final ? "✓ That's your line" : "Editing · still your line"}</span>
+          : !noLine && <Button C={C} kind="primary" disabled={busy || !text.trim()} style={btn} onClick={() => { f.flush("0"); approveScript(supabase, card, decide); }}>✓ That's my line</Button>}
+      </div>
+    </div>
+  );
+}
+
+function AltVersion({ C, phone, box, card, index, supabase, onPatched, setError, me, built, mine, onSwapped }) {
+  const cardId = card.id;
+  const sc = card.plan?.script && typeof card.plan.script === "object" ? card.plan.script : {};
+  const cur = sc.alt && typeof sc.alt === "object" && sc.alt[index] && typeof sc.alt[index] === "object" ? sc.alt[index] : null;
+  const key = "alt" + index;
+  const f = useLiveFields({
+    id: cardId, keys: [key],
+    stored: () => ({ [key]: cur?.text || "" }),
+    save: async (k, v) => {
+      const res = await saveAltLine(supabase, cardId, index, v, me, card);
+      if (res?.error) { setError(res.error.message || "Could not save the version"); return false; }
+      onPatched?.(cardId, res.patch); return true;
+    },
+  });
+  const text = f.vals[key] ?? "";
+  const who = cur?.swapped ? (cur.by === "hendra" ? "Hendra" : "Dylan") + "'s earlier line" : "Hendra's version";
+  if (me !== "hendra" && !String(text).trim()) return null;
+  const use = async () => {
+    f.flush(key);
+    if (mine && !window.confirm(`Use ${cur?.swapped ? "this line" : "Hendra's version"}? Your line moves into this box, so nothing is lost.`)) return;
+    const res = await swapAltLine(supabase, cardId, index, me, card);
+    if (res?.error) { setError(res.error.message || "Could not use it"); return; }
+    onPatched?.(cardId, res.patch); onSwapped?.(res.patch);
+  };
+  return (
+    <div data-testid="alt-version" style={{ display: "grid", gap: 6, borderLeft: "3px solid " + (C.amberLine || C.border), paddingLeft: 10 }}>
+      <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <span style={{ fontSize: FS.meta, fontWeight: 800, color: C.text }}>{who}{cur?.swapped ? "" : " · for Dylan's approval"}</span>
+        {!built && <SaveMark C={C} status={f.status[key]} onRetry={() => f.retry(key)} />}
+      </span>
+      {built ? <div style={{ fontSize: FS.body, color: C.text, whiteSpace: "pre-wrap" }}>{text}</div>
+        : <GrowArea data-testid="alt-box" aria-label={"Hendra's version of line " + (index + 1)} rows={1} value={text} placeholder="Hendra: your version of this line" autoCapitalize="sentences" spellCheck
+            onChange={(e) => f.set(key, e.target.value)} onBlur={() => f.flush(key)} style={{ ...box, fontSize: FS.body, minHeight: phone ? 44 : 36 }} />}
+      {!built && String(text).trim() && me !== "hendra" && <span><Button C={C} data-testid="alt-use" style={{ minHeight: btnH(phone), padding: "0 14px" }} onClick={use}>{cur?.swapped ? "Use this one" : "Use Hendra's version"}</Button></span>}
+    </div>
+  );
+}
+
+function OneLinerSound({ C, card, phone, supabase, onPatched, setError, decide, busy, s, me }) {
+  const picks = soundPicks(card);
+  const picked = picks.find((p) => p.picked) || null;
+  const [choice, setChoice] = useState(() => (picked || picks.find((p) => p.canUse) || {}).key || null);
+  const [playing, setPlaying] = useState(null);
+  const built = !!card.plan?.build?.at || (card.versions || []).length > 0;
+  const chosen = picks.find((p) => p.key === choice) || null;
+  const [saved, setSaved] = useState(chosen?.saved || "");
+  useEffect(() => { setSaved(chosen?.saved || ""); }, [choice, chosen?.saved]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const preview = chosen ? soundPlan({ ...card, plan: { ...(card.plan || {}), sound: { ...(card.plan?.sound || {}), pick: { name: chosen.name, artist: chosen.artist, platform: chosen.platform } } } }) : null;
+  const tone = { commercial: [C.tealTint || C.inset, C.tealText], not: [C.amberTint || C.inset, C.amber], unchecked: [C.inset, C.text2] };
+  const chip = (t, [bg, fg]) => <span style={{ fontSize: FS.meta, fontWeight: 700, padding: "3px 9px", borderRadius: R.pill, background: bg, color: fg, border: "1px solid " + C.border }}>{t}</span>;
+  const where = (p) => (p.platform === "tiktok" ? "TikTok" : "Instagram");
+  const use = () => chosen && decide(picked ? "Sound changed" : "Sound picked", () => saveOneLiner(supabase, card.id, (plan, at) => soundPickPatch(plan, chosen, me, at), card));
+  const saveWhere = () => {
+    if (!chosen || saved.trim() === (chosen.saved || "")) return;
+    saveAudio(supabase, card.id, (audio) => savedPatch(audio, chosen.key, saved), card).then((res) => {
+      if (res?.error) setError(res.error.message || "Could not save where you saved it"); else onPatched?.(card.id, res.patch);
+    });
+  };
+  const btn = { minHeight: btnH(phone), padding: "0 14px" };
+  return (
+    <section id="cc-sound" data-testid="ol-sound" style={{ background: C.card, border: "1px solid " + C.border, borderRadius: R.card, padding: phone ? 14 : 18, display: "grid", gap: 12, alignContent: "start" }}>
+      <div>
+        <h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>Sound</h3>
+        <p style={{ fontSize: FS.meta, color: C.text2, margin: "2px 0 0" }}>{built ? "The clip was filmed to the sound below." : "You film to this, so pick it first. Press Play to hear each one."}</p>
+      </div>
+      {picks.length === 0 && <p style={{ ...s.body, margin: 0, color: C.text2 }}>No sound picks on this post yet. Ask Claude in Talk to Claude for three to hear.</p>}
+      <div role="radiogroup" aria-label="Sound" style={{ display: "grid", gap: 10 }}>
+        {picks.map((p) => {
+          const on = p.key === choice;
+          const emb = p.sample ? embedUrl(p.sample) : null;
+          const open = p.link || p.sample;
+          return (
+            <div key={p.key} data-pick={p.name} style={{ border: (on ? "2px solid " + C.text : "1px solid " + C.border), borderRadius: R.box, padding: 12, display: "grid", gap: 8, opacity: p.canUse ? 1 : 0.8 }}>
+              <label style={{ display: "flex", gap: 12, alignItems: "flex-start", cursor: p.canUse && !built ? "pointer" : "default", minHeight: phone ? 44 : undefined }}>
+                <input type="radio" name={"sound-" + card.id} checked={on} disabled={!p.canUse || built} onChange={() => setChoice(p.key)} aria-label={p.name} style={{ width: 18, height: 18, marginTop: 2, flex: "none" }} />
+                <span style={{ display: "grid", gap: 6, minWidth: 0 }}>
+                  <span style={{ fontSize: FS.row, fontWeight: 700, color: C.text }}>{p.name}{p.artist ? <span style={{ fontWeight: 500, color: C.text2 }}> · {p.artist}</span> : null}{p.picked ? <span style={{ fontSize: FS.meta, fontWeight: 800, color: C.tealText }}> · ✓ your sound</span> : null}</span>
+                  <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {chip(p.stateLabel, tone[p.state])}
+                    {p.where && chip(p.where, tone.unchecked)}
+                    {p.trending && chip("Trending", tone.unchecked)}
+                    {p.platform === "tiktok" && chip("TikTok", tone.unchecked)}
+                  </span>
+                  {p.why && <span style={{ fontSize: FS.meta, color: C.text2 }}>{p.why}</span>}
+                  {p.saved && <span style={{ fontSize: FS.meta, color: C.text2 }}>Saved: {p.saved}</span>}
+                </span>
+              </label>
+              {p.canHear ? (
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", paddingLeft: 30 }}>
+                  {emb && <Button C={C} data-testid="sound-play" aria-expanded={playing === p.key} style={btn} onClick={() => setPlaying(playing === p.key ? null : p.key)}>{playing === p.key ? "■ Stop" : "▶ Play"}</Button>}
+                  {open && <a href={open} target="_blank" rel="noreferrer" style={{ color: C.tealText, fontWeight: 700, fontSize: FS.body, display: "inline-flex", alignItems: "center", minHeight: btnH(phone) }}>Open in {where(p)} ↗</a>}
+                </div>
+              ) : <span style={{ fontSize: FS.meta, fontWeight: 700, color: C.amber, paddingLeft: 30 }}>No way to hear this yet. Claude adds a link before you can use it.</span>}
+              {emb && playing === p.key && (
+                <iframe title={"Play " + p.name} src={emb} allow="autoplay; encrypted-media" data-testid="sound-embed"
+                  style={{ width: "100%", maxWidth: 300, aspectRatio: "9 / 16", border: 0, borderRadius: R.box, background: C.inset, marginLeft: phone ? 0 : 30 }} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {chosen && !built && (
+        <div style={{ display: "grid", gap: 4 }}>
+          <label htmlFor={"cc-saved-" + card.id} style={{ fontSize: FS.meta, fontWeight: 700, color: C.text2 }}>Where you saved it</label>
+          <input id={"cc-saved-" + card.id} value={saved} placeholder="e.g. Instagram, Saved audio" onChange={(e) => setSaved(e.target.value)} onBlur={saveWhere}
+            style={{ font: "inherit", fontSize: fieldFs(phone), color: C.text, background: C.inset, border: "1px solid " + C.border, borderRadius: R.control, padding: "8px 12px", minHeight: phone ? 44 : 36, boxSizing: "border-box", width: "100%" }} />
+        </div>
+      )}
+      {preview && (
+        <div data-testid="sound-plan" style={{ background: C.inset, border: "1px solid " + C.border, borderRadius: R.box, padding: 12, display: "grid", gap: 4 }}>
+          <p style={{ fontSize: FS.meta, fontWeight: 700, color: C.text2, margin: 0 }}>{preview.heading}</p>
+          {preview.rows.map((r) => <p key={r.where} style={{ ...s.body, margin: 0 }}><b>{r.where}</b> · {r.text}</p>)}
+        </div>
+      )}
+      {!built && chosen && !chosen.picked && <span><Button C={C} kind="primary" disabled={busy || !chosen.canUse} style={btn} onClick={use}>Use this sound</Button></span>}
+    </section>
+  );
+}
+
+function OneLinerFilm({ C, card, phone, supabase, onPatched, setError, decide, busy, s, me, jobs, setJobs, cover, example, before, forEdit, takeCheck, onAsk }) {
+  const cardId = card.id;
+  const plan = card.plan && typeof card.plan === "object" ? card.plan : {};
+  const ol = plan.one_liner && typeof plan.one_liner === "object" ? plan.one_liner : {};
+  const final = !!plan.script?.final_at;
+  const locked = final || ol.no_line === true;
+  const built = !!plan.build?.at;
+  const hasCut = (card.versions || []).length > 0;
+  const line = String(plan.script?.lines?.[0] || "").trim();
+  const snd = pickedSound(card);
+  const [picking, setPicking] = useState(false);
+  const [info, setInfo] = useState("");
+  const keys = ["what", "where", "wearing", "hit", "start"];
+  const f = useLiveFields({
+    id: cardId + ":ol-film", keys,
+    stored: () => oneLinerFilmValues(card),
+    save: async (k, v) => {
+      const res = await saveOneLiner(supabase, cardId, (p) => oneLinerFilmPatch(p, k, v), card);
+      if (res?.error) setError(res.error.message || "Could not save the shot"); else onPatched?.(cardId, res.patch);
+      return res;
+    },
+  });
+  const [ticked, setTicked] = useState({});
+  const boxes = frameBoxes(card).map((b) => (b.key in ticked ? { ...b, on: ticked[b.key] } : b));
+  const tick = (key, on) => {
+    setTicked((t) => ({ ...t, [key]: on }));
+    return saveExtra(supabase, cardId, (ex, at) => frameTickPatch(ex, key, on, me, at), card).then((res) => {
+      if (res?.error) { setError(res.error.message || "Could not save the tick"); setTicked((t) => { const n = { ...t }; delete n[key]; return n; }); }
+      else onPatched?.(cardId, res.patch);
+    });
+  };
+  const copyLine = async () => {
+    try { await navigator.clipboard.writeText(line); setInfo("Line copied."); setTimeout(() => setInfo(""), 2500); }
+    catch { setError("Could not copy. Select the line and copy it by hand."); }
+  };
+  const inApp = () => {
+    if (!window.confirm("You filmed it in Instagram with the song, and you'll post it from there? Claude won't make a cut. You can still upload a clip instead later.")) return;
+    decide("Filmed in the app", () => saveOneLiner(supabase, cardId, (p, at) => filmedInAppPatch(p, at, me), card));
+  };
+  const cameraWay = () => decide("Back to uploading the clip", () => saveOneLiner(supabase, cardId, (p) => cameraWayPatch(p), card));
+  const send = async (takes, note) => {
+    setPicking(false);
+    const ok = await decide("Clip sent to Claude", async () => {
+      const a = await approveBuild(supabase, cardId, { takes, note }, card);
+      if (a?.error) return a;
+      const b = await saveOneLiner(supabase, cardId, (p) => ({ ...p, one_liner: { ...(p.one_liner && typeof p.one_liner === "object" ? p.one_liner : {}), make: "edit" } }), card);
+      if (b?.error) return b;
+      return { prev: a.prev, patch: { ...(a.patch || {}), ...(b.patch || {}) } };
+    });
+    if (!ok) return;
+    const res = await startJob(supabase, card, "edit", { note: note || null });
+    if (res.error) setError(res.error); else setJobs((js) => [res.job, ...js]);
+  };
+  const editJob = (jobs || []).find((j) => j.card_id === cardId && j.kind === "edit") || null;
+  const prop = plan.shot_proposal && Array.isArray(plan.shot_proposal.shots) ? plan.shot_proposal : null;
+  const lbl = { fontSize: FS.meta, fontWeight: 700, color: C.text2, margin: 0 };
+  const card2 = { background: C.card, border: "1px solid " + C.border, borderRadius: R.card, padding: phone ? 14 : 18, display: "grid", gap: 10, alignContent: "start", minWidth: 0 };
+  const field = { width: "100%", boxSizing: "border-box", font: "inherit", fontSize: fieldFs(phone, FS.row), color: C.text, background: C.inset, border: "1px solid " + C.border, borderRadius: R.control, padding: "8px 12px", minHeight: phone ? 44 : 36 };
+  const row = (k, label, node) => (
+    <div key={k} style={{ display: "grid", gridTemplateColumns: phone ? "1fr" : "120px minmax(0, 1fr)", gap: phone ? 4 : 10, padding: "8px 0", borderTop: "1px solid " + C.border, alignItems: "start" }}>
+      <label htmlFor={k ? "cc-olf-" + k : undefined} style={{ ...lbl, paddingTop: phone ? 0 : 8 }}>{label}</label>{node}
+    </div>
+  );
+  const box = (k, ph) => <GrowArea id={"cc-olf-" + k} data-testid={"olf-" + k} rows={1} value={f.vals[k] ?? ""} placeholder={ph} autoCapitalize="sentences" spellCheck onChange={(e) => f.set(k, e.target.value)} onBlur={() => f.flush(k)} style={{ ...field, resize: "vertical" }} />;
+  const cam = cameraOf(card, 0)?.text;
+  const btn = { minHeight: btnH(phone), padding: "0 14px" };
+  const fold = (title, node, testid) => node ? (
+    <details data-testid={testid} style={{ borderTop: "1px solid " + C.border }}>
+      <summary style={{ fontSize: FS.body, fontWeight: 700, color: C.text, minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer" }}>{title}</summary>
+      <div style={{ paddingBottom: 10 }}>{node}</div>
+    </details>
+  ) : null;
+
+  const look = example ? <section style={card2}><h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>The look to copy</h3>{example}</section> : null;
+  const shot = (
+    <section id="cc-plan" data-testid="ol-shot" style={card2}>
+      <div style={{ display: "flex", gap: 10, alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap" }}>
+        <h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>The shot</h3>
+        {onAsk && <button type="button" onClick={onAsk} style={{ background: "none", border: 0, padding: 0, color: C.text2, fontSize: FS.meta, fontWeight: 700, textDecoration: "underline", cursor: "pointer", minHeight: phone ? 44 : undefined }}>Ask Claude about the shot</button>}
+      </div>
+      <div>
+        {row("what", "What", box("what", "One shot: what happens, how long, how many takes"))}
+        {cam && row(null, "Camera", <span style={{ ...s.body, paddingTop: phone ? 0 : 8 }}>{cam}</span>)}
+        {row("where", "Where", box("where", "e.g. the gym door"))}
+        {row("wearing", "Wearing", box("wearing", "e.g. gym gear, TenPlus can in hand"))}
+        {row(null, "Song", <span style={{ ...s.body, paddingTop: phone ? 0 : 8 }}>{snd ? <><b>{snd.name}</b>{snd.artist ? " · " + snd.artist : ""}. Play it out loud while you film.</> : <span style={{ color: C.text2 }}>No sound picked yet. Pick it on Line.</span>}</span>)}
+        {row("start", "Which part of the song", box("start", "e.g. from 0:23, or the chorus"))}
+        {row("hit", "The beat you hit", box("hit", "e.g. arms up on the drop"))}
+      </div>
+      {prop && (
+        <div data-testid="ol-shot-proposal" style={{ background: C.inset, border: "1px solid " + C.border, borderRadius: R.box, padding: 12, display: "grid", gap: 8 }}>
+          <span style={lbl}>Claude's version of the shot</span>
+          <span style={s.body}>{prop.shots.map((x) => x?.text).filter(Boolean).join(" · ") || "—"}</span>
+          <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Button C={C} disabled={busy} style={btn} onClick={() => { if (window.confirm("Use Claude's version of the shot? Yours is kept, and Undo puts it back.")) decide("Claude's version is the shot", () => takeShotProposal(supabase, cardId, card)); }}>Use this</Button>
+            <Button C={C} disabled={busy} style={btn} onClick={() => decide("Claude's version dismissed", () => dropShotProposal(supabase, cardId, card))}>Dismiss</Button>
+          </span>
+        </div>
+      )}
+      {!ol.no_line && (() => {
+        const trial = liveHooks(plan.script);
+        const copyText = async (t) => {
+          try { await navigator.clipboard.writeText(t); setInfo("Line copied."); setTimeout(() => setInfo(""), 2500); }
+          catch { setError("Could not copy. Select the line and copy it by hand."); }
+        };
+        const row = (label, text, testid, onCopy) => (
+          <div key={label} data-testid={testid} style={{ background: C.inset, border: "1px solid " + C.border, borderRadius: R.box, padding: 12, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+            {trial.length > 0 && <span style={{ fontSize: FS.meta, fontWeight: 700, color: C.text2 }}>Hook {label}</span>}
+            <span data-testid={label === "A" ? "olf-line" : undefined} style={{ flex: "1 1 200px", minWidth: 0, fontSize: FS.row, fontWeight: 800, color: text ? C.text : C.text2 }}>{text || "No line yet. Write it on Line."}</span>
+            <Button C={C} disabled={!text} style={btn} onClick={onCopy}>Copy line</Button>
+          </div>
+        );
+        return (
+          <div style={{ display: "grid", gap: 8 }}>
+            {trial.length > 0 && <p style={{ ...s.body, margin: 0, color: C.text2 }}>Film one take for each line. Claude makes a video for each.</p>}
+            {row("A", line, "olf-line-row", copyLine)}
+            {trial.map((h) => row(h.label, h.text, "olf-hook", () => copyText(h.text)))}
+            {info && <span role="status" style={{ fontSize: FS.meta, fontWeight: 700, color: C.tealText }}>{info}</span>}
+          </div>
+        );
+      })()}
+    </section>
+  );
+  const frame = (
+    <section data-testid="ol-frame" style={card2}>
+      <h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>In the frame</h3>
+      {boxes.map((b) => (
+        <label key={b.key} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: phone ? 44 : 32, fontSize: FS.body, color: C.text, cursor: "pointer" }}>
+          <input type="checkbox" data-testid={"box-" + b.key} checked={b.on} onChange={(e) => tick(b.key, e.target.checked)} style={{ width: 18, height: 18, flex: "none" }} />{b.label}
+        </label>
+      ))}
+      {fold("Cover photo", cover, "ol-cover")}
+      {fold("Before you film", before, "ol-before")}
+      {fold("For the edit", forEdit, "ol-for-edit")}
+    </section>
+  );
+  const after = (
+    <section id="cc-done-filming" data-testid="after-filming" style={{ ...card2, background: C.inset }}>
+      <h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: FS.card, fontWeight: 600, color: C.text }}>After filming</h3>
+      {built || hasCut ? (
+        <div style={{ display: "grid", gap: 6 }}>
+          <b style={{ fontSize: FS.body, color: C.tealText }}>✓ Sent to Claude{plan.build?.at ? " " + dayLabel(String(plan.build.at).slice(0, 10)) : ""} · {plan.build?.takes?.length || 0} clip{plan.build?.takes?.length === 1 ? "" : "s"}</b>
+          {editJob && <EditState C={C} job={editJob} />}
+          {hasCut && <span style={{ fontSize: FS.body, color: C.text2 }}>Your cut is on Approve.</span>}
+        </div>
+      ) : ol.filmed_at ? (
+        <div style={{ display: "grid", gap: 8 }}>
+          <b style={{ fontSize: FS.body, color: C.tealText }}>✓ Filmed in the app. Post it from there, then say it went out on Post.</b>
+          <span><button type="button" onClick={cameraWay} disabled={busy} style={{ background: "none", border: 0, padding: 0, color: C.text2, fontSize: FS.body, fontWeight: 600, textDecoration: "underline", cursor: "pointer", minHeight: phone ? 44 : undefined }}>I'll upload a clip instead</button></span>
+        </div>
+      ) : (
+        <>
+          <p style={{ ...s.body, margin: 0, color: C.text2 }}>Claude lines your clip up to the song and puts the line on. You watch it once.</p>
+          <UploadTakes C={C} supabase={supabase} phone={phone} cardId={cardId} />
+          {locked ? <span><Button C={C} kind="primary" disabled={busy} style={btn} onClick={() => setPicking(true)}>Send the clip to Claude</Button></span>
+            : <p style={{ ...s.body, margin: 0, color: C.text2 }}>Lock your line on Line first, then send the clip.</p>}
+          <span><button type="button" data-testid="filmed-in-app" onClick={inApp} disabled={busy || !locked} style={{ background: "none", border: 0, padding: 0, color: C.text2, fontSize: FS.body, fontWeight: 600, textDecoration: "underline", cursor: locked ? "pointer" : "default", minHeight: phone ? 44 : undefined }}>I filmed it in the app instead</button></span>
+        </>
+      )}
+      {takeCheck}
+      {picking && <TakesPicker C={C} supabase={supabase} phone={phone} card={card} onClose={() => setPicking(false)} onApprove={send} />}
+    </section>
+  );
+  return phone ? (
+    <div style={{ display: "grid", gap: 14 }}>{shot}{frame}{after}{look}</div>
+  ) : (
+    <div style={{ display: "grid", gap: 14 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "flex-start" }}>
+        {look && <div style={{ flex: "1 1 220px", minWidth: 0, maxWidth: 320 }}>{look}</div>}
+        <div style={{ flex: "3 1 460px", minWidth: 0 }}>{shot}</div>
+        <div style={{ flex: "2 1 300px", minWidth: 0 }}>{frame}</div>
+      </div>
+      {after}
+    </div>
+  );
+}
+
+function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap, locked = false, refs = [], beatOps = null, marks = null, onLive = null, openReq = null, slides = false, textPost = false, mode = "write", skipFirst = false, viewer }) {
   const reel = !textPost && !slides;
   const shoot = reel && mode === "shoot";
-  const beats = scriptBeats(card);
+  const beats = scriptBeats(card).filter((b) => !skipFirst || b.index !== 0);
   const cardId = card.id;
   const lineKeys = beats.map((b) => String(b.index));
   const lines = useLiveFields({
@@ -1815,7 +2448,8 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
   });
   const vals = lines.vals;
   const saved = lines.status;
-  const me = useMe(supabase);
+  const signedMe = useMe(supabase);
+  const me = viewer !== undefined ? viewer : signedMe;
   const [openHist, setOpenHist] = useState(null);
   const shotKeys = beats.map((b) => "b" + b.index);
   const shots = useLiveFields({
@@ -1884,7 +2518,7 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
   const short = (t, n = 30) => { const x = String(t || "").replace(/\s+/g, " ").trim(); return x.length > n ? x.slice(0, n - 1).trimEnd() + "…" : x; };
   return (
     <div style={{ display: "grid", gap: 12 }}>
-      {!locked && !shoot && <LengthBar C={C} check={check} noSeconds={slides || textPost} />}
+      {!locked && !shoot && !skipFirst && <LengthBar C={C} check={check} noSeconds={slides || textPost} />}
       {!shoot && beatsSource(card).stale && (
         <div role="status" style={{ background: C.inset, border: "1px solid " + (C.amber || C.border), borderRadius: 12, padding: "10px 12px", fontSize: FS.body, color: C.text, lineHeight: 1.5 }}>
           <b>These beats came from a different video</b> than your main reference{main?.creator ? " (" + main.creator + ")" : ""}. Ask Claude to re-map them from the main one. Your lines stay where they are.
@@ -2001,9 +2635,9 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
               </div>
             );
             const liStyle = { background: C.card, border: "1px solid " + C.border, borderRadius: R.box, padding: phone ? 12 : "14px 16px", display: "grid", gap: 10, boxShadow: C.shadow };
-            const cols = phone ? "minmax(0, 1fr)" : shoot ? "minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.25fr)";
+            const cols = phone ? "minmax(0, 1fr)" : shoot ? "minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)" : skipFirst ? "minmax(0, 0.85fr) minmax(0, 1.25fr)" : "minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.25fr)";
             if (shoot) {
-              const hooks = b.index === beats[0].index ? (Array.isArray(card.plan?.script?.hooks) ? card.plan.script.hooks.filter((h) => String(h?.text || "").trim()).length : 0) : 0;
+              const hooks = !skipFirst && b.index === beats[0].index ? (Array.isArray(card.plan?.script?.hooks) ? card.plan.script.hooks.filter((h) => String(h?.text || "").trim()).length : 0) : 0;
               return (
                 <li key={b.index} data-beat={b.index} data-shoot-line={b.index} style={liStyle}>
                   {head}
@@ -2036,7 +2670,7 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
                     <p style={cellLbl}>Reference said</p>
                     {refWords.length ? refWords.map((x, j) => <div key={j}>{said(x.t, refWords.length > 1 ? x.who : null)}</div>) : <span style={{ fontSize: FS.body, color: C.text2 }}>—</span>}
                   </div>, phone ? { order: 3 } : {})}
-                  {cell(C.accTint || C.violetTint, <div data-testid="beat-claude" style={{ display: "grid", gap: 8 }}>
+                  {!skipFirst && cell(C.accTint || C.violetTint, <div data-testid="beat-claude" style={{ display: "grid", gap: 8 }}>
                     <p style={{ ...cellLbl, color: C.acc || C.violet }}>Claude suggests</p>
                     {ask && <div data-testid="beat-ask" style={{ fontSize: FS.body, lineHeight: 1.45, color: C.amber, fontWeight: 600 }}>Missing here · ask yourself: {ask}</div>}
                     {version
@@ -2044,16 +2678,17 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
                       : !ask && <span style={{ fontSize: FS.body, color: C.text2, lineHeight: 1.45 }}>{rv.at ? "Keeps your line as it is." : "Send your script to Claude and its version shows here."}</span>}
                   </div>, phone ? { order: 2 } : {})}
                   {cell("transparent", <>
-                    <label htmlFor={"cc-s-" + b.index} style={{ ...cellLbl, color: C.text }}>Your line · said to camera</label>
+                    <label htmlFor={"cc-s-" + b.index} style={{ ...cellLbl, color: C.text }}>{skipFirst ? "Your line" : "Your line · said to camera"}</label>
                     {locked
                       ? <div style={{ fontSize: FS.line, color: C.text, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{vals[k] || "—"}</div>
                       : <GrowArea id={"cc-s-" + b.index} aria-label={"Your line for beat " + b.n + ", " + b.beat} rows={2} value={vals[k] ?? ""} placeholder={phone ? "Type or tap the mic to talk" : "Your line"}
                           autoCapitalize="sentences" spellCheck onChange={(e) => lines.set(k, e.target.value)} onBlur={() => lines.flush(k)}
                           style={{ ...box, background: C.mode === "dark" ? C.inset : "#FFFFFF", fontSize: FS.line, minHeight: 64, fontWeight: 600 }} />}
                     {warns.map((w, j) => <div key={j} data-testid="beat-warn" style={{ fontSize: FS.meta, fontWeight: 600, color: C.amber, lineHeight: 1.45 }}>! {w}</div>)}
+                    {!shoot && !slides && !textPost && <AltVersion C={C} phone={phone} box={box} card={card} index={b.index} supabase={supabase} onPatched={onPatched} setError={setError} me={me} built={shotsLocked} mine={String(vals[k] ?? "").trim()} />}
                   </>, { padding: 0, ...(phone ? { order: 1 } : {}) })}
                 </div>
-                {b.index === beats[0].index && (
+                {!skipFirst && b.index === beats[0].index && (
                   <TrialHooks C={C} phone={phone} box={box} card={card} supabase={supabase} onPatched={onPatched} setError={setError} me={me} locked={shotsLocked} canSwap={!locked}
                     mainText={String(vals[k] ?? "")} onMakeMain={(t) => { lines.set(k, t); lines.flush(k); }} />
                 )}
@@ -2103,7 +2738,8 @@ function ScriptFields({ C, card, phone, supabase, onPatched, setError, lbl, gap,
                       autoCapitalize="sentences" spellCheck onChange={(e) => lines.set(k, e.target.value)} onBlur={() => lines.flush(k)}
                       style={{ ...box, background: C.mode === "dark" ? C.inset : "#FFFFFF", fontSize: FS.line, minHeight: 64 }} />}
                 {warns.map((w, j) => <div key={j} data-testid="beat-warn" style={{ fontSize: FS.meta, fontWeight: 600, color: C.amber, lineHeight: 1.45 }}>! {w}</div>)}
-                {!textPost && !slides && b.index === beats[0].index && (
+                {!shoot && !slides && !textPost && <AltVersion C={C} phone={phone} box={box} card={card} index={b.index} supabase={supabase} onPatched={onPatched} setError={setError} me={me} built={shotsLocked} mine={String(vals[k] ?? "").trim()} />}
+                {!textPost && !slides && !skipFirst && b.index === beats[0].index && (
                   <TrialHooks C={C} phone={phone} box={box} card={card} supabase={supabase} onPatched={onPatched} setError={setError} me={me} locked={shotsLocked} canSwap={!locked}
                     mainText={String(vals[k] ?? "")} onMakeMain={(t) => { lines.set(k, t); lines.flush(k); }} />
                 )}

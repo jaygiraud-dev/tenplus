@@ -6,6 +6,7 @@ import { loadCategoryRules, categorize, rememberVendorCategory } from "./categor
 import { normalizeText } from "./categorize";
 import { loadCards, csvSignatureOf, findCardBySignature, rememberSignatureForCard } from "./cardRegistry";
 import { snapshotMonths, receiptRestorePatch, rulesToDelete } from "./importUndo";
+import { lineKey } from "./personalReview";
 import { US_BANK_ID, isUsBankFile } from "./bankAccounts";
 
 const LAST_IMPORT_KEY = "tenplus_last_import";
@@ -35,7 +36,7 @@ function rowsCarryCards(rawRows, cards) {
   return sample.length > 0 && sample.every((r) => cardFromRow(r, cards));
 }
 
-export async function parseCsvWithMapping(file, mapping, card, sig, { headerless = false } = {}) {
+export async function parseCsvWithMapping(file, mapping, card, sig, { headerless = false, allowUntagged = false } = {}) {
   const cards = await loadCards();
   const Papa = (await import("papaparse")).default;
   const fullRows = await new Promise((resolve, reject) => {
@@ -47,7 +48,7 @@ export async function parseCsvWithMapping(file, mapping, card, sig, { headerless
   const { rows: rawRows, credits } = splitStatement(parseCSVWithMapping(keyed, mapping, cards));
   if (!rawRows.length && !credits.length) throw new Error("No rows could be read with that mapping. Check that the Amount column holds numbers and the Date column holds dates.");
   if (sig && card) rememberSignatureForCard(card.id, sig);
-  if (!card && !rawRows.every((r) => r.source_account_id)) throw new Error("Some lines don't name a card. Pick a default card in the mapper.");
+  if (!card && !allowUntagged && !rawRows.every((r) => r.source_account_id)) throw new Error("Some lines don't name a card. Pick a default card in the mapper.");
   return { rows: card ? tagRows(rawRows, card) : rawRows, credits: card ? tagRows(credits, card) : credits, card, perRow: rawRows.every((r) => r.source_account_id) };
 }
 
@@ -60,7 +61,7 @@ const tagRows = (rows, card) => rows.map((r) => ({
 const txKey = (date, description, amount) =>
   `${date}|${(description || "").trim().toUpperCase()}|${(parseFloat(amount) || 0).toFixed(2)}`;
 
-export async function importRows(rows, card, { credits = [] } = {}) {
+export async function importRows(rows, card, { credits = [], ignoreKeys = null } = {}) {
   const freshCredits = await newCredits(credits, card);
   const months = [...new Set(rows.map((r) => getModelMonth(r.date)))];
   let existing = new Set();
@@ -89,6 +90,7 @@ export async function importRows(rows, card, { credits = [] } = {}) {
     batchId = batch.id;
   }
   if (fresh.length) {
+    const aside = (r) => !!ignoreKeys && ignoreKeys.has(lineKey(r.date, r.description, r.amount));
     const toInsert = fresh.map((r) => ({
       import_batch_id: batchId,
       date: r.date,
@@ -96,7 +98,9 @@ export async function importRows(rows, card, { credits = [] } = {}) {
       amount: parseFloat(r.amount) || 0,
       month: getModelMonth(r.date),
       source: "csv",
-      status: "imported",
+      status: aside(r) ? "confirmed" : "imported",
+      ...(r.merchant_category ? { notes: `Card category: ${r.merchant_category}` } : {}),
+      ...(aside(r) ? { category: "Ignore", bucket: "Ignore", vendor: r.description, notes: `Not TenPlus: set aside when this file was imported${r.merchant_category ? ` (card category: ${r.merchant_category})` : ""}` } : {}),
       booked_currency: r.booked_currency || card?.home_currency || "CAD",
       source_account_id: r.source_account_id || card?.id || null,
       original_amount: r.original_amount ?? null,

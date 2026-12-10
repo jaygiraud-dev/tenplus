@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { appendGanttTask, patchGanttTask, applyGanttOps } from "../lib/ganttPatch";
 import { docTasks, tasksForEvent, newEventTask, eventTaskDue } from "../lib/eventChecklist";
+import { projectIdsFor } from "../lib/eventProject";
 
 const OWNERS = [["hendra", "Hendra"], ["dylan", "Dylan"], ["both", "Both"]];
 
 export async function removeEventTasks(supabase, eventId) {
   const { data } = await supabase.from("tenplus").select("tasks").eq("id", 2).maybeSingle();
-  const ids = tasksForEvent(docTasks(data?.tasks), eventId).map((t) => t.id);
+  const all = docTasks(data?.tasks);
+  const ids = [...tasksForEvent(all, eventId).map((t) => t.id), ...projectIdsFor(all, eventId)];
   if (ids.length) await applyGanttOps(supabase, { remove: ids });
 }
 

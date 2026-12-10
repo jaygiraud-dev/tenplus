@@ -1,12 +1,15 @@
+import { allRows } from "../../lib/pageRows";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Tile, TileRow, Pill, Button, Segmented, tone, NUM } from "../ui";
 import MoreInfo from "../MoreInfo";
 import { openApp } from "../../lib/appNav";
+import { authFetch } from "../../lib/authFetch";
 import {
   STATUSES, TYPES, PACKS, statusLabel, typeLabel, rank, statusPatch, addressStatus, hasAddress, isUS,
   topBand, orderDetails, yourMove, peopleFrom, findPeople, linkPatch, linkedTo, filterGifts,
-  reviewState, reviewAskDefault, KIND_LABEL,
+  reviewState, reviewAskDefault, KIND_LABEL, orderMatchPlan, orderMoves, readReviewStatus, REVIEW_STATUS_KEY,
 } from "../../lib/gifts";
+import { isSponsorCampaign, SPONSOR_OPEN_KEY } from "../../lib/sponsors";
 
 const usd = (n) => `$${(Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 const when = (iso) => (iso ? new Date(String(iso).length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "");
@@ -18,6 +21,7 @@ function openLinked(g) {
   const l = linkedTo(g);
   if (!l) return;
   if (l.kind === "creator") { try { localStorage.setItem(CREATOR_OPEN_KEY, g.creator_id); } catch {  } }
+  if (l.kind === "sponsor") { try { localStorage.setItem(SPONSOR_OPEN_KEY, g.sponsor_id); } catch {  } }
   openApp({ tab: "powerman", jacuzzi: { layer: "marketing", marketingSub: l.nav.sub } });
 }
 
@@ -26,6 +30,9 @@ export default function Gifts({ C, supabase }) {
   const [camps, setCamps] = useState([]);
   const [people, setPeople] = useState([]);
   const [postage, setPostage] = useState({});
+  const [orders, setOrders] = useState([]);
+  const [review, setReview] = useState(null);
+  const [checking, setChecking] = useState(false);
   const [err, setErr] = useState("");
   const [me, setMe] = useState("");
   const [openId, setOpenId] = useState(null);
@@ -38,11 +45,16 @@ export default function Gifts({ C, supabase }) {
 
   const load = useCallback(async () => {
     if (!supabase) return;
-    const [gr, sc, pf] = await Promise.all([
+    const since = new Date(Date.now() - 120 * 86400000).toISOString();
+    const [gr, sc, pf, so, st] = await Promise.all([
       supabase.from("gifts").select("*").order("created_at", { ascending: true }),
       supabase.from("seeding_campaigns").select("id,name,audience_type,status,campaign_date,end_date,cost_product,cost_shipping").order("campaign_date", { ascending: true }),
       supabase.from("pack_formats").select("id,outbound_ship_cost"),
+      supabase.from("shopify_orders").select("id,name,created_at,subtotal_price,cancelled_at,test,email_hash,shipped_at,delivered_at").lte("subtotal_price", 0).gte("created_at", since),
+      supabase.from("settings").select("value").eq("key", REVIEW_STATUS_KEY).maybeSingle(),
     ]);
+    setOrders(so?.error ? [] : so?.data || []);
+    setReview(readReviewStatus(st?.data?.value));
     if (gr.error) { setErr(/does not exist|schema cache/.test(gr.error.message) ? "The gifts table isn't set up yet." : gr.error.message); setRows([]); return; }
     setErr("");
     setRows(gr.data || []);
@@ -53,7 +65,7 @@ export default function Gifts({ C, supabase }) {
     if (!supabase) return;
     const [cr, ac, doc] = await Promise.all([
       supabase.from("creators").select("id,name,handle,email,phone,address,city,stage"),
-      supabase.from("crm_accounts").select("id,name,contact_name,email,phone,city,state"),
+      allRows(() => supabase.from("crm_accounts").select("id,name,contact_name,email,phone,city,state").order("id")),
       supabase.from("tenplus").select("tasks").eq("id", 4).maybeSingle(),
     ]);
     let press = [];
@@ -72,7 +84,7 @@ export default function Gifts({ C, supabase }) {
   }, [supabase, load, loadPeople]);
 
   const giftCamps = camps.filter((c) => c.audience_type === "gift");
-  const activeDefault = giftCamps.find((c) => !c.end_date || c.end_date >= today())?.id || "all";
+  const activeDefault = giftCamps.filter((c) => !isSponsorCampaign(c)).find((c) => !c.end_date || c.end_date >= today())?.id || "all";
   const campaign = camp && (camp === "all" || camps.some((c) => c.id === camp)) ? camp : activeDefault;
   const campName = Object.fromEntries(camps.map((c) => [c.id, c.name]));
 
@@ -104,7 +116,19 @@ export default function Gifts({ C, supabase }) {
   const list = rows || [];
   const inCamp = useMemo(() => (campaign === "all" ? list : list.filter((g) => g.campaign_id === campaign)), [list, campaign]);
   const band = useMemo(() => topBand(inCamp, postage), [inCamp, postage]);
-  const moves = useMemo(() => yourMove(inCamp), [inCamp]);
+  const unlinked = useMemo(() => orderMatchPlan(list, orders).unlinked, [list, orders]);
+  const moves = useMemo(() => [...yourMove(inCamp), ...orderMoves(list, { unlinked, review })], [inCamp, list, unlinked, review]);
+  const orderless = useMemo(() => list.filter((g) => !g.shopify_order_id && !g.shopify_order_name && rank(g.status) < rank("shipped")), [list]);
+  const checkShopify = useCallback(async () => {
+    setChecking(true);
+    try {
+      const r = await authFetch("/.netlify/functions/shopify-orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.ok === false) setErr(j.error || `Shopify check failed (${r.status})`);
+    } catch (e) { setErr(String(e.message || e)); }
+    setChecking(false);
+    load();
+  }, [load]);
   const shown = useMemo(() => filterGifts(inCamp, { q, type }).filter((g) => !focus || focus.includes(g.id)), [inCamp, q, type, focus]);
   const everyone = useMemo(() => peopleFrom({ ...people, gifts: list }), [people, list]);
   const open = list.find((g) => g.id === openId) || null;
@@ -119,6 +143,7 @@ export default function Gifts({ C, supabase }) {
         <Segmented C={C} label="Campaign" value={campaign} onChange={(v) => { setCamp(v); setFocus(null); }}
           options={[...giftCamps.map((c) => ({ value: c.id, label: c.name })), { value: "all", label: "All gifts" }]} />
         <div style={{ flex: 1 }} />
+        <Button C={C} onClick={checkShopify} disabled={checking}>{checking ? "Checking Shopify…" : "↻ Check Shopify"}</Button>
         <Button C={C} kind="primary" onClick={() => setAdding(true)}>+ Add gift</Button>
       </div>
 
@@ -138,7 +163,7 @@ export default function Gifts({ C, supabase }) {
           <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>Your move</div>
           {!moves.length && <div style={{ fontSize: 14, color: C.text2 }}>Nothing waiting on you.</div>}
         </div>
-        {moves.map((m, i) => <MoveRow key={m.key} C={C} m={m} first={!i} focus={focus} setFocus={setFocus} setOpenId={setOpenId} save={save} move={move} />)}
+        {moves.map((m, i) => <MoveRow key={m.key} C={C} m={m} first={!i} focus={focus} setFocus={setFocus} setOpenId={setOpenId} save={save} move={move} orderless={orderless} />)}
       </section>
 
       {}
@@ -192,25 +217,61 @@ function CopyButton({ C, text, label = "Copy" }) {
   return <Button C={C} onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }).catch(() => {}); }} style={{ minHeight: 32, padding: "5px 12px", fontSize: 13 }}>{done ? "Copied" : label}</Button>;
 }
 
-function MoveRow({ C, m, first, focus, setFocus, setOpenId, save, move }) {
+function MoveRow({ C, m, first, focus, setFocus, setOpenId, save, move, orderless = [] }) {
   const k = tone(C, m.tone);
   const on = focus && m.ids.length === focus.length && m.ids.every((x) => focus.includes(x));
   return (
     <div style={{ borderTop: first ? "none" : `1px solid ${C.border}` }}>
-      <button onClick={() => (m.ids.length === 1 && !m.details ? setOpenId(m.ids[0]) : setFocus(on ? null : m.ids))}
+      <button onClick={() => (!m.ids.length ? null : m.ids.length === 1 && !m.details ? setOpenId(m.ids[0]) : setFocus(on ? null : m.ids))}
         style={{ display: "flex", width: "100%", textAlign: "left", gap: 12, alignItems: "center", padding: "11px 18px", border: "none", background: on ? C.inset : "transparent", cursor: "pointer", font: "inherit" }}>
         <span style={{ width: 10, height: 10, borderRadius: 99, background: k.dot, flex: "none" }} />
         <span style={{ flex: 1 }}>
           <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: C.text }}>{m.title}</span>
           {m.sub && <span style={{ display: "block", fontSize: 13, color: C.text2 }}>{m.sub}</span>}
         </span>
-        <span style={{ fontSize: 13, color: C.faint }}>{m.ids.length === 1 && !m.details ? "Open ›" : on ? "Show all" : "Show them ›"}</span>
+        <span style={{ fontSize: 13, color: C.faint }}>{!m.ids.length ? "" : m.ids.length === 1 && !m.details ? "Open ›" : on ? "Show all" : "Show them ›"}</span>
       </button>
       {m.details && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10, padding: "0 18px 14px" }} data-testid="order-details">
           {m.details.map((g) => <OrderBox key={g.id} C={C} g={g} save={save} move={move} setOpenId={setOpenId} />)}
         </div>
       )}
+      {m.orders && (
+        <div style={{ padding: "0 18px 14px" }} data-testid="unlinked-orders">
+          {m.orders.map((o) => <LinkOrder key={o.id} C={C} o={o} orderless={orderless} save={save} />)}
+        </div>
+      )}
+      {m.emails && (
+        <div style={{ padding: "0 18px 14px" }} data-testid="review-by-hand">
+          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: 13.5, color: C.text, margin: "0 0 8px", background: C.inset, border: `1px solid ${C.border}`, borderRadius: 10, padding: "8px 10px" }}>{m.emails.map((g) => g.email).join("\n")}</pre>
+          <div style={{ display: "flex", gap: 6 }}>
+            <CopyButton C={C} text={m.emails.map((g) => g.email).join("\n")} label="Copy emails" />
+            <Button C={C} kind="act" onClick={() => { const at = new Date().toISOString(); m.emails.forEach((g) => save(g.id, { klaviyo_added_at: at })); }} style={{ minHeight: 32, padding: "5px 12px", fontSize: 13 }}>I added them</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LinkOrder({ C, o, orderless, save }) {
+  const [pick, setPick] = useState("");
+  const link = () => {
+    const g = orderless.find((x) => x.id === pick);
+    if (!g) return;
+    const patch = { shopify_order_id: Number(o.id), shopify_order_name: o.name, matched_via: "manual" };
+    if (rank(g.status) < rank("order_created") && hasAddress(g)) Object.assign(patch, { status: "order_created", status_why: `Linked to Shopify order ${o.name}` });
+    save(g.id, patch);
+  };
+  return (
+    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", padding: "6px 0" }}>
+      <span style={{ fontSize: 14, fontWeight: 700, color: C.text, minWidth: 70, ...NUM }}>{o.name}</span>
+      <span style={{ fontSize: 13, color: C.text2 }}>{when(o.created_at)}{o.shipped_at ? " · shipped" : ""}</span>
+      <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={`Whose gift is order ${o.name}`} style={{ ...inputStyle(C), width: "auto", minWidth: 180 }}>
+        <option value="">Whose gift is it?</option>
+        {orderless.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+      </select>
+      <Button C={C} kind="act" disabled={!pick} onClick={link} style={{ minHeight: 32, padding: "5px 12px", fontSize: 13 }}>Link</Button>
     </div>
   );
 }

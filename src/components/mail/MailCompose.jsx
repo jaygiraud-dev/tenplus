@@ -196,6 +196,20 @@ export default function MailCompose({ C, init, onClose, onSent, notify, sheet, m
     }
     notify?.(how?.invited ? `Invite sent to ${how.invited} ${how.invited === 1 ? "guest" : "guests"}${ev?.meet ? " — the Meet link is in the email" : ""}` : `On your calendar${ev?.meet ? " — the Meet link is in the email" : ""}`);
   };
+  const [dropping, setDropping] = useState(false);
+  const dragDepth = useRef(0);
+  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+  const dropProps = minimized || sheet ? {} : {
+    onDragEnter: (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth.current += 1; setDropping(true); },
+    onDragOver: (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; },
+    onDragLeave: (e) => { if (!hasFiles(e)) return; dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDropping(false); },
+    onDrop: (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); dragDepth.current = 0; setDropping(false);
+      const dropped = [...e.dataTransfer.files].filter((f) => f.type || f.size);
+      if (dropped.length) addFiles(dropped); else setError("Drop files, not folders — zip a folder first.");
+    },
+  };
   const add = (picked) => {
     const refs = fileRefs(picked);
     const problem = attachProblem(filesNow.current, refs);
@@ -236,7 +250,7 @@ export default function MailCompose({ C, init, onClose, onSent, notify, sheet, m
   );
 
   return (
-    <div className="tv-toast" role="dialog" aria-label={minimized ? "Minimized message" : "New message"} style={minimized ? {
+    <div className="tv-toast" role="dialog" aria-label={minimized ? "Minimized message" : "New message"} {...dropProps} style={minimized ? {
       position: "fixed", right: dockRight, bottom: 0, zIndex: 890, width: 280,
       background: C.card, border: "1px solid " + C.border, borderBottom: "none", borderRadius: "12px 12px 0 0", boxShadow: C.shadowLoud, display: "flex", flexDirection: "column",
     } : sheet ? {
@@ -302,6 +316,11 @@ export default function MailCompose({ C, init, onClose, onSent, notify, sheet, m
         <Button C={C} onClick={discard}>Discard</Button>
       </div>
       </div>
+      {dropping && (
+        <div aria-hidden style={{ position: "absolute", inset: 0, zIndex: 5, borderRadius: sheet ? 0 : "16px 16px 0 0", border: "2px dashed " + (C.accSolid || C.text), background: C.card + "ee", display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", fontSize: 17, fontWeight: 800, color: C.text }}>
+          📎 Drop files to attach
+        </div>
+      )}
       {picker && <MailAttachPicker C={C} source={picker} people={people} threadId={init.threadId} have={files} sheet={sheet}
         onClose={() => setPicker(null)} onPick={(refs) => { if (add(refs)) setPicker(null); }} />}
       {preview && <FilePreview C={C} file={preview} sheet={sheet} onClose={() => setPreview(null)} />}

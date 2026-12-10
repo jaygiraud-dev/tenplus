@@ -1,5 +1,6 @@
+import { BTS_REMINDER } from "./btsPhotos.js";
 import { coverShotOf, hasCoverShot, coverDefinition } from "./coverShot.js";
-import { slotPassed, isTextPost, isCarousel, weekStartOf, stageOf } from "./contentCards.js";
+import { slotPassed, isTextPost, isCarousel, weekStartOf, stageOf, isOneLiner, oneLinerColumn } from "./contentCards.js";
 import { liveHooks } from "./trialHooks.js";
 
 const isObj = (v) => v != null && typeof v === "object" && !Array.isArray(v);
@@ -258,7 +259,9 @@ export function shootItem(card) {
   const how = linesOf(ws.how);
   const shotsRaw = (Array.isArray(ws.shots) && ws.shots.length ? ws.shots : Array.isArray(plan.shots) ? plan.shots : []).map(shotText).filter(Boolean);
   const ticks = isObj(plan.shot_ticks) ? plan.shot_ticks : {};
-  const item = { card, cover: hasCoverShot(plan) ? coverShotOf(plan) : null, script: [], yours: [], hendra: [], questions: [], shots: shotsRaw.map((text) => ({ text, done: ticks[text] === true })), later: false, hendraOptional: false };
+  const coverSet = hasCoverShot(plan);
+  const realShots = shotsRaw.filter((t) => !isShotNote(cleanShot(t)) && !(coverSet && COVER_LINE.test(cleanShot(t))));
+  const item = { card, cover: coverSet ? coverShotOf(plan) : null, script: [], yours: [], hendra: [], questions: [], shots: realShots.map((text) => ({ text, done: ticks[text] === true })), later: false, hendraOptional: false };
   for (const line of how) {
     const who = (line.match(WHO)?.[1] || "").toLowerCase();
     const text = strip(line);
@@ -284,8 +287,17 @@ export function shootItem(card) {
     item.kind = "photos";
     const sug = isObj(plan.script?.review?.broll) ? plan.script.review.broll : {};
     const sugAt = (i) => (typeof sug[i] === "string" ? sug[i].replace(/^PHOTO\b[^:]*:\s*/i, "").trim() : "");
-    item.slides = scriptBeats(card).map((b) => { const own = b.broll.trim(); return { n: b.n, job: b.beat, words: b.mine.trim(), photo: own || sugAt(b.index), suggested: !own && !!sugAt(b.index) }; });
+    const ticks = isObj(plan.photo_ticks) ? plan.photo_ticks : {};
+    item.slides = scriptBeats(card).map((b) => { const own = b.broll.trim(); return { index: b.index, n: b.n, job: b.beat, words: b.mine.trim(), photo: own || sugAt(b.index), suggested: !own && !!sugAt(b.index), taken: ticks[b.n] === true || slidePhotoIn(plan, b.index) }; });
     item.later = false;
+    item.needsHendra = item.hendra.length > 0 && !item.hendraOptional;
+    return item;
+  }
+  if (isOneLiner(card)) {
+    const l = isObj(plan.script?.lines) && typeof plan.script.lines[0] === "string" ? plan.script.lines[0].trim() : "";
+    item.onScreen = l || (typeof plan.hook_line === "string" ? plan.hook_line.trim() : "") || null;
+    item.script = [];
+    item.kind = "camera";
     item.needsHendra = item.hendra.length > 0 && !item.hendraOptional;
     return item;
   }
@@ -298,24 +310,44 @@ export function shootItem(card) {
   return item;
 }
 
-export function shootPlan(cards, today, days = null, back = 10) {
+export function capturedWhy(card, clips = 0) {
+  const p = isObj(card?.plan) ? card.plan : {};
+  if ((card?.versions || []).length) return isCarousel(card) ? "slides made" : "cut made";
+  if (isCarousel(card)) return null;
+  if (isObj(p.build) && p.build.at) return "sent to Claude";
+  if (p.needs_done === true) return "filmed";
+  if (clips > 0) return `${clips} clip${clips === 1 ? "" : "s"} uploaded`;
+  return null;
+}
+const slidePhotoIn = (plan, i) => {
+  const ph = isObj(plan?.script) ? plan.script.photos?.[i] : null;
+  return !!ph && (typeof ph === "string" ? !!ph.trim() : isObj(ph) && !!(ph.path || ph.url));
+};
+
+export function shootPlan(cards, today, days = null, back = 10, opts = {}) {
+  const clipsFor = (id) => Number((isObj(opts?.clips) ? opts.clips : {})[id]) || 0;
   const thisMon = weekStartOf(today), nextMon = addDays(thisMon, 7);
   const endNext = addDays(nextMon, 6);
   const until = days == null ? endNext : addDays(today, days), from = addDays(today, -back);
-  const out = { voice: [], camera: [], photos: [], write: [], later: [], filmed: [] };
+  const out = { voice: [], camera: [], photos: [], write: [], later: [], filmed: [], done: [] };
   for (const card of cards || []) {
     if (!card || card.archived) continue;
-    if ((card.versions || []).length && !isTextPost(card)) continue;
     if (scheduleRows(card).some((r) => r.state === "posted")) continue;
     const day = shownDate(card);
     if (!day || day > until || day < from) continue;
+    const week = day < nextMon ? "this" : "next";
+    if ((card.versions || []).length && !isTextPost(card)) {
+      out.done.push({ card, day, week, why: capturedWhy(card, clipsFor(card.id)) });
+      continue;
+    }
     if (isTextPost(card)) {
       const stage = stageOf(card, card.versions || []);
       if (["Idea", "Scripting"].includes(stage)) out.write.push({ card, kind: "write", started: stage === "Scripting", day, late: day < today, week: day < nextMon ? "this" : "next", questions: [], shots: [] });
       continue;
     }
-    const it = { ...shootItem(card), day, late: day < today, week: day < nextMon ? "this" : "next" };
-    if (isObj(card.plan) && card.plan.needs_done === true) out.filmed.push(it);
+    const it = { ...shootItem(card), day, late: day < today, week };
+    const why = capturedWhy(card, clipsFor(card.id));
+    if (why) out.filmed.push({ ...it, why });
     else out[it.kind === "voice" ? "voice" : it.kind === "camera" ? "camera" : it.kind === "photos" ? "photos" : "later"].push(it);
   }
   for (const k of Object.keys(out)) out[k].sort((a, b) => a.day.localeCompare(b.day));
@@ -324,31 +356,71 @@ export function shootPlan(cards, today, days = null, back = 10) {
   out.thisWeek = todo.filter((it) => it.week === "this").length;
   out.nextWeek = todo.filter((it) => it.week === "next").length;
   out.weeks = { this: thisMon, next: nextMon };
-  out.collect = collectByPlace([...out.voice, ...out.camera, ...out.photos].filter((it) => it.week === "this"));
+  const gather = [...out.voice, ...out.camera, ...out.photos];
+  out.collect = collectByShoot(gather.filter((it) => it.week === "this"));
+  out.collectNext = collectByShoot(gather.filter((it) => it.week === "next"));
+  const inFor = (w) => [...out.filmed.filter((it) => it.week === w), ...out.done.filter((it) => it.week === w)].sort((a, b) => a.day.localeCompare(b.day));
+  out.already = inFor("this");
+  out.alreadyNext = inFor("next");
   return out;
 }
 
-export const PLACES = [
-  ["At your desk", /\b(desk|screen|laptop|computer|whiteboard|scrum|barcode|spreadsheet|office|files?|keyboard|list)\b/i],
-  ["At home", /\b(fridge|kitchen|cats?|home|suitcase|pour|glass|ice|crack|groceries|door|couch|bed|mirror)\b/i],
-  ["Car and gym", /\b(car|gym|workout|bag|run|trot)\b/i],
-  ["Out and about", /\b(dinner|walk|view|outside|outdoors?|bar|restaurant|store|street|florida|line|pallets?)\b/i],
+export const LOOKS = [
+  ["gym", "Gym gear", /\b(gym|workout)\b/i],
+  ["out", "Going-out look", /\b(going[- ]out|getting ready|night out|dressed up)\b/i],
 ];
+const EVERYDAY = ["everyday", "Everyday look"];
+const NOTE_LINE = /^(on screen|on-screen|outfits?|replaced|not again|caption|backup|rules?|note|reminder|any can|cans stay|florida list)\b/i;
+const HEADING_LINE = /^[A-Z][A-Z0-9 '’&/-]{5,}[:(]/;
+const COVER_LINE = /^cover\b/i;
 const HENDRA_RE = /\b(hendra|both|the two of you|you and hendra)\b/i;
-export function collectByPlace(items) {
-  const groups = new Map([["Check your camera roll first", []], ...PLACES.map(([name]) => [name, []]), ["Anywhere", []]]);
-  const add = (text, it, what) => {
-    const t = String(text || "").trim();
-    if (!t || /^(any can|cans stay|florida list)/i.test(t)) return;
-    const place = /you may have it/i.test(t) ? "Check your camera roll first" : (PLACES.find(([, re]) => re.test(t)) || ["Anywhere"])[0];
-    groups.get(place).push({ text: t, what, card: it.card, day: it.day, hendra: HENDRA_RE.test(t) });
+const ROLL_RE = /you may have it/i;
+const cleanShot = (t) => String(t || "").replace(/^(dylan|hendra|dylan \+ hendra):\s*/i, "").trim();
+export const isShotNote = (t) => NOTE_LINE.test(String(t || "").trim()) || HEADING_LINE.test(String(t || "").trim());
+const lookOf = (texts, title) => {
+  const all = texts.join(" \n ");
+  const hit = LOOKS.find(([, , re]) => re.test(all)) || LOOKS.find(([, , re]) => re.test(title || ""));
+  return hit ? [hit[0], hit[1]] : EVERYDAY;
+};
+export function collectByShoot(items) {
+  const groups = new Map();
+  const group = (key, label, day) => {
+    if (!groups.has(key)) groups.set(key, { key, label, day, list: [] });
+    const g = groups.get(key);
+    if (day < g.day) g.day = day;
+    return g;
   };
   for (const it of items || []) {
-    for (const sh of it.shots || []) if (!sh.done) add(sh.text.replace(/^(dylan|hendra|dylan \+ hendra):\s*/i, ""), it, "shot");
-    for (const sl of it.slides || []) if (sl.photo) add(sl.photo.replace(/^PHOTO\b[^:]*:\s*/i, ""), it, `slide ${sl.n}`);
-    if (it.cover && !it.cover.done && it.cover.shot) add(it.cover.shot, it, "cover");
+    const card = it.card;
+    const shots = (it.shots || []).filter((s) => !s.done).map((s) => cleanShot(s.text)).filter(Boolean);
+    const real = shots.filter((t) => !isShotNote(t) && !COVER_LINE.test(t));
+    const coverLine = shots.find((t) => COVER_LINE.test(t));
+    if (it.kind === "photos") {
+      const slides = (it.slides || []).filter((sl) => sl.photo);
+      const g = group("car:" + card.id, `Photos · ${card.title || "carousel"}`, it.day);
+      g.carousel = true; g.card = card; g.postDay = it.day; g.late = it.late;
+      if (slides.length) {
+        for (const sl of slides) {
+          if (sl.taken) continue;
+          const text = sl.photo.replace(/^PHOTO\b[^:]*:\s*/i, "");
+          g.list.push({ kind: "photo", key: `${card.id}:${sl.n}`, card, day: it.day, late: it.late, n: sl.n, text, roll: ROLL_RE.test(text), hendra: HENDRA_RE.test(text) });
+        }
+      } else {
+        for (const t of real) g.list.push({ kind: "shot", key: `${card.id}:${t}`, card, day: it.day, late: it.late, text: t, roll: ROLL_RE.test(t), hendra: HENDRA_RE.test(t) });
+      }
+      continue;
+    }
+    let lines = real;
+    if (!lines.length && it.sayBeats?.length) lines = [`Say your ${it.sayBeats.length} line${it.sayBeats.length === 1 ? "" : "s"} to camera`, ...it.sayBeats.filter((b) => b.broll).map((b) => `B-roll: ${b.broll}`)];
+    if (!lines.length && it.kind === "voice") lines = [`Record the voice-over (${it.script.length} line${it.script.length === 1 ? "" : "s"})`];
+    if (!lines.length) lines = (it.yours || []).filter((t) => !isShotNote(t)).slice(0, 2);
+    const cover = it.cover && !it.cover.done ? it.cover.shot || null : coverLine ? coverLine.replace(/^cover\b\s*[:·-]?\s*/i, "") : null;
+    const [key, label] = lookOf([...lines, cover || ""], card.title);
+    group(key, label, it.day).list.push({ kind: "post", key: card.id, card, day: it.day, late: it.late, item: it, lines, cover,
+      hendra: !!it.needsHendra || lines.some((t) => HENDRA_RE.test(t)), questions: it.questions || [] });
   }
-  return [...groups].filter(([, l]) => l.length).map(([place, list]) => ({ place, list }));
+  for (const g of groups.values()) g.list.sort((a, b) => a.day.localeCompare(b.day) || (a.n || 0) - (b.n || 0));
+  return [...groups.values()].filter((g) => g.list.length).sort((a, b) => (a.carousel ? 1 : 0) - (b.carousel ? 1 : 0) || a.day.localeCompare(b.day));
 }
 
 const medianOf = (xs) => { const s = xs.filter((x) => Number.isFinite(x)).sort((a, b) => a - b); if (!s.length) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -757,6 +829,7 @@ export function beforeYouFilm(card) {
     how: linesOf(ws.how),
     shots: (Array.isArray(ws.shots) ? ws.shots : []).map(shotText).filter(Boolean).filter((t) => !planned || !BRIEF_LINE.test(t)),
     shotsLabel: planned ? "Set up and extra shots" : "Shot list",
+    bts: BTS_REMINDER,
     why: linesOf(ws.why),
     rules: FILMING_RULES,
   };
@@ -863,3 +936,195 @@ export const PHONE_CHECK = [
   "Can I read every word in time?",
   "Do the cuts sound smooth?",
 ];
+
+
+export const READ_WPS = 6.5;
+export const READ_OK_S = 2;
+export function readTime(line) {
+  const words = wordCount(line);
+  const seconds = words ? Math.round((words / READ_WPS) * 10) / 10 : 0;
+  const ok = words > 0 && seconds <= READ_OK_S;
+  const text = words ? `${words} word${words === 1 ? "" : "s"} · reads in ${seconds}s` : "No line yet";
+  return { words, seconds, ok, text };
+}
+
+const YES_WORD = /^(yes|y|true|ok|okay|commercial|cleared|licensed|licence[ -]?safe|license[ -]?safe|safe|allowed)\b/i;
+const NO_WORD = /^(no|n|false|not commercial|non[- ]?commercial|personal only|blocked)\b/i;
+export function soundState(ok) {
+  if (ok === true) return "commercial";
+  if (ok === false) return "not";
+  const s = trimStr(ok);
+  if (s && NO_WORD.test(s)) return "not";
+  if (s && YES_WORD.test(s)) return "commercial";
+  return "unchecked";
+}
+export const SOUND_STATE_LABEL = { commercial: "Commercial", not: "Not commercial", unchecked: "Not checked" };
+const soundKey = (platform, name, artist) => [platform, trimStr(name).toLowerCase(), trimStr(artist).toLowerCase()].join("|");
+export const pickKey = (p) => soundKey(p?.platform, p?.name, p?.artist);
+
+export function soundPicks(card) {
+  const L = soundLists(card?.audio);
+  const chosen = isObj(card?.plan?.sound?.pick) ? pickKey(card.plan.sound.pick) : null;
+  const one = (platform) => (p) => {
+    const name = trimStr(p.name), artist = trimStr(p.artist);
+    const state = soundState(p.ok);
+    const link = isHttp(p.link) ? p.link.trim() : null, sample = isHttp(p.sample) ? p.sample.trim() : null;
+    const where = state === "commercial" ? "Goes everywhere" : state === "not" ? (platform === "tiktok" ? "Not on @wearetenplus" : "Instagram only") : null;
+    const key = soundKey(platform, name, artist);
+    return {
+      key, platform, name, artist, why: trimStr(p.why), beat: trimStr(p.beat), link, sample,
+      trending: p.trending === true || /^(yes|true|trending)\b/i.test(trimStr(p.trending)),
+      saved: trimStr(p.saved), state, stateLabel: SOUND_STATE_LABEL[state], where,
+      canHear: !!(link || sample), canUse: !!name && !!(link || sample), picked: chosen === key,
+    };
+  };
+  return [...L.instagram.map(one("instagram")), ...L.tiktok.map(one("tiktok"))].filter((p) => p.name);
+}
+export function pickedSound(card) {
+  const pick = isObj(card?.plan?.sound?.pick) ? card.plan.sound.pick : null;
+  if (!pick || !trimStr(pick.name)) return null;
+  const found = soundPicks(card).find((p) => p.key === pickKey(pick));
+  return found || { key: pickKey(pick), platform: pick.platform || null, name: trimStr(pick.name), artist: trimStr(pick.artist), state: "unchecked", stateLabel: SOUND_STATE_LABEL.unchecked, where: null, canHear: false, canUse: false, picked: true, why: "", beat: "", link: null, sample: null, trending: false, saved: "" };
+}
+
+export function soundPlan(card) {
+  const s = pickedSound(card);
+  if (!s) return null;
+  const d = Array.isArray(card?.destinations) ? card.destinations.filter(isObj) : [];
+  const ig = d.find((x) => x.platform === "instagram");
+  const igText = !ig || ig.collab || ig.account === "dylan"
+    ? "@dylan, with @wearetenplus as collab"
+    : s.state === "commercial" ? "@wearetenplus" : "@wearetenplus needs a commercial song. Post it from @dylan with @wearetenplus as collab, or pick a commercial one.";
+  const rows = [{ where: "Instagram", text: igText }];
+  rows.push({ where: "TikTok", text: s.state === "commercial" ? "@wearetenplus, the same song" : s.state === "not" ? "needs a commercial song. Claude picks one." : "only if the song is commercial. Claude checks it." });
+  rows.push({ where: "YouTube and Facebook", text: s.state === "not" ? "Claude swaps in a safe song." : "Claude copies the song where it's allowed, otherwise swaps in a safe one." });
+  return { heading: `With ${s.name}, it goes out like this`, sound: s, rows };
+}
+
+export function otherLines(card) {
+  const sc = isObj(card?.plan?.script) ? card.plan.script : {};
+  const mine = isObj(sc.lines) && typeof sc.lines[0] === "string" ? sc.lines[0] : "";
+  const seen = new Set([trimStr(mine).toLowerCase()].filter(Boolean));
+  const out = [];
+  const add = (text, x) => { const t = trimStr(text); const k = t.toLowerCase(); if (!t || seen.has(k)) return; seen.add(k); out.push({ text: t, ...x }); };
+  for (const h of liveHooks(sc)) add(h.text, { from: "trial", id: h.id, by: h.by || null, label: h.label });
+  for (const h of Array.isArray(sc.review?.hooks) ? sc.review.hooks : []) add(typeof h === "string" ? h : h?.text, { from: "review", by: "claude" });
+  add(card?.plan?.hook_line, { from: "chat", by: "claude" });
+  return out;
+}
+
+export const earlierLines = (card) => scriptBeats(card).slice(1);
+
+export function soundPickPatch(plan, pick, by, at) {
+  const p = isObj(plan) ? plan : {};
+  if (!pick || !trimStr(pick.name)) return null;
+  const prev = isObj(p.sound) ? p.sound : {};
+  return { ...p, sound: { ...prev, pick: { name: trimStr(pick.name), artist: trimStr(pick.artist) || null, platform: pick.platform || null }, at, by: by || null } };
+}
+export function savedPatch(audio, key, text) {
+  const a = isObj(audio) ? audio : {};
+  const t = trimStr(text);
+  let hit = false;
+  const fix = (platform, list) => (Array.isArray(list) ? list.map((p) => {
+    if (!isObj(p) || soundKey(platform, p.name, p.artist) !== key) return p;
+    hit = true;
+    const { saved: _old, ...rest } = p;
+    return t ? { ...rest, saved: t } : rest;
+  }) : list);
+  const igKey = Array.isArray(a.ig) ? "ig" : Array.isArray(a.instagram) ? "instagram" : "ig";
+  const next = { ...a, [igKey]: fix("instagram", a[igKey]), tiktok: fix("tiktok", a.tiktok) };
+  if (!Array.isArray(a.tiktok)) delete next.tiktok;
+  if (!Array.isArray(a[igKey])) delete next[igKey];
+  return hit ? next : null;
+}
+export function songRows(card) {
+  const plan = soundPlan(card);
+  if (!plan) return null;
+  const s = plan.sound;
+  const start = trimStr(card?.plan?.sound?.start);
+  const song = s.artist ? `${s.name} · ${s.artist}` : s.name;
+  const xp = isObj(card?.plan?.one_liner?.crosspost) ? card.plan.one_liner.crosspost : {};
+  const sent = (k) => (isObj(xp[k]) && trimStr(xp[k].song) ? `${trimStr(xp[k].song)} (${xp[k].how === "swapped" ? "a safe song, swapped in" : "copied"})` : null);
+  const yt = sent("youtube"), fb = sent("facebook");
+  return [
+    { where: "Instagram", song, how: `Add it in the app.${start ? " Start at " + start + "." : ""}` },
+    { where: "TikTok", song: s.state === "commercial" ? song : "A commercial song", how: plan.rows[1].text.replace(/^./, (c) => c.toUpperCase()) },
+    { where: "YouTube and Facebook", song: yt && fb && yt === fb ? yt : yt || fb ? [yt && "YouTube: " + yt, fb && "Facebook: " + fb].filter(Boolean).join(" · ") : "Not sent yet", how: plan.rows[2].text },
+  ];
+}
+export function silentPicksText(cards) {
+  const rows = (Array.isArray(cards) ? cards : []).filter((c) => c && !c.archived).map((c) => ({ c, bad: soundPicks(c).filter((p) => !p.canHear) })).filter((x) => x.bad.length);
+  if (!rows.length) return "";
+  return ["Sound picks you can't hear (add the sound's link or a reel that uses it, or take the pick off):",
+    ...rows.map(({ c, bad }) => `  - "${c.title}" (${c.id}): ${bad.map((p) => p.name).join(", ")}`)].join("\n");
+}
+
+const OL_SHOT_KEYS = ["where", "wearing", "hit"];
+export function oneLinerFilmPatch(plan, key, value) {
+  const p = isObj(plan) ? plan : {};
+  const v = trimStr(value);
+  if (key === "what") {
+    const shots = Array.isArray(p.shots) ? p.shots.slice() : [];
+    if (!shots.length && !v) return null;
+    shots[0] = { ...(isObj(shots[0]) ? shots[0] : { clip: "One shot" }), text: v };
+    return { ...p, shots };
+  }
+  if (key === "start") {
+    const sound = isObj(p.sound) ? { ...p.sound } : {};
+    if (v) sound.start = v; else delete sound.start;
+    return { ...p, sound };
+  }
+  if (!OL_SHOT_KEYS.includes(key)) return null;
+  const ol = isObj(p.one_liner) ? p.one_liner : {};
+  const shot = { ...(isObj(ol.shot) ? ol.shot : {}) };
+  if (v) shot[key] = v; else delete shot[key];
+  return { ...p, one_liner: { ...ol, shot } };
+}
+export function oneLinerFilmValues(card) {
+  const p = isObj(card?.plan) ? card.plan : {};
+  const shot = isObj(p.one_liner?.shot) ? p.one_liner.shot : {};
+  const s0 = Array.isArray(p.shots) && isObj(p.shots[0]) ? p.shots[0] : {};
+  return { what: trimStr(s0.text), where: trimStr(shot.where), wearing: trimStr(shot.wearing), hit: trimStr(shot.hit), start: trimStr(p.sound?.start) };
+}
+export function filmedInAppPatch(plan, at, by) {
+  const p = isObj(plan) ? plan : {};
+  return { ...p, one_liner: { ...(isObj(p.one_liner) ? p.one_liner : {}), make: "app", filmed_at: at, filmed_by: by || null } };
+}
+export function cameraWayPatch(plan) {
+  const p = isObj(plan) ? plan : {};
+  const { filmed_at: _a, filmed_by: _b, ...ol } = isObj(p.one_liner) ? p.one_liner : {};
+  return { ...p, one_liner: { ...ol, make: "edit" } };
+}
+export const FRAME_BOXES = [
+  { key: "can_first_second", label: "The can is in the first second", match: /first second/i },
+  { key: "drink_line_5s", label: "\"a non-alc drink with a buzz\" shows in the first 5 seconds", match: /first 5 seconds/i },
+];
+const boxItem = (items, b) => items.findIndex((i) => isObj(i) && (i.key === b.key || b.match.test(String(i.label || ""))));
+export function frameBoxes(card) {
+  const items = Array.isArray(card?.studio_extra?.qa?.items) ? card.studio_extra.qa.items : [];
+  return FRAME_BOXES.map((b) => { const i = boxItem(items, b); return { key: b.key, label: b.label, on: i >= 0 && items[i].status === "pass" }; });
+}
+export function frameTickPatch(extra, key, on, by, at) {
+  const b = FRAME_BOXES.find((x) => x.key === key);
+  if (!b) return null;
+  const ex = isObj(extra) ? extra : {};
+  const qa = isObj(ex.qa) ? ex.qa : {};
+  const items = Array.isArray(qa.items) ? qa.items.slice() : [];
+  const item = { key: b.key, label: b.label, status: on ? "pass" : "wait", note: on ? `Ticked on Film${by ? " by " + (by === "hendra" ? "Hendra" : by === "dylan" ? "Dylan" : by) : ""}` : "Not ticked yet" };
+  const i = boxItem(items, b);
+  if (i >= 0) items[i] = { ...items[i], ...item }; else items.push(item);
+  return { ...ex, qa: { ...qa, items, updated: String(at || "").slice(0, 16).replace("T", " ") || qa.updated || null } };
+}
+
+export function oneLinersText(cards) {
+  const live = (Array.isArray(cards) ? cards : []).filter((c) => c && !c.archived && isOneLiner(c));
+  if (!live.length) return "";
+  const day = (c) => String(c.publish_date || "").slice(0, 10) || "no date";
+  return ["One-liners (Line · Film · Post):", ...live.sort((a, b) => day(a).localeCompare(day(b)))
+    .map((c) => `  - ${day(c)} "${c.title}" (${c.id}): ${oneLinerColumn(c)}${pickedSound(c) ? " · sound " + pickedSound(c).name : " · no sound yet"}`)].join("\n");
+}
+export function soundsToCheckText(cards) {
+  const rows = (Array.isArray(cards) ? cards : []).filter((c) => c && !c.archived).map((c) => ({ c, s: pickedSound(c) })).filter((x) => x.s && x.s.state === "unchecked");
+  if (!rows.length) return "";
+  return ["Sounds to check (picked, not checked as Commercial yet):", ...rows.map(({ c, s }) => `  - "${c.title}" (${c.id}): ${s.name}${s.artist ? " · " + s.artist : ""}`)].join("\n");
+}

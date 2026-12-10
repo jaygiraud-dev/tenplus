@@ -19,6 +19,11 @@ export const isTextPost = (card) => {
   return d.length ? d.every((x) => x.platform === "linkedin") : card?.format_id === "linkedin-text";
 };
 export const isCarousel = (card) => !!card && !isTextPost(card) && card.format_id === "photo-carousel";
+export const isOneLiner = (card) => !!card && isObj(card.plan) && card.plan.card_format === "one_liner" && !isTextPost(card) && card.format_id !== "photo-carousel";
+const olOf = (card) => (isObj(card?.plan?.one_liner) ? card.plan.one_liner : {});
+const olLine = (card) => { const l = card?.plan?.script?.lines; return isObj(l) && typeof l[0] === "string" ? l[0].trim() : ""; };
+export const oneLinerLocked = (card) => !!(isObj(card?.plan?.script) && card.plan.script.final_at) || olOf(card).no_line === true;
+export const oneLinerSound = (card) => (isObj(card?.plan?.sound) && isObj(card.plan.sound.pick) && String(card.plan.sound.pick.name || "").trim() ? card.plan.sound.pick : null);
 export function textProgress(card) {
   const raw = Array.isArray(card?.reference?.structure) ? card.reference.structure : [];
   const lines = isObj(card?.plan?.script?.lines) ? card.plan.script.lines : {};
@@ -79,21 +84,30 @@ export function stageOf(card, versions = []) {
   if (isCarousel(c)) {
     if (Array.isArray(versions) && versions.length) return "Build";
     if (isObj(c.plan) && isObj(c.plan.script) && c.plan.script.final_at) return "Shot Plan";
-    if (isObj(c.reference) && typeof c.reference.url === "string" && c.reference.url.trim()) return "Scripting";
+    if (hasRefLink(c) || saidYes(c)) return "Scripting";
     return "Idea";
+  }
+  if (isOneLiner(c)) {
+    const p = isObj(c.plan) ? c.plan : {};
+    if ((Array.isArray(versions) && versions.length) || (isObj(p.build) && p.build.at)) return "Build";
+    if (oneLinerLocked(c) && oneLinerSound(c)) return "Shot Plan";
+    const yes = isObj(p.approval) && p.approval.state === "yes";
+    return yes || olLine(c) || oneLinerLocked(c) ? "Scripting" : "Idea";
   }
   if ((Array.isArray(versions) && versions.length) || (isObj(c.plan) && isObj(c.plan.build) && c.plan.build.at)) return "Build";
   if (isObj(c.plan) && ((Array.isArray(c.plan.shots) && c.plan.shots.length) || (isObj(c.plan.script) && c.plan.script.final_at))) return "Shot Plan";
-  if (isObj(c.reference) && typeof c.reference.url === "string" && c.reference.url.trim()) return "Scripting";
+  if (hasRefLink(c) || saidYes(c)) return "Scripting";
   return "Idea";
 }
+function hasRefLink(c) { return isObj(c.reference) && typeof c.reference.url === "string" && !!c.reference.url.trim(); }
+function saidYes(c) { return isObj(c.plan) && isObj(c.plan.approval) && c.plan.approval.state === "yes"; }
 
 const STAGE_HOME = {
   Idea: ["cc-refs", "cc-reference"], Scripting: ["cc-refs", "cc-reference"], "Shot Plan": ["cc-plan", "cc-beats"],
   Build: ["cc-review"], Scheduled: ["cc-schedule"], Posted: ["cc-schedule"], Scored: ["cc-result"],
 };
 const NEEDS = {
-  Scripting: "Add a reference link and it moves to Scripting.",
+  Scripting: "Say Yes to it on Ideas (or add a reference link) and it moves to Scripting.",
   "Shot Plan": "Press Approve script beside Send to Claude and it moves to Shot Plan.",
   Build: "Film it, upload the takes, then press Approve & build and it moves to Build.",
   Scheduled: "Pick a day and time here and it moves to Scheduled.",
@@ -101,7 +115,7 @@ const NEEDS = {
   Scored: "It moves to Scored when its results are in.",
 };
 const HOLDS = {
-  Scripting: "it has a reference link", "Shot Plan": "its script is approved", Build: "it was approved to build",
+  Scripting: "you said Yes to it or it has a reference link", "Shot Plan": "its script is approved", Build: "it was approved to build",
   Scheduled: "a slot is scheduled", Posted: "it's marked posted", Scored: "it has results",
 };
 const CAROUSEL_HOME = { "Shot Plan": ["cc-photos", "cc-beats"], Build: ["cc-review", "cc-photos"] };
@@ -110,20 +124,53 @@ const CAROUSEL_NEEDS = {
   Build: "It moves to Build when Claude uploads the finished slides.",
 };
 const CAROUSEL_HOLDS = { "Shot Plan": "its slides are approved", Build: "its finished slides are uploaded" };
+const ONE_LINER_HOME = { Idea: ["cc-line"], Scripting: ["cc-line"], "Shot Plan": ["cc-film", "cc-sound"], Build: ["cc-review", "cc-film"] };
+const ONE_LINER_NEEDS = {
+  Scripting: "Write your line here and it moves to Scripting.",
+  "Shot Plan": "Lock your line and pick the sound here and it moves to Shot Plan (ready to film).",
+  Build: "Upload the clip on Film and it moves to Build.",
+};
+const ONE_LINER_HOLDS = { Scripting: "it has your yes or a line", "Shot Plan": "its line is locked and its sound picked", Build: "its clip went to Claude" };
 export function dropAction(card, versions, to) {
   const from = stageOf(card, versions);
   if (!STAGES.includes(to) || to === from) return { kind: "none" };
-  const car = isCarousel(card);
-  const home = (st) => (car && CAROUSEL_HOME[st]) || STAGE_HOME[st];
+  const car = isCarousel(card), ol = isOneLiner(card);
+  const home = (st) => (car && CAROUSEL_HOME[st]) || (ol && ONE_LINER_HOME[st]) || STAGE_HOME[st];
+  const holds = (st) => (car && CAROUSEL_HOLDS[st]) || (ol && ONE_LINER_HOLDS[st]) || HOLDS[st];
   if (STAGES.indexOf(to) < STAGES.indexOf(from)) {
-    return { kind: "open", jump: home(from), msg: `It's in ${from} because ${(car && CAROUSEL_HOLDS[from]) || HOLDS[from]}. Change that here to move it back.` };
+    return { kind: "open", jump: home(from), msg: `It's in ${from} because ${holds(from)}. Change that here to move it back.` };
   }
   if (to === "Posted") {
     const sch = isObj(card?.schedule) ? card.schedule : {};
     const platforms = Object.keys(sch).filter((p) => isObj(sch[p]) && sch[p].status === "scheduled");
     if (platforms.length) return { kind: "posted", platforms };
   }
-  return { kind: "open", jump: home(to), msg: (car && CAROUSEL_NEEDS[to]) || NEEDS[to] };
+  return { kind: "open", jump: home(to), msg: (car && CAROUSEL_NEEDS[to]) || (ol && ONE_LINER_NEEDS[to]) || NEEDS[to] };
+}
+
+export const ONE_LINER_STAGES = ["Idea", "Line and sound", "Ready to film", "Posted", "Scored"];
+const OL_COL = { Idea: "Idea", Scripting: "Line and sound", "Shot Plan": "Ready to film", Build: "Ready to film", Scheduled: "Ready to film", Posted: "Posted", Scored: "Scored" };
+export const oneLinerColumn = (card) => OL_COL[stageOf(card, card?.versions || [])] || "Idea";
+const OL_COL_HOME = { Idea: ["cc-answer", "cc-line"], "Line and sound": ["cc-line"], "Ready to film": ["cc-film"], Posted: ["cc-posted"], Scored: ["cc-result"] };
+const OL_COL_NEEDS = {
+  "Line and sound": "Say yes or write your line here and it moves to Line and sound.",
+  "Ready to film": "Lock your line and pick the sound here and it moves to Ready to film.",
+  Posted: "Press ✓ I posted it on Post (or Did it go out? Yes) and it moves to Posted.",
+  Scored: "It moves to Scored when its results are in.",
+};
+const OL_COL_HOLDS = { "Line and sound": "it has your yes or a line", "Ready to film": "its line is locked and its sound picked", Posted: "it's marked posted", Scored: "it has results" };
+export function oneLinerDropAction(card, to) {
+  const from = oneLinerColumn(card);
+  if (!ONE_LINER_STAGES.includes(to) || to === from) return { kind: "none" };
+  if (ONE_LINER_STAGES.indexOf(to) < ONE_LINER_STAGES.indexOf(from)) {
+    return { kind: "open", jump: OL_COL_HOME[from], msg: `It's in ${from} because ${OL_COL_HOLDS[from]}. Change that here to move it back.` };
+  }
+  if (to === "Posted") {
+    const sch = isObj(card?.schedule) ? card.schedule : {};
+    const platforms = Object.keys(sch).filter((p) => isObj(sch[p]) && sch[p].status === "scheduled");
+    if (platforms.length) return { kind: "posted", platforms };
+  }
+  return { kind: "open", jump: OL_COL_HOME[to], msg: OL_COL_NEEDS[to] };
 }
 
 export const STATUS_FOR_STAGE = {
@@ -133,6 +180,7 @@ export const STATUS_FOR_STAGE = {
 export function statusOf(card, versions = []) {
   const stage = stageOf(card, versions);
   if (stage === "Shot Plan" && card?.plan?.approved_at) return "filming";
+  if (stage === "Shot Plan" && isOneLiner(card)) return "filming";
   if (stage === "Build") {
     if (isTextPost(card)) return "editing";
     const s = card?.review?.status;
@@ -169,6 +217,19 @@ export function whoseMove(card, versions = [], now = new Date(), cadence = null)
     const yes = isObj(plan?.approval) && plan.approval.state === "yes";
     if (t.filled || yes || (isObj(plan?.format) && plan.format.pick)) return out("you", "Write it", `${t.filled} of ${t.total} parts written`);
     return out("idea", "Idea", "");
+  }
+
+  if (early && isOneLiner(c) && !versions.length) {
+    const ol = olOf(c);
+    if (plan?.build?.at) return out("claude", "Build the cut", "clip sent, no cut yet");
+    if (ol.filmed_at) return out("you", "Post it from the app", "filmed in the app, not posted");
+    if (!oneLinerLocked(c)) {
+      if (olLine(c)) return out("you", "Lock your line", "line written, not locked");
+      const yes = isObj(plan?.approval) && plan.approval.state === "yes";
+      return yes ? out("you", "Write your line", "one-liner: no line yet") : out("idea", "Idea", "");
+    }
+    if (!oneLinerSound(c)) return out("you", "Pick the sound", "line locked, no sound");
+    return out("you", "Film it", "line and sound settled");
   }
 
   if (early && isCarousel(c) && rev !== "changes" && rev !== "declined") {

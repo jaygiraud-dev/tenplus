@@ -20,6 +20,13 @@ assert.ok(Math.abs(k1.storeMargin - (1 - 3.75 / 7.49) * 100) < 1e-9);
 assert.equal(Math.round(k1.storeMargin), 50, "≈ the 100% markup");
 assert.equal(channelPackEcon(pe["24-pack"], kava).wholesale, 90);
 
+const market = { key: "wholesale_marketplace", margin_pct: 42, retail_margin_pct: 0, commission_pct: 15, wholesale_per_can: 4.34 };
+const m1 = channelPackEcon(pe.single, market);
+assert.ok(Math.abs(m1.storeMargin - 42) < 0.1, "≈ 42% store margin");
+const mCase = channelPackEcon(pe["24-pack"], market);
+assert.ok(Math.abs(mCase.wholesale - 104.16) < 1e-9);
+assert.ok(Math.abs(mCase.netWholesale - 104.16 * 0.85) < 1e-9, "Faire's 15% comes off");
+
 assert.equal(channelPackEcon(pe.single, { ...kava, margin_pct: 10 }).wholesale, 3.75);
 assert.ok(Math.abs(channelPackEcon(pe.single, { ...kava, commission_pct: 10 }).netWholesale - 3.375) < 1e-9);
 

@@ -17,6 +17,8 @@ const COLS = "minmax(200px, 250px) repeat(7, 62px) minmax(240px, 1fr) minmax(220
 export default function MailStatus({ C, data, loading, filter, setFilter, onReply, onNudge, onOpen, onFind, onPay, onMark, onSet, onFlagDelete, onUnlink, taskAct }) {
   const [open, setOpen] = useState(null);
   const [rules, setRules] = useState(false);
+  const [folded, setFolded] = useState(() => { try { return localStorage.getItem("tenplus_status_folded") === "1"; } catch { return false; } });
+  const fold = () => setFolded((v) => { const n = !v; try { localStorage.setItem("tenplus_status_folded", n ? "1" : "0"); } catch {  } return n; });
   const p = data?.pipelines?.[0];
   if (loading && !p) return <Card C={C}><Skeleton C={C} rows={8} /></Card>;
   if (!p) return <Card C={C}><div style={{ fontSize: 14, color: C.text2 }}>No pipeline to show yet.</div></Card>;
@@ -28,8 +30,12 @@ export default function MailStatus({ C, data, loading, filter, setFilter, onRepl
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {rules && <RulesPanel C={C} onClose={() => setRules(false)} />}
       <style>{STEP_CSS}</style>
+      <div style={{ padding: "12px 20px", borderRadius: 12, background: C.inset, border: "1px solid " + C.border, fontSize: 14, fontWeight: 700, color: C.text2 }}>
+        Between purchase runs
+      </div>
       <Card C={C} flush
         title={<div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <button onClick={fold} aria-expanded={!folded} title={folded ? "Show" : "Fold"} style={{ border: "none", background: "none", padding: 0, font: "inherit", fontSize: 14, fontWeight: 800, color: C.text, cursor: "pointer" }}>{folded ? "▸" : "▾"}</button>
           <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: C.text }}>{p.label}</h2>
           {p.target && <Pill C={C} strong>Production {fmtDay(new Date(p.target + "T00:00:00"))} · {p.daysLeft} days</Pill>}
           <button onClick={() => setRules((v) => !v)} aria-expanded={rules} style={{ border: "none", background: "none", padding: 0, font: "inherit", fontSize: 13, fontWeight: 700, color: C.tealText, cursor: "pointer" }}>ⓘ How Status decides</button>
@@ -40,7 +46,7 @@ export default function MailStatus({ C, data, loading, filter, setFilter, onRepl
           { value: "stalled", label: `Stalled · ${p.counts.stalled}` },
           { value: "moving", label: `Moving · ${p.counts.moving}` },
         ]} />}>
-        <div style={{ overflowX: "auto" }}>
+        {!folded && <div style={{ overflowX: "auto" }}>
           <div style={{ minWidth: 1210 }}>
             <div style={{ display: "grid", gridTemplateColumns: COLS, columnGap: 8, padding: "10px 20px", background: C.inset, borderTop: "1px solid " + C.border, fontSize: 12.5, fontWeight: 700, color: C.faint, alignItems: "end" }}>
               <span>Who · what</span>
@@ -62,7 +68,7 @@ export default function MailStatus({ C, data, loading, filter, setFilter, onRepl
               </div>
             ))}
           </div>
-        </div>
+        </div>}
       </Card>
 
       {p.linked.length > 0 && (

@@ -1,4 +1,5 @@
 import { interestRow, isEmptyRow } from "./lineInterest.js";
+import { allRows } from "./pageRows.js";
 
 export const INTEREST_TABLE = "account_line_interest";
 export const isMissingTable = (err) =>
@@ -13,7 +14,7 @@ export async function loadAccountInterest(supabase, accountId) {
 export async function loadInterest(supabase) {
   const [ir, ac, sr] = await Promise.all([
     supabase.from(INTEREST_TABLE).select("*"),
-    supabase.from("crm_accounts").select("id,name,account_type,state,city,stage"),
+    allRows(() => supabase.from("crm_accounts").select("id,name,account_type,state,city,stage").order("id")),
     supabase.from("state_rules").select("*"),
   ]);
   if (ir.error && !isMissingTable(ir.error)) throw new Error(ir.error.message);

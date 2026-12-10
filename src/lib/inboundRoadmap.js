@@ -10,6 +10,8 @@ export const LANES = [
   { key: "landed", label: "Landed", color: "#2F8F4E" },
 ];
 
+export const TASK_LANE = { key: "tasks", label: "Run tasks", color: "var(--text2)" };
+
 export function badgeFor(r, deliverBy) {
   const ib = r.inbound || {};
   const arr = dayOf(r.arrival);
@@ -29,7 +31,7 @@ export function badgeFor(r, deliverBy) {
   return { text: eta, st: "wait" };
 }
 
-export function inboundLanes(tl) {
+export function inboundLanes(tl, taskRows = []) {
   if (!tl) return null;
   const today = dayOf(tl.today);
   const target = tl.target != null ? dayOf(tl.target) : null;
@@ -54,10 +56,11 @@ export function inboundLanes(tl) {
   });
   const lanes = LANES.map((l) => ({ ...l, rows: rows.filter((r) => r.stage === l.key).sort((p, q) => p.b - q.b || p.name.localeCompare(q.name)) }))
     .filter((l) => l.rows.length);
+  if (taskRows.length) lanes.push({ ...TASK_LANE, rows: taskRows });
   const counts = Object.fromEntries(LANES.map((l) => [l.key, rows.filter((r) => r.stage === l.key).length]));
   const open = rows.filter((r) => r.stage !== "landed");
-  const a = Math.max(Math.min(today - 7, ...open.map((r) => r.a)), today - 35);
-  const b = Math.max(production, target ?? 0, ...rows.map((r) => r.b)) + 10;
+  const a = Math.max(Math.min(today - 7, ...open.map((r) => r.a), ...taskRows.map((r) => r.a)), today - 35);
+  const b = Math.max(production, target ?? 0, ...rows.map((r) => r.b), ...taskRows.map((r) => r.b + 3)) + 10;
   const flags = [{ kind: "deliver", d: deliverBy, label: `Materials at ${tl.site || "the co-packer"}`, sub: fmtDay(deliverBy) }];
   if (target != null && production > target) flags.push({ kind: "slip", d: production, label: "Earliest production", sub: `${fmtDay(production)} · ${production - target} d late` });
   return { today, target, deliverBy, production, run, a, b, lanes, counts, flags, booking: tl.booking || null, gate: tl.gate || null, slipDays: tl.slipDays };

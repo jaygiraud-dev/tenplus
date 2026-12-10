@@ -20,6 +20,7 @@ const RULES = [FL, TN, CA, OR, NY, NM, IA, WA, MS, US];
 const T = new Date("2026-10-27T12:00:00Z");
 
 assert.deepEqual([channelsFor("kava_bar"), channelsFor("bar"), channelsFor("na_bottle_shop"), channelsFor(null)], [["onprem", "retail"], ["onprem"], ["retail"], ["onprem", "retail"]]);
+assert.deepEqual(["grocery", "liquor_store", "wellness"].map(channelsFor), [["retail"], ["retail"], ["retail"]]);
 assert.equal(ruleFor(RULES, "fl"), FL);
 assert.equal(ruleFor(byState(RULES), " ny "), NY);
 assert.equal(ruleFor(RULES, "US"), null, "the federal row is never a state");

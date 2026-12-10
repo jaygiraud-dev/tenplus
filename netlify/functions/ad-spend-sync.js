@@ -17,7 +17,7 @@ async function syncMeta(supabase) {
   const token = process.env.META_ACCESS_TOKEN;
   const acct = process.env.META_AD_ACCOUNT_ID;
   if (!token || !acct) return { platform: "meta", configured: false };
-  const ver = process.env.META_API_VERSION || "v21.0";
+  const ver = process.env.META_API_VERSION || "v26.0";
   const acctId = String(acct).startsWith("act_") ? acct : "act_" + acct;
   const url = `https://graph.facebook.com/${ver}/${acctId}/insights?level=account&fields=spend&time_increment=1&date_preset=last_90d&limit=500&access_token=${encodeURIComponent(token)}`;
   const res = await fetch(url);
@@ -41,13 +41,24 @@ async function syncMeta(supabase) {
   return { platform: "meta", configured: true, days: rows.length, spend: round2(rows.reduce((s, r) => s + r.amount, 0)) };
 }
 
+function googleAdsError(json) {
+  const body = Array.isArray(json) ? json[0] : json;
+  const err = body && body.error;
+  if (!err) return JSON.stringify(json).slice(0, 300);
+  const why = (err.details || [])
+    .flatMap((d) => d.errors || [])
+    .map((e) => Object.values(e.errorCode || {}).join("/") + (e.message ? ": " + e.message : ""))
+    .filter(Boolean);
+  return [err.status || err.code, err.message, ...why].filter(Boolean).join(" · ").slice(0, 600);
+}
+
 async function syncGoogle(supabase) {
   const dev = process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
   const cid = process.env.GOOGLE_ADS_CLIENT_ID;
   const cs = process.env.GOOGLE_ADS_CLIENT_SECRET;
   const rt = process.env.GOOGLE_ADS_REFRESH_TOKEN;
   const cust = process.env.GOOGLE_ADS_CUSTOMER_ID;
-  if (!dev || !cid || !cs || !rt || !cust) return { platform: "google", configured: false };
+  if (!cid || !cs || !rt || !cust) return { platform: "google", configured: false };
   const tokRes = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -56,15 +67,20 @@ async function syncGoogle(supabase) {
   const tok = await tokRes.json();
   if (!tok.access_token) throw new Error("Google token: " + (tok.error_description || JSON.stringify(tok).slice(0, 160)));
   const custId = String(cust).replace(/-/g, "");
-  const headers = { Authorization: "Bearer " + tok.access_token, "developer-token": dev, "Content-Type": "application/json" };
+  const headers = { Authorization: "Bearer " + tok.access_token, "Content-Type": "application/json" };
+  if (dev) headers["developer-token"] = dev;
   const login = process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID;
   if (login) headers["login-customer-id"] = String(login).replace(/-/g, "");
-  const query = "SELECT segments.date, metrics.cost_micros FROM customer WHERE segments.date DURING LAST_90_DAYS";
-  const res = await fetch(`https://googleads.googleapis.com/v18/customers/${custId}/googleAds:searchStream`, {
+  const ymd = (d) => d.toISOString().slice(0, 10);
+  const today = new Date();
+  const from = ymd(new Date(today.getTime() - 89 * 86400000));
+  const query = `SELECT segments.date, metrics.cost_micros FROM customer WHERE segments.date BETWEEN '${from}' AND '${ymd(today)}'`;
+  const gVer = process.env.GOOGLE_ADS_API_VERSION || "v26";
+  const res = await fetch(`https://googleads.googleapis.com/${gVer}/customers/${custId}/googleAds:searchStream`, {
     method: "POST", headers, body: JSON.stringify({ query }),
   });
   const json = await res.json();
-  if (!res.ok) throw new Error("Google Ads: " + JSON.stringify(json).slice(0, 200));
+  if (!res.ok) throw new Error("Google Ads: " + googleAdsError(json));
   const results = (Array.isArray(json) ? json : [json]).flatMap((x) => x.results || []);
   const byDate = {};
   for (const r of results) {

@@ -36,8 +36,8 @@ function sensitivityPayload(s) {
   if (!s || !s.price || !s.base) return {};
   const fee = s.fee ?? 0.03, H = s.horizon ?? 12, aov = s.aov, price = s.price, cogs = s.baseCogs, cac = s.cac, perOrder = s.perOrder || 0;
   const co = ({ p = price, c = cogs, cans = aov, d = 0 } = {}) => cans * (p * (1 - d) * (1 - fee) - c) - perOrder;
-  const life = (rr) => 1 + H * rr;
-  const ltv = (order, rr = s.repeat) => order * life(rr);
+  const life = (rr) => (s.later ? 1 + s.later.orders : 1 + (s.stillBuying ?? H) * rr);
+  const ltv = (order, rr = s.repeat) => (s.later ? order + s.later.value : order * life(rr));
   const xs = (row) => (row?.cells || []).map((c) => r1(c.x));
   const row = (label) => (s.oneWay || []).find((r) => r.label === label);
   const list = co(), realized = co({ d: s.promo }), allPromo = co({ d: s.promoDepth });
@@ -50,7 +50,7 @@ function sensitivityPayload(s) {
     list_gross_per_can: r2(price - cogs), list_gross_margin_pct: r0(((price - cogs) / price) * 100),
     revenue_per_order: r2(aov * price), cogs_per_order: r2(aov * cogs), fee_per_order: r2(aov * price * fee),
     contribution_per_order: r2(s.base), contribution_margin_pct: r0((s.base / (aov * price)) * 100), contribution_per_can: r2(s.base / aov),
-    ltv_cac_base: r1(s.baseLtvCac), ltv: r0(ltv(s.base)), lifetime_orders: r2(life(s.repeat)), payback_orders: r2(cac / s.base),
+    ltv_cac_base: r1(s.baseLtvCac), ltv: r0(s.ltv ?? ltv(s.base)), lifetime_orders: r2(life(s.repeat)), payback_orders: r2(cac / s.base),
     blended_per_can: r2(price * (1 - s.promo)), ltv_cac_blended: r1(ltv(realized) / cac), contribution_per_can_blended: r2(realized / aov),
     all_promo_per_can: r2(price * (1 - s.promoDepth)), ltv_cac_all_promo: r1(ltv(allPromo) / cac), contribution_per_can_all_promo: r2(allPromo / aov),
     promo_drag_per_can: r2(price * s.promo),
@@ -167,7 +167,7 @@ function pctSplit(parts, total) {
   return Object.fromEntries(keys.map((k, i) => [k, floors[i]]));
 }
 
-export function growthPayload({ rows, minCash, endAccounts, askAmount = 1_000_000, runRate, cogsPerCan, fixedOpex = 0, startCash: startCashIn, people = [], events = [], runSizeAtScale = null, cogsAtScale = null, barCansPerMonth = 0, clubCansPerMonth = 0, wsFreightPerCan = 0, d2c = null }) {
+export function growthPayload({ rows, minCash, endAccounts, askAmount = 1_000_000, runRate, cogsPerCan, fixedOpex = 0, startCash: startCashIn, people = [], events = [], runSizeAtScale = null, cogsAtScale = null, barCansPerMonth = 0, clubCansPerMonth = 0, wsFreightPerCan = 0, d2c = null, ltvCac = null }) {
   if (!rows?.length) return null;
   const byYear = {};
   for (const r of rows) {
@@ -270,6 +270,7 @@ export function growthPayload({ rows, minCash, endAccounts, askAmount = 1_000_00
     d2c_exit_run_rate: last ? r0((last.d2cRev || 0) * 12) : null,
     d2c_by_month: Object.fromEntries(y27.map((r) => [r.m, r0(r.d2cRev || 0)])),
     d2c: d2c || null,
+    ltv_cac_2027: ltvCac && ltvCac.cac ? { ratio: r1(ltvCac.ratio), ltv: r0(ltvCac.ltv), cac: r2(ltvCac.cac), orders: r2(ltvCac.orders) } : null,
     wholesale_doors: r0(endAccounts?.total),
     kava_bar_doors: r0(endAccounts?.bars),
     club_doors: r0(endAccounts?.clubs),

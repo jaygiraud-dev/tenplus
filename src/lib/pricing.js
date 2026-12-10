@@ -83,6 +83,19 @@ function shareTotal(packs) {
   return t > 0 ? t : 1;
 }
 
+const isBox = (r) => String(r?.product_code || "").startsWith("BOX-") && !String(r.product_code).startsWith("BOX-PLATE-");
+export function boxPriceFor(cans, rows) {
+  const p = (rows || []).filter((r) => isBox(r) && Number(r.cans_per_unit) === Number(cans) && Number(r.price_per_unit) > 0).map((r) => Number(r.price_per_unit));
+  return p.length ? Math.min(...p) : 0;
+}
+export function boxPerOrder(packs, rows) {
+  const t = shareTotal(packs);
+  return (packs || []).reduce((s, p) => s + ((Number(p.share) || 0) / t) * boxPriceFor(p.cans, rows), 0);
+}
+export function boxPlates(rows) {
+  return (rows || []).filter((r) => String(r?.product_code || "").startsWith("BOX-PLATE-")).reduce((s, r) => s + (Number(r.price_per_unit) || 0), 0);
+}
+
 export function avgCansPerOrder(packs) {
   const t = shareTotal(packs);
   return (packs || []).reduce((s, p) => s + (Number(p.share) || 0) * (Number(p.cans) || 0), 0) / t;

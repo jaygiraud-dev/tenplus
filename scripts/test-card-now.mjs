@@ -235,4 +235,4 @@ assert.match(shortWhen("2026-11-21T03:05:00Z"), /^\w{3} \d{1,2}:\d{2} [AP]M$/);
   assert.equal(actionAllowed(li({ plan: fin }), { do: "approve_post" }, NOW), false, "approve once");
   assert.equal(actionAllowed(base({ plan: { script: { lines: lines3 } } }), { do: "approve_post" }, NOW), false, "a reel has no Approve post");
 }
-console.log("card now: all ok (23 rows, plus the carousel's and LinkedIn's)");
+console.log("card now: all ok (23 rows, plus the carousel's, LinkedIn's and the one-liner's)");

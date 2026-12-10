@@ -108,3 +108,14 @@ export function dayRows({ days, list, listSize, subs = {}, forms = null, today, 
 
 export const statusRow = (state, message, at) => ({ state, message: String(message || "").slice(0, 300), at });
 export const NOT_SET = "Klaviyo key not set (KLAVIYO_API_KEY in Netlify)";
+
+export const WRITE_NOT_SET = "Klaviyo write key not set (KLAVIYO_WRITE_KEY in Netlify)";
+export function profileUpsertBody({ email, first_name } = {}) {
+  const attributes = { email: String(email || "").trim().toLowerCase() };
+  if (first_name) attributes.first_name = String(first_name).trim();
+  return { data: { type: "profile", attributes } };
+}
+export const profileIdFrom = (json) => (json && json.data && json.data.id) || null;
+export const listAddBody = (ids = []) => ({ data: ids.filter(Boolean).map((id) => ({ type: "profile", id })) });
+export const flowStatusFrom = (json) => (json && json.data && json.data.attributes && json.data.attributes.status) || null;
+export const flowIsLive = (status) => String(status || "").toLowerCase() === "live";

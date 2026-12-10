@@ -1,15 +1,17 @@
 import { openGaps, gapText } from "./brollGaps.js";
-import { stageOf, passedSlots, isTextPost, isCarousel } from "./contentCards.js";
+import { stageOf, passedSlots, isTextPost, isCarousel, isOneLiner, oneLinerLocked, oneLinerSound } from "./contentCards.js";
 import { readyToDraw } from "./carouselLook.js";
-import { scriptBeats, mainRef, scheduleRows, whenLabel, dayLabel, qaOf, briefStep, beforeYouFilm, canFilm, PLATFORM_NAME, refKind, slideSets, isV2 } from "./contentView.js";
+import { scriptBeats, mainRef, scheduleRows, whenLabel, dayLabel, qaOf, briefStep, beforeYouFilm, canFilm, PLATFORM_NAME, refKind, slideSets, isV2, otherLines, pickedSound, soundPicks } from "./contentView.js";
 import { reviewState, nextStep, canSend } from "./scriptReview.js";
-import { holderOf, handoffsOf, nameOf, TABS, OLD_REEL_TABS, CAROUSEL_TABS, LINKEDIN_TABS } from "./contentHandoff.js";
-import { formatOf, formatWords, formatReviewState } from "./linkedinPost.js";
+import { holderOf, handoffsOf, nameOf, TABS, OLD_REEL_TABS, CAROUSEL_TABS, LINKEDIN_TABS, ONE_LINER_TABS } from "./contentHandoff.js";
+import { formatOf, formatWords, formatReviewState, fromCarousel } from "./linkedinPost.js";
 import { jobsOf, isOpen } from "./contentEngine.js";
 import { approvalOf, inTheWorks } from "./contentIdeas.js";
 
-export { TABS, CAROUSEL_TABS, LINKEDIN_TABS };
-export const tabsOf = (card) => (isTextPost(card) ? LINKEDIN_TABS : isCarousel(card) ? CAROUSEL_TABS : isV2(card) ? TABS : OLD_REEL_TABS);
+export { TABS, CAROUSEL_TABS, LINKEDIN_TABS, ONE_LINER_TABS };
+const olHasCut = (card) => (Array.isArray(card?.versions) && card.versions.length > 0) || !!(card?.plan?.build && card.plan.build.at);
+export const tabsOf = (card) => (isTextPost(card) ? LINKEDIN_TABS : isCarousel(card) ? CAROUSEL_TABS
+  : isOneLiner(card) ? ONE_LINER_TABS.filter((t) => t !== "approve" || olHasCut(card)) : isV2(card) ? TABS : OLD_REEL_TABS);
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 const toMs = (v) => (v instanceof Date ? v.getTime() : typeof v === "number" ? v : Date.parse(v || ""));
@@ -52,6 +54,7 @@ function stateOf(c, jobs, t) {
   const why = (j) => str(j?.note) || "no reason given";
 
   if (isTextPost(c)) return linkedinState(c, t, S, act);
+  if (isOneLiner(c)) return oneLinerState(c, mine, t, S, act);
 
   if (c.archived) {
     const when = rev.at ? " on " + dayLabel(String(rev.at).slice(0, 10)).replace(/^\w+, /, "") : "";
@@ -280,7 +283,8 @@ function linkedinState(c, t, S, act) {
   if (rs === "reviewing") return S("l5", "claude", "With Claude · reviewing your post, about a minute.", "write");
   const left = beats.filter((b) => !str(b.mine));
   if (left.length) {
-    const line = left.length === beats.length ? `Write your ${plural(beats.length, "part")}.` : `Write ${left.length} more part${left.length === 1 ? "" : "s"}.`;
+    const carouselReady = !!fromCarousel(c)?.files?.length;
+    const line = left.length === beats.length ? (carouselReady ? "Your carousel PDF is ready. Write the post that goes with it." : `Write your ${plural(beats.length, "part")}.`) : `Write ${left.length} more part${left.length === 1 ? "" : "s"}.`;
     return S("l3", "person", line, "write", { action: act("Write my post", { jump: "cc-beats", beat: left[0].index }) });
   }
   if (rs === "stuck" || rs === "error") {
@@ -297,10 +301,107 @@ function linkedinState(c, t, S, act) {
   return S("l6", "person", "Claude's notes are in. Use what you like, then approve.", "write", { action: act("Approve post", { do: "approve_post" }) });
 }
 
+function oneLinerState(c, mine, t, S, act) {
+  const versions = Array.isArray(c.versions) ? c.versions : [];
+  const rev = isObj(c.review) ? c.review : {};
+  const plan = isObj(c.plan) ? c.plan : {};
+  const sc = isObj(plan.script) ? plan.script : {};
+  const ol = isObj(plan.one_liner) ? plan.one_liner : {};
+  const stage = stageOf(c, versions);
+  const newest = (kind) => mine.find((j) => j.kind === kind) || null;
+  const failed = (j) => j && j.status === "failed";
+  const why = (j) => str(j?.note) || "no reason given";
+  const session = (j) => (isObj(j?.result) && str(j.result.session_url)) ? { label: "Watch the session ↗", href: j.result.session_url } : null;
+
+  if (c.archived) {
+    const when = rev.at ? " on " + dayLabel(String(rev.at).slice(0, 10)).replace(/^\w+, /, "") : "";
+    const reason = noDot(c.cut_reason) || (str(rev.note) && rev.note !== "Declined." ? noDot(rev.note) : "");
+    return S("o0", "going", `Cut${when}${reason ? ": " + reason : ""}.`, "line", { pill: "Cut", action: act("Bring it back", { do: "restore" }) });
+  }
+  if (stage === "Scored") return S("o15", "going", verdictLine(c.verdict), "post", { pill: "Scored" });
+  if (stage === "Scheduled" || stage === "Posted") {
+    const gone = passedSlots(c, new Date(t));
+    if (gone.length) {
+      const p = gone[0];
+      return S("o12", "person", `Did it go out on ${PLATFORM_NAME[p] || p}?`, "post", {
+        action: act("Yes, posted", { do: "posted", platform: p }), alt: { label: "No, it didn't", do: "not_posted", platform: p },
+      });
+    }
+    const rows = scheduleRows(c, new Date(t));
+    if (stage === "Scheduled") {
+      const next = rows.filter((r) => r.state === "scheduled").sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")))[0];
+      const where = rows.filter((r) => r.state === "scheduled" && r.at === next?.at).map((r) => r.name).join(" and ");
+      const when = next ? whenLabel(next.at) : "";
+      const how = next?.mode === "reminder" ? " Your phone will buzz." : next ? " It posts itself." : "";
+      return S("o11", "going", `Going out${when ? " " + when : ""}${where ? " on " + where : ""}.${how}`, "post", { pill: "Scheduled" });
+    }
+    const posted = rows.filter((r) => r.state === "posted").map((r) => toMs(r.at)).filter(Number.isFinite);
+    const at = posted.length ? Math.min(...posted) : toMs(c.publish_date);
+    if (Number.isFinite(at) && t - at >= 7 * DAY) return S("o14b", "claude", "With Claude · scoring the result.", "post");
+    const xp = isObj(ol.crosspost) ? ol.crosspost : {};
+    const sent = ["youtube", "facebook"].map((k) => (isObj(xp[k]) ? xp[k] : null));
+    if (!sent.every(Boolean)) return S("o13", "claude", "Posted. With Claude · sending it to YouTube and Facebook.", "post");
+    const swap = sent.find((x) => x.how === "swapped" && str(x.song));
+    if (swap) return S("o13b", "going", `Posted. YouTube and Facebook get ${str(swap.song)} instead.`, "post", { pill: "Posted" });
+    const day = Number.isFinite(at) ? " " + dayLabel(new Date(at).toISOString().slice(0, 10)) : "";
+    return S("o14", "going", `Posted${day}. Numbers fill in at 24 hours, 72 hours and 7 days.`, "post", { pill: "Posted" });
+  }
+  const edit = newest("edit");
+  if (versions.length) {
+    if (rev.status === "changes") {
+      const n = Array.isArray(rev.asks) && rev.asks.length ? rev.asks.length : 0;
+      if (failed(edit)) return S("o9b", "person", `The next edit didn't start: ${noDot(why(edit))}.`, "approve", { action: act("Try again", { do: "edit" }) });
+      return S("o9", "claude", `With Claude · making your ${n ? plural(n, "change") : "changes"}.`, "approve", { link: session(isOpen(edit) ? edit : null) });
+    }
+    if (rev.status === "declined") return S("o9c", "claude", "With Claude · reworking it.", "approve");
+    if (rev.status === "approved") {
+      const qa = qaOf(c.studio_extra);
+      if (qa && qa.you > 0) return S("o10b", "person", `${qa.pass} of ${qa.n} checks done. ${qa.you} need${qa.you === 1 ? "s" : ""} your call.`, "approve", { action: act("Show me", { jump: "cc-qa" }) });
+      return S("o10", "claude", "With Claude · scheduling it.", "post");
+    }
+    return S("o8", "person", "Your cut is ready.", "approve", { action: act("Watch the cut", { jump: "cc-review" }) });
+  }
+  if (isObj(plan.build) && plan.build.at) {
+    if (failed(edit)) return S("o7b", "person", `The edit didn't start: ${noDot(why(edit))}.`, "film", { action: act("Try again", { do: "edit" }) });
+    return S("o7", "claude", "With Claude · lining your clip up to the song.", "film", { link: session(isOpen(edit) ? edit : null) });
+  }
+  if (ol.filmed_at) return S("o6", "person", "Post it from the app, then say it went out.", "post", { action: act("I posted it", { do: "posted_link" }) });
+
+  const line = str(isObj(sc.lines) ? sc.lines[0] : "");
+  const appr = approvalOf(c);
+  if (!sc.final_at && !line && !ol.no_line && !inTheWorks(c) && appr?.state !== "yes") {
+    const said = appr?.state === "no" ? `You said no to this idea${str(appr.why) ? ": " + noDot(appr.why) : ""}.`
+      : appr?.state === "later" ? "You parked this idea under Not now."
+      : "This idea is waiting for your yes.";
+    return S("o1", "person", said, "line", { action: act("Back to Ideas", { do: "ideas" }) });
+  }
+  if (!oneLinerLocked(c)) {
+    const rs = reviewState(c, t);
+    if (rs === "reviewing") return S("o3b", "claude", "With Claude · reading your line.", "line");
+    if (!line) {
+      const offered = otherLines(c).length;
+      if (offered) return S("o2", "person", `Pick your line. Claude has ${offered} to choose from.`, "line", { action: act("Pick my line", { jump: "cc-other-lines" }) });
+      return S("o2b", "person", "Write your line.", "line", { action: act("Write my line", { jump: "cc-line" }) });
+    }
+    if (rs === "stuck" || rs === "error") {
+      const err = rs === "error" && isObj(sc.review_error) ? noDot(sc.review_error.message) : "";
+      return S("o3d", "person", err ? `Claude's read of your line didn't come back: ${err}.` : "Claude's read of your line didn't come back.", "line", { action: act("Ask again", { do: "send" }) });
+    }
+    return S("o3", "person", "Your line is in. Lock it when you're happy.", "line", { action: act("That's my line", { do: "lock_line" }) });
+  }
+  if (!oneLinerSound(c)) return S("o4", "person", "Pick the sound you'll film to.", "line", { action: act("Pick the sound", { jump: "cc-sound" }) });
+  const snd = pickedSound(c);
+  if (snd && snd.state === "unchecked") {
+    return S("o4b", "claude", "With Claude · checking where this sound can be posted.", "line", { more: { label: "You can still film it", jump: "cc-film" } });
+  }
+  return S("o5", "person", `Film it. One shot, to ${snd ? snd.name : "the sound"}. Then upload the clip.`, "film", { action: act("Open Film", { jump: "cc-film" }) });
+}
+
 function filmAct(c) {
   return canFilm(c) ? act("Start filming", { do: "film" }) : act("Open the shot list", { jump: "cc-before" });
 }
 const OPEN_TAB = {
+  line: { label: "Open the line", jump: "cc-line" },
   idea: { label: "Open the idea", jump: "cc-refs" },
   format: { label: "Open the format", jump: "cc-format" },
   write: { label: "Open the post", jump: "cc-beats" },
@@ -338,7 +439,10 @@ export function nowOf(card, { viewer = null, jobs = [], now = Date.now() } = {})
       res.noteIsLine = true;
       res.line = toHolder.note;
       res.from = `From ${nameOf(toHolder.from)}${shortWhen(toHolder.at) ? " · " + shortWhen(toHolder.at) : ""}`;
-      if (at > tabs.indexOf(s.tab)) { res.action = toHolder.tab === "film" ? filmAct(c) : act(OPEN_TAB[toHolder.tab].label, { jump: OPEN_TAB[toHolder.tab].jump }); res.alt = null; res.more = null; }
+      if (at > tabs.indexOf(s.tab)) {
+        res.action = toHolder.tab === "film" ? (isOneLiner(c) ? act("Open Film", { jump: "cc-film" }) : filmAct(c)) : act(OPEN_TAB[toHolder.tab].label, { jump: OPEN_TAB[toHolder.tab].jump });
+        res.alt = null; res.more = null;
+      }
     }
     return res;
   }
@@ -361,6 +465,18 @@ export function actionAllowed(card, action, now = Date.now()) {
   const beats = scriptBeats(card);
   const filled = beats.filter((b) => str(b.mine)).length;
   const built = isObj(plan.build) && !!plan.build.at;
+  if (isOneLiner(card)) {
+    const ol = isObj(plan.one_liner) ? plan.one_liner : {};
+    const line = str(isObj(sc.lines) ? sc.lines[0] : "");
+    const hasCut = Array.isArray(card?.versions) && card.versions.length > 0;
+    if (d === "film" || d === "shot_plan") return false;
+    if (d === "lock_line") return !sc.final_at && !ol.no_line && !!line;
+    if (d === "send") return !sc.final_at && !!line && canSend(card, toMs(now));
+    if (d === "approve_script") return false;
+    if (d === "use_sound") return !built && !hasCut && soundPicks(card).some((p) => p.canUse);
+    if (d === "filmed_in_app") return oneLinerLocked(card) && !built && !hasCut && !ol.filmed_at;
+    if (d === "posted_link") return !!ol.filmed_at && !["Posted", "Scored"].includes(stageOf(card, card?.versions || []));
+  } else if (["lock_line", "use_sound", "filmed_in_app", "posted_link"].includes(d)) return false;
   if ((isCarousel(card) || isTextPost(card)) && (d === "film" || d === "shot_plan" || d === "edit")) return false;
   if (d === "idea_yes") return isTextPost(card) && !card?.archived && approvalOf(card)?.state !== "yes";
   if (d === "approve_post") return isTextPost(card) && !sc.final_at && filled > 0;

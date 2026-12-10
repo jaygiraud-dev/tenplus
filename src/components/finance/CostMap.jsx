@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BUCKET_TO_FKEY, FKEY_LABEL } from "../../lib/forecast";
+import { FKEY_LABEL } from "../../lib/forecast";
 import { spendCoverage } from "../../lib/financeStatements";
 import MoreInfo from "../MoreInfo";
 
@@ -79,12 +79,32 @@ const GAPS = [
 
 const money = (n) => "$" + Math.round(Number(n) || 0).toLocaleString();
 
+const OFF_WHY = {
+  "Inventory Build": "inventory, an asset — on the Budget's Inventory / PO line; COGS comes at the sale",
+  "CapEx - Equipment": "equipment, an asset — not an expense",
+  "Founder Loan Repayment": "paying back a loan — not an expense",
+  "Transfer": "money moved between accounts — not an expense",
+  "Personal": "personal, not the company's",
+  "Ignore": "set aside — personal lines, duplicates, payments that bounced back",
+};
+const offWhy = (b) => OFF_WHY[b] || "not an expense";
+
+const DISMISS_KEY = "tenplus_costmap_dismissed";
+const orphanKey = (b) => `${b.bucket}|${Math.round(b.total)}`;
+
 export default function CostMap({ C, supabase }) {
-  const [buckets, setBuckets] = useState([]);
+  const [coverage, setCoverage] = useState({ orphans: [], offPnl: [], orphanTotal: 0, offTotal: 0, mappedTotal: 0 });
   const [counts, setCounts] = useState({});
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
   const [openGap, setOpenGap] = useState(null);
+  const [showOff, setShowOff] = useState(false);
+  const [dismissed, setDismissed] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem(DISMISS_KEY) || "[]")); } catch { return new Set(); } });
+  const dismiss = (key) => setDismissed((p) => {
+    const n = new Set(p); n.add(key);
+    try { localStorage.setItem(DISMISS_KEY, JSON.stringify([...n])); } catch {  }
+    return n;
+  });
 
   const probes = useMemo(
     () => [...new Set(SOURCES.flatMap((g) => g.items.map((i) => i.probe)).filter(Boolean))],
@@ -94,22 +114,22 @@ export default function CostMap({ C, supabase }) {
   const load = useCallback(async () => {
     setLoading(true);
     const [r, t, ...probeRes] = await Promise.all([
-      supabase.from("receipts").select("bucket,amount,amount_usd"),
-      supabase.from("transactions").select("bucket,amount"),
+      supabase.from("receipts").select("id,status,bucket,category,amount,amount_usd"),
+      supabase.from("transactions").select("bucket,category,amount,amount_usd,receipt_id"),
       ...probes.map((p) => supabase.from(p).select("*", { count: "exact", head: true })),
     ]);
     if (r.error || t.error) { setErr((r.error || t.error).message); setLoading(false); return; }
 
-    setBuckets(spendCoverage(r.data || [], t.data || []).buckets);
+    setCoverage(spendCoverage(r.data || [], t.data || []));
     setCounts(Object.fromEntries(probes.map((p, i) => [p, probeRes[i]?.count ?? null])));
     setErr(null);
     setLoading(false);
   }, [supabase, probes]);
   useEffect(() => { load(); }, [load]);
 
-  const orphans = useMemo(() => buckets.filter((b) => !BUCKET_TO_FKEY[b.bucket]), [buckets]);
+  const { offPnl, offTotal, mappedTotal } = coverage;
+  const orphans = useMemo(() => coverage.orphans.filter((b) => !dismissed.has(orphanKey(b))), [coverage, dismissed]);
   const orphanTotal = orphans.reduce((a, b) => a + b.total, 0);
-  const mappedTotal = buckets.reduce((a, b) => a + b.total, 0) - orphanTotal;
 
   const card = { background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: 16 };
   const lbl = { fontSize: 12, fontWeight: 700, color: C.muted };
@@ -132,21 +152,30 @@ export default function CostMap({ C, supabase }) {
       <div style={{ ...card, marginBottom: 16, borderColor: orphanTotal > 0 ? `${C.red}55` : C.border }}>
         <div style={{ display: "flex", gap: 26, flexWrap: "wrap", alignItems: "baseline" }}>
           <div>
-            <div style={lbl}>Recorded spend reaching the Budget</div>
+            <div style={lbl}>Expenses on a Budget line</div>
             <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 700, color: C.teal, marginTop: 4 }}>{money(mappedTotal)}</div>
           </div>
           <div>
-            <div style={lbl}>Recorded spend that does NOT</div>
+            <div style={lbl}>Expenses with no line of their own</div>
             <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 700, color: orphanTotal > 0 ? C.red : C.muted, marginTop: 4 }}>{money(orphanTotal)}</div>
+          </div>
+          <div>
+            <div style={lbl}>Not an expense, by design</div>
+            <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 700, color: C.muted, marginTop: 4 }}>{money(offTotal)}</div>
           </div>
           <div style={{ flex: 1, minWidth: 260, fontSize: 13.5, color: C.muted, lineHeight: 1.6 }}>
             {orphanTotal > 0 ? (
               <>
-                <b style={{ color: C.red }}>{orphans.length} bucket{orphans.length === 1 ? "" : "s"}</b> carry real money but
-                match no Budget line, so that spend never appears in the actuals column. Either map the bucket in
-                <code style={{ fontFamily: MONO, fontSize: 13 }}> src/lib/forecast.js</code> or re-tag the receipts.
+                <b style={{ color: C.red }}>{orphans.length} categor{orphans.length === 1 ? "y" : "ies"}</b> of real spend
+                {orphans.length === 1 ? " has" : " have"} no Budget line of {orphans.length === 1 ? "its" : "their"} own, so the Budget only counts {orphans.length === 1 ? "it" : "them"} in G&A.
               </>
-            ) : "Every bucket in use maps to a Budget line."}
+            ) : "Every expense in use lands on a Budget line."}
+            <MoreInfo inline style={{ fontSize: 13.5, color: C.muted }}>
+              {" "}Each receipt or bank line is counted once: a receipt that already has its bank line (matched, booked or paid) is
+              left to that line. Inventory, equipment, loan repayments, transfers and lines set aside as Ignore or Personal are
+              not expenses, so they are listed apart and never flagged. To give a category its own line, map it in
+              <code style={{ fontFamily: MONO, fontSize: 13 }}> src/lib/forecast.js</code>, or re-tag the receipts.
+            </MoreInfo>
           </div>
         </div>
 
@@ -157,7 +186,26 @@ export default function CostMap({ C, supabase }) {
                 <span style={{ color: C.red }}>✗</span>
                 <code style={{ fontFamily: MONO, fontSize: 13.5, color: C.text, minWidth: 210 }}>{b.bucket}</code>
                 <span style={{ fontFamily: MONO, fontSize: 13.5, color: C.text }}>{money(b.total)}</span>
-                <span style={{ fontSize: 13, color: C.muted }}>{b.n} item{b.n === 1 ? "" : "s"} · no Budget line</span>
+                <span style={{ fontSize: 13, color: C.muted }}>{b.n} item{b.n === 1 ? "" : "s"} · counted in G&A</span>
+                <button onClick={() => dismiss(orphanKey(b))} aria-label="Dismiss" title="Hide — it comes back if the total changes"
+                  style={{ marginLeft: "auto", background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 15, padding: "0 4px" }}>✕</button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {offPnl.length > 0 && (
+          <div style={{ marginTop: 12, borderTop: `1px solid ${C.border}`, paddingTop: 10 }}>
+            <button onClick={() => setShowOff((v) => !v)}
+              style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: C.muted, fontSize: 13.5, fontWeight: 700 }}>
+              {showOff ? "▾" : "▸"} Not an expense · {offPnl.length} categor{offPnl.length === 1 ? "y" : "ies"} · {money(offTotal)}
+            </button>
+            {showOff && offPnl.map((b) => (
+              <div key={b.bucket} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", fontSize: 14, flexWrap: "wrap" }}>
+                <span style={{ color: C.muted }}>·</span>
+                <code style={{ fontFamily: MONO, fontSize: 13.5, color: C.text, minWidth: 210 }}>{b.bucket}</code>
+                <span style={{ fontFamily: MONO, fontSize: 13.5, color: C.text }}>{money(b.total)}</span>
+                <span style={{ fontSize: 13, color: C.muted }}>{b.n} item{b.n === 1 ? "" : "s"} · {offWhy(b.bucket)}</span>
               </div>
             ))}
           </div>

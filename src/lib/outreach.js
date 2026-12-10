@@ -796,7 +796,8 @@ export function vendorSendRows(sends = [], cards = []) {
 export const RETAIL_TYPE_LABEL = {
   kava_bar: "Kava bars", kava_shop: "Kava shops", kratom_shop: "Kratom shops", na_bottle_shop: "NA bottle shops",
   smoke_shop: "Smoke shops", vape_shop: "Vape shops", bar: "Bars & restaurants", hotel_bar: "Hotel bars",
-  lifestyle_club: "Premium clubs & lifestyle", lifestyle: "Premium clubs & lifestyle", retail: "Retail stores",
+  lifestyle_club: "Premium clubs & lifestyle", lifestyle: "Premium clubs & lifestyle", grocery: "Grocery", liquor_store: "Liquor stores",
+  wellness: "Wellness stores", retail: "Retail stores",
 };
 
 const FL_ZONES = [

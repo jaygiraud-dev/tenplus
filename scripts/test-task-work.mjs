@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { subKey, defaults, startStatus, canAct, nextStatus, patchFor, statusLine, chipFor, summary, notificationsFor, notificationFor, priorityOfNote, forSub, forProject, isComment, hasWork, isOpen, postError, excerpt, requestPatch, editPatch, newVersion, versionOf, stillWaiting } from "../src/lib/taskWork.js";
+import { subKey, defaults, startStatus, canAct, nextStatus, patchFor, statusLine, chipFor, summary, notificationsFor, notificationFor, priorityOfNote, forSub, forProject, isComment, hasWork, isOpen, postError, excerpt, requestPatch, editPatch, newVersion, versionOf, stillWaiting, todoFor, todoPlan, isTodoLine, todayIso } from "../src/lib/taskWork.js";
+import { joinSub, splitSub } from "../src/lib/subtaskDue.js";
 
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log("ok  ", name); };
 const item = (o = {}) => ({ id: "w1", task_id: "t1", sub_text: "Get vendor pricing for tape", note: "", files: [{ name: "tape.png", url: "u", path: "p", size: 1, type: "image/png" }], links: [], added_by: "dylan", reviewer: "hendra", approver: "dylan", notify: [], status: "review", ...o });
@@ -187,6 +188,85 @@ ok("a new version replaces the post that needed changes", () => {
   assert.equal(versionOf(v2, [replaced, v2]), 2); assert.equal(versionOf(replaced, [replaced, v2]), 1);
   const n = notificationsFor(v2, "post", "dylan", { project: "Tape" });
   assert.deepEqual(n.map((x) => x.target_user), ["hendra"]); assert.equal(n[0].payload.ask, "approval");
+});
+
+const D = "2026-12-07";
+const post = (o = {}) => item({ sub_text: null, note: "New logo files", files: [], status: "review", reviewer: "hendra", approver: "hendra", ...o });
+
+ok("a post sent for review is a task for the reviewer; a plain comment is none", () => {
+  assert.deepEqual(todoFor(post()), { kind: "review", owner: "hendra", text: "Review Dylan's “New logo files”" });
+  assert.equal(todoFor(post({ status: null })), null);
+  assert.equal(todoFor(post({ status: "approved" })), null);
+  assert.equal(todoFor(post({ status: "replaced" })), null);
+  assert.equal(todoFor(post({ status: "approval", approver: "dylan", added_by: "hendra" })).text, "Approve Hendra's “New logo files”");
+  assert.equal(todoFor(post({ note: "", files: [{ name: "a" }, { name: "b" }] })).text, "Review Dylan's 2 files");
+  assert.equal(todoFor(post({ sub_text: "Order tape" })).text, "Review Dylan's “New logo files” · on Order tape");
+  assert.equal(todoFor(post({ reviewer: null, status: "review" })), null, "nobody to own it");
+});
+
+ok("the task line keeps no date, owner or box marks from the note", () => {
+  const t = todoFor(post({ note: "□ see 📅 2026-12-01 @hendra ❗" }));
+  const line = joinSub({ text: t.text, due: D, owner: t.owner });
+  const back = splitSub(line);
+  assert.equal(back.owner, "hendra"); assert.equal(back.due, D); assert.equal(back.hard, false);
+  assert.ok(!/@hendra|📅 2026-12-01/.test(back.text));
+});
+
+ok("sent for review → the reviewer gets a task dated today", () => {
+  const subs = [{ text: "Order tape", done: false, due: null, owner: "dylan" }];
+  const out = todoPlan(subs, null, post(), { today: D });
+  assert.equal(out.length, 2);
+  assert.deepEqual(out[1], { text: "Review Dylan's “New logo files”", done: false, due: D, owner: "hendra" });
+  assert.equal(todoPlan(out, null, post(), { today: D }).length, 2, "never twice");
+  assert.equal(todoPlan(subs, null, post({ status: null }), { today: D }), subs, "a comment adds nothing");
+});
+
+ok("approved ticks it; Looks good hands a new one to the approver", () => {
+  const a = post({ added_by: "dylan", reviewer: "hendra", approver: "dylan" });
+  let s = todoPlan([], null, a, { today: D });
+  s = todoPlan(s, a, { ...a, status: "approval" }, { today: D });
+  assert.equal(s.length, 2);
+  assert.equal(s[0].owner, "hendra"); assert.equal(s[0].done, true);
+  assert.equal(s[1].owner, "dylan"); assert.equal(s[1].done, false); assert.ok(s[1].text.startsWith("Approve Dylan's"));
+  s = todoPlan(s, { ...a, status: "approval" }, { ...a, status: "approved" }, { today: D });
+  assert.ok(s.every((x) => x.done), "approved → ticked");
+});
+
+ok("needs changes ticks the review and gives the poster a task; the new version ticks that", () => {
+  const p = post();
+  let s = todoPlan([], null, p, { today: D });
+  const ch = { ...p, status: "changes", review_note: "Bigger logo please" };
+  s = todoPlan(s, p, ch, { today: D });
+  assert.equal(s[0].done, true);
+  assert.deepEqual(s[1], { text: "Make changes: Bigger logo please", done: false, due: D, owner: "dylan" });
+  s = todoPlan(s, ch, { ...ch, status: "replaced" }, { today: D });
+  assert.equal(s[1].done, true);
+  s = todoPlan(s, null, { ...p, id: "w2", note: "Logo bigger now", replaces: p.id }, { today: D });
+  assert.equal(s[2].owner, "hendra"); assert.equal(s[2].done, false);
+});
+
+ok("an edited note rewords the open task; removing the post takes it away; a ticked one stays", () => {
+  const p = post();
+  let s = todoPlan([], null, p, { today: "2026-12-05" });
+  s = todoPlan(s, p, { ...p, note: "New logo files v2" }, { today: D });
+  assert.deepEqual(s, [{ text: "Review Dylan's “New logo files v2”", done: false, due: "2026-12-05", owner: "hendra" }]);
+  assert.deepEqual(todoPlan(s, { ...p, note: "New logo files v2" }, null, { remove: true }), []);
+  const ticked = [{ ...s[0], done: true }];
+  assert.deepEqual(todoPlan(ticked, { ...p, note: "New logo files v2" }, null, { remove: true }), ticked, "done by hand stays");
+});
+
+ok("a task ticked by hand is left alone, and the next step still arrives", () => {
+  const a = post({ added_by: "dylan", reviewer: "hendra", approver: "dylan" });
+  let s = todoPlan([], null, a, { today: D }).map((x) => ({ ...x, done: true }));
+  s = todoPlan(s, a, { ...a, status: "approval" }, { today: D });
+  assert.equal(s.length, 2); assert.equal(s[1].done, false);
+});
+
+ok("review task lines are recognised (kept out of About)", () => {
+  assert.ok(isTodoLine("□ Review Dylan's “x” 📅 2026-12-07 @hendra"));
+  assert.ok(isTodoLine("Make changes: bigger"));
+  assert.ok(!isTodoLine("Review the contract"));
+  assert.equal(todayIso(new Date(2026, 11, 7, 23, 30)), "2026-12-07");
 });
 
 console.log(`\ntask-work: all ${n} passed`);

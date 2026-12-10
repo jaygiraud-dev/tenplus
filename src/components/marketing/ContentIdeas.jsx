@@ -9,6 +9,7 @@ import { needsApproval, parked, saidNo, approvalOf, ideaSource, previewOf, whyId
 import { PILLARS, pillarInfo, pillarOf, readWeek, weekStartOf, addDays } from "../../lib/weekPlan";
 import { shownDate } from "../../lib/contentView";
 import { destinationsText } from "../../lib/contentCards";
+import { FORMATS, guessFormat } from "../../lib/contentTypes";
 
 const dayText = (d) => (d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "");
 const FILTERS = [{ value: "all", label: "All" }, { value: "you", label: "From you" }, { value: "claude", label: "From Claude" }];
@@ -152,8 +153,10 @@ export default function ContentIdeas({ C, supabase, cards, weekRow, today, onOpe
 function AddIdea({ C, supabase, phone, hendra, by, onClose, onAdded, notify }) {
   const [link, setLink] = useState(""), [line, setLine] = useState(""), [pillar, setPillar] = useState(""), [date, setDate] = useState("");
   const [err, setErr] = useState("");
-  const cancel = useCommitOnClose({ link, line, pillar, date }, (v) => !!(v.link.trim() || v.line.trim()), async (v) => {
-    const r = await addReference(supabase, v.link, v.line, { idea: true, pillar: v.pillar, publish_date: v.date, hendra, by });
+  const [picked, setPicked] = useState("");
+  const format = picked || guessFormat(line, link);
+  const cancel = useCommitOnClose({ link, line, pillar, date, format }, (v) => !!(v.link.trim() || v.line.trim()), async (v) => {
+    const r = await addReference(supabase, v.link, v.line, { idea: true, pillar: v.pillar, publish_date: v.date, hendra, by, format: v.format });
     if (r.error) { notify("Idea not saved: " + (r.error.message || "try again")); return; }
     notify(hendra ? "Idea added to Hendra's @hendra ideas" : "Idea added — it's waiting for your yes");
     onAdded?.(r.card);
@@ -161,8 +164,17 @@ function AddIdea({ C, supabase, phone, hendra, by, onClose, onAdded, notify }) {
   const inp = { font: "inherit", fontSize: 15, color: C.text, background: C.inset, border: `1px solid ${C.border}`, borderRadius: 10, padding: "0 12px", minHeight: TAP, outline: "none", width: "100%", boxSizing: "border-box" };
   const body = (
     <div style={{ display: "grid", gap: 10 }}>
-      <input value={link} onChange={(e) => { setLink(e.target.value); setErr(""); }} aria-label="Reference link" placeholder="Paste a reference link" inputMode="url" autoCapitalize="none" style={inp} />
-      <input value={line} onChange={(e) => setLine(e.target.value)} aria-label="Your line" placeholder="Or a line, like “a comedy post like that”" style={inp} />
+      <input value={link} onChange={(e) => { setLink(e.target.value); setErr(""); }} aria-label="Reference link" placeholder="Reference link (optional)" inputMode="url" autoCapitalize="none" style={inp} />
+      <input value={line} onChange={(e) => setLine(e.target.value)} aria-label="Your idea" placeholder="Your idea, like “the can on its own, one line: a non-alc drink with a buzz”" style={inp} />
+      <div role="radiogroup" aria-label="Type" data-testid="idea-type" style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <span style={{ fontSize: 13.5, fontWeight: 700, color: C.text2, marginRight: 4 }}>Type</span>
+        {FORMATS.map((f) => {
+          const on = format === f.value;
+          return <button key={f.value} type="button" role="radio" aria-checked={on} onClick={() => setPicked(f.value)}
+            style={{ font: "inherit", fontSize: 13.5, fontWeight: 700, color: on ? (C.accOn || C.bg) : C.text, background: on ? (C.accSolid || C.text) : C.inset, border: `1px solid ${on ? (C.accSolid || C.text) : C.border}`, borderRadius: 999, padding: "0 14px", minHeight: phone ? 44 : 36, cursor: "pointer" }}>{f.label}</button>;
+        })}
+        {!picked && <span style={{ fontSize: 12.5, color: C.text2 }}>guessed from your words</span>}
+      </div>
       {hendra && <div style={{ fontSize: 13.5, color: C.text2 }}>For Hendra's Instagram, @hendra. It stays out of Dylan's plan.</div>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {!hendra && <select aria-label="Pillar" value={pillar} onChange={(e) => setPillar(e.target.value)} style={{ ...inp, width: "auto", flex: 1, minWidth: 150 }}>
@@ -173,7 +185,7 @@ function AddIdea({ C, supabase, phone, hendra, by, onClose, onAdded, notify }) {
       </div>
       {err && <Flag C={C} tone="rose" onDismiss={() => setErr("")}>{err}</Flag>}
       <button onClick={() => { cancel(); onClose(); }} style={{ font: "inherit", fontSize: 13.5, fontWeight: 700, color: C.text2, background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: 0 }}>Discard</button>
-      <MoreInfo style={{ fontSize: 13.5, color: C.text2 }}>It saves when you close this window. It lands on Ideas as from you; Claude studies the link only after you say Yes.</MoreInfo>
+      <MoreInfo style={{ fontSize: 13.5, color: C.text2 }}>It saves when you close this window. It lands on Ideas as from you. A link is optional: an idea on its own is fine. Claude works on it only after you say Yes.</MoreInfo>
     </div>
   );
   if (phone) return <Sheet C={C} title="Add an idea" onClose={onClose}>{body}</Sheet>;

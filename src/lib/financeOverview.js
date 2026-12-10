@@ -72,8 +72,8 @@ export function financeAlerts({
 
   if (coverage && coverage.orphanTotal >= 1) {
     out.push({ key: `orphan|${Math.round(coverage.orphanTotal)}`, tone: "amber",
-      title: `${money(coverage.orphanTotal)} of spend misses the Budget`,
-      sub: `${coverage.orphans.length} categor${coverage.orphans.length === 1 ? "y has" : "ies have"} no budget line: ${coverage.orphans.map((o) => o.bucket).join(", ")}`,
+      title: `${money(coverage.orphanTotal)} of spend has no Budget line of its own`,
+      sub: `Counted in G&A — ${coverage.orphans.map((o) => o.bucket).join(", ")}`,
       where: "Plan › How it works", target: "costmap" });
   }
 

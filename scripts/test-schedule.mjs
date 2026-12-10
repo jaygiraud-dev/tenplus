@@ -94,5 +94,36 @@ console.log("the co-packer of record from the setting (Good Spring, GS-1042)");
   ok(half.length === 2 && half[1].month === g2.arriveM, "at 50% the balance waits for production day");
 }
 
+console.log("buy ahead to price breaks");
+{
+  const { breakBuy } = await import("../src/lib/runCost.js");
+  const t = [{ min: 0, price: 10 }, { min: 100, price: 8 }, { min: 500, price: 6 }];
+  ok(breakBuy(t, 40, 40, 30, 10, 10) === null, "no break the next months reach: order as before");
+  const b = breakBuy(t, 40, 40, 600, 10, 10);
+  ok(b && b.orderU === 500 && b.price === 6 && b.was === 10, "the forecast reaches 500: order 500 at $6, the highest break reached");
+  ok(breakBuy(t, 40, 0, 600, 10, 10) === null, "nothing ordered this run: nothing bought ahead");
+  const pi = { ...priceIndex, "v|KAVA": [{ min: 0, price: 100 }, { min: 40, price: 60 }] };
+  const c = { skus, bom, priceIndex: pi, tiers, packaging: [], flavorRatio: ratio };
+  const big = { ...base, demandFor: () => 2000 };
+  const off = buildSchedule({ ...big, run1Mix, cost: c, overrides: {} });
+  const on = buildSchedule({ ...big, run1Mix, cost: c, overrides: {}, breakAheadMonths: 6 });
+  const kava = (s) => s.runs.slice(1).flatMap((r) => Object.values(r.groups).flat()).filter((i) => i.cost_code === "KAVA" && i.orderU > 0);
+  ok(kava(off).every((i) => i.price === 100), "off: kava bought run by run at $100");
+  ok(kava(on).some((i) => i.price === 60 && i.orderU >= 40) && on.runs.slice(1).some((r) => (r.breakBuys || []).some((b) => b.cost_code === "KAVA")), "on: a run buys 40 kg of kava at $60 and says so");
+  ok(on.runs[0].breakBuys == null, "run 1 is never bought ahead");
+  const held = (sch) => sch.runs.slice(1).reduce((a, r) => Math.max(a, r.carriedVal || 0), 0);
+  ok(held(on) > held(off), "on: what's left after a run is valued (" + Math.round(held(on)) + " vs " + Math.round(held(off)) + " off)");
+  const ix = on.runs.findIndex((x, i) => (x.carriedVal || 0) > 0 && i + 1 < on.runs.length && on.runs[i + 1].arriveM > x.arriveM);
+  ok(ix >= 0 && (on.rawMatInvByMonth[on.runs[ix].arriveM] || 0) >= on.runs[ix].carriedVal - 1e-6, "...and stays in raw-material inventory after the run lands");
+}
+
+console.log("runs grow past the top break");
+{
+  const c = { skus, bom, priceIndex, tiers, packaging: [], flavorRatio: ratio };
+  const s = buildSchedule({ ...base, demandFor: (m) => 3000 * (m + 1), run1Mix, cost: c, overrides: {} });
+  ok(s.runs.some((r) => r.size > 4000), "a need above the top break makes a bigger run");
+  ok(!(s.shortfallTotal > 0) || s.shortfallTotal < 3000 * 3, "demand no longer outruns supply for lack of run size");
+}
+
 console.log(fails ? `\n${fails} failing` : "\nall passing");
 process.exit(fails ? 1 : 0);

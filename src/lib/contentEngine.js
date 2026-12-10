@@ -1,5 +1,4 @@
-import { stageOf, passedSlots, isCarousel } from "./contentCards.js";
-import { mainRef } from "./contentView.js";
+import { stageOf, passedSlots, isCarousel, isOneLiner, oneLinerLocked, oneLinerSound } from "./contentCards.js";
 import { geminiOf } from "./cutRounds.js";
 import { mayWorkOn } from "./contentIdeas.js";
 
@@ -14,7 +13,6 @@ const hasLines = (c) => Object.values(lines(c)).some((t) => typeof t === "string
 const hasShots = (c) => Array.isArray(plan(c).shots) && plan(c).shots.length > 0;
 
 export const JOBS = {
-  find_refs:     { label: "Find references",        who: "claude", runs: "person", where: "a content chat (Apify search), or a link saved with + Ref" },
   write:         { label: "Write your lines",        who: "dylan",  runs: "person", where: "the card's 1 · Write" },
   review_script: { label: "Review the script",       who: "claude", runs: "person", where: "the card: Send my script to Claude" },
   finalise:      { label: "Approve the script",      who: "dylan",  runs: "person", where: "the card: Approve script" },
@@ -54,6 +52,13 @@ export function nextJob(card, now = new Date()) {
   if (isCarousel(c) && col === "Shot Plan" && mayWorkOn(c)) {
     return { ...out("film", true, "slides approved: add the photos"), label: "Add the photos", where: "her phone → ↑ B-roll, then Claude builds the slides" };
   }
+  if (isOneLiner(c) && col !== "Build") {
+    if (!mayWorkOn(c)) return { job: null, column: col, who: "dylan", runs: "person", ready: false, why: "waiting for her Yes on Ideas", label: "Waiting for Dylan's Yes" };
+    if (!oneLinerLocked(c)) return { ...out("write", true, "her line isn't locked yet"), label: "Write the line", where: "the card's Line tab" };
+    if (!oneLinerSound(c)) return { job: null, column: col, who: "dylan", runs: "person", ready: false, why: "no sound picked", label: "Pick the sound", where: "the card's Line tab" };
+    if (isObj(plan(c).one_liner) && plan(c).one_liner.filmed_at) return { job: null, column: col, who: "dylan", runs: "person", ready: false, why: "filmed in the app: she posts it", label: "Post it from the app", where: "the card's Post tab" };
+    return { ...out("film", true, "line and sound settled: film it, then upload the clip"), label: "Film it", where: "the card's Film tab" };
+  }
   if (col === "Build") {
     if (rev === "approved") return out("schedule", true, "Dylan approved the cut");
     if (rev === "changes") return out("edit", true, `Dylan asked for changes (${(c.review.asks || []).length || 1})`);
@@ -63,7 +68,6 @@ export function nextJob(card, now = new Date()) {
     return out("watch", true, "the newest cut is waiting for her");
   }
   if (!mayWorkOn(c)) return { job: null, column: col, who: "dylan", runs: "person", ready: false, why: "waiting for her Yes on Ideas", label: "Waiting for Dylan's Yes" };
-  if (!mainRef(c) && !(isObj(c.reference) && c.reference.url)) return out("find_refs", true, "approved, no reference yet");
   if (!script(c).final_at && !hasShots(c)) {
     if (!hasLines(c)) return out("write", true, "no lines written yet");
     if (!script(c).review?.at) return out("review_script", !!script(c).sent_at, script(c).sent_at ? "sent, waiting on the review" : "her lines aren't sent yet");

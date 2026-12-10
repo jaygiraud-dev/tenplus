@@ -36,7 +36,7 @@ async function parties(sb) {
       sb.from("raise_prospects").select("id,event_id,email").not("event_id", "is", null),
       sb.from("financing_events").select("id,stage,counterparty,label,parent_id").not("parent_id", "is", null),
       sb.from("raise_touches").select("prospect_id,gmail_thread_id").not("gmail_thread_id", "is", null),
-      sb.from("crm_accounts").select("id,name,email,stage"),
+      sb.from("crm_accounts").select("id,name,email,stage").not("email", "is", null).limit(5000),
       sb.from("outreach_sends").select("account_id,gmail_thread_id").not("gmail_thread_id", "is", null),
       sb.from("tenplus").select("tasks").eq("id", 4).maybeSingle(),
       sb.from("events").select("id,name,contact_email,status").not("contact_email", "is", null),
@@ -347,15 +347,28 @@ async function recheckNoise({ sb, gmail, account, me, deadline }) {
   return marked;
 }
 
+async function closeFinished(sb, account, now = Date.now()) {
+  const [{ data: open, error }, { data: vend }] = await Promise.all([
+    sb.from("mail_threads").select("thread_id,vendor_id,vendor_name,last_message_at,whose_turn,status").eq("account", account).eq("status", "open").not("last_message_at", "is", null).limit(1000),
+    sb.from("mail_threads").select("thread_id,vendor_id,last_message_at,status").eq("account", account).not("vendor_id", "is", null).neq("status", "noise").not("last_message_at", "is", null).limit(1000),
+  ]);
+  if (error) throw new Error(error.message);
+  const closes = L.boardCloses(open || [], { now, newestByVendor: L.newestByVendor(vend || []) });
+  if (!closes.length) return 0;
+  await sb.from("mail_threads").update({ status: "done", updated_at: new Date(now).toISOString() }).eq("account", account).eq("status", "open").in("thread_id", closes.map((c) => c.thread_id));
+  return closes.length;
+}
+
 async function syncAccount({ sb, gmail, account, me, max = 8, budgetMs = 8000 }) {
   const deadline = Date.now() + budgetMs;
   const changed = await collectChanges({ sb, gmail, account });
   const out = await summarizeDue({ sb, gmail, account, me, max, deadline });
   try { out.noise = await recheckNoise({ sb, gmail, account, me, deadline }); } catch (err) { console.error(`mail noise ${account}:`, err?.message || err); }
+  try { out.closed = await closeFinished(sb, account); } catch (err) { console.error(`mail close ${account}:`, err?.message || err); }
   let tasks = null;
   try { tasks = await reconcileTasks(sb, { account }); } catch (err) { tasks = { error: String(err?.message || err).slice(0, 200) }; }
   await putSetting(sb, syncedKey(account), new Date().toISOString());
   return { changed, ...out, tasks };
 }
 
-module.exports = { syncAccount, collectChanges, summarizeDue, touch, MODEL, header };
+module.exports = { syncAccount, collectChanges, summarizeDue, touch, closeFinished, MODEL, header };

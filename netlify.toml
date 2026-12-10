@@ -132,6 +132,12 @@
 [functions."klaviyo-sync-tick"]
   schedule = "30 13 * * *"
 
+# COGS/can (finance_settings.prod_cogs_per_can) from the live vendor prices,
+# BOM, co-pack tiers and mix, so the Budget, Dashboard, Channels and deck never
+# wait for someone to open the Planner. Writes only a change.
+[functions."cogs-refresh-tick"]
+  schedule = "7,22,37,52 * * * *"
+
 # Content results (Content module): daily at 13:50 UTC, the last 35 days of
 # Instagram reels and TikTok posts from Metricool into content_results, by post
 # URL. No-op (503) until METRICOOL_API_TOKEN and METRICOOL_USER_ID are set.

@@ -38,6 +38,8 @@ export function withTarget(sections, path, value) {
   const t = JSON.parse(JSON.stringify(targetsOf(sections)));
   const wk = (sections || []).find((s) => s?.key === TARGETS_SECTION)?.targets?.week;
   if (wk !== undefined) t.week = JSON.parse(JSON.stringify(wk));
+  const ts = (sections || []).find((s) => s?.key === TARGETS_SECTION)?.targets?.test;
+  if (ts !== undefined) t.test = JSON.parse(JSON.stringify(ts));
   const [a, b] = String(path).split(".");
   const n = posNum(value);
   if (n == null || n < 0) return t;

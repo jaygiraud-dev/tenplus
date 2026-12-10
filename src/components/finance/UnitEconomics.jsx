@@ -3,7 +3,8 @@ import { VENDOR_NAME } from "../../lib/vendorLeads";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { readPackaging, packagingPerCan, packPriceAt } from "../../lib/packaging";
 import { loadBom, productionSkus, skuLine, linesOf, lineMixFor, readSalesMix, blendByLine, SALES_MIX_KEY } from "../../lib/bom";
-import { readPackPrices, PACK_PRICE_KEY, perCanFromPacks, readLineups, activeLineupId, blendedPerCan, avgCansPerOrder, DEFAULT_LINEUP_ID, DEFAULT_LINEUPS, freeShipPerOrder, shipFreePatch } from "../../lib/pricing";
+import { readPackPrices, PACK_PRICE_KEY, perCanFromPacks, readLineups, activeLineupId, blendedPerCan, avgCansPerOrder, DEFAULT_LINEUP_ID, DEFAULT_LINEUPS, freeShipPerOrder, shipFreePatch, boxPerOrder, boxPriceFor } from "../../lib/pricing";
+import { subPacks, subDelivery, subShipBox, customerValue } from "../../lib/customerValue";
 import { usePublishSnapshot } from "../../lib/pageSnapshot";
 import { useDeckMetrics, unitEconomicsPayload } from "../../lib/deckMetrics";
 import { pingModelSync } from "../../lib/modelSync";
@@ -55,6 +56,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
   const [err, setErr] = useState(null);
   const [showBom, setShowBom] = useState(false);
   const [gDrivers, setGDrivers] = useState({});
+  const [geLtv, setGeLtv] = useState(null);
   const [ueTab, setUeTab] = useState("pricing");
   const [lineups, setLineups] = useState(DEFAULT_LINEUPS);
   const [activeLine, setActiveLine] = useState(DEFAULT_LINEUP_ID);
@@ -72,6 +74,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
         supabase.from("vendor_prices").select("*"),
         supabase.from("finance_settings").select("key,num,txt").in("key", ["msrp_per_can", ...Object.values(PACK_PRICE_KEY), "production_mix", "growth_engine_drivers", "pack_lineup_active", "pack_lineups", SALES_MIX_KEY, COPACKER_SETTING]),
         supabase.from("pack_formats").select("id, cans, outbound_ship_cost, shipping_charged, ship_absorbed"),
+        supabase.from("deck_metrics").select("data").eq("section", "growth").maybeSingle().then((r) => { setGeLtv(r?.data?.data?.ltv_cac_2027 || null); return r; }, () => null),
       ]);
       if (!alive) return;
       const firstErr = b.error || a.error || e.error;
@@ -416,7 +419,7 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
     const linePacks = (lineups[activeLine] || lineups[DEFAULT_LINEUP_ID] || DEFAULT_LINEUPS[DEFAULT_LINEUP_ID]).packs;
     const price = blendedPerCan(linePacks) || (packPrices?.["4-pack"] != null ? Number(packPrices["4-pack"]) / 4 : perCanLever);
     const baseCogs = scaleCogs ?? (combined && build ? (blendedNow ?? build.blendedPerCan) : stack.total);
-    const cac = Number(gDrivers.cac) || 20;
+    const cac = Number(geLtv?.cac) || Number(gDrivers.cac) || 20;
     const aov = avgCansPerOrder(linePacks) || (Number(gDrivers.avgOrderCans) || 7);
     const repeat = (Number(gDrivers.repeatRatePct) || 9) / 100;
     const CH = ["Shopify", "Tiktok", "Amazon"];
@@ -424,15 +427,17 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
     const chSum = chW.reduce((a, w) => a + w, 0);
     const chAvg = (k) => CH.reduce((a, c, i) => a + chW[i] * (Number(gDrivers[`ch${c}${k}`]) || 0), 0) / chSum / 100;
     const legacyPromo = ((Number(gDrivers.discountPct) || 20) / 100) * ((gDrivers.promoParticipationPct != null ? Number(gDrivers.promoParticipationPct) : 35) / 100);
-    const promo = chSum > 0 ? chAvg("DiscPct") : legacyPromo;
-    const fee = chSum > 0 ? chAvg("FeePct") : SENS_FEE;
+    const hasShop = gDrivers.chShopifyDiscPct != null && gDrivers.chShopifyDiscPct !== "";
+    const promo = hasShop ? (Number(gDrivers.chShopifyDiscPct) || 0) / 100 : chSum > 0 ? chAvg("DiscPct") : legacyPromo;
+    const fee = hasShop ? (Number(gDrivers.chShopifyFeePct) || 0) / 100 : chSum > 0 ? chAvg("FeePct") : SENS_FEE;
+    const repeatDisc = Math.max(0, Number(gDrivers.repeatDiscPct ?? 0) || 0) / 100;
     const promoMax = chSum > 0 ? Math.max(...CH.map((c, i) => (chW[i] > 0 ? Number(gDrivers[`ch${c}DiscPct`]) || 0 : 0))) / 100 : promo;
     const promoLo = Math.max(0, Math.round(promo * 100 - 5) / 100), promoHi = Math.round(promo * 100 + 5) / 100;
     const lineupLabel = lineups[activeLine]?.label || activeLine;
     const aov1 = Math.round(aov * 10) / 10;
     const aovLo = Math.max(2, Math.round(aov * 0.75));
     const aovHi = Math.round(aov * 1.25);
-    const shipPerOrder = freeShipPerOrder(linePacks, packFormats);
+    const shipPerOrder = freeShipPerOrder(linePacks, packFormats) + boxPerOrder(linePacks, vprices);
     const fulfil = econ.filter((r) => r.pack_fulfillment != null);
     const fulfilPerOrder = fulfil.length ? fulfil.reduce((a, r) => a + Number(r.pack_fulfillment || 0), 0) / fulfil.length : 0;
     const perOrder = shipPerOrder + fulfilPerOrder;
@@ -444,12 +449,26 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
     const loTier = tierRows[0], hiTier = tierRows[tierRows.length - 1];
 
     const co = ({ p = price, cogs = baseCogs, cans = aov, ship = perOrder, d = 0 }) => cans * (p * (1 - d) * (1 - fee) - cogs) - ship;
-    const life = (rr) => 1 + SENS_HORIZON * rr;
-    const ltv = (order, rr = repeat) => order * life(rr);
-    const cell = (order, rr, c) => ltv(order, rr) / c;
+    const lostPct = Math.max(0, Math.min(1, (Number(gDrivers?.custChurnPct ?? 8) || 0) / 100));
+    const stillBuying = Array.from({ length: SENS_HORIZON }, (_, k) => Math.pow(1 - lostPct, k)).reduce((a, b) => a + b, 0);
+    const subPk = subPacks(linePacks, gDrivers.sub24Pct ?? 30);
+    const sub = subDelivery(subPk, gDrivers.subDiscPct ?? 15);
+    const { ship: subShip, box: subBox } = subShipBox(subPk, packFormats, vprices);
+    const coSub = (cogs = baseCogs) => sub.paid * (1 - fee) - sub.cans * cogs - subShip - subBox - fulfilPerOrder;
+    const life0 = { custChurnPct: lostPct * 100, subSharePct: Number(gDrivers.subSharePct ?? 15) || 0, subChurnPct: Number(gDrivers.subChurnPct ?? 12) || 0, months: SENS_HORIZON };
+    const heroCans = Number(gDrivers.adHeroCans ?? 12) || 0;
+    const heroPk = heroCans > 0 ? linePacks.find((pk) => Number(pk.cans) === heroCans && Number(pk.price) > 0) : null;
+    const heroFirst = (cogs = baseCogs, d = promo) => Number(heroPk.price) * (1 - d) * (1 - fee) - heroCans * cogs
+      - freeShipPerOrder([{ ...heroPk, share: 1 }], packFormats) - boxPriceFor(heroCans, vprices) - fulfilPerOrder;
+    const firstOrder = ({ cans, cogs = baseCogs, d = promo } = {}) => (heroPk && cans == null ? heroFirst(cogs, d) : co({ cans: cans ?? aov, cogs, d }));
+    const valueFor = ({ cans, cogs = baseCogs, d = promo, rr = repeat } = {}) => customerValue({ ...life0, repeatRatePct: rr * 100,
+      first: firstOrder({ cans, cogs, d }), repeat: co({ cans, cogs, d: repeatDisc }), sub: coSub(cogs) });
+    const ltvFor = (o) => valueFor(o).value;
+    const cell = (rr, c) => ltvFor({ rr }) / c;
 
-    const base = co({ d: promo });
-    const baseLtvCac = ltv(base) / cac;
+    const base = firstOrder({ d: promo });
+    const baseValue = valueFor();
+    const baseLtvCac = baseValue.value / cac;
     const fmtx = (v) => v.toFixed(1) + "×";
     const cx = (v, sub, x, isBase = false) => ({ v, sub: sub + " · " + fmtx(x), x, base: isBase });
 
@@ -458,45 +477,43 @@ export default function UnitEconomics({ C, supabase, mix: mixProp, setMix: setMi
     const pct = (r) => (r * 100).toFixed(0) + "%";
     const oneWay = [
       { label: "CAC", unit: "", cells: [
-        cx("$13", (13 / base).toFixed(2) + " ord", ltv(base) / 13),
-        cx("$" + cac, (cac / base).toFixed(2) + " ord", ltv(base) / cac, true),
-        cx("$30", (30 / base).toFixed(2) + " ord", ltv(base) / 30) ] },
+        cx("$13", (13 / base).toFixed(2) + " ord", ltvFor() / 13),
+        cx("$" + cac, (cac / base).toFixed(2) + " ord", ltvFor() / cac, true),
+        cx("$30", (30 / base).toFixed(2) + " ord", ltvFor() / 30) ] },
       { label: "AOV", unit: "cans/order", cells: [
-        cx(String(aovLo), money(co({ cans: aovLo }), 2), ltv(co({ cans: aovLo })) / cac),
-        cx(String(aov1), money(base, 2), ltv(base) / cac, true),
-        cx(String(aovHi), money(co({ cans: aovHi }), 2), ltv(co({ cans: aovHi })) / cac) ] },
+        cx(String(aovLo), money(co({ cans: aovLo, d: promo }), 2), ltvFor({ cans: aovLo }) / cac),
+        cx(String(aov1), money(base, 2), ltvFor() / cac, true),
+        cx(String(aovHi), money(co({ cans: aovHi, d: promo }), 2), ltvFor({ cans: aovHi }) / cac) ] },
       { label: "Repeat", unit: "/mo", cells: [
-        cx(pct(repeatLo), "LTV " + money(ltv(base, repeatLo), 0), ltv(base, repeatLo) / cac),
-        cx(pct(repeat), "LTV " + money(ltv(base), 0), ltv(base) / cac, true),
-        cx(pct(repeatHi), "LTV " + money(ltv(base, repeatHi), 0), ltv(base, repeatHi) / cac) ] },
+        cx(pct(repeatLo), "LTV " + money(ltvFor({ rr: repeatLo }), 0), ltvFor({ rr: repeatLo }) / cac),
+        cx(pct(repeat), "LTV " + money(ltvFor(), 0), ltvFor() / cac, true),
+        cx(pct(repeatHi), "LTV " + money(ltvFor({ rr: repeatHi }), 0), ltvFor({ rr: repeatHi }) / cac) ] },
       { label: "COGS tier", unit: "", cells: [
-        cx(runLabel(loTier.run), money(co({ cogs: loTier.perCan }), 2), ltv(co({ cogs: loTier.perCan })) / cac),
-        cx("current", money(base, 2), ltv(base) / cac, true),
-        cx(runLabel(hiTier.run), money(co({ cogs: hiTier.perCan }), 2), ltv(co({ cogs: hiTier.perCan })) / cac) ] },
+        cx(runLabel(loTier.run), money(co({ cogs: loTier.perCan, d: promo }), 2), ltvFor({ cogs: loTier.perCan }) / cac),
+        cx("current", money(base, 2), ltvFor() / cac, true),
+        cx(runLabel(hiTier.run), money(co({ cogs: hiTier.perCan, d: promo }), 2), ltvFor({ cogs: hiTier.perCan }) / cac) ] },
       { label: "Discount", unit: "off list", cells: [
-        cx(pct(promoLo), money(co({ d: promoLo }), 2), ltv(co({ d: promoLo })) / cac),
-        cx(pct(promo), money(base, 2), ltv(base) / cac, true),
-        cx(pct(promoHi), money(co({ d: promoHi }), 2), ltv(co({ d: promoHi })) / cac) ] },
+        cx(pct(promoLo), money(co({ d: promoLo }), 2), ltvFor({ d: promoLo }) / cac),
+        cx(pct(promo), money(base, 2), ltvFor() / cac, true),
+        cx(pct(promoHi), money(co({ d: promoHi }), 2), ltvFor({ d: promoHi }) / cac) ] },
     ];
 
     const cacRows = [13, cac, 30], repCols = [repeatLo, repeat, repeatHi];
-    const twoWay = { cacRows, repCols, grid: cacRows.map((c) => repCols.map((rr) => cell(base, rr, c))) };
+    const twoWay = { cacRows, repCols, grid: cacRows.map((c) => repCols.map((rr) => cell(rr, c))) };
 
-    const realized = co({ d: promo });
-    const p1 = co({});
-    const p2 = co({ cans: aovHi });
-    const p3 = co({ cans: aovHi, cogs: hiTier.perCan });
     const path = [
-      { label: "Base", note: pct(promo) + " off · channel mix", ltvcac: ltv(realized) / cac },
-      { label: "+ Promo discipline", note: "drop promo → list", ltvcac: ltv(p1) / cac },
-      { label: "+ AOV to " + aovHi + " cans", note: "bundle / free-ship", ltvcac: ltv(p2) / cac },
-      { label: "+ " + runLabel(hiTier.run) + " COGS tier", note: "scale production", ltvcac: ltv(p3) / cac },
+      { label: "Base", note: pct(promo) + " off the first order", ltvcac: ltvFor() / cac },
+      { label: "+ Promo discipline", note: "no welcome discount", ltvcac: ltvFor({ d: 0 }) / cac },
+      { label: "+ AOV to " + aovHi + " cans", note: "bundle / free-ship", ltvcac: ltvFor({ d: 0, cans: aovHi }) / cac },
+      { label: "+ " + runLabel(hiTier.run) + " COGS tier", note: "scale production", ltvcac: ltvFor({ d: 0, cans: aovHi, cogs: hiTier.perCan }) / cac },
     ];
 
-    return { price, baseCogs, scaleRun: scaleRow ? scaleRow.run : null, cac, aov: aov1, aovLo, aovHi, loTier, hiTier, perCanContribution, lineupLabel, repeat, repeatLo, repeatHi, promo, promoDepth: promoMax, promoLo, promoHi, perOrder, shipPerOrder, fulfilPerOrder, base, baseLtvCac, oneWay, twoWay, path, fmtx, fee, horizon: SENS_HORIZON };
+    return { heroCans: heroPk ? heroCans : 0, cacFromForecast: !!Number(geLtv?.cac), price, baseCogs, scaleRun: scaleRow ? scaleRow.run : null, cac, aov: aov1, aovLo, aovHi, loTier, hiTier, perCanContribution, lineupLabel, repeat, repeatLo, repeatHi, promo, promoDepth: promoMax, promoLo, promoHi, perOrder, shipPerOrder, fulfilPerOrder, stillBuying, base, baseLtvCac,
+      later: { value: baseValue.value - base, orders: baseValue.orders - 1 }, ltv: baseValue.value, repeatDisc,
+      sub: { share: life0.subSharePct, disc: Number(gDrivers.subDiscPct ?? 15) || 0, churn: life0.subChurnPct, cans: sub.cans, paid: sub.paid, value: coSub() }, oneWay, twoWay, path, fmtx, fee, horizon: SENS_HORIZON };
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const sensitivity = useMemo(() => buildSensitivity(), [packPrices, perCanLever, combined, build, stack.total, gDrivers, runSizeRows, outlays, lineups, activeLine, scaleCogs, scaleRow, packFormats, econ]);
+  const sensitivity = useMemo(() => buildSensitivity(), [packPrices, perCanLever, combined, build, stack.total, gDrivers, runSizeRows, outlays, lineups, activeLine, scaleCogs, scaleRow, packFormats, econ, vprices, geLtv]);
 
   const prettyVendor = (v, name) => name || String(v || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const bomAll = useMemo(() => {
@@ -1186,7 +1203,7 @@ function Sensitivity({ C, s, money, card, lbl, HORIZON }) {
           </div>
         )}
         <div style={{ fontSize: 12.5, color: C.muted, marginTop: 5, lineHeight: 1.5 }}>
-          Base: D2C list <b style={{ color: C.text, fontFamily: MONO }}>{money(s.price, 2)}</b>/can less <b style={{ color: C.text, fontFamily: MONO }}>{(s.promo * 100).toFixed(1)}%</b> off · fee <b style={{ color: C.text, fontFamily: MONO }}>{(s.fee * 100).toFixed(1)}%</b> · COGS <b style={{ color: C.text, fontFamily: MONO }}>{money(s.baseCogs, 2)}</b>/can · CAC <b style={{ color: C.text, fontFamily: MONO }}>{money(s.cac, 0)}</b> · {s.aov} cans/order · {(s.repeat * 100).toFixed(0)}% repeat · contribution <b style={{ color: C.text, fontFamily: MONO }}>{money(s.base, 2)}</b>/order → <b style={{ color: tone(s.baseLtvCac), fontFamily: MONO }}>{s.baseLtvCac.toFixed(1)}×</b> LTV:CAC.
+          Base: D2C list <b style={{ color: C.text, fontFamily: MONO }}>{money(s.price, 2)}</b>/can less <b style={{ color: C.text, fontFamily: MONO }}>{(s.promo * 100).toFixed(1)}%</b> off the first order · fee <b style={{ color: C.text, fontFamily: MONO }}>{(s.fee * 100).toFixed(1)}%</b> · COGS <b style={{ color: C.text, fontFamily: MONO }}>{money(s.baseCogs, 2)}</b>/can · CAC <b style={{ color: C.text, fontFamily: MONO }}>{money(s.cac, 0)}</b>{s.cacFromForecast ? " (the Forecast's 2027 average ad CAC)" : null} · {s.aov} cans/order · {(s.repeat * 100).toFixed(0)}% repeat{s.sub?.share > 0 ? <> · {s.sub.share}% subscribe</> : null} · first order{s.heroCans ? ` (the ${s.heroCans}-pack ad offer)` : ""} <b style={{ color: C.text, fontFamily: MONO }}>{money(s.base, 2)}</b> · 12-month LTV <b style={{ color: C.text, fontFamily: MONO }}>{money(s.ltv ?? 0, 0)}</b> → <b style={{ color: tone(s.baseLtvCac), fontFamily: MONO }}>{s.baseLtvCac.toFixed(1)}×</b> LTV:CAC.
           <MoreInfo style={{ display: "block", marginTop: 4, color: C.muted }}>
             LTV:CAC is per <i>order</i>: a higher price/can lifts it only as far as the order mix carries — the 4·8·12·24 lineup earns more per can but ships fewer cans/order, so its edge is at the per-can line above, not the order total.
           </MoreInfo>
@@ -1259,7 +1276,7 @@ function Sensitivity({ C, s, money, card, lbl, HORIZON }) {
       </div>
 
       <MoreInfo style={{ margin: "0 18px 14px", fontSize: 12, color: C.muted, lineHeight: 1.5 }}>
-        Assumptions: {(s.promo * 100).toFixed(1)}% discount and {(s.fee * 100).toFixed(1)}% platform fee, blended from the Forecast's D2C channel boxes · {money(s.perOrder, 2)}/order for pick &amp; pack ({money(s.fulfilPerOrder, 2)}) and free shipping on the packs that ship free ({money(s.shipPerOrder, 2)}, by order mix) · {HORIZON}-mo lifetime (orders = 1 + {HORIZON}×repeat). Price, COGS, CAC, AOV, repeat &amp; promo are live from Pricing + the Growth Engine — edit them and this re-computes.
+        Assumptions: an ad-won customer, so Shopify's {(s.promo * 100).toFixed(1)}% first-order discount and {(s.fee * 100).toFixed(1)}% fee (the Forecast's Shopify box); repeat orders at MSRP less {((s.repeatDisc || 0) * 100).toFixed(0)}%{s.sub ? <> · {s.sub.share}% of first orders subscribe: {s.sub.cans.toFixed(1)} cans a month for {money(s.sub.paid, 2)} ({s.sub.disc}% off), {money(s.sub.value, 2)} contribution a delivery, {s.sub.churn}% cancel a month</> : null} · {money(s.perOrder, 2)}/order for pick &amp; pack ({money(s.fulfilPerOrder, 2)}) and free shipping on the packs that ship free ({money(s.shipPerOrder, 2)}, by order mix) · {HORIZON}-mo lifetime: {(1 + (s.later?.orders ?? 0)).toFixed(2)} orders (repeats on the {s.stillBuying.toFixed(1)} of {HORIZON} months a customer is still buying, after the Forecast's customers lost %/mo, plus subscription deliveries) · the box each order ships in is in the per-order cost. Price, COGS, CAC, AOV, repeat &amp; promo are live from Pricing + the Growth Engine — edit them and this re-computes.
       </MoreInfo>
     </div>
   );

@@ -1,5 +1,23 @@
 
 import { TENTATIVE, TENTATIVE_ALARM_DAYS, tentativeNote } from "./productionDate.js";
+import { STOCKED } from "./scoreboard.js";
+
+export const LTV_CAC_TARGET = 3;
+export function doorsNow(accounts = [], growth = null) {
+  const now = (accounts || []).filter((a) => STOCKED.includes(a.stage)).length;
+  const plan = growth && Number.isFinite(Number(growth.wholesale_doors)) ? Math.round(Number(growth.wholesale_doors)) : null;
+  return { now, plan, by: "Dec 2027" };
+}
+export function ltvCac(ue = null) {
+  const ratio = Number(ue?.ltv_cac_base), cac = Number(ue?.cac);
+  if (!ue || !Number.isFinite(ratio) || !(cac > 0)) return null;
+  const cans = Number(ue.aov_cans), perCan = Number(ue.blended_per_can);
+  return {
+    ratio, ltv: Number(ue.ltv) || null, cac,
+    aov: cans > 0 && perCan > 0 ? Math.round(cans * perCan * 100) / 100 : null,
+    ok: ratio >= LTV_CAC_TARGET,
+  };
+}
 
 export const DAY = 86400000;
 

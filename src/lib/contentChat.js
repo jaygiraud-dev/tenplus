@@ -1,10 +1,19 @@
 import { scriptBeats, mainRef, liveRefs } from "./contentView.js";
+import { isOneLiner } from "./contentCards.js";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const str = (v, n = 4000) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 
 export const CHAT_MODEL = "claude-sonnet-5-5";
 export const HISTORY = 30;
+
+const chatBeats = (card) => {
+  if (!isOneLiner(card)) return scriptBeats(card);
+  const l = card?.plan?.script?.lines;
+  const mine = isObj(l) && typeof l[0] === "string" ? l[0] : "";
+  const first = scriptBeats(card)[0];
+  return [{ index: 0, beat: "The line", move: "One line on screen, read in under 2 seconds", words: first?.words || "", mine }];
+};
 
 export const CHAT_SYSTEM = `You are Claude, working with Dylan (co-founder of TenPlus, a kava-based non-alc sparkling drink) and Hendra on ONE short-form video. You're inside the video's card in the TenPlus OS: you see the card as it is right now — her script line by line (beats), the references, Claude's last review, the shot plan and any edit notes — and the conversation so far.
 
@@ -40,8 +49,9 @@ export function chatContext(card) {
   return {
     title: str(card?.title, 200),
     what: str(card?.workspace?.what, 500),
-    stage: sc.final_at ? (plan.build?.at ? "approved to build" : "script approved, working on the shot plan") : "writing the script",
-    beats: scriptBeats(card).map((b) => ({ index: b.index, beat: b.beat, job: b.move || null, her_line: b.mine.trim() || null, reference_says: b.words || null })),
+    ...(isOneLiner(card) ? { format: "one-liner: one line on screen over one clip and a sound, nobody talks; the line is beat 0", stage: sc.final_at || plan.one_liner?.no_line ? (plan.build?.at ? "clip sent, Claude is making the cut" : "line locked, picking the sound and filming") : "writing the line" }
+      : { stage: sc.final_at ? (plan.build?.at ? "approved to build" : "script approved, working on the shot plan") : "writing the script" }),
+    beats: chatBeats(card).map((b) => ({ index: b.index, beat: b.beat, job: b.move || null, her_line: b.mine.trim() || null, reference_says: b.words || null })),
     rules: Array.isArray(card?.workspace?.rules) ? card.workspace.rules.map(String).slice(0, 20) : str(card?.workspace?.rules, 2000) || null,
     main_reference: main ? { url: main.url, creator: main.creator || null, her_notes: main.notes || null } : null,
     other_references: liveRefs(card).filter((r) => !r.main).slice(0, 4).map((r) => ({ url: r.url, her_notes: r.notes || null })),
@@ -68,7 +78,7 @@ export function chatMessages(rows, card) {
 
 export function normalizeChat(raw, card) {
   if (!isObj(raw) || !str(raw.reply)) return null;
-  const beats = new Set(scriptBeats(card).map((b) => b.index));
+  const beats = new Set(chatBeats(card).map((b) => b.index));
   const shots = Array.isArray(card?.plan?.shots) ? card.plan.shots.length : 0;
   const suggestions = (Array.isArray(raw.suggestions) ? raw.suggestions : []).filter(isObj)
     .map((s) => ({ kind: s.kind, index: Number(s.index), text: str(s.text, 600), why: str(s.why, 300) }))

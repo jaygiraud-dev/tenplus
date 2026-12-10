@@ -3,7 +3,7 @@ import PlanCampaign from "./PlanCampaign";
 import ContentCardPage from "./ContentCardPage";
 import { ResultsView, CutView, AllView } from "./ContentViews";
 import { Tile, TileRow, Card, CardTitle, Segmented, Skeleton, Pill } from "../ui";
-import { STAGES, stageOf, moveOf, contentSummary, destinationsText, flagsOf, localDay, dropAction } from "../../lib/contentCards";
+import { STAGES, stageOf, moveOf, contentSummary, destinationsText, flagsOf, localDay, dropAction, ONE_LINER_STAGES, oneLinerColumn, oneLinerDropAction } from "../../lib/contentCards";
 import { imageOf, lastPostedDay, shownDate } from "../../lib/contentView";
 import ContentShoot from "./ContentShoot";
 import ContentPlan from "./ContentPlan";
@@ -15,7 +15,7 @@ import LinkedInPostPicker from "./LinkedInPostPicker";
 import { createTextPost, saveField } from "../../lib/contentData";
 import { shownDateInfo } from "../../lib/contentView";
 import { needsApproval } from "../../lib/contentIdeas";
-import { vancouverDay } from "../../lib/weekPlan";
+import { vancouverDay, weekStartOf, addDays, openingWeekView } from "../../lib/weekPlan";
 import { loadContent, loadWeekRow, restoreCard, undo as undoContent, markAllWentOut, restoreDeleted, markPosted } from "../../lib/contentData";
 import { Toast } from "../../pages/pwa/kit";
 import { buildTag, jobPill } from "../../lib/contentEngine";
@@ -26,7 +26,7 @@ import { LINKEDIN_STAGES, linkedinStage, linkedinDropAction, BAR_KEY, readBar, b
 import { isTextPost } from "../../lib/contentCards";
 import { liveRefs } from "../../lib/contentView";
 
-const VIEWS = [{ value: "week", label: "This week" }, { value: "board", label: "Board" }, { value: "ideas", label: "Ideas" }, { value: "library", label: "Library" }, { value: "plan", label: "Plan" }];
+const VIEWS = [{ value: "week", label: "This week" }, { value: "next", label: "Next week" }, { value: "board", label: "Board" }, { value: "ideas", label: "Ideas" }, { value: "library", label: "Library" }, { value: "plan", label: "Plan" }];
 const LAYOUTS = [{ value: "columns", label: "Columns" }, { value: "list", label: "List by date" }, { value: "results", label: "Results" }];
 const LAYOUT_KEY = "tenplus_content_board_layout";
 const readLayout = () => { try { const v = localStorage.getItem(LAYOUT_KEY); return LAYOUTS.some((l) => l.value === v) ? v : "columns"; } catch { return "columns"; } };
@@ -38,9 +38,8 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
   const [cadence, setCadence] = useState(null);
   const [weekRow, setWeekRow] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [view, setViewRaw] = useState("board");
-  const viewChosen = useRef(false);
-  const setView = (v) => { viewChosen.current = true; setViewRaw(v); };
+  const [view, setViewRaw] = useState(() => openingWeekView(vancouverDay()));
+  const setView = (v) => setViewRaw(v);
   const [layout, setLayoutRaw] = useState(readLayout);
   const setLayout = (v) => { setLayoutRaw(v); try { localStorage.setItem(LAYOUT_KEY, v); } catch {  } };
   const [newOpen, setNewOpen] = useState(false);
@@ -103,7 +102,7 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
         setJobs(jb);
         if (r.error) console.error("content_cards load error:", r.error);
         setCards(r.cards); setCadence(r.cadence);
-        if (!viewChosen.current) { viewChosen.current = true; if (withoutHendra(r.cards).some(needsApproval)) setViewRaw("ideas"); } setCampaigns(opt?.data || []); setWeekRow(wk); setLoading(false);
+        setCampaigns(opt?.data || []); setWeekRow(wk); setLoading(false);
         if (!deepLinked.current) {
           let stashed = null;
           try { stashed = localStorage.getItem("tenplus_deeplink_card"); } catch {}
@@ -157,7 +156,7 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
     setDragId(null); setOverStage(null);
     const c = cards.find((x) => x.id === id);
     if (!c) return;
-    const a = liBoard ? linkedinDropAction(c, stage) : dropAction(c, c.versions || [], stage);
+    const a = liBoard ? linkedinDropAction(c, stage) : olBoard ? oneLinerDropAction(c, stage) : dropAction(c, c.versions || [], stage);
     if (a.kind === "none") return;
     if (a.kind === "posted") {
       const res = await markPosted(supabase, c.id, a.platforms, c);
@@ -185,8 +184,9 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
   };
 
   const liBoard = type === "linkedin";
-  const COLUMNS = liBoard ? LINKEDIN_STAGES : STAGES;
-  const colOf = (c) => (liBoard ? linkedinStage(c) : stageOf(c, c.versions || []));
+  const olBoard = type === "one_liner";
+  const COLUMNS = liBoard ? LINKEDIN_STAGES : olBoard ? ONE_LINER_STAGES : STAGES;
+  const colOf = (c) => (liBoard ? linkedinStage(c) : olBoard ? oneLinerColumn(c) : stageOf(c, c.versions || []));
   const visible = useMemo(() => {
     let out = listed.filter((c) => !c.archived);
     if (search.trim()) {
@@ -270,7 +270,7 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
               <div onClick={() => setNewOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 40 }} />
               <div role="menu" aria-label="New" style={{ position: "absolute", right: 0, top: 44, zIndex: 41, width: 270, background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, boxShadow: C.shadowLoud || C.shadow, padding: 6 }}>
                 {[
-                  ["Idea from a reference", "Paste a link; it waits for your yes", () => { if (type === "linkedin" || type === "carousel") setType("all"); setView("ideas"); setAddingIdea(true); }],
+                  ["Idea", "Your idea, a link optional; it waits for your yes", () => { if (type === "linkedin" || type === "carousel") setType("all"); setView("ideas"); setAddingIdea(true); }],
                   ["LinkedIn post", "Pick a format, then write", () => { setLiErr(""); setPickingLi(true); }],
                   ["Plan a campaign", "Adds dated steps to the Gantt", () => setPlanning(true)],
                 ].map(([label, hint, go]) => (
@@ -332,21 +332,22 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
         )
         : view === "ideas" ? <ContentIdeas C={C} supabase={supabase} cards={listed} slotCards={shownCards} person={person || "dylan"} hendraSpace={hendraSpace} hendraIdeas={ideaIsJoes(space, person)} weekRow={weekRow} today={vancouverDay()} onOpen={openCard} onDecided={decided} onPatched={patchLocal} notify={notify}
             adding={addingIdea} setAdding={setAddingIdea} onAdded={(card) => card && setCards((p) => (p.some((x) => x.id === card.id) ? p : [{ ...card, versions: [] }, ...p]))} />
-        : view === "week" ? (
+        : view === "week" || view === "next" ? (
           <div style={{ display: "grid", gap: 16 }}>
             {hendraSpace
               ? <Card C={C}><div style={{ fontSize: 14, color: C.text2 }}>The week plan is Dylan + TenPlus's. Your posts are on the Board.</div></Card>
-              : <WeekStrip C={C} cards={withoutHendra(cards)} cadenceRow={weekRow} today={vancouverDay()} onOpen={openCard} onMoveDay={moveDay} alwaysOpen />}
-            <ContentShoot C={C} supabase={supabase} cards={listed} today={localDay()} onOpen={openCard} onPatched={patchLocal} notify={notify} />
+              : <WeekStrip key={view} C={C} cards={withoutHendra(cards)} cadenceRow={weekRow} today={vancouverDay()} onOpen={openCard} onMoveDay={moveDay} alwaysOpen
+                  startAt={addDays(weekStartOf(vancouverDay()), view === "next" ? 7 : 0)} />}
+            <ContentShoot C={C} supabase={supabase} cards={listed} today={localDay()} onOpen={openCard} onPatched={patchLocal} notify={notify} only={view === "next" ? "next" : "this"} />
           </div>
         )
         : view === "board" && layout === "list" ? <AllView C={C} cards={listed} today={vancouverDay()} onOpen={openCard} />
         : view === "board" && layout === "results" ? <ResultsView C={C} cards={listed} onOpen={openCard} />
-        : view === "plan" && !hendraSpace ? <ContentPlan C={C} supabase={supabase} />
+        : view === "plan" && !hendraSpace ? <ContentPlan C={C} supabase={supabase} cards={withoutHendra(cards || [])} onGo={setView} onOpen={(it) => { const c = (cards || []).find((x) => x.id === it.id); if (c) openCard(c); }} />
         : view === "library" ? <ContentLibrary C={C} supabase={supabase} />
         : view === "cut" ? <CutView C={C} cards={listed} onOpen={openCard} onRestore={restore} />
         : (
-          <Card C={C} flush title={<CardTitle C={C} dot={C.violet}>{group ? GROUP_TITLE[group] : `Every ${{ reel: "reel", carousel: "carousel", linkedin: "LinkedIn post" }[type] || "post"} by stage`}</CardTitle>} right={<span style={{ fontSize: 12.5, fontWeight: 800, color: C.text2, background: C.inset, padding: "3px 10px", borderRadius: 999 }}>{visible.length} post{visible.length === 1 ? "" : "s"}</span>}>
+          <Card C={C} flush title={<CardTitle C={C} dot={C.violet}>{group ? GROUP_TITLE[group] : `Every ${{ reel: "reel", one_liner: "one-liner", carousel: "carousel", linkedin: "LinkedIn post" }[type] || "post"} by stage`}</CardTitle>} right={<span style={{ fontSize: 12.5, fontWeight: 800, color: C.text2, background: C.inset, padding: "3px 10px", borderRadius: 999 }}>{visible.length} post{visible.length === 1 ? "" : "s"}</span>}>
             <div style={{ borderTop: `1px solid ${C.border}`, padding: 16 }}>
               <div style={{ display: "flex", gap: 14, overflowX: "auto", paddingBottom: 6 }}>
                 {COLUMNS.map((stage) => {
@@ -365,7 +366,7 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
                       </div>
                       <div className="tv-stagger" style={{ padding: "0 10px 10px", display: "flex", flexDirection: "column", gap: 8, minHeight: 80 }}>
                         {col.length === 0
-                          ? <div style={{ padding: 16, textAlign: "center", color: C.faint, fontSize: 13.5, border: `1.5px dashed ${C.border}`, borderRadius: 12 }}>{(liBoard && LI_EMPTY[stage]) || `Nothing at ${stage} yet`}</div>
+                          ? <div style={{ padding: 16, textAlign: "center", color: C.faint, fontSize: 13.5, border: `1.5px dashed ${C.border}`, borderRadius: 12 }}>{(liBoard && LI_EMPTY[stage]) || (olBoard && OL_EMPTY[stage]) || `Nothing at ${stage} yet`}</div>
                           : shown.map((c) => <BoardCard key={c.id} c={c} C={C} jobs={jobs} liBar={liBar} flash={flashId === c.id} dragging={dragId === c.id} onOpen={() => openCard(c)} onWentOut={() => wentOut(c)}
                               onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; setDragId(c.id); }}
                               onDragEnd={() => { setDragId(null); setOverStage(null); }} />)}
@@ -388,6 +389,7 @@ export default function ContentCommandCenter({ C, supabase, openCardId }) {
   );
 }
 
+const OL_EMPTY = { "Line and sound": "A one-liner lands here after your yes.", "Ready to film": "Line locked and sound picked: ready to film." };
 const LI_EMPTY = { Writing: "A post lands here after your yes.", "Ready to post": "Approved posts wait here until you post them." };
 function liRefPill(c, bar) {
   if (!isTextPost(c)) return null;

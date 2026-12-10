@@ -90,6 +90,7 @@ export default function FilmingView({ card, supabase, onClose, onPatched, setErr
     middle = (
       <div style={{ display: "grid", gap: 20 }}>
         <h2 style={{ fontSize: 22, fontWeight: 800, color: K.text, margin: 0 }}>Before you film</h2>
+        {part("BTS photos", step.bts ? [step.bts] : [])}
         {part("Get ready", step.ready)}
         {part("How to do it", step.how)}
         {part(step.shotsLabel || "Shot list", step.shots)}

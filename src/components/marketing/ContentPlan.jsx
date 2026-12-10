@@ -7,16 +7,20 @@ import { localDay } from "../../lib/contentCards";
 import { WeekTable } from "./WeekPlanUI";
 import { loadPlan, saveSection, addExperiment, patchExperiment, dismissDecide } from "../../lib/contentPlanData";
 import { METRICS, STATUSES, blocks, lastChanged, whoLabel, dayText, decideFlags, runLabel, hitTarget, weeklyTiles, withTarget, targetsOf } from "../../lib/contentPlan";
+import { testOf, phaseOf, outcomes, freshness, pace, nextMoves, sectionSummary } from "../../lib/planTracker";
+import { TestHeader, YourMove, IsItWorking } from "./PlanTracker";
 
 const STATUS_TONE = { testing: "amber", keep: "teal", change: "amber", drop: null };
 const addDays = (day, n) => new Date(Date.parse(day + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 
-export default function ContentPlan({ C, supabase, phone }) {
+export default function ContentPlan({ C, supabase, phone, cards = [], onGo, onOpen }) {
   const [data, setData] = useState(null);
   const [notice, setNotice] = useState("");
   const [adding, setAdding] = useState(false);
   const [openExp, setOpenExp] = useState(null);
   const [allLog, setAllLog] = useState(false);
+  const [openSec, setOpenSec] = useState(null);
+  const [more, setMore] = useState(false);
 
   const load = useCallback(async () => { setData(await loadPlan(supabase)); }, [supabase]);
   useEffect(() => {
@@ -32,6 +36,13 @@ export default function ContentPlan({ C, supabase, phone }) {
   const today = localDay();
   const weekly = useMemo(() => (data ? weeklyTiles({ social: data.social, results: data.results, cards: data.cards, sections: data.sections, today: new Date().toISOString() }) : null), [data]);
   const flags = useMemo(() => (data ? decideFlags(data.experiments, today) : []), [data, today]);
+  const test = useMemo(() => testOf(data?.sections), [data]);
+  const track = useMemo(() => {
+    if (!data) return null;
+    const now = new Date().toISOString();
+    return { phase: phaseOf(test, today), out: outcomes({ test, social: data.social, results: data.results, today }), fresh: freshness({ social: data.social, results: data.results, today: now }),
+      pace: pace({ test, cards, today }), moves: nextMoves({ cards, today, test }) };
+  }, [data, test, cards, today]);
 
   const done = async (p, okMsg) => {
     const r = await p;
@@ -55,16 +66,35 @@ export default function ContentPlan({ C, supabase, phone }) {
       {data.notSetUp && <Flag C={C} tone="amber" onDismiss={() => setData((d) => ({ ...d, notSetUp: false }))}>The plan is not set up yet. A keyed session needs to apply the content plan migration.</Flag>}
       {data.error && <Flag C={C} tone="amber" onDismiss={() => setData((d) => ({ ...d, error: null }))}>Could not load part of the plan: {data.error.message}</Flag>}
       {notice && <Flag C={C} tone="amber" onDismiss={() => setNotice("")}>{notice}</Flag>}
+      <TestHeader C={C} test={test} phase={track.phase} pace={track.pace} phone={phone} goal="20,000 followers across all accounts by Nov 2027, so people know Dylan before TenPlus launches." />
+      <YourMove C={C} moves={track.moves} onGo={onGo} onOpen={onOpen} phone={phone} />
+      <IsItWorking C={C} out={track.out} fresh={track.fresh} phone={phone} />
+
       <WeekTable C={C} cadenceRow={data.sections.find((s) => s.key === "cadence")} />
 
       {}
       <Card C={C} flush title={<CardTitle C={C} dot={C.violet}>The plan</CardTitle>}
-        right={<MoreInfo style={meta}>The plan Claude and Dylan work to when shooting and planning content. Click Edit on a section to change it. It saves when you click away, and the change is added to the log below with your reason if you give one.</MoreInfo>}>
+        right={<MoreInfo style={meta}>The plan Claude and Dylan work to. Each section shows its first line; open it to read the rest or edit it. Edits save when you click away and are added to the change log.</MoreInfo>}>
         {data.sections.length === 0 && <div style={{ padding: 20, color: C.text2, fontSize: 14 }}>No plan sections yet.</div>}
-        {data.sections.map((s, i) => <PlanSection key={s.key} C={C} s={s} first={i === 0} fld={fld} meta={meta} onSave={saveBody} />)}
+        {data.sections.map((s, i) => (
+          <div key={s.key} style={{ borderTop: i === 0 ? "none" : "1px solid " + C.border }}>
+            <button onClick={() => setOpenSec((k) => (k === s.key ? null : s.key))} aria-expanded={openSec === s.key}
+              style={{ display: "flex", gap: 12, alignItems: "baseline", width: "100%", textAlign: "left", font: "inherit", background: "none", border: "none", padding: "13px 20px", cursor: "pointer", color: C.text, minHeight: phone ? 44 : 40, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 15, fontWeight: 800, minWidth: phone ? 0 : 170 }}>{s.title}</span>
+              <span style={{ fontSize: 14, color: C.text2, flex: 1, minWidth: 200 }}>{sectionSummary(s.body)}</span>
+              <span aria-hidden style={{ color: C.text2, fontSize: 13 }}>{openSec === s.key ? "▾" : "▸"}</span>
+            </button>
+            {openSec === s.key && <PlanSection C={C} s={s} first fld={fld} meta={meta} onSave={saveBody} bare />}
+          </div>
+        ))}
       </Card>
 
       {}
+      <button onClick={() => setMore((v) => !v)} aria-expanded={more}
+        style={{ justifySelf: "start", font: "inherit", fontSize: 14, fontWeight: 800, color: C.text2, background: "none", border: "1px solid " + C.border, borderRadius: 10, minHeight: phone ? 44 : 36, padding: "0 14px", cursor: "pointer" }}>
+        {more ? "▾ Hide experiments, weekly numbers and change log" : "▸ Experiments, weekly numbers and change log"}
+      </button>
+      {more && <>
       <Card C={C} flush title={<CardTitle C={C} dot={C.violet}>Experiments</CardTitle>}
         right={<Button C={C} onClick={() => setAdding(true)} style={{ minHeight: phone ? 44 : 36, padding: "6px 14px" }}>+ Experiment</Button>}>
         {flags.length > 0 && (
@@ -79,11 +109,10 @@ export default function ContentPlan({ C, supabase, phone }) {
         ))}
       </Card>
 
-      {}
       <div>
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, margin: "0 2px 10px", flexWrap: "wrap" }}>
-          <h2 style={{ margin: 0, fontFamily: DISPLAY, fontSize: 17, fontWeight: 600, color: C.text }}>This week vs the plan</h2>
-          <MoreInfo style={meta}>The last 7 whole days. Shares, follows and posts come from the Friday social pull{weekly.through ? ` (numbers through ${dayText(weekly.through)})` : ""}; the 3-second hold and the 2x and 10x counts come from each post's results. Shares and follows per 1,000 views use only days that have both numbers. Posts counts the larger of the two sources. Change a target below and the colours follow.</MoreInfo>
+          <h2 style={{ margin: 0, fontFamily: DISPLAY, fontSize: 17, fontWeight: 600, color: C.text }}>Weekly numbers</h2>
+          <MoreInfo style={meta}>The last 7 whole days. Shares, follows and posts come from the Friday social pull{weekly.through ? ` (numbers through ${dayText(weekly.through)})` : ""}; the 3-second hold and the 2x and 10x counts come from each post's results. Change a target below and the colours follow.</MoreInfo>
         </div>
         <TileRow min={phone ? 150 : 200}>
           {weekly.tiles.map((t) => (
@@ -93,7 +122,6 @@ export default function ContentPlan({ C, supabase, phone }) {
         <Targets C={C} fld={fld} meta={meta} targets={targetsOf(data.sections)} onSet={setTarget} phone={phone} />
       </div>
 
-      {}
       <Card C={C} flush title={<CardTitle C={C} dot={C.violet}>Change log</CardTitle>}
         right={<MoreInfo style={meta}>Every change to a plan section or an experiment adds a line: when, who, what and why. Lines are never edited or removed.</MoreInfo>}>
         {data.log.length === 0 && <div style={{ padding: "4px 20px 20px", color: C.text2, fontSize: 14 }}>No changes yet.</div>}
@@ -106,13 +134,14 @@ export default function ContentPlan({ C, supabase, phone }) {
         ))}
         {data.log.length > 8 && <div style={{ padding: "6px 20px 14px" }}><SeeAll C={C} onClick={() => setAllLog((v) => !v)}>{allLog ? "Show fewer" : `See all ${data.log.length}`}</SeeAll></div>}
       </Card>
+      </>}
 
       {adding && <AddExperiment C={C} phone={phone} fld={fld} meta={meta} today={today} onClose={() => setAdding(false)} onCommit={addExp} />}
     </div>
   );
 }
 
-function PlanSection({ C, s, first, fld, meta, onSave }) {
+function PlanSection({ C, s, first, fld, meta, onSave, bare }) {
   const [editing, setEditing] = useState(false);
   const [body, setBody] = useState(s.body || "");
   const [why, setWhy] = useState("");
@@ -125,9 +154,9 @@ function PlanSection({ C, s, first, fld, meta, onSave }) {
     setWhy("");
   });
   return (
-    <div style={{ padding: "14px 20px 16px", borderTop: first ? "none" : "1px solid " + C.border }}>
+    <div style={{ padding: bare ? "0 20px 16px" : "14px 20px 16px", borderTop: first ? "none" : "1px solid " + C.border }}>
       <div style={{ display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
-        <h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: 17, fontWeight: 600, color: C.text, flex: 1, minWidth: 140 }}>{s.title}</h3>
+        {bare ? <span style={{ flex: 1 }} /> : <h3 style={{ margin: 0, fontFamily: DISPLAY, fontSize: 17, fontWeight: 600, color: C.text, flex: 1, minWidth: 140 }}>{s.title}</h3>}
         <span style={meta}>{lastChanged(s)}</span>
         {!editing && <button onClick={() => setEditing(true)} aria-label={"Edit " + s.title} style={{ font: "inherit", fontSize: 13.5, fontWeight: 700, color: C.text2, background: "none", border: "1px solid " + C.border, borderRadius: 8, minHeight: 32, padding: "0 12px", cursor: "pointer" }}>Edit</button>}
       </div>

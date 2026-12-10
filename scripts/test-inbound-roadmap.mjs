@@ -87,6 +87,12 @@ eq("a code on the transfer's items covers the supplier", transferCovers(tr({ not
 eq("someone it doesn't name isn't covered", transferCovers(tr(), { id: "greenfield", name: "Greenfield Associates", codes: ["G1"] }), false);
 const tlAway = poTimeline({ vendors: [{ id: "nv_nutra", name: "NV Nutra", lead: 10, codes: ["STEVIA"] }], pos: [{ vendor_id: "nv_nutra", status: "confirmed", order_date: "2026-10-15" }], shipments: away, target: "2026-11-20", today, site: SITE });
 eq("timeline: landed elsewhere hasn't arrived — today at the earliest, never 'received'", [tlAway.rows[0].state, tlAway.rows[0].etaFrom, iso(tlAway.rows[0].arrival), tlAway.site], ["ordered", "elsewhere", iso(today), "Good Spring"]);
+const taskRows = [{ id: "t1", name: "Book liftgate", a: dayOf(today) + 2, b: dayOf(today) + 60, done: false, task: true, badge: { text: "due", st: "wait" } }, { id: "t2", name: "Old", a: dayOf(today) - 3, b: dayOf(today) - 1, done: true, task: true, badge: { text: "Done", st: "prog" } }];
+const LT = inboundLanes(tl, taskRows);
+eq("task rows make a last lane of their own", [LT.lanes.at(-1).key, LT.lanes.at(-1).rows.map((r) => r.id)], ["tasks", ["t1", "t2"]]);
+eq("vendor lanes are unchanged with tasks", LT.lanes.slice(0, -1).map((l) => l.key), L.lanes.map((l) => l.key));
+eq("a task due after everything widens the window", LT.b >= dayOf(today) + 60 + 3, true);
+eq("no tasks → no task lane, same window", [L.lanes.some((l) => l.key === "tasks"), inboundLanes(tl, []).b], [false, L.b]);
 const LA = inboundLanes(tlAway);
 eq("lanes: its own amber lane, badge names both places, flag names the site", [LA.lanes.map((x) => x.key), LA.lanes[0].rows[0].badge, LA.flags[0].label, countsLine(LA.counts)],
   [["elsewhere"], { text: "At Quartz · to move to Good Spring", st: "wait" }, "Materials at Good Spring", "1 landed elsewhere"]);

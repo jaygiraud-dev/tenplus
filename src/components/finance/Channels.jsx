@@ -4,9 +4,6 @@ import { usePublishSnapshot } from "../../lib/pageSnapshot";
 import { useDeckMetrics, channelsPayload } from "../../lib/deckMetrics";
 import { readPackPrices, PACK_PRICE_KEY } from "../../lib/pricing";
 import MoreInfo from "../MoreInfo";
-import DistributorLane from "./DistributorLane";
-import { DISTRIBUTOR_CHANNEL_KEY, TARGET_GM_KEY, MARGIN_QUOTE_KEY, distributorStack, readTargetGm } from "../../lib/distributorEcon";
-import { distributorStates } from "../../lib/stateRules";
 import { isKegChannel, kegChannelEcon } from "../../lib/kegs";
 import { loadKegCosting } from "../../lib/kegsData";
 import { Pill } from "../ui";
@@ -42,9 +39,6 @@ export default function Channels({ C, supabase }) {
   const [expandedPartner, setExpandedPartner] = useState(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
-  const [stateRules, setStateRules] = useState([]);
-  const [distTarget, setDistTarget] = useState(null);
-  const [distQuote, setDistQuote] = useState("");
   const [keg, setKeg] = useState(null);
 
   useEffect(() => {
@@ -60,10 +54,9 @@ export default function Channels({ C, supabase }) {
       supabase.from("retail_partners").select("*").order("sort_order"),
       supabase.from("trade_costs").select("*").order("due_date"),
       supabase.from("unit_economics").select("pack, cans, price_full, pack_mfg_cogs, pack_inbound_freight, is_primary"),
-      supabase.from("finance_settings").select("key,num,txt").in("key", ["msrp_per_can", ...Object.values(PACK_PRICE_KEY), "prod_cogs_per_can", TARGET_GM_KEY, MARGIN_QUOTE_KEY]),
+      supabase.from("finance_settings").select("key,num,txt").in("key", ["msrp_per_can", ...Object.values(PACK_PRICE_KEY), "prod_cogs_per_can"]),
       supabase.from("channel_orders").select("*").order("sort_order"),
-      supabase.from("state_rules").select("*"),
-    ]).then(([c, p, t, e, ms, o, sr]) => {
+    ]).then(([c, p, t, e, ms, o]) => {
       if (!alive) return;
       if (c.error) setErr(c.error.message);
       setChannels(c.data || []);
@@ -75,9 +68,6 @@ export default function Channels({ C, supabase }) {
       setPackPrices(readPackPrices((k) => fsMap[k], perCan));
       setProdCogsPerCan(fsMap.prod_cogs_per_can != null ? Number(fsMap.prod_cogs_per_can) : null);
       setOrders(o?.data || []);
-      setStateRules(sr?.data || []);
-      setDistTarget(readTargetGm(fsMap[TARGET_GM_KEY]));
-      setDistQuote((ms?.data || []).find((r) => r.key === MARGIN_QUOTE_KEY)?.txt || "");
       setLoading(false);
     });
     return () => { alive = false; };
@@ -92,12 +82,6 @@ export default function Channels({ C, supabase }) {
 
   const channelEcon = (ch) => channelPackEcon(packEcon[ch.pack] || packEcon["12-pack"] || { cans: 12, msrp: 0, cogs: 0 }, ch);
 
-  const distChannel = channels.find((c) => c.key === DISTRIBUTOR_CHANNEL_KEY) || null;
-  const distStack = distChannel ? distributorStack(packEcon[distChannel.pack] || packEcon["4-pack"] || { cans: 0, msrp: 0, cogs: 0 }, distChannel, { targetGmPct: distTarget }) : null;
-  const distGates = useMemo(() => ["HYDRATION", "INSPIRE"].map((l) => distributorStates(l, stateRules)), [stateRules]);
-  const saveSetting = (key, patch) =>
-    supabase.from("finance_settings").upsert({ key, ...patch, updated_at: new Date().toISOString() }, { onConflict: "key" })
-      .then(({ error }) => { if (error) console.error("finance_settings " + key, error); });
 
   const r2 = (n) => (n == null || isNaN(n) ? null : Math.round(Number(n) * 100) / 100);
   useDeckMetrics(supabase, "channels", channelsPayload({
@@ -140,13 +124,6 @@ export default function Channels({ C, supabase }) {
         gross_margin_pct: e.gmP != null ? Math.round(e.gmP * 10) / 10 : null,
       };
     }),
-    distributors_via_keytrax: distStack ? {
-      per_can: { shelf: r2(distStack.shelf), retailer_pays: r2(distStack.retailerPays), tenplus_price: r2(distStack.tenplusPrice), cogs: r2(distStack.cogs), floor: r2(distStack.floor) },
-      tenplus_margin_pct: distStack.tenplusGmPct != null ? Math.round(distStack.tenplusGmPct * 10) / 10 : null,
-      target_margin_pct: distStack.targetGmPct,
-      distributor_margin_quoted_by: distQuote || "nobody yet (an assumption)",
-      states: distGates.map((g) => g.summary),
-    } : null,
   });
 
   const crud = (table, rows, setRows) => ({
@@ -269,11 +246,6 @@ export default function Channels({ C, supabase }) {
         Yellow = editable. <b>Price / can</b> sets a channel's wholesale price per can (Kava bars &amp; shops: $3.75 against the $7.49 single-can shelf price); the store pays it × the pack's cans and Buyer margin shows what the shelf price leaves the store. Empty = Wholesale = MSRP × (1 − retailer margin) × (1 − buyer margin), less commission. For a distributor lane set both layers (retailer + distributor); for direct-to-retail leave retailer margin at 0. <b>Take rate</b> = the share of shelf price TenPlus keeps. GM% is what TenPlus keeps after landed product COGS. Green ≥ 40% · amber ≥ 25% · red below. <b>Freight</b> defaults to <span style={{ color: "#22C55E" }}>Buyer pays</span> (pass-through — bulk LTL billed to the buyer, not in our cost); switch to <span style={{ color: "#E8A217" }}>We pay</span> only for an FOB-destination deal.
       </MoreInfo>
 
-      {distChannel && (
-        <DistributorLane C={C} channel={distChannel} stack={distStack} states={distGates} targetGm={distTarget} quote={distQuote}
-          onTarget={(n) => { setDistTarget(n); saveSetting(TARGET_GM_KEY, { num: n }); }}
-          onQuote={(v) => { setDistQuote(v || ""); saveSetting(MARGIN_QUOTE_KEY, { txt: v }); }} />
-      )}
       {}
       {kegChannels.length > 0 && (<>
         <div style={{ marginBottom: 8, display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>

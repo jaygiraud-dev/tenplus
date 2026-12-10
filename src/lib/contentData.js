@@ -1,4 +1,5 @@
 
+import { btsPatch } from "./btsPhotos.js";
 import { dismissGapPatch } from "./brollGaps.js";
 import { photoPatch, lastSlidePatch, drawPatch } from "./carouselLook.js";
 import { BUCKET, mediaPaths, attachMedia, postKey, refsPatch, insertBeat, editBeat, removeBeat, moveBeat } from "./contentView.js";
@@ -144,6 +145,13 @@ async function tickShotNow(supabase, id, text, done, card) {
   const ticks = { ...objOf(plan.shot_ticks), [text]: !!done };
   return apply(supabase, id, { plan: { ...plan, shot_ticks: ticks } }, { plan: row.plan ?? null });
 }
+export function tickPhoto(...a) { return queueFor(a[1], () => tickPhotoNow(...a)); }
+async function tickPhotoNow(supabase, id, n, done, card) {
+  const row = await fresh(supabase, id, "plan", card);
+  const plan = objOf(row.plan);
+  const ticks = { ...objOf(plan.photo_ticks), [n]: !!done };
+  return apply(supabase, id, { plan: { ...plan, photo_ticks: ticks } }, { plan: row.plan ?? null });
+}
 export function saveScriptLine(...a) { return queueFor(a[1], () => saveScriptLineNow(...a)); }
 async function saveScriptLineNow(supabase, id, index, text, card) {
   const row = await fresh(supabase, id, "plan", card);
@@ -153,6 +161,30 @@ async function saveScriptLineNow(supabase, id, index, text, card) {
   const t = String(text ?? "").trim();
   if (t) lines[index] = t; else delete lines[index];
   return apply(supabase, id, { plan: { ...plan, script: { ...script, lines, updated_at: nowIso() } } }, { plan: row.plan ?? null });
+}
+export function saveAltLine(...a) { return queueFor(a[1], () => saveAltLineNow(...a)); }
+async function saveAltLineNow(supabase, id, index, text, by, card) {
+  const row = await fresh(supabase, id, "plan", card);
+  const plan = objOf(row.plan);
+  const script = objOf(plan.script);
+  const alt = { ...objOf(script.alt) };
+  const t = String(text ?? "").trim();
+  if (t) alt[index] = { text: t, by: by || objOf(alt[index]).by || null, at: nowIso() }; else delete alt[index];
+  return apply(supabase, id, { plan: { ...plan, script: { ...script, alt } } }, { plan: row.plan ?? null });
+}
+export function swapAltLine(...a) { return queueFor(a[1], () => swapAltLineNow(...a)); }
+async function swapAltLineNow(supabase, id, index, me, card) {
+  const row = await fresh(supabase, id, "plan", card);
+  const plan = objOf(row.plan);
+  const script = objOf(plan.script);
+  const alt = { ...objOf(script.alt) };
+  const theirs = objOf(alt[index]);
+  if (!String(theirs.text || "").trim()) return { error: { message: "There's no other version of that line" } };
+  const lines = { ...objOf(script.lines) };
+  const mine = String(lines[index] ?? "").trim();
+  lines[index] = String(theirs.text).trim();
+  if (mine) alt[index] = { text: mine, by: me || null, at: nowIso(), swapped: true }; else delete alt[index];
+  return apply(supabase, id, { plan: { ...plan, script: { ...script, lines, alt, updated_at: nowIso() } } }, { plan: row.plan ?? null });
 }
 export function saveBrollLine(...a) { return queueFor(a[1], () => saveBrollLineNow(...a)); }
 async function saveBrollLineNow(supabase, id, index, text, card, by = null) {
@@ -169,6 +201,20 @@ async function saveHooksNow(supabase, id, change, card, by = null) {
   const script = change(objOf(plan.script), by, nowIso());
   if (!script) return { prev: null, patch: {} };
   return apply(supabase, id, { plan: { ...plan, script } }, { plan: row.plan ?? null });
+}
+export function saveOneLiner(...a) { return queueFor(a[1], () => saveOneLinerNow(...a)); }
+async function saveOneLinerNow(supabase, id, change, card) {
+  const row = await fresh(supabase, id, "plan", card);
+  const plan = change(objOf(row.plan), nowIso());
+  if (!plan) return { prev: null, patch: {} };
+  return apply(supabase, id, { plan }, { plan: row.plan ?? null });
+}
+export function saveAudio(...a) { return queueFor(a[1], () => saveAudioNow(...a)); }
+async function saveAudioNow(supabase, id, change, card) {
+  const row = await fresh(supabase, id, "audio", card);
+  const audio = change(objOf(row.audio), nowIso());
+  if (!audio) return { prev: null, patch: {} };
+  return apply(supabase, id, { audio }, { audio: row.audio ?? null });
 }
 export function passCard(...a) { return queueFor(a[1], () => passCardNow(...a)); }
 async function passCardNow(supabase, id, to, note, from, card, tab = null) {
@@ -359,6 +405,11 @@ async function savePillarNow(supabase, id, value, card) {
   const row = await fresh(supabase, id, "plan", card);
   return apply(supabase, id, { plan: pillarPatch(row.plan, value) }, { plan: row.plan ?? null });
 }
+export function saveBts(...a) { return queueFor(a[1], () => saveBtsNow(...a)); }
+async function saveBtsNow(supabase, id, state, by, card) {
+  const row = await fresh(supabase, id, "plan", card);
+  return apply(supabase, id, { plan: btsPatch(row.plan, state, by) }, { plan: row.plan ?? null });
+}
 export function saveApproval(...a) { return queueFor(a[1], () => saveApprovalNow(...a)); }
 async function saveApprovalNow(supabase, id, state, why, by, card) {
   const row = await fresh(supabase, id, "plan", card);
@@ -428,6 +479,8 @@ export async function addReference(supabase, url, note, extra = {}) {
     ...(extra.hendra ? hendraCardFields() : {}),
   };
   if (extra.idea) row.plan = { ...(extra.pillar && !extra.hendra ? { pillar: extra.pillar } : {}), idea_by: by };
+  if (extra.format === "one_liner" || extra.format === "reel") row.plan = { ...(row.plan || {}), card_format: extra.format === "one_liner" ? "one_liner" : "talking" };
+  else if (extra.format === "carousel") row.format_id = "photo-carousel";
   const { data, error } = await supabase.from("content_cards").insert(row).select().single();
   if (error) return { error };
   if (!link) return { card: data };
@@ -447,6 +500,24 @@ export function textPostedPatch(schedule, url, now = new Date()) {
   const d = objOf(sch.linkedin);
   const link = String(url || "").trim();
   return { ...sch, linkedin: { ...d, status: "posted", posted_at: d.posted_at || now.toISOString(), ...(link ? { url: link } : {}) } };
+}
+export function appPostedPatch(schedule, url, now = new Date()) {
+  const sch = objOf(schedule);
+  const d = objOf(sch.instagram);
+  const link = String(url || "").trim();
+  return { ...sch, instagram: { ...d, status: "posted", posted_at: d.posted_at || now.toISOString(), when: d.when || now.toISOString().slice(0, 16), ...(link ? { url: link } : {}) } };
+}
+export function markAppPosted(...a) { return queueFor(a[1], () => markAppPostedNow(...a)); }
+async function markAppPostedNow(supabase, id, url, card) {
+  const row = await fresh(supabase, id, "schedule", card);
+  return apply(supabase, id, { schedule: appPostedPatch(row.schedule, url) }, { schedule: row.schedule ?? null });
+}
+export function saveExtra(...a) { return queueFor(a[1], () => saveExtraNow(...a)); }
+async function saveExtraNow(supabase, id, change, card) {
+  const row = await fresh(supabase, id, "studio_extra", card);
+  const extra = change(objOf(row.studio_extra), nowIso());
+  if (!extra) return { prev: null, patch: {} };
+  return apply(supabase, id, { studio_extra: extra }, { studio_extra: row.studio_extra ?? null });
 }
 export function markTextPosted(...a) { return queueFor(a[1], () => markTextPostedNow(...a)); }
 async function markTextPostedNow(supabase, id, url, card) {

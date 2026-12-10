@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { STATUS, STATUSES, statusLabel, typeLabel, statusPatch, addressText, peopleFrom, parseCsv, importPlan, reviewState, TYPES } from "../src/lib/gifts.js";
+import { STATUS, STATUSES, statusLabel, typeLabel, statusPatch, addressText, peopleFrom, parseCsv, importPlan, reviewState, TYPES, orderMatchPlan, reviewQueue } from "../src/lib/gifts.js";
+import { allRows } from "../src/lib/pageRows.js";
+import { isSponsorCampaign } from "../src/lib/sponsors.js";
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -21,9 +23,14 @@ const die = (m) => { console.error(m); process.exit(1); };
 const DRY = APPLY ? "" : " — dry run, add --apply";
 
 async function campaigns() {
-  const { data, error } = await sb.from("seeding_campaigns").select("id, name, audience_type, campaign_date").order("campaign_date");
+  const { data, error } = await sb.from("seeding_campaigns").select("id, name, audience_type, campaign_date, end_date").order("campaign_date");
   if (error) die(error.message);
   return data || [];
+}
+async function defaultCampaign() {
+  const gifts = (await campaigns()).filter((c) => c.audience_type === "gift" && !isSponsorCampaign(c));
+  const today = new Date().toISOString().slice(0, 10);
+  return (gifts.find((c) => !c.end_date || c.end_date >= today) || gifts[gifts.length - 1] || {}).name || null;
 }
 async function campaignId(name) {
   if (!name) return null;
@@ -81,7 +88,7 @@ if (cmd === "list") {
   const name = pos.filter((p) => !p.includes("=")).join(" ").trim();
   if (!name) die("add <name> [field=value …]");
   const { patch, status } = parsePairs(pos.filter((p) => p.includes("=")));
-  const row = { name, ...patch, status: status || "idea", campaign_id: await campaignId(flags.campaign || "Christmas 2026"), added_by: BY, updated_by: BY, status_why: flags.why || null };
+  const row = { name, ...patch, status: status || "idea", campaign_id: await campaignId(flags.campaign || await defaultCampaign()), added_by: BY, updated_by: BY, status_why: flags.why || null };
   console.log(`Add: ${line(row)}${DRY}`);
   if (APPLY) { const { error } = await sb.from("gifts").insert(row); if (error) die(error.message); console.log("Added."); }
 } else if (cmd === "set") {
@@ -95,6 +102,15 @@ if (cmd === "list") {
   }
   console.log(`${g.name}: ${JSON.stringify(full)}${DRY}`);
   if (APPLY) { const { error } = await sb.from("gifts").update(full).eq("id", g.id); if (error) die(error.message); console.log("Saved."); }
+} else if (cmd === "match" && !pos.length) {
+  const since = new Date(Date.now() - 120 * 86400000).toISOString();
+  const [gifts, or] = await Promise.all([all(), sb.from("shopify_orders").select("id,name,email_hash,created_at,cancelled_at,test,subtotal_price,shipped_at,delivered_at").gte("created_at", since)]);
+  if (or.error) die(or.error.message);
+  const plan = orderMatchPlan(gifts, or.data || []);
+  console.log(`${plan.updates.length} gift${plan.updates.length === 1 ? "" : "s"} to move · ${plan.unlinked.length} free order${plan.unlinked.length === 1 ? "" : "s"} on no gift · ${reviewQueue(gifts).length} waiting for the review list${DRY}`);
+  for (const u of plan.updates) console.log(`  ${u.name}: ${JSON.stringify(u.patch)}`);
+  for (const o of plan.unlinked) console.log(`  free order ${o.name} (${String(o.created_at).slice(0, 10)}) is on no gift`);
+  if (APPLY) for (const u of plan.updates) { const { error } = await sb.from("gifts").update({ ...u.patch, updated_by: BY }).eq("id", u.id); if (error) die(`${u.name}: ${error.message}`); }
 } else if (cmd === "match") {
   const order = pos[pos.length - 1];
   const g = find(await all(), pos.slice(0, -1).join(" "));
@@ -107,11 +123,11 @@ if (cmd === "list") {
 } else if (cmd === "import") {
   if (!flags.csv) die("import --csv <file>");
   const sheet = parseCsv(readFileSync(flags.csv, "utf8"));
-  const cid = await campaignId(flags.campaign || "Christmas 2026");
+  const cid = await campaignId(flags.campaign || await defaultCampaign());
   const [existing, cr, acc, doc] = await Promise.all([
     all(),
     sb.from("creators").select("id, name, handle, email, phone, address, city, stage"),
-    sb.from("crm_accounts").select("id, name, contact_name, email, phone, city, state"),
+    allRows(() => sb.from("crm_accounts").select("id, name, contact_name, email, phone, city, state").order("id")),
     sb.from("tenplus").select("tasks").eq("id", 4).maybeSingle(),
   ]);
   let press = [];

@@ -57,7 +57,24 @@ const liOnly = (card) => {
 };
 const carouselCard = (card) => card?.format_id === "photo-carousel" && !liOnly(card);
 export const textPostCard = (card) => !!card && liOnly(card);
-export const reviewSystemFor = (card) => (textPostCard(card) ? TEXT_POST_SYSTEM : carouselCard(card) ? CAROUSEL_SYSTEM : REVIEW_SYSTEM);
+export const oneLinerCard = (card) => !!card && isObj(card.plan) && card.plan.card_format === "one_liner" && !liOnly(card) && card.format_id !== "photo-carousel";
+export const reviewSystemFor = (card) => (textPostCard(card) ? TEXT_POST_SYSTEM : carouselCard(card) ? CAROUSEL_SYSTEM : oneLinerCard(card) ? ONE_LINER_SYSTEM : REVIEW_SYSTEM);
+
+export const ONE_LINER_SYSTEM = `You review one ONE-LINER for Dylan, co-founder of TenPlus (a kava-based non-alc sparkling drink, launching DTC in the US). This is a 5 to 10 second video: one line of text on screen over one clip, set to a sound. Nobody talks. There is ONE beat: her "mine" is the line on screen.
+
+Your job, for that one beat:
+- does_job: true only if the line lands in one read: under 2 seconds to read (about 13 words at most), one idea, said the way a friend would text it. An empty line is false.
+- note: one short plain sentence on what works or what's missing. Talk to her ("you"), no jargon.
+- ask: when does_job is false, one question that helps her find her own line (the moment, the feeling, something someone said). Empty when true.
+- line: a tighter version ONLY when you have one, in her voice: short, casual, spaced hyphens ( - ) not em dashes. Empty when hers is good. Never invent facts, numbers, dates or events; use [brackets] for a fact only she knows.
+- broll: the one clip, only if the card's shot doesn't fit the line: where, what's in frame, the TenPlus can in the first second where it fits. Usually empty. Unopened can only; nobody drinks on camera before production.
+
+Then:
+- verdict: one sentence on the line.
+- hooks: up to 3 other lines worth trying (empty if hers is strong). Each under 2 seconds to read.
+- flags: ONLY real legal or compliance risk (a health or effect claim about kava — "gives you a buzz" is fine, never flag it —, "dose", "the alcohol alternative", anti-alcohol framing, a claim we can't back). Not style. Usually empty.
+
+Keep the card's own rules. Be brief; she reads this on her phone.`;
 
 export const REVIEW_SCHEMA = {
   type: "object",
@@ -87,6 +104,12 @@ export const REVIEW_SCHEMA = {
 };
 
 function beatsOf(card) {
+  if (oneLinerCard(card)) {
+    const s0 = Array.isArray(card?.reference?.structure) ? card.reference.structure.find((b) => isObj(b) && (str(b.beat) || str(b.move))) : null;
+    const lines = isObj(card?.plan?.script?.lines) ? card.plan.script.lines : {};
+    const broll = isObj(card?.plan?.script?.broll) ? card.plan.script.broll : {};
+    return [{ index: 0, beat: "The line", job: "One line on screen, read in under 2 seconds", reference_said: str(s0?.words), mine: str(lines[0]), broll: str(broll[0]) }];
+  }
   const raw = Array.isArray(card?.reference?.structure) ? card.reference.structure : [];
   const lines = isObj(card?.plan?.script?.lines) ? card.plan.script.lines : {};
   const broll = isObj(card?.plan?.script?.broll) ? card.plan.script.broll : {};
@@ -112,6 +135,7 @@ export function reviewInput(card) {
     main_reference: main ? { creator: str(main.creator), why: str(main.why), her_notes: str(main.notes) } : null,
     beats: beatsOf(card),
     ...(carouselCard(card) ? { format: "photo carousel: each beat is a slide; mine = the words on the slide; broll = the photo for it" } : {}),
+    ...(oneLinerCard(card) ? { format: "one-liner: one line on screen over one clip and a sound, no talking; mine = the line" + (card?.plan?.one_liner?.no_line ? "; she ticked no words on this one" : "") } : {}),
     ...(textPostCard(card) ? { format: "LinkedIn post: each beat is a part of the post; mine = her words for it; no broll" + (str(card?.plan?.format?.pick) ? `; the format she picked: ${str(card.plan.format.pick)}${str(card.plan.format.note) ? " (" + str(card.plan.format.note) + ")" : ""}` : "") } : {}),
   };
 }

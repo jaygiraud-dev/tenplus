@@ -11,7 +11,7 @@ import { Sheet, Screen, Toast, field, TAP } from "./kit";
 import { uploadBroll } from "../../lib/brollUpload";
 import { FOLDER_SETTING, isUploadable } from "../../lib/footage";
 import { contentSummary, flagsOf, destinationsText, needsYouText, moveOf } from "../../lib/contentCards";
-import { SPACES, readSpace, writeSpace, cardsIn, ideaIsJoes } from "../../lib/contentSpaces";
+import { SPACES, readSpace, writeSpace, cardsIn, ideaIsJoes, withoutHendra } from "../../lib/contentSpaces";
 import { TYPES, ofType, readType, writeType, emptyText } from "../../lib/contentTypes";
 import LinkedInPostPicker from "../../components/marketing/LinkedInPostPicker";
 import { loadContent, loadWeekRow, createTextPost, addReference, undo, readRefDraft, writeRefDraft, markAllWentOut, restoreDeleted } from "../../lib/contentData";
@@ -267,7 +267,7 @@ export default function PwaContent({ C, supabase, active, refreshSignal, me }) {
       )}
       {planning && !open && (
         <Screen C={C} title="The plan" onBack={() => setPlanning(false)}>
-          <ContentPlan C={C} supabase={supabase} phone />
+          <ContentPlan C={C} supabase={supabase} phone cards={withoutHendra(cards || [])} onOpen={(it) => { setPlanning(false); setOpenId(it.id); }} />
         </Screen>
       )}
       {open && <ContentCardPage C={C} card={open} phone supabase={supabase} onClose={() => setOpenId(null)} onDecided={decided} onPatched={patchLocal} onDeleted={deleted} />}

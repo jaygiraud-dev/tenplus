@@ -1,6 +1,6 @@
 
 import MoreInfo from "../MoreInfo";
-import { driverMin } from "../../lib/growthDrivers";
+import { driverMin, shownMonth, storedMonth } from "../../lib/growthDrivers";
 
 const MONO = "JetBrains Mono, monospace";
 const D2C = "#D7262B", WHSL = "#17A88F", GOLD = "#E2F74B";
@@ -34,7 +34,7 @@ export default function EngineDiagram({ C, money, d, drivers, onChange, monShort
   const editable = !!(drivers && onChange);
   const drv = ({ k, accent, unit, width = 54, strong }) => editable ? (
     <span style={{ display: "inline-flex", alignItems: "baseline", gap: 4 }}>
-      <input type="number" min={driverMin(k)} value={drivers[k] ?? ""} onChange={(e) => onChange(k, e.target.value)}
+      <input type="number" min={driverMin(k)} value={shownMonth(k, drivers[k] ?? "")} onChange={(e) => onChange(k, storedMonth(k, e.target.value))}
         style={{ width, background: C.bg, border: `1px solid ${tint(accent, "66")}`, borderRadius: 5, color: strong ? accent : C.text, padding: "3px 6px", outline: "none", fontFamily: MONO, fontSize: strong ? 13 : 11.5, fontWeight: strong ? 700 : 500, textAlign: "right", boxSizing: "border-box" }} />
       {unit && <span style={{ fontSize: 12.5, color: C.muted }}>{unit}</span>}
     </span>
@@ -78,7 +78,7 @@ export default function EngineDiagram({ C, money, d, drivers, onChange, monShort
           </div>
           <div style={card}>
             <div style={hdRow}><span style={{ width: 7, height: 7, borderRadius: "50%", background: WHSL }} /><span style={{ fontSize: 14, fontWeight: 700, color: WHSL }}>Wholesale engine</span></div>
-            <div><div style={h}>CRM pipeline</div><div style={sub}>Prospect → Sample → Won</div><div style={sub}>+{d.bars} kava bars/mo · +{d.clubs} clubs/mo · retail</div></div>
+            <div><div style={h}>CRM pipeline</div><div style={sub}>Prospect → Sample → Won</div><div style={sub}>+{d.doors} doors/mo — kava bars, clubs, bars, shops</div></div>
             <div style={out(WHSL)}>→ recurring bulk accounts</div>
           </div>
         </div>
@@ -114,24 +114,11 @@ export default function EngineDiagram({ C, money, d, drivers, onChange, monShort
           <div style={{ ...card, gap: 10 }}>
             <div style={{ ...cap, fontSize: 12 }}>Wholesale · bulk POs</div>
             <div style={{ display: "flex", flexDirection: "column", background: tint(WHSL, "12"), border: `1px solid ${tint(WHSL, "44")}`, borderRadius: 9 }}>
-              <div style={{ ...pill(WHSL), background: "none", border: "none" }}>
-                <span style={h}>Kava bars</span>
-                <span style={sub}>{d.cansBar} cans/mo <span style={{ opacity: 0.7 }}>per bar</span></span>
-              </div>
-              {editable && (
-                <div style={detail(WHSL)} title="Cans one bar pulls each month: poured on premise, plus off-sales (cans sold to go)">
-                  <span>on-premise {drv({ k: "onPremiseCansPerBar", accent: WHSL, width: 52 })}</span>
-                  <span>off-sales {drv({ k: "offSalesCansPerBar", accent: WHSL, width: 52 })}</span>
-                </div>
-              )}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", background: tint(WHSL, "12"), border: `1px solid ${tint(WHSL, "44")}`, borderRadius: 9 }}>
-              <div style={{ ...pill(WHSL), background: "none", border: "none" }}>
-                <span style={h}>Premium clubs</span>
-                {editable ? drv({ k: "cansPerClub", accent: WHSL, unit: "cans/mo", width: 58 }) : <span style={sub}>{d.cansClub} cans/mo</span>}
+              <div style={{ ...pill(WHSL), background: "none", border: "none" }} title="Cases of 24 ($90 a case) one door buys a month, on average — a kava bar, club, bar or shop">
+                <span style={h}>Doors</span>
+                {editable ? drv({ k: "casesPerDoor", accent: WHSL, unit: "cases/mo", width: 58 }) : <span style={sub}>{d.casesDoor} cases/mo <span style={{ opacity: 0.7 }}>per door</span></span>}
               </div>
             </div>
-            <div style={pill(WHSL)} title="Retail is priced on the margin ladder in Unit Economics; door counts aren't modeled yet"><span style={h}>Retail partners</span><span style={sub}>margin ladder</span></div>
             {editable && <MoreInfo style={{ fontSize: 12.5, color: C.muted, lineHeight: 1.4 }}>New doors/mo, ramp, churn and start months are under the Wholesale slider.</MoreInfo>}
           </div>
         </div>
@@ -176,27 +163,6 @@ export default function EngineDiagram({ C, money, d, drivers, onChange, monShort
         </div>
       </div>
 
-      {}
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={cap}>Made-to-demand supply spine · Riverton</div>
-        <div style={{ display: "flex", alignItems: "stretch", flexWrap: "wrap", gap: 0 }}>
-          {[["Quartz Canning", "Co-pack · 12oz cans", "runs snapped to cost tiers"],
-            ["MetroLogistics 3PL", "Finished-goods inventory", "local drayage · no LTL"],
-            ["Uni Uni fulfillment", "Pick · pack · parcel", "$1.25/order · ship at cost"]].map(([t, a, b], i) => (
-            <div key={t} style={{ display: "flex", alignItems: "stretch", flex: "1 1 200px", minWidth: 180 }}>
-              <div style={{ ...card, gap: 4, padding: "14px 16px" }}>
-                <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}>{t}</div>
-                <div style={sub}>{a}</div><div style={sub}>{b}</div>
-              </div>
-              <Arrow label={["stock", "ship", "deliver"][i]} C={C} />
-            </div>
-          ))}
-          <div style={{ ...card, gap: 4, padding: "14px 16px", flex: "0 1 150px", background: tint(D2C, "10"), borderColor: tint(D2C, "44") }}>
-            <div style={{ fontSize: 14.5, fontWeight: 700, color: D2C }}>Customer</div>
-            <div style={sub}>&amp; wholesale account</div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

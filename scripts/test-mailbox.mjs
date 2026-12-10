@@ -235,5 +235,25 @@ eq("unread in the Inbox: an Inbox email that is unread, not a draft",
   eq("sort: a saved Unread first isn't a sort any more, so the screen opens on Newest", M.SORT_IDS.has("unread"), false);
 }
 
+{
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const d = (n) => new Date(now - n * 86400000).toISOString();
+  const rows = [
+    { thread_id: "fin", vendor_id: "fintons", vendor_name: "Fintons", status: "open", whose_turn: "us", last_message_at: d(62) },
+    { thread_id: "nwn1", vendor_id: "nwn", vendor_name: "NWN", status: "open", whose_turn: "us", last_message_at: d(10) },
+    { thread_id: "nwn2", vendor_id: "nwn", vendor_name: "NWN", status: "open", whose_turn: "us", last_message_at: d(5) },
+    { thread_id: "vd", vendor_id: "vd", vendor_name: "VD", status: "open", whose_turn: "us", last_message_at: d(13) },
+    { thread_id: "wait", status: "open", whose_turn: "them", last_message_at: d(40) },
+    { thread_id: "quiet", status: "open", whose_turn: "none", last_message_at: d(20) },
+    { thread_id: "shut", status: "done", whose_turn: "us", last_message_at: d(90) },
+  ];
+  const newest = M.newestByVendor([...rows, { thread_id: "nwn3", vendor_id: "nwn", status: "done", last_message_at: d(1) }, { thread_id: "x", vendor_id: "vd", status: "noise", last_message_at: d(0) }]);
+  eq("board: newest by vendor counts done ones, never noise", [newest.nwn.thread_id, newest.vd.thread_id], ["nwn3", "vd"]);
+  const closes = M.boardCloses(rows, { now, newestByVendor: newest });
+  eq("board: quiet 14+ days and not their turn closes; an older vendor conversation closes; their turn stays", closes.map((c) => c.thread_id), ["fin", "nwn1", "nwn2", "quiet"]);
+  eq("board: the reason says which", closes.find((c) => c.thread_id === "nwn1").reason, "NWN has a newer conversation");
+  eq("board: nothing closes inside 14 days with no newer conversation", M.boardCloses([rows[3]], { now }).length, 0);
+}
+
 console.log(fails ? `\n${fails} failed` : "\nall passed");
 process.exit(fails ? 1 : 0);

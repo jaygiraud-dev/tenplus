@@ -36,4 +36,10 @@ assert.equal(handoffsOf({ ...c2, ...p3 }).length, 3, "entries with and without a
 assert.equal("tab" in handoffPatch(card, { from: "dylan", to: "hendra", note: "x", tab: "somewhere" }).plan.handoffs[0], false, "an unknown tab isn't stored");
 for (const tab of ["reference", "slides", "make"]) assert.equal(handoffPatch(card, { from: "dylan", to: "hendra", note: "x", tab }).plan.handoffs[0].tab, tab, `a carousel's ${tab} tab is stored`);
 for (const tab of ["idea", "format"]) assert.equal(handoffPatch(card, { from: "dylan", to: "hendra", note: "x", tab }).plan.handoffs[0].tab, tab, `a LinkedIn post's ${tab} tab is stored`);
+{
+  const { ONE_LINER_TABS } = await import("../src/lib/contentHandoff.js");
+  assert.deepEqual(ONE_LINER_TABS, ["line", "film", "approve", "post"]);
+  for (const tab of ONE_LINER_TABS) assert.equal(handoffPatch(card, { from: "dylan", to: "hendra", note: "x", tab }).plan.handoffs[0].tab, tab, `a one-liner's ${tab} tab is stored`);
+  assert.equal(handoffPatch(card, { from: "dylan", to: "hendra", note: "x", tab: "nope" }).plan.handoffs[0].tab, undefined, "an unknown tab is still dropped");
+}
 console.log("content handoff: all ok");

@@ -3,6 +3,9 @@ import { loadCards } from "../../lib/cardRegistry";
 import { modelMonthLabel } from "../../lib/receiptUtils";
 import { parseCsv, parseCsvWithMapping, importRows } from "../../lib/reconcileFlow";
 import ColumnMappingModal from "./ColumnMappingModal";
+import PersonalReview from "./PersonalReview";
+import { classifyLines, needsReview } from "../../lib/personalReview";
+import { loadReviewContext } from "../../lib/personalReviewData";
 import { US_BANK_ID } from "../../lib/bankAccounts";
 
 export default function CsvUploadModal({ C, files, onDone, onClose }) {
@@ -12,6 +15,7 @@ export default function CsvUploadModal({ C, files, onDone, onClose }) {
   const [stage, setStage] = useState("idle");
   const [parsed, setParsed] = useState(null);
   const [summary, setSummary] = useState(null);
+  const [review, setReview] = useState(null);
   const [error, setError] = useState("");
   const file = queue[0] || null;
 
@@ -30,6 +34,12 @@ export default function CsvUploadModal({ C, files, onDone, onClose }) {
   const finish = async (rows, card, credits = []) => {
     setStage("importing");
     try {
+      if (needsReview(rows, card, cards)) {
+        const ctx = await loadReviewContext(rows);
+        setReview({ rows: classifyLines(rows, ctx), card });
+        setStage("review");
+        return;
+      }
       const s = await importRows(rows, card, { credits });
       setSummary(s);
       setStage("done");
@@ -43,13 +53,22 @@ export default function CsvUploadModal({ C, files, onDone, onClose }) {
   const btn = { padding: "8px 16px", background: "#D7262B", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit" };
   const ghost = { ...btn, background: "transparent", color: C.muted, border: `1px solid ${C.borderLight}` };
 
+  if (stage === "review" && review) {
+    return <PersonalReview C={C} rows={review.rows} card={review.card} cards={cards} fileName={file?.name}
+      onCancel={onClose}
+      onImport={async ({ rows, ignoreKeys }) => {
+        const s = await importRows(rows, review.card, { credits: [], ignoreKeys });
+        setSummary({ ...s, setAside: ignoreKeys.size }); setReview(null); setStage("done"); onDone?.(s);
+      }} />;
+  }
+
   if (stage === "mapping" && parsed) {
     const mapSel = cardSel === null ? (parsed.card?.id || "") : cardSel;
     return <ColumnMappingModal C={C} headers={parsed.headers} rawRows={parsed.rawRows} guess={parsed.guess} headerless={parsed.headerless} cards={cards} cardSel={mapSel} setCardSel={setCardSel}
       onCancel={onClose}
       onConfirm={async (mapping) => {
         const card = cards.find((c) => c.id === mapSel) || null;
-        try { const r = await parseCsvWithMapping(file, mapping, card, parsed.sig, { headerless: parsed.headerless }); await finish(r.rows, r.card, r.credits); }
+        try { const r = await parseCsvWithMapping(file, mapping, card, parsed.sig, { headerless: parsed.headerless, allowUntagged: true }); await finish(r.rows, r.card, r.credits); }
         catch (e) { setError(e.message); setStage("error"); }
       }} />;
   }
@@ -84,7 +103,7 @@ export default function CsvUploadModal({ C, files, onDone, onClose }) {
           <>
             <div style={{ fontSize: 13.5, color: C.text, lineHeight: 1.7, marginBottom: 12 }}>
               <b>{summary.months.map(modelMonthLabel).join(" + ")}</b>{summary.card ? ` · ${summary.card.label}${summary.card.last4 ? ` ····${summary.card.last4}` : ""}` : ""}<br />
-              {summary.imported} line{summary.imported === 1 ? "" : "s"} imported{summary.skipped ? `, ${summary.skipped} already captured` : ""}<br />
+              {summary.imported} line{summary.imported === 1 ? "" : "s"} imported{summary.skipped ? `, ${summary.skipped} already captured` : ""}{summary.setAside ? `, ${summary.setAside} of them set aside as personal` : ""}<br />
               {summary.credits ? <>{summary.credits} credit{summary.credits === 1 ? "" : "s"} (money in, ${Number(summary.creditsTotal || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}) recorded for the bank reconciliation<br /></> : null}
               {!summary.credits && summary.card?.id === US_BANK_ID ? <span style={{ color: C.muted }}>No money in on this file. A wire or deposit still pending at the bank isn't in the CSV until it posts.<br /></span> : null}
               <span style={{ color: "#2F8F4E" }}>{summary.autoMatched} matched to receipts</span> · <span style={{ color: "#2F8F4E" }}>{summary.autoBooked} booked from rules</span> · {(summary.review || 0) + (summary.noReceipt || 0)} need you in To do

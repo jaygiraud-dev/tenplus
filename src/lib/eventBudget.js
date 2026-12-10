@@ -1,6 +1,7 @@
 
 export const STATUS_BUDGET = {
   consideration: "off",
+  planning: "off",
   planned: "off",
   cancelled: "off",
   scheduled: "forecast",
@@ -36,5 +37,14 @@ export function eventSpendSplit(events = []) {
     else { out.considering += cost; out.consideringCount += 1; }
   }
   for (const k of ["spent", "forecast", "considering", "cancelled"]) out[k] = Math.round(out[k] * 100) / 100;
+  return out;
+}
+
+export const PLANNING_STATUS = { key: "planning", label: "Planning", color: "#FFB347", budget: "off" };
+export function normalizeStatuses(list) {
+  const out = (Array.isArray(list) ? list : []).map((x) => (x && x.key === "confirmed" && x.label === "Confirmed" ? { ...x, label: "Registered" } : x));
+  if (!out.length || out.some((x) => x && (x.key === "planning" || x.key === "planned"))) return out;
+  const at = out.findIndex((x) => x && x.key === "consideration");
+  out.splice(at + 1, 0, { ...PLANNING_STATUS });
   return out;
 }

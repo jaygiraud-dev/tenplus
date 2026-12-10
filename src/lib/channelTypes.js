@@ -5,6 +5,7 @@ export const CHANNEL_TYPES = [
   { key: "natural_grocer",   label: "Natural grocer",       margin_pct: 42, retail_margin_pct: 0,  commission_pct: 0 },
   { key: "distributor",      label: "Broker / distributor", margin_pct: 25, retail_margin_pct: 42, commission_pct: 0 },
   { key: "distributor_keytrax", label: "Distributors (via KeyTrax)", margin_pct: 25, retail_margin_pct: 42, commission_pct: 0 },
+  { key: "wholesale_marketplace", label: "Wholesale marketplaces (Faire, Airgoods)", margin_pct: 42, retail_margin_pct: 0, commission_pct: 15, wholesale_per_can: 4.34 },
   { key: "cruise_line",      label: "Cruise line",          margin_pct: 42, retail_margin_pct: 0,  commission_pct: 0 },
   { key: "event_venue",      label: "Event venue",          margin_pct: 42, retail_margin_pct: 0,  commission_pct: 0 },
   { key: "amazon",           label: "Amazon",               margin_pct: 42, retail_margin_pct: 0,  commission_pct: 0 },

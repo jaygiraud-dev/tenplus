@@ -10,7 +10,7 @@ The columns, as they'll read once this moves in: **Idea · Reference · Shot Pla
 
 | Move | Job (`nextJob`) | Who | Where it runs |
 |---|---|---|---|
-| Idea → Reference | Find references | Claude | Apify search, or a link saved with + Ref |
+| Idea → Scripting | Her Yes on Ideas (a reference link is optional) | Dylan | the Ideas board |
 | Reference | Write her lines → Claude reviews → Final | Dylan, then Claude | the card (review already in the OS) |
 | → Shot Plan | Write the shot plan | Claude | background Claude job |
 | Shot Plan | Film it | Dylan | phone → ↑ B-roll → Drive |

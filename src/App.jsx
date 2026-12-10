@@ -10,7 +10,7 @@ import TeamAccess from "./components/TeamAccess";
 import { canOpen, canManageTeam, firstOpenTab, personFor, normEmail } from "./lib/teamAccess";
 import { helpKey } from "./lib/helpContent";
 import Mail from "./components/mail/Mail";
-import { onOpenApp } from "./lib/appNav";
+import { onOpenApp, openApp } from "./lib/appNav";
 import { startMailPrefetch, stopMailPrefetch } from "./lib/mailCache";
 import ComposeDock from "./components/mail/ComposeDock";
 import WhatsNew from "./components/WhatsNew";
@@ -25,6 +25,7 @@ import { DC, LC, sectionAccent, accentTokens } from "./lib/theme";
 import { mergeGanttDoc, parseDoc, canon } from "./lib/merge3";
 import { useAutoSave, useCommitOnClose, onFocusLeave } from "./lib/useAutoSave";
 import { authFetch } from "./lib/authFetch";
+import ModelRefresher from "./components/ModelRefresher";
 import { supplyAttention, supplyRiskCount, plannedMatsDate } from "./lib/supplyDeadlines";
 import FormulaGate from "./components/FormulaGate";
 import RnDLab from "./components/finance/RnDLab";
@@ -349,7 +350,7 @@ import Jacuzzi from "./Jacuzzi";
 import CompanyDashboard from "./components/dashboard/CompanyDashboard.jsx";
 import AlarmsBand from "./components/gantt/AlarmsBand.jsx";
 import EventTracker from "./components/EventTracker";
-import GanttDirections, { GanttStyleSwitch, useGanttStyle } from "./components/gantt/GanttDirections";
+import GanttDirections, { useGanttStyle } from "./components/gantt/GanttDirections";
 import Run1InboundSection, { openRun1Inbound } from "./components/ops/Run1InboundSection";
 import { taskView, dayOf } from "./lib/ganttDirections";
 import Wordmark from "./components/Wordmark";
@@ -366,7 +367,7 @@ import HardToggle from "./components/gantt/HardToggle.jsx";
 import { taskMetaLine } from "./lib/taskMeta.js";
 import WorkThread, { WorkChipText } from "./components/gantt/TaskWorkPanel.jsx";
 import { NOTES_READ_EVENT, announceNotesRead } from "./lib/taskWorkData.js";
-import { forSub, stillWaiting, subKey, summary as workSummary } from "./lib/taskWork";
+import { forSub, stillWaiting, subKey, summary as workSummary, todoPlan } from "./lib/taskWork";
 import { renameSub } from "./lib/taskWorkData";
 import { useTaskWork } from "./components/gantt/useTaskWork.js";
 import TaskAgenda from "./components/gantt/TaskAgenda.jsx";
@@ -377,6 +378,7 @@ import { summaryApi as doneSummaryApi, loadPostedContent } from "./lib/doneSumma
 import LinkPicker from "./components/gantt/LinkPicker.jsx";
 import { SIZES, DEFAULT_SIZE, PEOPLE, CAPACITY_SETTING } from "./lib/workload.js";
 import { completeTask, priorityOf, priorityPatch, REPEAT, addDefaults, settleDates, inListFor, withFittedSubtasks, fitDue } from "./lib/taskAgenda.js";
+import { pageEventId } from "./lib/eventProject";
 import { eventTasks, isEventTaskId, eventIdOf, eventDatesFromBar } from "./lib/eventBars";
 import { pingModelSync } from "./lib/modelSync";
 const ALLOWED_EMAILS = { "hendra@gherbal.com": "hendra", "dylan@gherbal.com": "dylan" };
@@ -477,7 +479,7 @@ function ScrumPanel({tasks,onClose,onCopy,copied}){
   const thisWk=tasks.filter(t=>(t.s||"todo")!=="done"&&t.start<e0&&t.end>=s0);
   const blkd=tasks.filter(t=>(t.s||"todo")==="blocked");
   const crit=tasks.filter(t=>t.crit&&(t.s||"todo")!=="done");
-  const cascade=(id,vis=new Set())=>{if(vis.has(id))return[];vis.add(id);return tasks.filter(t=>t.deps.includes(id)).flatMap(t=>[t,...cascade(t.id,new Set(vis))]);};
+  const cascade=(id,vis=new Set())=>{if(vis.has(id))return[];vis.add(id);return tasks.filter(t=>(t.deps||[]).includes(id)).flatMap(t=>[t,...cascade(t.id,new Set(vis))]);};
   return <div style={{borderBottom:"1px solid "+C.border,background:C.card,padding:"10px 16px"}}>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
       <span style={{fontSize:12,fontWeight:700,color:C.accent}}>Weekly scrum</span>
@@ -529,6 +531,7 @@ function EM({task,allTasks,allTargets,allContent,formulaLines=[],currentUser,wor
   const setSubOwner=(i,owner)=>setSubs(p=>p.map((s,j)=>j===i?{...s,owner}:s));
   const renameDone=i=>{const from=renameFrom.current;renameFrom.current=null;const to=subs[i]?.text;if(from!=null&&to&&from!==to)renameSub(supabase,task.id,from,to).then(()=>onWorkChange&&onWorkChange())};
   const tickByKey=text=>setSubs(p=>p.map(s=>subKey(s.text)===subKey(text)?{...s,done:true}:s));
+  const onTodo=(before,after,o={})=>setSubs(p=>todoPlan(p,before,after,{today:fmt(Date.now()),...o}));
   const askAbout=text=>setAboutReq({text,n:Date.now()});
   const focusSub=text=>{const k=subKey(text);setHiSub(k);setTimeout(()=>setHiSub(null),1600);const el=document.querySelector('[data-sub-row="'+String(k).replace(/"/g,'\\"')+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"})};
   const removeSub=i=>setSubs(p=>p.filter((_,j)=>j!==i));
@@ -545,6 +548,7 @@ function EM({task,allTasks,allTargets,allContent,formulaLines=[],currentUser,wor
     <Fl label="Project Name"><input value={name} onChange={e=>sN(e.target.value)} style={iS}/>
       <div data-task-meta style={{fontSize:12.5,color:C.muted,marginTop:5}}>{taskMetaLine(task)}</div></Fl>
     <DescBox value={desc} onChange={setDesc} iS={iS}/>
+    {pageEventId(task)&&<button type="button" data-open-event onClick={()=>{onClose();openApp({tab:"powerman",jacuzzi:{layer:"marketing",marketingSub:"events",openEventId:pageEventId(task)}})}} style={{...iS,width:"auto",cursor:"pointer",fontWeight:700,marginBottom:10}}>Open event ›</button>}
     <div style={{display:"flex",gap:8}}><Fl label="Start"><input type="date" value={start} onChange={e=>moveDates(e.target.value,end)} style={{...iS,width:145}}/></Fl><Fl label="End"><input type="date" value={end} onChange={e=>moveDates(start,e.target.value)} style={{...iS,width:145}}/></Fl></div>
     <div style={{display:"flex",gap:8}}><Fl label="Status"><select value={st} onChange={e=>sSt(e.target.value)} style={{...iS,width:140}}>{SK.map(k=><option key={k} value={k}>{STATUS[k].icon} {STATUS[k].label}</option>)}</select></Fl><Fl label="Blocked?"><button type="button" data-block-toggle aria-pressed={st==="blocked"} onClick={()=>{if(st==="blocked"){sSt(task.s_unblock&&!["blocked","done"].includes(task.s_unblock)?task.s_unblock:"todo");sBn("")}else{sSt("blocked")}}} style={{...iS,width:120,cursor:"pointer",fontWeight:700,background:st==="blocked"?C.red+"30":C.inputBg,color:st==="blocked"?C.red:C.muted,borderColor:st==="blocked"?C.red+"80":C.borderLight}}>{st==="blocked"?"⛔ Blocked":"Mark blocked"}</button></Fl><Fl label="Owner"><select value={ow} onChange={e=>sO(e.target.value)} style={{...iS,width:140}}>{Object.keys(OW).map(k=><option key={k} value={k}>{OW[k].label}</option>)}</select></Fl><Fl label="Workstream"><select value={ws} onChange={e=>sW(e.target.value)} style={{...iS,width:160}}>{WO.map(k=><option key={k} value={k}>{WS[k].label}</option>)}</select></Fl></div>
     {st==="blocked"&&<Fl label="Blocked by what?"><input data-block-note value={bn} list={"tv-bn-"+task.id} onChange={e=>{const v=e.target.value;sBn(v);const hit=depPool.find(x=>x.id!==task.id&&(x.s||"todo")!=="done"&&String(x.name||"").trim().toLowerCase()===v.trim().toLowerCase());if(hit&&!deps.includes(hit.id))sD(p=>[...p,hit.id])}} placeholder="A note (e.g. waiting on TikTok to reply), or pick a project" style={iS}/><datalist id={"tv-bn-"+task.id}>{depPool.filter(x=>x.id!==task.id&&(x.s||"todo")!=="done").map(x=><option key={x.id} value={x.name}/>)}</datalist><div style={{fontSize:12,color:C.muted,marginTop:4}}>Picking a project also adds it under Blocked by, below.</div></Fl>}
@@ -574,7 +578,7 @@ function EM({task,allTasks,allTargets,allContent,formulaLines=[],currentUser,wor
     {tickHint&&<div role="status" style={{fontSize:12.5,color:"#FFB347",margin:"-6px 0 10px"}}>Work on “{tickHint}” is still waiting on approval.</div>}
     <Fl label="Comments & work">
       {workMissing?<div style={{fontSize:13,color:C.muted}}>Comments and work aren't set up yet.</div>:<div>
-        <WorkThread C={C} iS={iS} task={task} subs={subs.map(x=>x.text)} me={currentUser} supabase={supabase} aboutReq={aboutReq} onFocusSub={focusSub} onNotice={setWorkNote} onChanged={onWorkChange} onApproved={tickByKey}/>
+        <WorkThread C={C} iS={iS} task={task} subs={subs.map(x=>x.text)} me={currentUser} supabase={supabase} aboutReq={aboutReq} onFocusSub={focusSub} onNotice={setWorkNote} onChanged={onWorkChange} onApproved={tickByKey} onTodo={onTodo}/>
         {workNote&&<div role="status" style={{fontSize:12.5,color:C.green,marginTop:6}}>{workNote}</div>}
       </div>}
     </Fl>
@@ -703,7 +707,12 @@ useEffect(()=>{
     setSession(session);
     setAuthReady(true);
   });
-  const{data:{subscription}}=supabase.auth.onAuthStateChange((_,s)=>{
+  let hadSession=null;
+  const reloadOnce=()=>{try{const t=Number(sessionStorage.getItem("tenplus_signin_reload")||0);if(Date.now()-t<15000)return false;sessionStorage.setItem("tenplus_signin_reload",String(Date.now()));}catch{return false}window.location.reload();return true;};
+  const{data:{subscription}}=supabase.auth.onAuthStateChange((ev,s)=>{
+    if(ev==="INITIAL_SESSION")hadSession=!!s;
+    else if(ev==="SIGNED_IN"&&s&&hadSession===false&&reloadOnce())return;
+    if(ev!=="INITIAL_SESSION")hadSession=!!s;
     setSession(s);
     if(!s?.user?.email){setCurrentUser(null);setTeam({state:"none"});localStorage.removeItem("tenplus_user");}
   });
@@ -879,34 +888,9 @@ useEffect(()=>{
 useEffect(()=>{const h=e=>{if(saveError||syncing||saveT.current){e.preventDefault();e.returnValue=""}};window.addEventListener("beforeunload",h);return()=>window.removeEventListener("beforeunload",h)},[saveError,syncing]);
 const TODAY_LEAD_PX=CW*4;
 const [ganttStyle,setGanttStyle]=useGanttStyle();
-const classicGantt=activeTab==="timeline"&&activeView==="gantt"&&ganttStyle==="classic";
-const [tlViewW,setTlViewW]=useState(0);
-useEffect(()=>{
-  const el=scrollRef.current;
-  if(!el||!classicGantt)return;
-  const measure=()=>setTlViewW(el.clientWidth);
-  measure();
-  if(typeof ResizeObserver==="undefined")return;
-  const ro=new ResizeObserver(measure);ro.observe(el);
-  return()=>ro.disconnect();
-},[loaded,classicGantt]);
-const tlPad=Math.max(0,tlViewW-TODAY_LEAD_PX-(TWK*CW-todayPx));
-useEffect(()=>{
-  if(!loaded||!classicGantt)return;
-  let r1,r2;
-  r1=requestAnimationFrame(()=>{r2=requestAnimationFrame(()=>{
-    const el=scrollRef.current;if(!el)return;
-    const max=Math.max(0,el.scrollWidth-el.clientWidth);
-    el.scrollLeft=Math.min(max,Math.max(0,todayPx-TODAY_LEAD_PX));
-  })});
-  return()=>{cancelAnimationFrame(r1);cancelAnimationFrame(r2)};
-},[loaded,classicGantt,tlPad]);
-
-const onScroll=useCallback(()=>{if(namesRef.current&&scrollRef.current&&namesRef.current.scrollTop!==scrollRef.current.scrollTop)namesRef.current.scrollTop=scrollRef.current.scrollTop},[]);
-const onNamesScroll=useCallback(()=>{if(namesRef.current&&scrollRef.current&&scrollRef.current.scrollTop!==namesRef.current.scrollTop)scrollRef.current.scrollTop=namesRef.current.scrollTop},[]);
 const stampRev=t=>stampTaskDone(t,formulaRef.current);
 const updateTask=useCallback((id,patch)=>setTasks(p=>{const {s:ns,...rest0}=patch;const cur=p.find(t=>t.id===id);const rest=cur?withFittedSubtasks(cur,rest0):rest0;let out=p.map(t=>t.id===id?stampRev(rest.n!==undefined?stampSubDone(t,{...t,...rest}):{...t,...rest}):t);if(ns!==undefined){const nid=uid();out=completeTask(out,id,ns,{newId:nid}).map(t=>t.id===id||t.id===nid?stampRev(t):t);}return out;}),[]);
-const deleteTask=useCallback(id=>{pendingDeletes.current.add(id);setTasks(p=>p.filter(t=>t.id!==id).map(t=>({...t,deps:t.deps.filter(x=>x!==id)})))},[]);
+const deleteTask=useCallback(id=>{pendingDeletes.current.add(id);setTasks(p=>p.filter(t=>t.id!==id).map(t=>({...t,deps:(t.deps||[]).filter(x=>x!==id)})))},[]);
 const addTask=useCallback((wsK,data)=>setTasks(p=>[...p,{id:uid(),ws:wsK,deps:[],crit:false,s:"todo",o:"",n:"",...data}]),[]);
 const createBacklogTask=useCallback(({name,ws="product",o="",n="",vendor=""})=>{
   const t={id:uid(),ws,name,start:null,end:null,backlog:true,vendor,deps:[],crit:false,s:"todo",o,n:n||(vendor?"Vendor: "+vendor:"")};
@@ -1151,13 +1135,14 @@ return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'
   currentUser={currentUser}
 
   fcStartDate={(targets.find(t=>t.name==="FC Campaign Official Start Date")||{}).date || d(6,15)}
-  EventTrackerComponent={<EventTracker C={C} supabase={supabase}/>}
+  EventTrackerComponent={<EventTracker C={C} supabase={supabase} openEventId={jacuzziNav?.openEventId} openEventKey={jacuzziNav?._t}/>}
   SupplyChainComponent={<SupplyChain C={C} supabase={supabase} currentUser={currentUser} ganttTasks={tasks} onCreateGanttTask={createBacklogTask} onAddSubtask={addSubtaskToTask} onSetTaskStatus={(id,s)=>updateTask(id,{s})}/>}
   RnDComponent={<RnDLab C={C} supabase={supabase} tasks={tasks} setTasks={setTasks} formula={formula} setFormula={setFormula}/>}
 />}
 
 {activeTab==="mail"&&<div className="tv-enter" style={PAGE}><Mail C={C}/></div>}
 <ComposeDock C={C}/>
+<ModelRefresher C={C} supabase={supabase}/>
 {activeTab==="drive"&&<div className="tv-enter" style={{...PAGE,padding:"20px 24px"}}><DriveBrowser C={C}/></div>}
 {activeTab==="resources"&&<div className="tv-enter" style={{...PAGE,padding:"20px 24px"}}><Resources C={C} currentUser={currentUser}/></div>}
 {activeTab==="whatsnew"&&<div className="tv-enter" style={PAGE}><WhatsNew C={C}/></div>}
@@ -1167,100 +1152,11 @@ return(<div style={{background:C.bg,color:C.text,minHeight:"100vh",fontFamily:"'
 {activeTab==="timeline"&&activeView==="list"&&<div className="tv-enter" style={PAGE}><AlarmsBand C={C} supabase={supabase} currentUser={currentUser} viewer={ownerFilter} tasks={tasks} targets={targets} prodTargetDate={prodTargetDate} prodTentative={prodTentative} copackerName={copackerName} runOverrides={runOverrides} suppliers={suppliers} orderedVendors={orderedVendors} leadRisks={LEAD_RISKS} goTo={(tab,target)=>{setActiveTab(tab);if(tab==="powerman"&&target)setJacuzziNav({...target,_t:Date.now()});if(tab==="timeline"&&target?.view)setActiveView(target.view);if(tab==="timeline"&&target?.task)setEditId(target.task);}}/><TaskAgenda C={C} ws={WS} me={currentUser} work={taskWork.work} tasks={agendaTasks} viewer={ownerFilter} onEdit={id=>{setEditId(id);setSelected(null)}} onAdd={group=>setAdding({ws:currentUser==="hendra"?"product":"brand",initial:addDefaults(group)})} allTasks={tasks} people={ownerFilter==="dylan"||ownerFilter==="hendra"?[ownerFilter]:PEOPLE} capacity={taskCapacity} onSetCapacity={(who,hours)=>{const next={...taskCapacity};if(hours==null)delete next[who];else next[who]=hours;setTaskCapacity(next);supabase.from("settings").upsert({key:CAPACITY_SETTING,value:JSON.stringify(next)},{onConflict:"key"}).then(({error})=>{if(error)console.error("task_capacity:",error.message)});}} onPatch={(id,patch)=>updateTask(id,patch)} onDelete={id=>deleteTask(id)} onRestore={task=>{pendingDeletes.current.delete(task.id);setTasks(p=>p.some(x=>x.id===task.id)?p.map(x=>x.id===task.id?stampRev(task):x):[...p,stampRev(task)])}} onSetStatus={(id,st)=>updateTask(id,{s:st})} onToggleSubtask={(id,idx)=>updateTask(id,{n:toggleCheck(tasks.find(t=>t.id===id)?.n,idx)})}/></div>}
 {activeTab==="timeline"&&activeView==="formula"&&<div className="tv-enter" style={PAGE}><FormulaGate C={C} tasks={tasks} formula={formula} onSetFormula={setFormula} onSetTasks={setTasks} onEditTask={id=>{setEditId(id);setSelected(null)}}/></div>}
 {activeTab==="timeline"&&activeView==="done"&&<div className="tv-enter" style={PAGE}><DoneRecap C={C} tasks={tasks} ws={WS} summaryApi={doneSummaryApi} loadPosts={loadPostedContent} currentUser={currentUser} onToggle={(id,idx)=>updateTask(id,{n:toggleCheck(tasks.find(t=>t.id===id)?.n,idx)})} onEdit={id=>{setEditId(id);setSelected(null)}} onOpenList={()=>setActiveView("list")}/></div>}
-{activeTab==="timeline"&&activeView==="gantt"&&<Run1InboundSection supabase={supabase}/>}
-{activeTab==="timeline"&&activeView==="gantt"&&ganttStyle!=="classic"&&<GanttDirections style={ganttStyle} onChange={setGanttStyle}
+{activeTab==="timeline"&&activeView==="gantt"&&<Run1InboundSection supabase={supabase} tasks={tasks} onPatch={(id,patch)=>updateTask(id,patch)} onOpen={id=>{setSelected(null);setEditId(id)}} onAddRun={task=>setTasks(p=>p.some(x=>x.id===task.id)?p:[...p,stampRev(task)])} onAddTask={task=>setTasks(p=>p.some(x=>x.id===task.id)?p:[...p,stampRev(task)])}/>}
+{activeTab==="timeline"&&activeView==="gantt"&&<GanttDirections style={ganttStyle} onChange={setGanttStyle}
   views={gdViews} doneViews={gdDone} today={gdToday} ws={gdWs} wsOrder={WO}
   prod={(()=>{const pd=resolveProductionDate({targetDate:prodTargetDate,tasks,targets})?.date;return pd?dayOf(pd):null})()}
   onOpen={id=>{setSelected(null);setEditId(id)}} onAdd={()=>setAdding("product")}/>}
-{classicGantt&&<GanttStyleSwitch style={ganttStyle} onChange={setGanttStyle} compact/>}
-{classicGantt&&<div style={{display:"flex",height:"calc(100vh - "+(headerH+52)+"px)"}}>
-<div ref={namesRef} onScroll={onNamesScroll} style={{width:NW,flexShrink:0,borderRight:"1px solid "+C.border,overflowY:"auto",scrollbarWidth:"none"}}>
-<div style={{height:22,borderBottom:"1px solid "+C.border}}/>
-{WO.map(wsKey=>{if(doneWorkstreams.has(wsKey)&&!showDone)return null;const h=wsHealth[wsKey];const isCollapsed=collapsed.has(wsKey);const wsTasks=grouped[wsKey]||[];const cnt=wsTasks.length;return(
-<div key={wsKey}>
-<div style={{height:22,padding:"0 12px",display:"flex",alignItems:"center",justifyContent:"space-between",fontSize:12,fontWeight:700,color:WS[wsKey].color,background:"rgba(255,255,255,0.015)",borderBottom:"1px solid "+C.border,cursor:"pointer",userSelect:"none"}} onClick={()=>toggleCollapse(wsKey)}>
-  <div style={{display:"flex",alignItems:"center",gap:4}}>
-    {cnt>0&&<span style={{fontSize:12,opacity:0.7,transition:"transform 0.15s",display:"inline-block",transform:isCollapsed?"rotate(-90deg)":"rotate(0deg)"}}>▼</span>}
-    <span>{WS[wsKey].label}</span>
-    {isCollapsed&&cnt>0&&<span style={{fontSize:7,fontWeight:600,color:WS[wsKey].color,opacity:0.6}}>({cnt})</span>}
-    {!isCollapsed&&(()=>{const tot=wsTotalDur(wsKey,tasks);return tot?<span style={{fontSize:7,fontWeight:600,color:WS[wsKey].color,opacity:0.5,marginLeft:3}}>{tot}</span>:null})()}
-  </div>
-  <div style={{display:"flex",alignItems:"center",gap:5}}>
-    <button onClick={e=>{e.stopPropagation();setAdding(wsKey)}} style={{background:"none",border:"none",color:WS[wsKey].color,cursor:"pointer",fontSize:14.5,padding:0,lineHeight:1}}>+</button>
-  </div>
-</div>
-{!isCollapsed&&wsTasks.map(task=>(
-<NF key={task.id} notes={task.n} taskId={task.id} onToggle={(id,idx)=>updateTask(id,{n:toggleCheck(tasks.find(t=>t.id===id)?.n,idx)})}>
-<div style={{height:RH,display:"flex",alignItems:"center",padding:"0 4px",gap:4,borderBottom:"1px solid "+C.border,cursor:"pointer",background:selected===task.id?C.cardHover:"transparent"}} onClick={()=>setSelected(selected===task.id?null:task.id)} onDoubleClick={()=>{setEditId(task.id);setSelected(null)}}>
-<button onClick={e=>{e.stopPropagation();cycleStatus(task.id)}} title={"Status: "+STATUS[task.s||"todo"].label+" (click to cycle)"} style={{background:"none",border:"none",cursor:"pointer",padding:0,lineHeight:1,flexShrink:0}}><SB status={task.s||"todo"} size={13}/></button>
-<OB owner={task.o||""}/>
-<span style={{fontSize:12,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flex:1,color:(task.s||"todo")==="done"?C.muted:(task.crit?C.cream:C.text),opacity:(task.s||"todo")==="done"?0.55:1,fontWeight:task.crit?600:400}}>{task.name}</span>
-</div></NF>))}
-</div>);})}
-</div>
-
-<div ref={scrollRef} onScroll={onScroll} style={{flex:1,overflow:"auto"}}>
-<div style={{width:TWK*CW+tlPad,position:"relative"}}>
-{}
-{months.map(m=><div key={"mg"+m.week} style={{position:"absolute",left:m.x,top:0,bottom:0,width:1,background:C.borderLight,zIndex:0,pointerEvents:"none"}}/>)}
-{}
-<div style={{position:"absolute",left:todayPx-1,top:0,bottom:0,width:2,background:C.accent,opacity:0.5,zIndex:4,pointerEvents:"none"}}/>
-<div style={{height:22,position:"sticky",top:0,background:C.bg,zIndex:5,borderBottom:"1px solid "+C.border}}>
-  {months.map((m,i)=>{const nx=i<months.length-1?months[i+1].x:TWK*CW;return <div key={"ml"+m.week} style={{position:"absolute",left:m.x,width:nx-m.x,height:22,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:C.muted}}>{m.label.toUpperCase()}</div>})}
-  {}
-  {months.map(m=><div key={"mt"+m.week} style={{position:"absolute",left:m.x,bottom:0,width:1,height:8,background:C.muted,pointerEvents:"none"}}/>)}
-  {}
-  <div style={{position:"absolute",left:todayPx,top:4,zIndex:7,pointerEvents:"none",transform:"translateX(-50%)",background:C.accent,color:C.bg,fontSize:12,fontWeight:700,padding:"1px 5px",borderRadius:3,whiteSpace:"nowrap"}}>{fmtS(today)}</div>
-</div>
-{}
-<svg style={{position:"absolute",left:0,top:0,width:TWK*CW,height:taskLayout.totalHeight,pointerEvents:"none",zIndex:6,overflow:"visible"}}>
-  <defs>
-    <marker id="depArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill={C.muted}/>
-    </marker>
-  </defs>
-  {tasks.flatMap(t=>(t.deps||[]).map(depId=>{const from=taskLayout.pos[depId],to=taskLayout.pos[t.id];if(!from||!to)return null;const fx=from.endX,fy=from.y,tx=to.startX,ty=to.y;const midX=Math.max(fx+8,tx-8);const d=`M${fx},${fy} L${midX},${fy} L${midX},${ty} L${tx-4},${ty}`;return <path key={t.id+"-"+depId} d={d} stroke={C.muted} strokeWidth={1} fill="none" strokeDasharray="3,3" opacity={0.6} markerEnd="url(#depArrow)"/>;}))}
-</svg>
-{WO.map(wsKey=>{if(doneWorkstreams.has(wsKey)&&!showDone)return null;const wsC=WS[wsKey].color;const isCollapsed=collapsed.has(wsKey);const wsTasks=grouped[wsKey]||[];return <div key={wsKey}>
-<div style={{height:22,borderBottom:"1px solid "+C.border,background:C.card+"80",position:"relative",overflow:"visible"}}>
-  {targets.filter(tg=>tg.ws===wsKey).map(tg=>{const tx=wk(tg.date)*CW+CW/2;const tc=WS[wsKey].color;const dL=Math.round((tg.date-today)/DAY);const sc=dL<0?"#FF6B6B":dL<=14?"#FFB347":tc;return <div key={tg.id} title={tg.name+" · "+fmtS(tg.date)} onClick={()=>setEditTarget(tg.id)} style={{position:"absolute",left:tx-7,top:3,width:14,height:14,transform:"rotate(45deg)",background:sc,opacity:0.9,cursor:"pointer",zIndex:5,border:"2px solid "+sc+"80"}}><div style={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%) rotate(-45deg)",fontSize:7,fontWeight:800,color:"#000",whiteSpace:"nowrap",letterSpacing:"-0.02em"}}>{Math.abs(dL)}d</div></div>;})}
-</div>
-{!isCollapsed&&wsTasks.map(task=>{const sw=wk(task.start),ew=wk(task.end);const bl=Math.round((task.start-TS)/WEEK*CW);const bw=Math.max(2,Math.round((task.end-task.start)/WEEK*CW));const isDone=(task.s||"todo")==="done",isOD=!isDone&&task.end<today,isBlk=(task.s||"todo")==="blocked",isAct=(task.s||"todo")==="in_progress";const barC=isDone?C.greenDim:isBlk?C.red+"50":isOD?wsC+"70":isAct?wsC+"55":wsC+"30";const borC=isDone?C.green+"60":isBlk?C.red+"70":isOD?wsC+"80":isAct?wsC+"90":wsC+"45";
-return <NF key={task.id} notes={task.n} dir="down" taskId={task.id} onToggle={(id,idx)=>updateTask(id,{n:toggleCheck(tasks.find(t=>t.id===id)?.n,idx)})}><div style={{height:RH,position:"relative",borderBottom:"1px solid "+C.border}}>
-{task.ms
-  ?(()=>{const daysAway=Math.round((task.end-today)/DAY);return <div onDoubleClick={()=>{setEditId(task.id);setSelected(null)}} onClick={()=>setSelected(selected===task.id?null:task.id)} style={{position:"absolute",top:RH/2-(RH-14)/2,left:sw*CW+CW/2-(RH-14)/2,width:RH-14,height:RH-14,transform:"rotate(45deg)",cursor:"pointer",zIndex:3,background:isDone?`linear-gradient(135deg, ${C.greenDim}, ${C.green})`:`linear-gradient(135deg, ${wsC}, ${wsC}cc)`,border:"1.5px solid "+C.cream,boxShadow:`0 2px 8px ${wsC}40`}}><div style={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%) rotate(-45deg)",fontSize:7,fontWeight:800,color:"#fff",whiteSpace:"nowrap",letterSpacing:"-0.02em",fontFamily:"'JetBrains Mono', monospace"}}>{daysAway<0?Math.abs(daysAway)+"d":daysAway+"d"}</div></div>})()
-  :<div className="tv-bar" data-task={task.id} onMouseDown={e=>handleDrag(e,task.id,"move")} onDoubleClick={()=>{setEditId(task.id);setSelected(null)}} style={{position:"absolute",top:5,height:RH-10,borderRadius:4,left:bl,width:bw,cursor:"grab",zIndex:3,background:barC,boxShadow:"inset 0 0 0 1px "+borC}}>
-<div onMouseDown={e=>handleDrag(e,task.id,"start")} style={{position:"absolute",left:0,top:0,bottom:0,width:6,cursor:"ew-resize"}}/>
-<div onMouseDown={e=>handleDrag(e,task.id,"end")} style={{position:"absolute",right:0,top:0,bottom:0,width:6,cursor:"ew-resize"}}/>
-<div style={{position:"absolute",left:0,top:0,bottom:0,width:3,borderRadius:"3px 0 0 3px",background:wsC,opacity:0.9}}/>
-{task.event&&<div style={{position:"absolute",left:bw>90?bw+6:bw+6,top:0,lineHeight:(RH-10)+"px",fontSize:12,color:C.text2,whiteSpace:"nowrap",pointerEvents:"none"}}>{bw>90?"":task.name+" · "}{fmtS(task.start)}{task.end-task.start>DAY?"–"+fmtS(task.end-DAY):""}</div>}
-{bw>90&&<div style={{padding:"0 8px 0 10px",fontSize:12,color:"#fff",lineHeight:(RH-12)+"px",overflow:"hidden",whiteSpace:"nowrap",textOverflow:"ellipsis",fontWeight:600,letterSpacing:"0.01em",textShadow:"0 1px 2px rgba(0,0,0,0.4)"}}>{task.name}{(()=>{const p=taskPct(task.n);return p>0&&!isDone?<span style={{marginLeft:5,opacity:0.85,fontFamily:"'JetBrains Mono',monospace",fontSize:12}}>{p}%</span>:null})()}</div>}
-{(()=>{const p=isDone?100:taskPct(task.n);return p>0?<div style={{position:"absolute",bottom:0,left:3,right:0,height:4,background:"rgba(0,0,0,0.3)",borderRadius:"0 0 2px 0",zIndex:4}}>
-  <div style={{position:"absolute",left:0,top:0,bottom:0,width:p+"%",background:isDone?C.green:wsC,opacity:0.75,borderRadius:"0 0 2px 0",transition:"width 0.2s"}}/>
-</div>:null})()}
-{(task.milestone_ids||[]).length>0&&(()=>{const lnkd=targets.filter(tg=>(task.milestone_ids||[]).includes(tg.id));if(!lnkd.length)return null;return<div style={{position:"absolute",top:2,right:3,display:"flex",gap:2,zIndex:5,pointerEvents:"none"}}>{lnkd.map(tg=>{const dL=Math.round((tg.date-today)/DAY);const mc=dL<0?"#FF6B6B":dL<=14?"#FFB347":wsC;return<div key={tg.id} title={"→ "+tg.name+(dL<0?" (overdue)":dL===0?" (today)":" · "+dL+"d")} style={{width:7,height:7,transform:"rotate(45deg)",background:mc,opacity:0.95,flexShrink:0,border:"1px solid "+mc+"80"}}/>;})} </div>;})()}
-</div>}</div></NF>})}
-</div>})}
-</div></div></div>}
-
-{classicGantt&&selected&&!editId&&!adding&&(()=>{const task=tasks.find(t=>t.id===selected);if(!task)return null;const ws=WS[task.ws],st=STATUS[task.s||"todo"],ow=OW[task.o||""];const depT=task.deps.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);const blk=tasks.filter(t=>t.deps.includes(task.id));
-const cascade=(id,vis=new Set())=>{if(vis.has(id))return[];vis.add(id);return tasks.filter(t=>t.deps.includes(id)).flatMap(t=>[t,...cascade(t.id,new Set(vis))]);};
-const cs=(task.s||"todo")==="blocked"?cascade(task.id):[];
-return <div style={{position:"fixed",bottom:0,left:0,right:0,background:C.card,borderTop:"2px solid "+ws.color,padding:"10px 16px",zIndex:10,display:"flex",gap:16,alignItems:"flex-start",fontSize:13}}>
-<div style={{flex:1,minWidth:0}}>
-<div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}><SB status={task.s||"todo"} size={13}/><span style={{fontWeight:700,color:ws.color}}>{task.name}</span><OB owner={task.o||""} size={10}/></div>
-<div style={{color:C.muted}}>{fmtS(task.start)} → {fmtS(task.end)} · {st.label}{task.crit&&<span style={{color:C.accent,fontWeight:600,marginLeft:6}}>Critical</span>}</div>
-{(task.s||"todo")==="blocked"&&<div data-blocked-note style={{marginTop:3,fontSize:12.5,color:"#FF6B6B",fontWeight:700}}>⛔ {task.bn?"Blocked by: "+task.bn:"Blocked"}</div>}
-{task.n&&<div style={{color:C.muted,marginTop:3,fontSize:12,lineHeight:1.4,maxWidth:400}}>{(()=>{let ci=0;return task.n.split("\n").map((line,i)=>{const t2=line.trim();const isU=/^□\s/.test(t2),isC=/^[☑✓✅]\s/.test(t2);if(isU||isC){const idx=ci;ci++;const sp=splitSub(t2.replace(/^[□☑✓✅]\s*/,""));const txt=sp.text+(sp.due?" 📅 "+sp.due:"");return <div key={i} style={{display:"flex",alignItems:"flex-start",gap:4,cursor:"pointer"}} onClick={e=>{e.stopPropagation();updateTask(task.id,{n:toggleCheck(task.n,idx)})}}><span style={{color:isC?C.green:"#8A8A8A"}}>{isC?"☑":"☐"}</span><span style={{textDecoration:isC?"line-through":"none"}}>{txt}</span>{sp.owner&&<span style={{fontSize:11.5,fontWeight:700,padding:"0 6px",borderRadius:8,border:"1px solid "+C.borderLight,color:C.text,flexShrink:0}}>{sp.owner==="hendra"?"Hendra":"Dylan"}</span>}</div>}return <div key={i}>{line}</div>})})()}</div>}
-{cs.length>0&&<div style={{marginTop:4,fontSize:12,color:"#FF6B6B"}}>↓ Blocking {cs.length} downstream: {cs.slice(0,3).map(x=>x.name.split(" ").slice(0,3).join(" ")).join(" → ")}{cs.length>3?"...":""}</div>}
-{(task.linked_content_ids||[]).length>0&&(()=>{const lc=(allContent||[]).filter(c=>(task.linked_content_ids||[]).includes(c.id));if(!lc.length)return null;const posted=lc.filter(c=>c.status==="posted").length;const allDone=posted===lc.length;return <div style={{marginTop:4,fontSize:12,color:allDone?C.green:C.muted}}>{allDone?"\u2713":"\u25cb"} Content: {posted}/{lc.length} posted \u00b7 {lc.slice(0,4).map(c=>(c.short_id||"?")+(c.status==="posted"?"\u2713":"")).join(" ")}{lc.length>4?` +${lc.length-4}`:""}</div>;})()}
-</div>
-{depT.length>0&&<div style={{flexShrink:0}}><div style={{color:C.muted,fontWeight:600,marginBottom:2}}>Blocked by:</div>{depT.map(dd=><div key={dd.id} style={{color:(dd.s||"todo")==="done"?C.green:C.accent}}>{(dd.s||"todo")==="done"?"\u2713":"\u25CB"} {dd.name}</div>)}</div>}
-{blk.length>0&&<div style={{flexShrink:0}}><div style={{color:C.muted,fontWeight:600,marginBottom:2}}>Blocks:</div>{blk.map(dd=><div key={dd.id} style={{color:C.muted}}>{dd.name}</div>)}</div>}
-<button onClick={()=>{updateTask(task.id,{ms:!task.ms})}} title={task.ms?"Remove milestone":"Make milestone"} style={{...bG,padding:"4px 10px",flexShrink:0,color:task.ms?C.accent:C.muted,borderColor:task.ms?C.accent:C.borderLight}}>{task.ms?"◆ Milestone":"◇ Milestone"}</button>
-<button onClick={()=>{setEditId(task.id);setSelected(null)}} style={{...bG,padding:"4px 10px",flexShrink:0}} title="Edit project">✎</button>
-<button onClick={()=>setSelected(null)} style={{background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:13,flexShrink:0,padding:"4px 8px",border:"1px solid "+C.borderLight,borderRadius:3}}>×</button>
-</div>})()}
 
 {editId&&editTask&&<EM task={editTask} currentUser={currentUser} work={taskWork.work} workMissing={taskWork.missing} onWorkChange={taskWork.reload} allTasks={tasks} allTargets={targets} allContent={allContent} formulaLines={lineList(formula)} onSave={patch=>updateTask(editId,patch)} onDelete={()=>{deleteTask(editId);setEditId(null);setSelected(null)}} onClose={()=>setEditId(null)}/>}
 {adding&&<AM currentUser={currentUser} wsKey={typeof adding==="string"?adding:adding.ws} initial={typeof adding==="string"?null:adding.initial} allTasks={tasks} defaultOwner={currentUser||"dylan"} formulaLines={lineList(formula)} onAdd={(wsK,data)=>addTask(wsK,data)} onClose={()=>setAdding(null)}/>}

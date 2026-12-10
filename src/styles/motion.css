@@ -43,6 +43,7 @@ div[style*="position: fixed"][style*="inset: 0"] > div:first-child { animation: 
 
 .tv-lift { transition: transform 160ms var(--tv-ease), box-shadow 160ms var(--tv-ease); }
 .tv-lift:hover { transform: translateY(-3px); }
+.tv-lift:hover::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; }
 
 .tv-fill { transform-origin: left center; animation: tv-fill 600ms var(--tv-ease) both; }
 

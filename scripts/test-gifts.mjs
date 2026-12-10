@@ -2,6 +2,7 @@
 import {
   statusPatch, addressStatus, giftCost, topBand, orderDetails, yourMove, peopleFrom, findPeople, linkPatch,
   parseCsv, sheetRowToGift, importPlan, reviewAskDefault, reviewState, addressText, filterGifts,
+  orderMatchPlan, orderStatus, reviewQueue, orderMoves, firstName, readReviewStatus,
 } from "../src/lib/gifts.js";
 
 let fails = 0;
@@ -74,6 +75,40 @@ const dylan = sheetRowToGift(rows[2]);
 eq("a shipped row without an address is kept, at the status the OS allows, with a note", [dylan.status, dylan.pack, dylan.ship_date, dylan.shopify_order_name, !!dylan.klaviyo_added_at, dylan.review_ask_ok, /address/.test(dylan.notes)], ["need_address", "8-pack", "2026-12-12", "1042", true, false, true]);
 const plan = importPlan(rows, { existing: [{ name: "Donna", campaign_id: "x" }], people, campaignId: "x" });
 eq("import: Donna is in already, Pia links to her creator card", [plan.add.map((g) => g.name), plan.skip.length, plan.add[0].creator_id, plan.add[0].recipient_type], [["Pia Fonte", 'Dylan, "the boss"'], 1, "c1", "creator"]);
+
+const H = "a".repeat(32), H2 = "b".repeat(32);
+const ord = (id, name, x = {}) => ({ id, name, created_at: "2026-12-14T10:00:00Z", subtotal_price: 0, cancelled_at: null, test: false, email_hash: null, shipped_at: null, delivered_at: null, ...x });
+const gft = (id, x = {}) => ({ id, name: id, status: "ready_to_order", created_at: "2026-12-10T00:00:00Z", ...addr, ...x });
+eq("order status from its dates", [orderStatus(ord(1, "#1")), orderStatus(ord(1, "#1", { shipped_at: "x" })), orderStatus(ord(1, "#1", { shipped_at: "x", delivered_at: "y" }))], ["order_created", "shipped", "delivered"]);
+let mp = orderMatchPlan([gft("pia", { email_hash: H })], [ord(1042, "#1042", { email_hash: H })]);
+eq("an email match: the order, Order created, matched by email", mp.updates.map((u) => [u.id, u.patch.shopify_order_id, u.patch.shopify_order_name, u.patch.matched_via, u.patch.status]), [["pia", 1042, "#1042", "email", "order_created"]]);
+mp = orderMatchPlan([gft("pia", { email_hash: H })], [ord(1042, "#1042", { email_hash: H, shipped_at: "2026-12-15T18:00:00Z", delivered_at: "2026-12-18T20:00:00Z" })]);
+eq("a delivered order jumps straight to Delivered with both dates", [mp.updates[0].patch.status, mp.updates[0].patch.ship_date, mp.updates[0].patch.delivered_at], ["delivered", "2026-12-15", "2026-12-18T20:00:00Z"]);
+mp = orderMatchPlan([gft("pia", { email_hash: H })], [ord(1042, "#1042", { email_hash: H, subtotal_price: 29.96 })]);
+eq("a paid order is never a gift", [mp.updates.length, mp.unlinked.length], [0, 0]);
+mp = orderMatchPlan([gft("pia", { email_hash: H })], [ord(1042, "#1042", { email_hash: H, cancelled_at: "x" })]);
+eq("a cancelled order is never matched", mp.updates.length, 0);
+mp = orderMatchPlan([gft("pia", { email_hash: H, created_at: "2027-03-01T00:00:00Z" })], [ord(1042, "#1042", { email_hash: H })]);
+eq("an old free order (before the window) doesn't match a new gift", mp.updates.length, 0);
+mp = orderMatchPlan([gft("don", { shopify_order_name: "1050", status: "order_created", matched_via: "manual" })], [ord(1050, "#1050", { shipped_at: "2026-12-16T00:00:00Z" })]);
+eq("a typed order number: linked and moved to Shipped", [mp.updates[0].patch.shopify_order_id, mp.updates[0].patch.status, mp.updates[0].patch.matched_via], [1050, "shipped", undefined]);
+mp = orderMatchPlan([gft("a", { email_hash: H }), gft("b", { email_hash: H, shopify_order_name: "#7" })], [ord(7, "#7", { email_hash: H }), ord(8, "#8", { email_hash: H })]);
+eq("a typed number keeps its order; the email match takes the other", mp.updates.map((u) => [u.id, u.patch.shopify_order_id]).sort(), [["a", 8], ["b", 7]]);
+mp = orderMatchPlan([gft("pia", { status: "delivered", shopify_order_id: 1042, shopify_order_name: "#1042", ship_date: "2026-12-15", delivered_at: "x" })], [ord(1042, "#1042", { shipped_at: "2026-12-15T00:00:00Z" })]);
+eq("never backwards: a delivered gift stays delivered", mp.updates.length, 0);
+mp = orderMatchPlan([gft("no-addr", { status: "order_created", shopify_order_name: "#9", address1: "" })], [ord(9, "#9", { shipped_at: "2026-12-15T00:00:00Z" })]);
+eq("no address: the order is linked, the status left for a person", [mp.updates[0].patch.shopify_order_id, mp.updates[0].patch.status, mp.updates[0].patch.ship_date], [9, undefined, "2026-12-15"]);
+mp = orderMatchPlan([gft("pia", { email_hash: H })], [ord(1042, "#1042", { email_hash: H2 }), ord(1043, "#1043", { email_hash: H })]);
+eq("another free order on no gift is listed", mp.unlinked.map((o) => o.name), ["#1042"]);
+
+const shipped = (id, x = {}) => ({ id, name: id, status: "shipped", review_ask_ok: true, email: `${id}@x.com`, ...x });
+eq("review queue: shipped, OK to ask, an email, not added yet", reviewQueue([shipped("a"), shipped("b", { review_ask_ok: false }), shipped("c", { email: "" }), shipped("d", { klaviyo_added_at: "x" }), shipped("e", { status: "order_created" }), shipped("f", { status: "delivered" })]).map((g) => g.id), ["a", "f"]);
+eq("first name for the email", [firstName("Dr Gary Fox"), firstName("Pia Fonte"), firstName("")], ["Gary", "Pia", ""]);
+eq("review status reads from settings", [readReviewStatus('{"state":"no_key","waiting":2}').state, readReviewStatus("nope"), readReviewStatus(null)], ["no_key", null, null]);
+const om = orderMoves([shipped("a"), { id: "t", name: "Tom", status: "order_created", shopify_order_name: "#77", status_at: "2026-12-01T00:00:00Z" }], { unlinked: [ord(5, "#5")], review: { state: "no_key" }, today: "2026-12-10T00:00:00Z" });
+eq("Your move: unlinked orders, order not found, add to Klaviyo by hand", om.map((m) => m.key), ["unlinked_orders", "order_not_found", "review_by_hand"]);
+eq("flow not live: they wait, nothing to do by hand", orderMoves([shipped("a")], { review: { state: "flow_not_live" } }).map((m) => m.key), ["review_waiting"]);
+eq("the key works and the flow is live: nothing to do", orderMoves([shipped("a")], { review: { state: "ok" } }).length, 0);
 
 if (fails) { console.log(`\n${fails} failing`); process.exit(1); }
 console.log("\nall gifts rules pass");

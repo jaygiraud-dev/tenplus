@@ -9,7 +9,7 @@ import {
   allLinesWritten, PHONE_CHECK, isHttp, dayLabel, mainRef,
   beforeYouFilm, filmingSteps, canFilm, refKind,
 } from "../../lib/contentView";
-import { isCarousel, isTextPost } from "../../lib/contentCards";
+import { isCarousel, isTextPost, isOneLiner } from "../../lib/contentCards";
 import { barCheck, postText } from "../../lib/linkedinPost";
 import { FS, fieldFs, btnH, tapLink, Button, MoreInfo } from "./cardSizes";
 import { lengthCheck, wordsIn } from "../../lib/scriptChecks";
@@ -259,7 +259,7 @@ export function RefsStep({ C, card, phone, s, supabase, decide, busy, lesson = t
           </div>
         </details>
       )}
-      {refs.length < 2 && <p style={quiet(C)}>{linkedin ? (refs.length ? "One reference so far. The bar asks for two that pass." : "No reference yet. The bar asks for two that pass.") : refs.length ? "One reference so far — Claude adds a second before you write." : "No reference yet — Claude adds two before you write."}</p>}
+      {refs.length < 2 && <p style={quiet(C)}>{linkedin ? (refs.length ? "One reference so far. The bar asks for two that pass." : "No reference yet. The bar asks for two that pass.") : refs.length ? "One reference so far. A second is optional." : "No reference. That's fine: a reference is optional. Add one if you have it."}</p>}
     </div>
   );
 }
@@ -357,10 +357,10 @@ export function LengthBar({ C, check, noSeconds = false }) {
 }
 
 export function approveScript(supabase, card, decide) {
-  return decide(isTextPost(card) ? "Post approved" : isCarousel(card) ? "Slides approved" : "Script approved", async () => {
+  return decide(isTextPost(card) ? "Post approved" : isCarousel(card) ? "Slides approved" : isOneLiner(card) ? "Line locked" : "Script approved", async () => {
     const res = await finaliseScript(supabase, card.id, card);
     if (res?.error) return res;
-    if (!isCarousel(card) && !isTextPost(card)) await startJob(supabase, card, "shot_plan");
+    if (!isCarousel(card) && !isTextPost(card) && !isOneLiner(card)) await startJob(supabase, card, "shot_plan");
     return res;
   });
 }
@@ -377,7 +377,7 @@ export function sendScriptFor(supabase, card, decide) {
   });
 }
 
-export function ScriptStep({ C, card, phone, supabase, decide, busy, setError, s, live = null }) {
+export function ScriptStep({ C, card, phone, supabase, decide, busy, setError, s, live = null, editing = false, onEdit = null }) {
   const [copied, setCopied] = useState(false);
   const [, tick] = useState(0);
   const typed = live ? { ...card, plan: { ...(card.plan || {}), script: { ...(card.plan?.script || {}), lines: { ...(card.plan?.script?.lines || {}), ...live } } } } : card;
@@ -394,7 +394,7 @@ export function ScriptStep({ C, card, phone, supabase, decide, busy, setError, s
   };
   const send = () => sendScriptFor(supabase, card, decide);
   const again = st === "stale" || st === "stuck" || st === "error";
-  const showSend = canSend(card) && !sc.final_at;
+  const showSend = canSend(card) && (!sc.final_at || editing);
   const tapS = phone ? { ...s.tap, padding: "0 10px", flex: "1 1 auto", whiteSpace: "nowrap" } : s.tap;
   const car = isCarousel(card);
   const moreInfo = <MoreInfo inline style={{ fontSize: FS.meta, color: C.text2 }}>{li ? "Approving locks your post and moves it to Ready to post. Then copy it and post it on LinkedIn yourself." : car ? "Approving locks your slides and moves the card to Make it, where you add the photos." : "Approving locks your lines, moves the card to Shot Plan and has Claude write the shot plan from them."}</MoreInfo>;
@@ -415,7 +415,11 @@ export function ScriptStep({ C, card, phone, supabase, decide, busy, setError, s
         {}
         {!showSend && !li && st !== "reviewing" && !card.plan?.build?.at && filled > 0 && <Button C={C} disabled={busy} aria-label={car ? "Ask Claude to review the photos" : "Ask Claude to review the B-roll"} style={tapS} onClick={send}>{car ? (phone ? "Review photos" : "Ask Claude to review the photos") : phone ? "Review B-roll" : "Ask Claude to review the B-roll"}</Button>}
         {}
-        {sc.final_at ? <b style={{ fontSize: FS.body, color: C.tealText }}>✓ {li ? "Post" : car ? "Slides" : "Script"} approved {day(sc.final_at)}</b>
+        {sc.final_at ? <>
+            <b style={{ fontSize: FS.body, color: C.tealText }}>{editing ? `Editing · still approved ${day(sc.final_at)}` : `✓ ${li ? "Post" : car ? "Slides" : "Script"} approved ${day(sc.final_at)}`}</b>
+            {}
+            {onEdit && <Button C={C} data-testid="edit-again" disabled={busy} style={tapS} onClick={() => onEdit(!editing)}>{editing ? "✓ Done editing" : li ? "✎ Edit post" : car ? "✎ Edit slides" : "✎ Edit script"}</Button>}
+          </>
           : <Button C={C} kind="primary" disabled={busy || !filled} style={tapS} onClick={() => approveScript(supabase, card, decide)}>{li ? "✓ Approve post" : car ? "✓ Approve slides" : "✓ Approve script"}</Button>}
         {!phone && !sc.final_at && moreInfo}
       </div>
@@ -586,6 +590,7 @@ export function BeforeYouFilm({ C, card, s, phone }) {
   return (
     <section id="cc-before" aria-label="Before you film" style={{ display: "grid", gap: 14 }}>
       <h3 style={{ ...s.lbl, fontSize: FS.row, margin: 0, color: C.text }}>Before you film</h3>
+      {b.bts && part("BTS photos", list([b.bts]))}
       {b.ready.length > 0 && part("Get ready", list(b.ready))}
       {b.how.length > 0 && part("How to do it", list(b.how))}
       {b.shots.length > 0 && part(b.shotsLabel || "Shot list", list(b.shots))}

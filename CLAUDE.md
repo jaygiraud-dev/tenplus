@@ -29,6 +29,9 @@ The company's operating system: one React app (Vite) on Netlify, with Netlify fu
 ## Sections that are switched off
 - `src/lib/features.js` turns whole sections off without deleting them. **Raise is off** (Jay, 2026-11-28: "remove the Raise section"): Finance › Raise (investors, investor outreach, the investor deck) is out of the menu, the Finance Overview and Dashboard raise tiles, Financing's "Manage on Raise" button and Mail › Outreach's Investors audience. Its code and tables stay; `RAISE_ON = true` brings it all back.
 
+## Bringing over improvements from the original OS
+- This OS began as a copy of another company's OS (taken 2026-11-27 at its commit 34e4bc2). On 2026-12-10 its general improvements up to that date were brought over (bug fixes, production runs as Gantt projects, event prep projects, Sponsors, the campaign calendar, one-liner posts, Files drag-and-drop and sharing, the CSV import review, the Forecast and Growth Engine work). Its company-specific changes (its deck, its 3PL, its packs and prices, its retail lead lists) were left out. Database side: `supabase/2026-12-10-upstream-features.sql`.
+
 ## Data model, in short
 - The Gantt document, vendor cards and the creator/press roster are JSON documents in the `tenplus` table (rows 2, 3 and 4). Write them with compare-and-swap on `updated_at` and keep each task's `u` stamp; prefer `src/lib/ganttPatch.js`.
 - People are the two ids in `scripts/person.mjs`; `TENPLUS_USER` says whose session it is.

@@ -16,6 +16,7 @@ import {
 import { loadContent as loadContentCards } from "../../lib/contentData";
 import { Screen, Sheet, ChipRow, Chip, GroupHead, Toast, Check, iconBtn, field, TAP } from "./kit";
 import PwaQuestions, { useShowQuestions } from "./PwaQuestions";
+import PwaEvent from "./PwaEvent";
 import { dueLabel as subDueLabel } from "../../lib/subtaskDue";
 import { authFetch } from "../../lib/authFetch";
 import { quickContext, normalizeQuick, fallbackDecision, placeQuick, placedText, dueChips } from "../../lib/quickTask";
@@ -27,6 +28,9 @@ const tasksOf = (doc) => (Array.isArray(doc) ? doc : Array.isArray(doc?.tasks) ?
 export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenContent, onBadge, refreshSignal, openTask, onOpened }) {
   const [qData, reloadQ] = useShowQuestions(supabase);
   const [showQ, setShowQ] = useState(false);
+  const [showEvent, setShowEvent] = useState(null);
+  const pageOf = (p) => p?.kind === "questions" ? { label: "Questions", go: () => setShowQ(true) }
+    : p?.kind === "event" && p.event_id ? { label: "Event", go: () => setShowEvent(String(p.event_id)) } : null;
   const [gantt, setGantt] = useState(null);
   const [targets, setTargets] = useState([]);
   const [board, setBoard] = useState([]);
@@ -271,7 +275,7 @@ export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenC
                 <TaskRow key={item.key} C={C} item={item} first={!i} me={me} open={expanded.has(item.key)}
                   onExpand={() => toggleExpand(item.key)} onOpen={() => (item.ref.kind === "content" ? onOpenContent?.() : setOpenKey(item.key))} onComplete={() => complete(item)}
                   onToggleSub={(s) => toggleSub(item, s)} onOrdered={markOrdered}
-                  onOpenPage={item.page?.kind === "questions" ? () => setShowQ(true) : null} />
+                  onOpenPage={pageOf(item.page)} />
               ))}
             </div>
           </section>
@@ -279,7 +283,7 @@ export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenC
 
       {open && (
         <TaskScreen C={C} item={open} me={me} onBack={() => setOpenKey(null)}
-          onOpenPage={open.page?.kind === "questions" ? () => setShowQ(true) : null}
+          onOpenPage={pageOf(open.page)}
           onStatus={(s) => setStatus(open, s)} onToggleSub={(s) => toggleSub(open, s)} onAddSub={(t) => addSub(open, t)}
           onReassign={(s) => reassign(open, s)} onOrdered={markOrdered}
           onEmail={open.threadId ? () => { setOpenKey(null); onOpenEmail?.(open.threadId); } : null}
@@ -288,6 +292,7 @@ export default function PwaTasks({ C, supabase, me, active, onOpenEmail, onOpenC
           onSeen={() => { seenReview(open); setOpenKey(null); }} />
       )}
       {}
+      {showEvent && <PwaEvent C={C} supabase={supabase} eventId={showEvent} onClose={() => setShowEvent(null)} />}
       {showQ && <PwaQuestions C={C} supabase={supabase} me={me} data={qData} reload={reloadQ} onBack={() => setShowQ(false)} />}
 
       {quick && <QuickAdd C={C} onMore={() => { setQuick(false); setAdding(true); }} onClose={(input) => { setQuick(false); if (input?.text?.trim()) quickAdd(input); }} />}
@@ -340,7 +345,7 @@ function TaskRow({ C, item, first, me, open, onExpand, onOpen, onComplete, onTog
             <span>{metaOf(item, me)}</span>
           </span>
         </button>
-        {onOpenPage && <button onClick={onOpenPage} aria-label={`Open the questions for ${item.title}`} style={{ flex: "none", alignSelf: "center", minHeight: 36, border: "none", borderRadius: 999, background: C.violetTint, color: C.violet, font: "inherit", fontSize: 13.5, fontWeight: 800, padding: "0 12px", cursor: "pointer" }}>Questions ›</button>}
+        {onOpenPage && <button onClick={onOpenPage.go} aria-label={`Open the ${onOpenPage.label.toLowerCase()} for ${item.title}`} style={{ flex: "none", alignSelf: "center", minHeight: 36, border: "none", borderRadius: 999, background: C.violetTint, color: C.violet, font: "inherit", fontSize: 13.5, fontWeight: 800, padding: "0 12px", cursor: "pointer" }}>{onOpenPage.label} ›</button>}
       </div>
       {total > 0 && (
         <button onClick={onExpand} aria-expanded={open} style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 34, marginTop: 6, border: "none", background: "none", padding: "4px 0", font: "inherit", fontSize: 13.5, fontWeight: 700, color: C.tealText, cursor: "pointer" }}>
@@ -409,8 +414,8 @@ function TaskScreen({ C, item, me, onBack, onStatus, onToggleSub, onAddSub, onRe
     <Screen C={C} title={src.label} label="Task" onBack={onBack} footer={hasFooter ? footer : null}>
       <h2 style={{ margin: "0 0 8px", fontSize: 21, fontWeight: 800, color: C.text, lineHeight: 1.3 }}>{item.title}</h2>
       {onOpenPage && (
-        <button onClick={onOpenPage} style={{ ...bigBtn(C), width: "100%", marginBottom: 14, background: C.violetTint, color: C.violet, border: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-          Open the questions <span aria-hidden="true">›</span>
+        <button onClick={onOpenPage.go} style={{ ...bigBtn(C), width: "100%", marginBottom: 14, background: C.violetTint, color: C.violet, border: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          Open the {onOpenPage.label.toLowerCase()} <span aria-hidden="true">›</span>
         </button>
       )}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 14, fontSize: 14, color: item.group === "overdue" ? C.rose : C.text2, fontWeight: 600 }}>

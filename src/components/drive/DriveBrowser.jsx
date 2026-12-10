@@ -4,9 +4,11 @@ import { PageHeader, Tile, TileRow, Card, Button, Segmented, Skeleton, Flag, See
 import MoreInfo from "../MoreInfo";
 import { authFetch } from "../../lib/authFetch";
 import DriveMoveDialog from "../mail/DriveMoveDialog";
+import ShareFolderDialog from "./ShareFolderDialog";
 
 
 const FOLDER_MIME = "application/vnd.google-apps.folder";
+const CHUNK = 3 * 1024 * 1024;
 
 const callDrive = async (action, payload = {}) => {
   const r = await authFetch("/.netlify/functions/drive", {
@@ -69,6 +71,8 @@ export default function DriveBrowser({ C }) {
   const [renameId, setRenameId] = useState(null);
   const [renameValue, setRenameValue] = useState("");
   const [dragOver, setDragOver] = useState(false);
+  const [dropRow, setDropRow] = useState(null);
+  const [sharing, setSharing] = useState(null);
   const [moving, setMoving] = useState(null);
   const [moved, setMoved] = useState(null);
   const fileInputRef = useRef(null);
@@ -142,27 +146,34 @@ export default function DriveBrowser({ C }) {
     } catch { window.open(f.webViewLink, "_blank"); }
   };
 
-  const uploadFiles = async (fileList) => {
-    if (!currentParent) { setError("Open a folder first to upload"); return; }
+  const uploadFiles = async (fileList, parent = currentParent) => {
+    if (!parent) { setError("Open a folder first to upload"); return; }
     const arr = Array.from(fileList || []);
     if (!arr.length) return;
     for (let i = 0; i < arr.length; i++) {
       const file = arr[i];
       setUploadProgress({ name: file.name, idx: i + 1, total: arr.length });
       try {
-        const b64 = await new Promise((resolve, reject) => {
+        const b64Of = (blob) => new Promise((resolve, reject) => {
           const r = new FileReader();
           r.onload = () => resolve(r.result.split(",")[1]);
           r.onerror = reject;
-          r.readAsDataURL(file);
+          r.readAsDataURL(blob);
         });
-        await callDrive("upload", {
-          filename: file.name,
-          mime: file.type || "application/octet-stream",
-          data_b64: b64,
-          parent: currentParent,
-          drive_id: currentDriveId,
-        });
+        const mime = file.type || "application/octet-stream";
+        if (file.size <= CHUNK) {
+          await callDrive("upload", { filename: file.name, mime, data_b64: await b64Of(file), parent, drive_id: currentDriveId });
+        } else {
+          let session = null;
+          for (let start = 0; start < file.size; start += CHUNK) {
+            const chunk_b64 = await b64Of(file.slice(start, start + CHUNK));
+            setUploadProgress({ name: file.name, idx: i + 1, total: arr.length, pct: Math.round((start / file.size) * 100) });
+            const out = session
+              ? await callDrive("continue_chunked_upload", { session_url: session, chunk_b64, start_byte: start, total_size: file.size })
+              : await callDrive("start_chunked_upload", { filename: file.name, mime, parent_folder_id: parent, total_size: file.size, chunk_b64, start_byte: start });
+            session = out.session_url;
+          }
+        }
       } catch (e) {
         setError(`Upload of ${file.name} failed: ${e.message}`);
         break;
@@ -215,11 +226,6 @@ export default function DriveBrowser({ C }) {
     finally { setSearching(false); setLoading(false); }
   };
 
-  const onDrop = (e) => {
-    e.preventDefault(); e.stopPropagation(); setDragOver(false);
-    if (view !== "folder" || !currentParent) return;
-    uploadFiles(e.dataTransfer.files);
-  };
 
   const openFile = (f) => window.open(f.webViewLink, "_blank");
   const startMove = (f) => setMoving({ file: { id: f.id, name: f.name, folder: f.mimeType === FOLDER_MIME }, start: f.parents?.[0] ? { id: f.parents[0], name: crumbs.length && view === "folder" ? crumbs[crumbs.length - 1].name : null } : null });
@@ -230,20 +236,58 @@ export default function DriveBrowser({ C }) {
     loadRecents();
     if (view === "folder" && currentParent) loadFolder(currentParent, currentDriveId);
   };
-  const inFolder = view === "folder" && !!currentParent;
+  const inFolder = view === "folder" && !!currentParent && currentParent !== "__search__";
   const shared = drives.filter((d) => d.kind !== "personal").length;
   const editedToday = recents.filter((f) => f.modifiedTime && Date.now() - new Date(f.modifiedTime).getTime() < 86400000).length;
   const here = crumbs[crumbs.length - 1];
 
+  const latest = useRef({});
+  latest.current = { inFolder, here, uploadFiles };
+  useEffect(() => {
+    const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+    let hide = null;
+    const off = () => { clearTimeout(hide); setDragOver(false); setDropRow(null); };
+    const onOver = (e) => {
+      if (!hasFiles(e)) return;
+      if (e.defaultPrevented && !e.tenplusDriveRow) { off(); return; }
+      e.preventDefault();
+      const { inFolder, here } = latest.current;
+      const into = e.tenplusDriveRow || (inFolder ? here : null);
+      e.dataTransfer.dropEffect = into ? "copy" : "none";
+      setDragOver(into ? into.name || "this folder" : true);
+      setDropRow(e.tenplusDriveRow?.id || null);
+      clearTimeout(hide);
+      hide = setTimeout(off, 250);
+    };
+    const onDropAny = (e) => {
+      if (!hasFiles(e)) return;
+      if (e.defaultPrevented && !e.tenplusDriveRow) { off(); return; }
+      e.preventDefault(); off();
+      const { inFolder, here, uploadFiles } = latest.current;
+      const into = e.tenplusDriveRow || (inFolder ? here : null);
+      if (!into) { setError("Open a folder first, then drop the files into it."); return; }
+      const dropped = [...e.dataTransfer.files].filter((f) => f.type || f.size);
+      if (!dropped.length) { setError("Drop files, not folders — Drive uploads files one folder at a time."); return; }
+      uploadFiles(dropped, into.id);
+    };
+    window.addEventListener("dragenter", onOver);
+    window.addEventListener("dragover", onOver);
+    window.addEventListener("drop", onDropAny);
+    return () => { clearTimeout(hide); window.removeEventListener("dragenter", onOver); window.removeEventListener("dragover", onOver); window.removeEventListener("drop", onDropAny); };
+  }, []);
+  const markRow = (f) => (e) => { e.nativeEvent.tenplusDriveRow = { id: f.id, name: f.name }; };
+
   return (
-    <div
-      onDragOver={(e) => { if (inFolder) { e.preventDefault(); setDragOver(true); } }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={onDrop}
-      style={{ position: "relative", borderRadius: 16, outline: dragOver ? `2px dashed ${accent(C).dot}` : "none", outlineOffset: 6 }}
-    >
+    <div style={{ position: "relative" }}>
+      {dragOver && (
+        <div aria-hidden style={{ position: "fixed", inset: 10, zIndex: 1400, borderRadius: 16, border: `2px dashed ${accent(C).dot}`, pointerEvents: "none", display: "flex", alignItems: "flex-end", justifyContent: "center", padding: 24 }}>
+          <span data-drop-label style={{ background: C.card, border: `1px solid ${C.border}`, boxShadow: "0 8px 30px rgba(0,0,0,0.35)", borderRadius: 12, padding: "12px 20px", fontSize: 16, fontWeight: 800, color: C.text, textAlign: "center" }}>
+            {typeof dragOver === "string" ? `↑ Drop to upload to ${dragOver}` : "Open a folder first, then drop the files into it"}
+          </span>
+        </div>
+      )}
       <PageHeader C={C} title="Files"
-        info={<MoreInfo inline>TenPlus's Google Drive, through your own Google sign-in: open a drive, then its folders; drop files onto a folder to upload. Rename and trash work on the file in Drive (trash is recoverable from drive.google.com for 30 days).</MoreInfo>}
+        info={<MoreInfo inline>TenPlus's Google Drive, through your own Google sign-in: open a drive, then its folders; drop files anywhere on the page to upload them to the folder you're in, or onto a folder in the list to put them in it. 🔗 Share copies the folder's link, and can open it to anyone with the link (it asks first). Rename and trash work on the file in Drive (trash is recoverable from drive.google.com for 30 days).</MoreInfo>}
         right={
           <form onSubmit={runSearch} style={{ display: "flex", gap: 8 }}>
             <input
@@ -257,9 +301,10 @@ export default function DriveBrowser({ C }) {
           </form>
         } />
 
-      {uploadProgress && <Flag C={C} tone="amber" style={{ marginBottom: 16 }}>Uploading {uploadProgress.idx} of {uploadProgress.total}: {uploadProgress.name}…</Flag>}
+      {uploadProgress && <Flag C={C} tone="amber" style={{ marginBottom: 16 }}>Uploading {uploadProgress.idx} of {uploadProgress.total}: {uploadProgress.name}{uploadProgress.pct != null ? ` — ${uploadProgress.pct}%` : ""}…</Flag>}
       {error && <Flag C={C} tone="rose" onDismiss={() => setError(null)} style={{ marginBottom: 16 }}>{error}</Flag>}
       {moved && <Flag C={C} tone="teal" onDismiss={() => setMoved(null)} style={{ marginBottom: 16 }}>{moved.text}{moved.link && <> · <a href={moved.link} target="_blank" rel="noreferrer" style={{ color: "inherit", fontWeight: 700 }}>Open folder ›</a></>}</Flag>}
+      {sharing && <ShareFolderDialog C={C} folder={sharing} call={callDrive} onClose={() => setSharing(null)} />}
       {moving && <DriveMoveDialog C={C} files={[moving.file]} start={moving.start} allowCopy={!moving.file.folder} onMoved={doneMove} onClose={() => setMoving(null)} />}
 
       <TileRow min={200}>
@@ -335,6 +380,7 @@ export default function DriveBrowser({ C }) {
               <input ref={fileInputRef} type="file" multiple onChange={(e) => { uploadFiles(e.target.files); e.target.value = ""; }} style={{ display: "none" }} />
               <Button C={C} onClick={() => fileInputRef.current?.click()}>↑ Upload</Button>
               <Button C={C} onClick={mkdir}>+ Folder</Button>
+              <Button C={C} onClick={() => setSharing({ id: here.id, name: here.name })}>🔗 Share</Button>
             </div>
           )}>
           {files.length === 0 ? (
@@ -352,6 +398,8 @@ export default function DriveBrowser({ C }) {
               onOpenFile={openFile}
               onOpenFolder={openFolder}
               onMove={here?.id === "__search__" ? null : startMove}
+              onDropMark={here?.id === "__search__" ? null : markRow}
+              dropRow={dropRow}
             />
           )}
         </Card>
@@ -360,7 +408,7 @@ export default function DriveBrowser({ C }) {
   );
 }
 
-function FileList({ files, C, renameId, renameValue, setRenameValue, onCommitRename, onStartRename, onTrash, onOpenFile, onOpenFolder, onJumpTo, onMove, compact }) {
+function FileList({ files, C, renameId, renameValue, setRenameValue, onCommitRename, onStartRename, onTrash, onOpenFile, onOpenFolder, onJumpTo, onMove, onDropMark, dropRow, compact }) {
   return (
     <div>
       {files.map((f, i) => {
@@ -370,8 +418,9 @@ function FileList({ files, C, renameId, renameValue, setRenameValue, onCommitRen
         return (
           <div
             key={f.id}
-           
-            style={{ display: "flex", alignItems: "center", gap: 14, padding: compact ? "10px 20px" : "13px 20px", borderTop: `1px solid ${C.border}`, cursor: "pointer" }}
+            {...(isFolder && onDropMark ? { onDragEnter: onDropMark(f), onDragOver: onDropMark(f), onDrop: onDropMark(f), "data-drop-folder": f.id } : {})}
+            style={{ display: "flex", alignItems: "center", gap: 14, padding: compact ? "10px 20px" : "13px 20px", borderTop: `1px solid ${C.border}`, cursor: "pointer",
+              ...(dropRow === f.id ? { background: C.inset, boxShadow: `inset 0 0 0 2px ${accent(C).dot}` } : {}) }}
             onMouseEnter={(e) => { e.currentTarget.style.background = C.inset; }}
             onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
             onClick={() => {

@@ -96,7 +96,25 @@ export const LI_FORMATS = [
   { id: "other", label: "Something else", hint: "Say what" },
 ];
 export const formatInfo = (id) => LI_FORMATS.find((f) => f.id === id) || null;
-export const formatOf = (card) => (isObj(card?.plan) && isObj(card.plan.format) ? card.plan.format : {});
+export const formatOf = (card) => {
+  const f = isObj(card?.plan) && isObj(card.plan.format) ? card.plan.format : {};
+  if (!f.pick && fromCarousel(card)) return { ...f, pick: "document", derived: true };
+  return f;
+};
+export function fromCarousel(card) {
+  const p = isObj(card?.plan) ? card.plan : {};
+  const files = postFiles(card).filter((f) => /\.pdf($|\?)/i.test(f.url) || /\.pdf$/i.test(f.name));
+  const cardId = str(p.carousel_from);
+  return cardId || files.length ? { cardId: cardId || null, files } : null;
+}
+export const COMPANION_BEATS = Object.freeze([
+  { beat: "The hook", move: "The one number or line that stops the scroll", question: "What's the first line someone reads before \"…see more\"? Lead with the number." },
+  { beat: "What's in it", move: "One line on what they'll see if they swipe", question: "In one line, what's in the slides?" },
+  { beat: "The honest part", move: "What most founders wouldn't post", question: "What's true here that most founders keep quiet?" },
+  { beat: "What's next", move: "Where TenPlus goes from here", question: "What happens next for TenPlus?" },
+  { beat: "The ask", move: "One question for the comments", question: "What do you want founders or investors to answer in the comments?" },
+]);
+export const companionStructure = () => COMPANION_BEATS.map((b) => ({ ...b, added_by: "claude" }));
 export const formatWords = (id) => { const f = formatInfo(id); return f ? f.label.charAt(0).toLowerCase() + f.label.slice(1) : ""; };
 
 export function formatPatch(plan, change, by, now = new Date()) {

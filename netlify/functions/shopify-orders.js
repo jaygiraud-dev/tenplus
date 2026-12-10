@@ -4,6 +4,7 @@ const requireAuth = require("./_lib/requireAuth");
 const isScheduledTick = require("./_lib/scheduledTick");
 const S = require("../../src/lib/shopifyOrders.js");
 const { configured, accessToken, gql } = require("./_lib/shopify-auth");
+const { runGiftMatch } = require("./_lib/gift-match");
 
 const WATERMARK = "shopify_orders_watermark";
 const HIDDEN = "shopify_orders_hidden";
@@ -79,7 +80,7 @@ async function sync(supabase, { since, started = Date.now() }) {
     first = false;
     const { orders, next } = await fetchPage({ shop, ver, token, since, cursor });
     fetched += orders.length;
-    const all = orders.map((o) => ({ ...S.orderRow(o, { codeBook: book, emailHash: o.customer?.id ? null : hashEmail(o.email || o.contact_email) }), synced_at: new Date().toISOString() }));
+    const all = orders.map((o) => ({ ...S.orderRow(o, { codeBook: book, emailHash: o.customer?.id ? null : hashEmail(o.email || o.contact_email) }), email_hash: hashEmail(o.email || o.contact_email), synced_at: new Date().toISOString() }));
     const rows = all.filter((r) => !hidden.has(String(r.id)));
     if (all.length) {
       watermark = S.nextWatermark(watermark, all);
@@ -98,7 +99,8 @@ async function sync(supabase, { since, started = Date.now() }) {
     try { payouts = await syncPayouts(supabase, { shop, ver, token }, scopes, started); }
     catch (e) { payouts = { error: String(e.message || e).slice(0, 300) }; }
   }
-  return { fetched, upserted, watermark, more, payouts, scopes, all_orders: scopes ? scopes.includes("read_all_orders") : null };
+  const gifts = more ? undefined : await runGiftMatch(supabase);
+  return { fetched, upserted, watermark, more, payouts, gifts, scopes, all_orders: scopes ? scopes.includes("read_all_orders") : null };
 }
 
 exports.handler = async (event) => {
@@ -114,6 +116,7 @@ exports.handler = async (event) => {
   let body = {};
   if (!tick) { try { body = JSON.parse(event.body || "{}"); } catch { body = {}; } }
   try {
+    if (body.action === "gifts") return resp(200, { ok: true, gifts: await runGiftMatch(supabase) });
     const watermark = body.action === "backfill" ? null : await readJson(supabase, WATERMARK);
     const out = await sync(supabase, { since: S.sinceFor(watermark) });
     if (tick) return resp(200, { ok: true });

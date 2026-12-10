@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { derive, normReadings, syncPlan, planDrift, impliedBurn,
-         monthLabel, firstOfMonth, monthOfDate } from "../src/lib/cashOnHand.js";
+         monthLabel, firstOfMonth, monthOfDate, forecastOpening } from "../src/lib/cashOnHand.js";
 
 let fails = 0;
 const eq = (name, got, want) => {
@@ -83,6 +83,11 @@ eq("no reading before the start month, nothing to compare",
   eq("per month", b.perMonth, -511);
 }
 eq("one reading is not a burn rate", impliedBurn([{ model_month: 7, amount: 1 }]), null);
+
+eq("a month-end reading opens the next month", forecastOpening([{ as_of: "2026-10-09", amount: 49929.48 }, { as_of: "2026-11-30", amount: 47272.39 }]), { month: 12, balance: 47272.39, asOf: "2026-11-30" });
+eq("a mid-month reading opens its own month", forecastOpening([{ as_of: "2026-10-09", amount: 49929.48 }]), { month: 10, balance: 49929.48, asOf: "2026-10-09" });
+eq("Dec 28 counts as December's end", forecastOpening([{ as_of: "2026-12-28", amount: 1 }]).month, 13);
+eq("no readings, no opening", forecastOpening([{ as_of: null, amount: 5 }]), null);
 
 console.log(fails ? "\n" + fails + " FAILURES" : "\nall passed");
 process.exit(fails ? 1 : 0);

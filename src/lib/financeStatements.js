@@ -1,6 +1,7 @@
 import { balanceSheetFromFinancing, monthOfDate } from "./financing.js";
 import { BUCKET_TO_FKEY } from "./forecast.js";
-import { isOffPnl } from "./categories.js";
+import { isOffPnl, bucketFromCategory } from "./categories.js";
+import { COARSE_TO_FKEY } from "./cashActuals.js";
 
 const ymOf = (d) => d.getFullYear() * 12 + d.getMonth();
 export const isoDay = (d) => d.toISOString().slice(0, 10);
@@ -134,20 +135,36 @@ export function balanceSheet({ txns = [], receipts = [], people = [], inv = [], 
   return { cash, cashAsOf: cashRow?.as_of || null, rawInv, fgInv, inventory, totalAssets, ap, notesPayable, totalLiab, contributed, accumulatedDeficit, equity, totalLE, gap, expenses, payroll, revenue, fin };
 }
 
+export const RECEIPT_HAS_LINE = new Set(["matched", "booked", "paid"]);
+export function coverageKind(bucket, category) {
+  if (isOffPnl(category, bucket)) return "off";
+  const b = String(bucket || category || "").trim();
+  const line = COARSE_TO_FKEY[b] || BUCKET_TO_FKEY[b] || COARSE_TO_FKEY[bucketFromCategory(b)];
+  return line ? "budget" : "orphan";
+}
 export function spendCoverage(receipts = [], txns = []) {
   const agg = {};
-  const add = (bucket, a) => {
-    if (!bucket) return;
-    (agg[bucket] ||= { bucket, total: 0, n: 0 });
-    agg[bucket].total += a; agg[bucket].n += 1;
+  const withLine = new Set(txns.map((t) => t.receipt_id).filter(Boolean));
+  const add = (bucket, category, a) => {
+    const key = bucket || category;
+    if (!key) return;
+    (agg[key] ||= { bucket: key, total: 0, n: 0, kind: coverageKind(bucket, category) });
+    agg[key].total += a; agg[key].n += 1;
   };
-  for (const r of receipts) add(r.bucket, Number(r.amount_usd ?? r.amount) || 0);
-  for (const t of txns) add(t.bucket, Number(t.amount) || 0);
+  for (const r of receipts) {
+    if (RECEIPT_HAS_LINE.has(r.status) || (r.id && withLine.has(r.id))) continue;
+    add(r.bucket, r.category, Number(r.amount_usd ?? r.amount) || 0);
+  }
+  for (const t of txns) add(t.bucket, t.category, Number(t.amount_usd ?? t.amount) || 0);
   const buckets = Object.values(agg).sort((a, b) => b.total - a.total);
-  const orphans = buckets.filter((b) => !BUCKET_TO_FKEY[b.bucket]);
-  const orphanTotal = orphans.reduce((a, b) => a + b.total, 0);
-  const mappedTotal = buckets.reduce((a, b) => a + b.total, 0) - orphanTotal;
-  return { buckets, orphans, orphanTotal, mappedTotal };
+  const sum = (xs) => xs.reduce((a, b) => a + b.total, 0);
+  const orphans = buckets.filter((b) => b.kind === "orphan");
+  const offPnl = buckets.filter((b) => b.kind === "off");
+  return {
+    buckets, orphans, offPnl,
+    orphanTotal: sum(orphans), offTotal: sum(offPnl),
+    mappedTotal: sum(buckets.filter((b) => b.kind === "budget")),
+  };
 }
 
 export const STALE_AFTER_DAYS = 35;

@@ -104,6 +104,7 @@ const contentFootage = fn("content-footage");
 const contentJob = fn("content-job-background");
 const contentChat = fn("content-chat-background");
 const competitorSync = fn("competitor-sync");
+const cogsRefresh = fn("cogs-refresh");
 const klaviyoSync = fn("klaviyo-sync"), shopifySessions = fn("shopify-sessions");
 const outreachSend = fn("outreach-send"), outreachBg = fn("outreach-background");
 const mailFn = fn("mail");
@@ -271,6 +272,19 @@ eq("… with counts", ["fetched", "upserted"].every((k) => k in JSON.parse(sUser
 await run("the service key (analytics routine)", () => post(shopifyOrders, {}, SERVICE), 200);
 delete process.env.SHOPIFY_SHOP; delete process.env.SHOPIFY_ACCESS_TOKEN;
 await corsAllowsAuth("shopify-orders", shopifyOrders);
+
+console.log("\ncogs-refresh");
+await run("refresh with no header", () => post(cogsRefresh, {}), 401);
+nothingReached("refresh with no header");
+await run("refresh with a forged token", () => post(cogsRefresh, {}, { authorization: "Bearer forged" }), 401);
+nothingReached("refresh with a forged token");
+await run("the service key (no caller needs it — not accepted)", () => post(cogsRefresh, {}, SERVICE), 401);
+await run("GET is not a method it serves", () => get(cogsRefresh, USER), 405);
+const cogsTick = await run("Netlify schedule tick", () => post(cogsRefresh, TICK_BODY, TICK_HEADERS), 200);
+eq("… answers ok only", Object.keys(JSON.parse(cogsTick.body)), ["ok"]);
+const cUser = await run("signed-in user", () => post(cogsRefresh, {}, USER), 200);
+eq("… with before / after", ["before", "after", "changed"].every((k) => k in JSON.parse(cUser.body)), true);
+await corsAllowsAuth("cogs-refresh", cogsRefresh);
 
 console.log("\nklaviyo-sync");
 await run("sync with no header", () => post(klaviyoSync, {}), 401);

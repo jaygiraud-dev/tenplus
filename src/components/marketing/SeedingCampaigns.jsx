@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import MoreInfo from "../MoreInfo";
 import { Tile, TileRow } from "../ui";
+import { normalizeStatuses } from "../../lib/eventBudget";
 
 const AUDIENCE_TYPES = [
   { value: "lifestyle_enm", label: "Lifestyle / ENM" },
@@ -24,15 +25,16 @@ const TOOLTIPS = {
 
 const DEFAULT_STATUSES = [
   { key: "consideration", label: "Consideration", color: "#8A8A8A", budget: "off" },
+  { key: "planning",      label: "Planning",      color: "#FFB347", budget: "off" },
   { key: "scheduled",     label: "Budgeted",      color: "#4ECDC4", budget: "forecast" },
-  { key: "confirmed",     label: "Confirmed",     color: "#7B8CDE", budget: "forecast" },
+  { key: "confirmed",     label: "Registered",    color: "#7B8CDE", budget: "forecast" },
   { key: "completed",     label: "Completed",     color: "#2ECC71", budget: "actual" },
   { key: "cancelled",     label: "Cancelled",     color: "#FF6B6B", budget: "off" },
 ];
 function loadStatuses() {
   try {
     const s = JSON.parse(localStorage.getItem("tenplus_event_statuses_v2"));
-    if (Array.isArray(s) && s.length) return s.map(x => ({ ...x, budget: x.budget || (x.forecast ? "forecast" : "off") }));
+    if (Array.isArray(s) && s.length) return normalizeStatuses(s.map(x => ({ ...x, budget: x.budget || (x.forecast ? "forecast" : "off") })));
   } catch {  }
   return DEFAULT_STATUSES;
 }

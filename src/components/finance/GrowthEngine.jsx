@@ -3,7 +3,8 @@ import { readPackaging } from "../../lib/packaging";
 import { buildPriceIndex, packagingLines, computeRunCost, lowestCost, copackerPackaging, readCopacker, COPACKER_SETTING } from "../../lib/runCost";
 import { loadBom, productionSkus, flavorRatioFor, SALES_MIX_KEY } from "../../lib/bom";
 import { buildSchedule } from "../../lib/productionSchedule";
-import { readLineups, activeLineupId, blendedPerCan, avgCansPerOrder, DEFAULT_LINEUP_ID, freeShipPerOrder } from "../../lib/pricing";
+import { readLineups, activeLineupId, blendedPerCan, avgCansPerOrder, DEFAULT_LINEUP_ID, freeShipPerOrder, boxPerOrder, boxPriceFor, boxPlates } from "../../lib/pricing";
+import { subPacks, subDelivery, subShipBox, customerValue } from "../../lib/customerValue";
 import { SELLING } from "../../lib/cashModel";
 import { useDeckMetrics, growthPayload, payrollFor, eventCashFor } from "../../lib/deckMetrics";
 import { pingModelSync, onModelSync, openGeChartWindow } from "../../lib/modelSync";
@@ -11,14 +12,17 @@ import EngineDiagram from "./EngineDiagram";
 import MoreInfo from "../MoreInfo";
 import { normEvents, financingInflows, debtOutflows } from "../../lib/financing";
 import { Tile, TileRow } from "../ui";
-import { driverNum, driverMin as minFor } from "../../lib/growthDrivers";
+import { driverNum, driverMin as minFor, MONTH_DRIVERS, shownMonth, storedMonth, doorSignings, DATE_DRIVERS, monthIso, modelMonthOf } from "../../lib/growthDrivers";
+import { forecastOpening } from "../../lib/cashOnHand";
+import { channelPackEcon, BULK_CANS_PER_CASE, BULK_CASES_PER_PALLET, BULK_FREIGHT_PER_PALLET } from "../../lib/channelEconomics";
 
 
 const DRIVER_KEY = "growth_engine_drivers";
 
 const MONO = "JetBrains Mono, monospace";
 const FALLBACK_TIERS = [12000, 24000, 50000, 100000, 120000];
-const MAX_MONTH = 27;
+const MAX_MONTH = 36;
+const SHOW_FROM = 13;
 const DECK_END_M = 24;
 
 const monShort = (m) => {
@@ -26,14 +30,27 @@ const monShort = (m) => {
   return `${names[(m - 1) % 12]} ${String(26 + Math.floor((m - 1) / 12)).padStart(2, "0")}`;
 };
 
+const CASE_CANS = 24;
+const DEFAULT_DOOR_MIX = { fl_rr_local: 50, wholesale_marketplace: 50 };
+
 const DEFAULTS = {
   startMonth: 7, horizon: 36, startCash: 0, monthlyOpex: 1000,
   opex2027: 0,
   financingMode: "committed",
   startAdSpend: 500, adGrowthPct: 15, adStartMonth: 7,
   adSpendCap: 50000,
+  adCapLater: 0, adCapLaterFrom: 0,
+  creatorsRampTo: 0, creatorsRampFrom: 0, creatorsRampEnd: 0,
+  custPerDoorMo: 0,
+  casesPerDoorTo: 0, casesRampFrom: 0, casesRampEnd: 0,
   cac: 18,
+  cacAtCap: 30,
+  adHeroCans: 12,
   avgOrderCans: 7, discountPct: 20, repeatRatePct: 15, organicRefPct: 3,
+  custChurnPct: 8,
+  hitFullRateCreators: 25, hitScenario: "base",
+  travelPerMonth: 5000, travelFromMonth: 13,
+  repeatDiscPct: 0, subSharePct: 15, subDiscPct: 15, subChurnPct: 12, sub24Pct: 30,
   chShopifyPct: 50, chShopifyDiscPct: 20, chShopifyFeePct: 3, chShopifyStart: 7,
   chTiktokPct: 30, chTiktokDiscPct: 31, chTiktokFeePct: 8, chTiktokStart: 7,
   chAmazonPct: 20, chAmazonDiscPct: 25, chAmazonFeePct: 15, chAmazonStart: 9,
@@ -42,46 +59,50 @@ const DEFAULTS = {
   affiliateStayPct: 50,
   custPerAffiliateMo: 5,
   restockCansPerAffiliate: 4,
-  newKavaBarsPerMonth: 2, kavaBarRampPct: 0, kavaBarChurnPct: 0, onPremiseCansPerBar: 200, offSalesCansPerBar: 150, kavaBarStartMonth: 8,
-  newClubsPerMonth: 1, clubRampPct: 0, clubChurnPct: 0, cansPerClub: 300, clubStartMonth: 9,
+  newKavaBarsPerMonth: 3, doorFlatMonths: 0, kavaBarRampPct: 0, doorGrowthHalfLife: 3, doorSignCap: 0, kavaBarChurnPct: 0, casesPerDoor: 10, doorFirstCases: 2, kavaBarStartMonth: 8,
   coverageMonths: 3, prodLeadDays: 52, depositPct: 50,
   damageShrinkPct: 2.5,
   contingencyPct: 5,
   wholesaleTermsDays: 90,
-  vendorNetDays: 30, vendorNetFromMonth: 19, bestCostFromMonth: 19,
+  vendorNetDays: 30, vendorNetFromMonth: 19, bestCostFromMonth: 0, breakAheadMonths: 6,
   wsFreightPerCan: 0,
 };
 
 const GROUPS = [
   { title: "Cash & horizon", tab: "Cash", tone: "#E2F74B", fields: [
-    ["startCash", "Starting cash $"], ["monthlyOpex", "Fixed opex $/mo · 2026"], ["opex2027", "Fixed opex $/mo · 2027"], ["startMonth", "Start month (1=Jan26)"],
+    ["startCash", "Starting cash $ (before the first bank reading)"], ["opex2027", "Fixed opex $/mo"], ["startMonth", "Start month (1 = Jan 2027)"],
+    ["travelPerMonth", "Travel $/mo (beyond events)"], ["travelFromMonth", "Travel from (blank = none)"],
   ] },
   { title: "D2C — paid acquisition", tab: "D2C ads", tone: "#7B8CDE", fields: [
-    ["startAdSpend", "Start ad spend $/mo"], ["adGrowthPct", "Ad ramp %/mo"], ["adSpendCap", "Ad spend cap $/mo (0 = ads off)"], ["adStartMonth", "Ads start month ▸"], ["cac", "CAC $ (aim <$20)"],
-    ["avgOrderCans", "Cans / order"], ["repeatRatePct", "Repeat rate %/mo"], ["organicRefPct", "Organic referral %/mo (viral)"],
+    ["startAdSpend", "Start ad spend $/mo"], ["adGrowthPct", "Ad ramp %/mo"], ["adSpendCap", "Ad spend cap $/mo (0 = ads off)"], ["adCapLater", "Later ad cap $/mo (0 = same cap)"], ["adCapLaterFrom", "Later ad cap from (blank = never)"], ["adStartMonth", "Ads start month ▸"], ["cac", "CAC $ at the start spend (aim <$20)"], ["cacAtCap", "CAC $ at full spend (the cap; 0 = flat)"], ["adHeroCans", "Ad offer · cans in the pack ads sell (0 = the lineup mix)"],
+    ["avgOrderCans", "Cans / order"], ["repeatRatePct", "Repeat rate %/mo"], ["custChurnPct", "Customers lost %/mo"], ["organicRefPct", "Organic referral %/mo (viral)"],
+  ] },
+  { title: "D2C — repeat price & subscriptions", tab: "Subscribe", tone: "#2ECC71", fields: [
+    ["repeatDiscPct", "Repeat order disc off MSRP % (first order: the channel's)"],
+    ["subSharePct", "Subscribe % of first orders"], ["subDiscPct", "Subscription disc %"],
+    ["subChurnPct", "Subscribers cancel %/mo"], ["sub24Pct", "Subscribers on the 24-pack %"],
   ] },
   { title: "D2C — channels (price ladder)", tab: "Channels", tone: "#B57BDE", fields: [
-    ["chShopifyPct", "Shopify % of orders"], ["chShopifyDiscPct", "Shopify disc off MSRP %"], ["chShopifyFeePct", "Shopify fee %"], ["chShopifyStart", "Shopify start month ▸"],
-    ["chTiktokPct", "TikTok % of orders"], ["chTiktokDiscPct", "TikTok disc off MSRP %"], ["chTiktokFeePct", "TikTok fee %"], ["chTiktokStart", "TikTok start month ▸"],
-    ["chAmazonPct", "Amazon % of orders"], ["chAmazonDiscPct", "Amazon disc off MSRP %"], ["chAmazonFeePct", "Amazon fee %"], ["chAmazonStart", "Amazon start month ▸"],
+    ["chShopifyPct", "Shopify % of orders"], ["chShopifyDiscPct", "Shopify first-order disc %"], ["chShopifyFeePct", "Shopify fee %"], ["chShopifyStart", "Shopify start month ▸"],
+    ["chTiktokPct", "TikTok % of orders"], ["chTiktokDiscPct", "TikTok first-order disc %"], ["chTiktokFeePct", "TikTok fee %"], ["chTiktokStart", "TikTok start month ▸"],
+    ["chAmazonPct", "Amazon % of orders"], ["chAmazonDiscPct", "Amazon first-order disc %"], ["chAmazonFeePct", "Amazon fee %"], ["chAmazonStart", "Amazon start month ▸"],
   ] },
   { title: "D2C — creators & halo", tab: "Creators", tone: "#D7262B", fields: [
-    ["creatorsPerMonth", "Creators seeded / mo"], ["hitRatePct", "Hit rate %"], ["custPerWinner", "Customers / winner"],
+    ["creatorsPerMonth", "Creators seeded / mo"], ["creatorsRampTo", "Ramp creators up to / mo (0 = no ramp)"], ["creatorsRampFrom", "Creator ramp starts (blank = none)"], ["creatorsRampEnd", "Creator ramp reaches it by"], ["hitRatePct", "Hit rate % (Base)"], ["hitFullRateCreators", "Creators / mo at the full hit rate (rest at half; 0 = all)"], ["custPerWinner", "Customers / winner"],
     ["affiliateStayPct", "Affiliates keep posting %/mo"], ["custPerAffiliateMo", "Customers / affiliate / mo"], ["restockCansPerAffiliate", "Restock cans / posting affiliate / mo"],
     ["seedCansPerCreator", "Cans / seed pack"], ["seedShipPerCreator", "Seed shipping / creator $"], ["tiktokAffiliatePct", "TikTok affiliate %"], ["haloPct", "Amazon halo %"], ["creatorStartMonth", "Creators start month ▸"],
   ] },
-  { title: "Wholesale — kava bars (incl. off-sales)", tab: "Kava bars", tone: "#4ECDC4", fields: [
-    ["newKavaBarsPerMonth", "New bars / mo"], ["kavaBarRampPct", "Onboarding ramp %/mo"], ["kavaBarChurnPct", "Door churn %/mo"],
-    ["onPremiseCansPerBar", "On-premise cans / bar / mo"], ["offSalesCansPerBar", "Off-sales cans / bar / mo"], ["kavaBarStartMonth", "Bars start month ▸"],
-  ] },
-  { title: "Wholesale — premium clubs", tab: "Clubs", tone: "#2ECC71", fields: [
-    ["newClubsPerMonth", "New clubs / mo"], ["clubRampPct", "Onboarding ramp %/mo"], ["clubChurnPct", "Door churn %/mo"], ["cansPerClub", "Cans / club / mo"], ["clubStartMonth", "Clubs start month ▸"],
+  { title: "Wholesale — doors (kava bars, clubs, bars, shops)", tab: "Doors", tone: "#4ECDC4", fields: [
+    ["newKavaBarsPerMonth", "New doors / mo (first month)"], ["doorFlatMonths", "Months at that rate before growth"], ["kavaBarRampPct", "Signing growth %/mo (when it starts)"],
+    ["doorGrowthHalfLife", "Growth halves every … months (0 = never)"], ["doorSignCap", "Most new doors / mo (0 = no limit)"], ["kavaBarChurnPct", "Door churn %/mo"],
+    ["casesPerDoor", "Cases / door / mo (24 cans · $90)"], ["doorFirstCases", "Opening order: cases a door buys the month it signs (0 = a full month)"], ["casesPerDoorTo", "Ramp cases / door / mo up to (0 = flat)"], ["casesRampFrom", "Cases ramp starts (blank = none)"], ["casesRampEnd", "Cases ramp reaches it by"], ["custPerDoorMo", "New online customers / open door / mo"], ["kavaBarStartMonth", "Doors start month ▸"],
   ] },
   { title: "Operating costs & cash timing", tab: "Op costs", tone: "#C77DBB", fields: [
     ["damageShrinkPct", "Damage / spoilage % of production"], ["contingencyPct", "Contingency % of spend"],
     ["wholesaleTermsDays", "Wholesale net terms (days) — A/R lag"],
-    ["vendorNetDays", "All vendors net terms (days)"], ["vendorNetFromMonth", "All vendors on net terms from month ▸"],
-    ["bestCostFromMonth", "Lowest vendor + tolling prices from month ▸"],
+    ["vendorNetDays", "All vendors net terms (days)"], ["vendorNetFromMonth", "All vendors on net terms from (blank = never)"],
+    ["breakAheadMonths", "Buy ahead to price breaks: months of forecast (0 = off)"],
+    ["bestCostFromMonth", "Lowest vendor + tolling prices from (blank = never)"],
     ["wsFreightPerCan", "Wholesale freight-out $/can (0 = buyer pays)"],
   ] },
 ];
@@ -141,12 +162,25 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
   const [drivers, setDrivers] = useState(DEFAULTS);
   const [finEvents, setFinEvents] = useState([]);
   const [people, setPeople] = useState([]);
+  const [opening, setOpening] = useState(null);
+  const [channels, setChannels] = useState([]);
+  const [bankByMonth, setBankByMonth] = useState({});
   const [events, setEvents] = useState([]);
   const [reloadKey, setReloadKey] = useState(0);
   const [prices, setPrices] = useState({ perCan: 5.83, prodCogs: 1.3128, wholesalePerCan: 3.38, tiers: FALLBACK_TIERS });
   const [cost, setCost] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [feedsBudget, setFeedsBudget] = useState(false);
+  const [hoverM, setHoverM] = useState(null);
+  const [slidersOpen, setSlidersOpen] = useState(() => {
+    try { return localStorage.getItem("tenplus_ge_sliders_open") !== "0"; } catch { return true; }
+  });
+  const toggleSliders = () => setSlidersOpen((o) => {
+    try { localStorage.setItem("tenplus_ge_sliders_open", o ? "0" : "1"); } catch {  }
+    return !o;
+  });
+  const [cardYear, setCardYear] = useState(() => { try { return Number(localStorage.getItem("tenplus_ge_card_year")) === 2028 ? 2028 : 2027; } catch { return 2027; } });
+  const pickYear = (y) => { setCardYear(y); try { localStorage.setItem("tenplus_ge_card_year", String(y)); } catch {  } };
   const saveTimer = useRef(null);
 
   const toggleFeedsBudget = () => {
@@ -169,10 +203,18 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
       supabase.from("financing_events").select("*"),
       supabase.from("people").select("monthly_cost,start_date,end_date,active"),
       supabase.from("events").select("status,event_date,budget_mode,budget_forecast,cost_travel,cost_other,cost_materials,cost_shipping"),
-      supabase.from("channels").select("wholesale_per_can").eq("key", "kava_bar").limit(1).maybeSingle(),
+      supabase.from("channels").select("*").order("sort_order"),
       supabase.from("pack_formats").select("cans,outbound_ship_cost,ship_absorbed"),
-    ]).then(([fs, ca, ct, sb, vp, ri, vlt, pkgRow, fev, ppl, evs, kavaCh, pfs]) => {
+      supabase.from("cash_readings").select("model_month,as_of,amount").not("as_of", "is", null).order("as_of", { ascending: false }).limit(24),
+    ]).then(([fs, ca, ct, sb, vp, ri, vlt, pkgRow, fev, ppl, evs, chs, pfs, rdg]) => {
       if (!alive) return;
+      const chRows = (chs?.data || []).filter((c) => c.pack !== "keg" && c.status !== "retired");
+      setChannels(chRows);
+      const kavaCh = { data: chRows.find((c) => c.key === "kava_bar") || null };
+      setOpening(forecastOpening(rdg?.data || []));
+      const bank = {};
+      for (const r of [...(rdg?.data || [])].reverse()) if (r.model_month != null && r.amount != null) bank[r.model_month] = Number(r.amount);
+      setBankByMonth(bank);
       setFinEvents(normEvents(fev?.data || []));
       setPeople(ppl?.data || []);
       setEvents(evs?.data || []);
@@ -190,10 +232,13 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
       const lineupMult = 1;
       const lineupCansPerOrder = activeCans > 0 ? activeCans : null;
       setPrices({
-        perCan, prodCogs,
+        perCan, prodCogs, msrpPerCan: map.msrp_per_can?.num ? Number(map.msrp_per_can.num) : 7.49,
         wholesalePerCan: Number(kavaCh?.data?.wholesale_per_can) > 0 ? Number(kavaCh.data.wholesale_per_can) : +(perCan * 0.58).toFixed(4), tiers: tiers.length ? tiers : FALLBACK_TIERS,
         lineupId: activeId, lineupMult, lineupCansPerOrder, lineupBlendedPerCan: activeBlend,
         shipPerOrder: freeShipPerOrder(activePacks, pfs?.data || []),
+        boxPerOrder: boxPerOrder(activePacks, vp?.data || []), boxRows: (vp?.data || []).filter((r) => String(r.product_code || "").startsWith("BOX-")),
+        boxPlates: boxPlates(vp?.data || []),
+        lineupPacks: activePacks, packFormats: pfs?.data || [],
       });
       const cash = ca.data?.[0]?.balance != null ? Number(ca.data[0].balance) : DEFAULTS.startCash;
       let stored = {};
@@ -262,7 +307,7 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
 
   const setField = (k, v) => {
     setDrivers((d) => {
-      const next = { ...d, [k]: v === "" ? "" : (typeof v === "string" && Number.isNaN(Number(v)) ? v : driverNum(k, v)) };
+      const next = { ...d, [k]: v === "" ? "" : (v && typeof v === "object") || (typeof v === "string" && Number.isNaN(Number(v))) ? v : driverNum(k, v) };
       clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         supabase.from("finance_settings").upsert({ key: DRIVER_KEY, txt: JSON.stringify(next), updated_at: new Date().toISOString() }, { onConflict: "key" }).then(() => pingModelSync());
@@ -271,9 +316,25 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
     });
   };
 
+  const doorLane = useMemo(() => {
+    const raw = drivers.doorMix && typeof drivers.doorMix === "object" ? drivers.doorMix : DEFAULT_DOOR_MIX;
+    const lanes = Object.entries(raw).map(([key, sh]) => {
+      const ch = channels.find((c) => c.key === key) || null;
+      const share = Math.max(0, Number(sh) || 0);
+      if (!ch) return { key, ch: null, share, gross: prices.wholesalePerCan, net: prices.wholesalePerCan, commPct: 0, freight: 0 };
+      const e = channelPackEcon({ cans: 1, msrp: prices.msrpPerCan || 7.49, cogs: prices.prodCogs }, ch);
+      const freight = ch.freight_absorbed ? BULK_FREIGHT_PER_PALLET / (BULK_CANS_PER_CASE * BULK_CASES_PER_PALLET) : 0;
+      return { key, ch, share, gross: e.wholesale, net: e.netWholesale, commPct: Number(ch.commission_pct) || 0, freight };
+    });
+    const tot = lanes.reduce((a, l) => a + l.share, 0);
+    const w = (f) => (tot > 0 ? lanes.reduce((a, l) => a + l.share * l[f], 0) / tot : prices.wholesalePerCan);
+    return { lanes, tot, gross: w("gross"), net: w("net"), freight: tot > 0 ? w("freight") : 0 };
+  }, [drivers.doorMix, channels, prices.wholesalePerCan, prices.msrpPerCan, prices.prodCogs]);
+  const laneShares = (lanes) => Object.fromEntries(lanes.map((x) => [x.key, x.share]));
+
   const proj = useMemo(() => {
     const d = drivers, N = (k) => driverNum(k, d[k]);
-    const startM = Math.max(1, N("startMonth")), endM = Math.min(MAX_MONTH, N("horizon") || MAX_MONTH);
+    const startM = Math.max(1, N("startMonth")), endM = MAX_MONTH;
     const leadMonths = Math.max(1, Math.round(N("prodLeadDays") / 30.44));
     const cov = Math.max(1, N("coverageMonths"));
     const lineMult = prices.lineupMult || 1;
@@ -287,52 +348,106 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
         [m >= N("chAmazonStart") ? N("chAmazonPct") : 0, real("chAmazonDiscPct"), N("chAmazonFeePct")],
       ];
       const tot = w.reduce((s, x) => s + x[0], 0) || 1;
+      const feeOnly = w.reduce((s, x) => s + x[0] * x[2], 0) / tot;
       const tiktokRevShare = (w[1][0] * w[1][1]) / w.reduce((s, x) => s + x[0] * x[1], 0 || 1) || 0;
-      return { perCan: w.reduce((s, x) => s + x[0] * x[1], 0) / tot, feePct: w.reduce((s, x) => s + x[0] * x[2], 0) / tot, tiktokRevShare };
+      return { perCan: w.reduce((s, x) => s + x[0] * x[1], 0) / tot, feePct: feeOnly, tiktokRevShare, tiktokShare: w[1][0] / tot };
     };
-    const rampFrom = (start, ratePct, m) => (m >= start ? Math.pow(1 + ratePct / 100, m - start) : 0);
+    const shopFirstPerCan = msrpCan * (1 - N("chShopifyDiscPct") / 100), shopFee = N("chShopifyFeePct");
+    const heroCans = N("adHeroCans");
+    const heroPack = heroCans > 0 ? (prices.lineupPacks || []).find((pk) => Number(pk.cans) === heroCans && Number(pk.price) > 0) : null;
+    const adFirstCans = heroPack ? heroCans : effAvgOrderCans;
+    const adFirstList = heroPack ? Number(heroPack.price) : effAvgOrderCans * msrpCan;
+    const adFirstPaid = adFirstList * (1 - N("chShopifyDiscPct") / 100);
+    const adFirstShip = heroPack ? freeShipPerOrder([{ ...heroPack, share: 1 }], prices.packFormats || []) : (prices.shipPerOrder || 0);
+    const adFirstBox = heroPack ? boxPriceFor(heroCans, prices.boxRows || []) : (prices.boxPerOrder || 0);
+    const repeatPerCan = msrpCan * (1 - N("repeatDiscPct") / 100);
+    const subShare = Math.max(0, Math.min(1, N("subSharePct") / 100));
+    const subChurn = Math.max(0, Math.min(1, N("subChurnPct") / 100));
+    const subPk = subPacks(prices.lineupPacks || [], N("sub24Pct"));
+    const sub = subDelivery(subPk, N("subDiscPct"));
+    const { ship: subShip, box: subBox } = subShipBox(subPk, prices.packFormats, prices.boxRows);
 
+    const cacAt = (spend) => {
+      const lo = N("cac"), hi = N("cacAtCap"), s0 = N("startAdSpend"), s1 = N("adSpendCap");
+      if (!(hi > lo) || !(s1 > s0)) return lo;
+      return lo + (hi - lo) * Math.max(0, (spend - s0) / (s1 - s0));
+    };
+    const SCEN_HIT = { low: 1, high: 5 };
+    const hitPct = SCEN_HIT[d.hitScenario] ?? N("hitRatePct");
+    const creatorsFor = (m) => {
+      const n0 = N("creatorsPerMonth"), to = N("creatorsRampTo"), a = N("creatorsRampFrom");
+      if (!(to > 0) || !(a > 0) || m < a) return n0;
+      const b = Math.max(a, N("creatorsRampEnd") || a);
+      return m >= b ? to : n0 + (to - n0) * ((m - a + 1) / (b - a + 1));
+    };
+    const adCapFor = (m) => (N("adCapLater") > 0 && N("adCapLaterFrom") > 0 && m >= N("adCapLaterFrom") ? N("adCapLater") : N("adSpendCap"));
+    const casesFor = (m) => {
+      const c0 = N("casesPerDoor"), to = N("casesPerDoorTo"), a = N("casesRampFrom");
+      if (!(to > 0) || !(a > 0) || m < a) return c0;
+      const b = Math.max(a, N("casesRampEnd") || a);
+      return m >= b ? to : c0 + (to - c0) * ((m - a + 1) / (b - a + 1));
+    };
+    const winnersFor = (hr, n = N("creatorsPerMonth")) => {
+      const full = N("hitFullRateCreators") > 0 ? N("hitFullRateCreators") : n;
+      return (Math.min(n, full) * hr + Math.max(0, n - full) * hr / 2) / 100;
+    };
+    const churnRate = Math.max(0, Math.min(1, N("custChurnPct") / 100));
+    const seedBox = boxPriceFor(N("seedCansPerCreator"), prices.boxRows || []);
     const pre = [], demandByMonth = {};
     const simEndM = endM + 6;
-    let pool = 0, kavaBars = 0, clubs = 0, affiliates = 0;
+    let pool = 0, adPool = 0, subPool = 0, doors = 0, affiliates = 0;
     for (let m = startM; m <= simEndM; m++) {
       const adOn = m >= N("adStartMonth");
       const adRaw = adOn ? N("startAdSpend") * Math.pow(1 + N("adGrowthPct") / 100, m - N("adStartMonth")) : 0;
-      const adSpend = Math.max(0, Math.min(adRaw, N("adSpendCap")));
-      const paidCust = (adOn && N("cac") > 0) ? adSpend / N("cac") : 0;
+      const adSpend = Math.max(0, Math.min(adRaw, adCapFor(m)));
+      const adCac = cacAt(adSpend);
+      const paidCust = (adOn && adCac > 0) ? adSpend / adCac : 0;
       const creatorOn = m >= N("creatorStartMonth");
-      const winners = creatorOn ? N("creatorsPerMonth") * (N("hitRatePct") / 100) : 0;
+      const nCreators = creatorsFor(m);
+      const winners = creatorOn ? winnersFor(hitPct, nCreators) : 0;
       const posting = affiliates;
       const affiliateCust = posting * N("custPerAffiliateMo");
       const creatorCust = winners * N("custPerWinner") + affiliateCust;
       affiliates = posting * Math.max(0, Math.min(1, N("affiliateStayPct") / 100)) + winners;
       const haloCust = (creatorOn && m >= N("creatorStartMonth") + 3) ? (N("haloPct") / 100) * creatorCust : 0;
-      const organicCust = pool * (N("organicRefPct") / 100);
-      const newCust = paidCust + creatorCust + haloCust + organicCust;
-      const repeatOrders = pool * (N("repeatRatePct") / 100);
-      pool += newCust;
-      const d2cOrders = newCust + repeatOrders;
-      const d2cCans = d2cOrders * effAvgOrderCans;
-      const { perCan: blendPerCan, feePct: blendFeePct, tiktokRevShare } = blendFor(m);
-      const d2cRev = d2cCans * blendPerCan;
-      const platformFees = d2cRev * (blendFeePct / 100);
+      const organicCust = (pool + adPool + subPool) * (N("organicRefPct") / 100);
+      const doorCust = doors * N("custPerDoorMo");
+      const newCust = paidCust + creatorCust + haloCust + organicCust + doorCust;
+      const rr = N("repeatRatePct") / 100;
+      const repeatAd = adPool * rr, repeatOther = pool * rr;
+      const repeatOrders = repeatAd + repeatOther;
+      const subOrders = subPool;
+      adPool = adPool * (1 - churnRate) + paidCust * (1 - subShare);
+      pool = pool * (1 - churnRate) + (newCust - paidCust) * (1 - subShare);
+      subPool = subPool * (1 - subChurn) + newCust * subShare;
+      const d2cOrders = newCust + repeatOrders + subOrders;
+      const otherFirst = newCust - paidCust;
+      const d2cCans = (otherFirst + repeatOrders) * effAvgOrderCans + paidCust * adFirstCans + subOrders * sub.cans;
+      const { perCan: blendPerCan, feePct: blendFeePct, tiktokRevShare, tiktokShare } = blendFor(m);
+      const adFirstRev = paidCust * adFirstPaid;
+      const otherFirstRev = otherFirst * effAvgOrderCans * blendPerCan;
+      const repeatRev = repeatOrders * effAvgOrderCans * repeatPerCan;
+      const subRev = subOrders * sub.paid;
+      const d2cRev = adFirstRev + otherFirstRev + repeatRev + subRev;
+      const platformFees = (adFirstRev + repeatAd * effAvgOrderCans * repeatPerCan + subRev) * (shopFee / 100)
+        + (otherFirstRev + repeatOther * effAvgOrderCans * repeatPerCan) * (blendFeePct / 100);
+      const subShipCost = subOrders * subShip, subBoxCost = subOrders * subBox;
       const restockCans = posting * N("restockCansPerAffiliate");
-      const restockShip = restockCans > 0 ? posting * N("seedShipPerCreator") : 0;
-      const seedShip = (creatorOn ? N("creatorsPerMonth") * N("seedShipPerCreator") : 0) + restockShip;
-      const tiktokAffiliate = d2cRev * tiktokRevShare * (N("tiktokAffiliatePct") / 100);
+      const restockShip = restockCans > 0 ? posting * (N("seedShipPerCreator") + seedBox) : 0;
+      const seedShip = (creatorOn ? nCreators * (N("seedShipPerCreator") + seedBox) : 0) + restockShip;
+      const tiktokAffiliate = (otherFirstRev * tiktokRevShare + repeatOther * effAvgOrderCans * repeatPerCan * tiktokShare) * (N("tiktokAffiliatePct") / 100);
       const seedCost = seedShip + tiktokAffiliate;
-      const seededCans = (creatorOn ? N("creatorsPerMonth") * N("seedCansPerCreator") : 0) + restockCans;
-      const newBars  = N("newKavaBarsPerMonth") * rampFrom(N("kavaBarStartMonth"), N("kavaBarRampPct"), m);
-      const newClubs = N("newClubsPerMonth") * rampFrom(N("clubStartMonth"), N("clubRampPct"), m);
-      kavaBars = kavaBars * (1 - N("kavaBarChurnPct") / 100) + newBars;
-      clubs = clubs * (1 - N("clubChurnPct") / 100) + newClubs;
-      const wsCans = kavaBars * (N("onPremiseCansPerBar") + N("offSalesCansPerBar")) + clubs * N("cansPerClub");
-      const wsRev = wsCans * prices.wholesalePerCan;
+      const seededCans = (creatorOn ? nCreators * N("seedCansPerCreator") : 0) + restockCans;
+      const newDoors = doorSignings(m, { base: N("newKavaBarsPerMonth"), start: N("kavaBarStartMonth"), growthPct: N("kavaBarRampPct"), halfLife: N("doorGrowthHalfLife"), cap: N("doorSignCap"), flatMonths: N("doorFlatMonths") });
+      doors = doors * (1 - N("kavaBarChurnPct") / 100) + newDoors;
+      const firstCases = N("doorFirstCases") > 0 ? Math.min(N("doorFirstCases"), casesFor(m)) : casesFor(m);
+      const wsCans = ((doors - newDoors) * casesFor(m) + newDoors * firstCases) * CASE_CANS;
+      const wsRev = wsCans * doorLane.net;
       const demandCans = d2cCans + wsCans + seededCans;
       demandByMonth[m] = demandCans;
       const creatorCans = (creatorCust + haloCust) * effAvgOrderCans + seededCans;
-      if (m <= endM) pre.push({ m, adSpend, seedCost, tiktokAffiliate, newCust, d2cOrders, d2cCans, d2cRev, platformFees, wsCans, wsRev, demandCans, creatorCans,
-        creatorCust, affiliateCust, haloCust, affiliates, posting, restockCans, kavaBars, clubs, newBars, newClubs });
+      if (m <= endM) pre.push({ m, adSpend, adCac, paidCust, subOrders, subPool, subRev, subShipCost, subBoxCost, repeatOrders, adFirstRev, seedCost, tiktokAffiliate, seededCans, newCust, d2cOrders, d2cCans, d2cRev, platformFees, wsCans, wsRev, demandCans, creatorCans,
+        creatorCust, affiliateCust, haloCust, affiliates, posting, restockCans, doors, newDoors });
     }
 
     const firstDemandMonth = (() => { for (let m = startM; m <= endM; m++) if (demandByMonth[m] > 0) return m; return null; })();
@@ -342,6 +457,7 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
     const planTerms = {
       vendorTermsFrom: N("vendorNetDays") > 0 && N("vendorNetFromMonth") > 0 ? { month: N("vendorNetFromMonth"), days: N("vendorNetDays") } : null,
       bestCostFrom: bestFrom,
+      breakAheadMonths: N("breakAheadMonths"),
     };
     if (run1Month != null && cost) {
       const demandFor = (m) => ((m < run1Month || m > simEndM) ? 0 : (demandByMonth[m] || 0));
@@ -378,14 +494,25 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
     const finIn = financingInflows(finEvents, { mode: finMode, from: startM, to: simEndM });
     const finOut = debtOutflows(finEvents, { from: startM, to: simEndM });
     const rows = [];
-    let cash = N("startCash"), firstNeg = null, minCash = cash, totalRev = 0, totalFinIn = 0;
+    const openM = opening && opening.month > startM ? opening.month : null;
+    let cash = N("startCash"), firstNeg = null, minCash = openM ? Infinity : cash, totalRev = 0, totalFinIn = 0;
     const shrinkRate = N("damageShrinkPct") / 100;
     const contingRate = N("contingencyPct") / 100;
     const wsLag = Math.max(0, Math.round(N("wholesaleTermsDays") / 30));
+    for (const p of pre) {
+      const short = sched.shortfallByMonth?.[p.m] || 0;
+      const f = short > 0 && p.demandCans > 0 ? Math.max(0, 1 - short / p.demandCans) : 1;
+      p.served = f;
+      p.lostRev = (p.d2cRev + p.wsRev) * (1 - f);
+      if (f < 1) {
+        for (const k of ["d2cRev", "wsRev", "platformFees", "d2cOrders", "subOrders", "paidCust", "subShipCost", "subBoxCost", "wsCans", "d2cCans", "adFirstRev", "subRev"]) p[k] = (p[k] || 0) * f;
+      }
+    }
     const wsCashByMonth = {};
     for (const p of pre) { const cm = p.m + wsLag; wsCashByMonth[cm] = (wsCashByMonth[cm] || 0) + p.wsRev; }
     let arOutstanding = 0;
     const opexFor = (m) => (m > 12 && N("opex2027") > 0 ? N("opex2027") : N("monthlyOpex"));
+    let platesPaid = false;
     for (const p of pre) {
       const opex = opexFor(p.m);
       const prodCash = sched.prodCashByMonth[p.m] || 0;
@@ -393,27 +520,92 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
       const contingency = contingRate * (p.adSpend + p.seedCost + opex);
       const wsCash = wsCashByMonth[p.m] || 0;
       arOutstanding += p.wsRev - wsCash;
-      const wsFreight = (p.wsCans || 0) * N("wsFreightPerCan");
+      const wsFreight = (p.wsCans || 0) * (N("wsFreightPerCan") + doorLane.freight);
       const fIn = finIn[p.m] || 0, fOut = finOut[p.m] || 0;
       totalFinIn += fIn;
       const payroll = payrollFor(people, p.m);
       const eventCash = eventCashFor(events, p.m);
-      const d2cShip = (p.d2cOrders || 0) * (prices.shipPerOrder || 0);
+      const oneOff = (p.d2cOrders || 0) - (p.subOrders || 0);
+      const d2cShip = oneOff * (prices.shipPerOrder || 0) + (p.paidCust || 0) * (adFirstShip - (prices.shipPerOrder || 0)) + (p.subShipCost || 0);
       const pickPack = p.d2cOrders > 0 ? p.d2cOrders * SELLING.pickPackPerOrder + SELLING.threePLMonthly : 0;
-      const net = p.d2cRev - p.platformFees - d2cShip - pickPack - p.adSpend - p.seedCost + wsCash - wsFreight - opex - prodCash - shrinkage - contingency - payroll - eventCash + fIn - fOut;
+      let d2cBox = oneOff * (prices.boxPerOrder || 0) + (p.paidCust || 0) * (adFirstBox - (prices.boxPerOrder || 0)) + (p.subBoxCost || 0);
+      if (!platesPaid && (p.d2cOrders || 0) > 0) { d2cBox += prices.boxPlates || 0; platesPaid = true; }
+      const travel = N("travelFromMonth") > 0 && p.m >= N("travelFromMonth") ? N("travelPerMonth") : 0;
+      const net = p.d2cRev - p.platformFees - d2cShip - d2cBox - travel - pickPack - p.adSpend - p.seedCost + wsCash - wsFreight - opex - prodCash - shrinkage - contingency - payroll - eventCash + fIn - fOut;
+      if (openM && p.m === openM) cash = opening.balance;
       cash += net;
+      if (openM && p.m < openM && bankByMonth[p.m] != null) cash = bankByMonth[p.m];
       totalRev += p.d2cRev + p.wsRev;
-      if (cash < minCash) minCash = cash;
-      if (firstNeg == null && cash < 0) firstNeg = p.m;
-      rows.push({ ...p, grossRev: p.d2cRev + p.wsRev, shortCans: sched.shortfallByMonth?.[p.m] || 0, prodCash, finIn: fIn, finOut: fOut, matCash: sched.matCashByMonth?.[p.m] || 0, copackCash: sched.copackCashByMonth?.[p.m] || 0, rawMatInv: sched.rawMatInvByMonth?.[p.m] || 0, shrinkage, contingency, opex, payroll, eventCash, wsCash, wsFreight, d2cShip, pickPack, arOutstanding, net, cash, canInv: sched.canInvByMonth[p.m] || 0, costPerCan: costPerCanByMonth[p.m] || 0 });
+      const counts = !openM || p.m >= openM;
+      if (counts && cash < minCash) minCash = cash;
+      if (counts && firstNeg == null && cash < 0) firstNeg = p.m;
+      rows.push({ ...p, grossRev: p.d2cRev + p.wsRev, shortCans: sched.shortfallByMonth?.[p.m] || 0, prodCash, finIn: fIn, finOut: fOut, matCash: sched.matCashByMonth?.[p.m] || 0, copackCash: sched.copackCashByMonth?.[p.m] || 0, rawMatInv: sched.rawMatInvByMonth?.[p.m] || 0, shrinkage, contingency, opex, payroll, eventCash, wsCash, wsFreight, d2cShip, d2cBox, travel, pickPack, arOutstanding, net, cash, canInv: sched.canInvByMonth[p.m] || 0, costPerCan: costPerCanByMonth[p.m] || 0 });
     }
     const last = rows[rows.length - 1];
-    const endAccounts = last ? { bars: last.kavaBars, clubs: last.clubs, total: last.kavaBars + last.clubs, m: last.m } : { bars: 0, clubs: 0, total: 0, m: endM };
+    const endAccounts = last ? { bars: last.doors, clubs: 0, total: last.doors, m: last.m } : { bars: 0, clubs: 0, total: 0, m: endM };
     const deckLast = rows.filter((r) => r.m <= DECK_END_M).pop() || last;
-    const deckEndAccounts = deckLast ? { bars: deckLast.kavaBars, clubs: deckLast.clubs, total: deckLast.kavaBars + deckLast.clubs, m: deckLast.m } : endAccounts;
-    const deckMinCash = rows.filter((r) => r.m <= DECK_END_M).reduce((mn, r) => Math.min(mn, r.cash), N("startCash"));
+    const deckEndAccounts = deckLast ? { bars: deckLast.doors, clubs: 0, total: deckLast.doors, m: deckLast.m } : endAccounts;
+    const deckMinCash = rows.filter((r) => r.m <= DECK_END_M && (!openM || r.m >= openM)).reduce((mn, r) => Math.min(mn, r.cash), openM ? opening.balance : N("startCash"));
+    if (!isFinite(minCash)) minCash = openM ? opening.balance : N("startCash");
     const endBlend = blendFor(endM);
     const realizedAOV = effAvgOrderCans * endBlend.perCan;
+
+    const creatorYear = (hr, from, to, aov) => {
+      let aff = 0, cust = 0, spend = 0;
+      const stay = Math.max(0, Math.min(1, N("affiliateStayPct") / 100));
+      for (let m = startM; m <= to; m++) {
+        const n = creatorsFor(m);
+        const on = m >= N("creatorStartMonth");
+        const w = on ? winnersFor(hr, n) : 0, posting = aff;
+        const cc = w * N("custPerWinner") + posting * N("custPerAffiliateMo");
+        aff = posting * stay + w;
+        const halo = (on && m >= N("creatorStartMonth") + 3) ? (N("haloPct") / 100) * cc : 0;
+        const restock = posting * N("restockCansPerAffiliate");
+        const packs = (on ? n : 0) + (restock > 0 ? posting : 0);
+        const cans = (on ? n * N("seedCansPerCreator") : 0) + restock;
+        if (m >= from) { cust += cc + halo; spend += packs * (N("seedShipPerCreator") + seedBox) + cans * (prices.prodCogs || 0); }
+      }
+      return { cust, spend, roas: spend > 0 ? (cust * aov) / spend : 0 };
+    };
+    const cans = effAvgOrderCans, cogs = prices.prodCogs || 0, fee = shopFee / 100;
+    const adAOV = adFirstPaid;
+    const perOrder = (prices.shipPerOrder || 0) + (prices.boxPerOrder || 0) + SELLING.pickPackPerOrder;
+    const life = { repeatRatePct: N("repeatRatePct"), custChurnPct: N("custChurnPct"), subSharePct: N("subSharePct"), subChurnPct: N("subChurnPct") };
+    const strict = customerValue({ ...life, months: 12,
+      first: adFirstPaid * (1 - fee) - adFirstCans * cogs - adFirstShip - adFirstBox - SELLING.pickPackPerOrder,
+      repeat: cans * (repeatPerCan * (1 - fee) - cogs) - perOrder,
+      sub: sub.paid * (1 - fee) - sub.cans * cogs - subShip - subBox - SELLING.pickPackPerOrder });
+    const statsFor = (from, to) => {
+      const span = rows.filter((r) => r.m >= from && r.m <= to);
+      const end = span[span.length - 1] || null;
+      const before = rows.find((r) => r.m === from - 1);
+      const sum = (f) => span.reduce((a, r) => a + (f(r) || 0), 0);
+      const peak = (f) => span.reduce((a, r) => Math.max(a, f(r) || 0), 0);
+      const spanRuns = sched.runs.filter((r) => { const om = orderOf(r); return om >= from && om <= to; });
+      const adSpend = sum((r) => r.adSpend), won = sum((r) => r.paidCust);
+      const cac = won > 0 ? adSpend / won : null;
+      const aov = effAvgOrderCans * blendFor(to).perCan;
+      const cr = creatorYear(hitPct, from, to, aov);
+      const shortMonths = span.filter((r) => r.shortCans > 0);
+      const doorsOpened = sum((r) => r.newDoors);
+      return {
+        from, to, end,
+        shortfall: sum((r) => r.shortCans), firstShortMonth: shortMonths[0]?.m ?? null,
+        rev: sum((r) => r.grossRev), d2cRev: sum((r) => r.d2cRev), wsRev: sum((r) => r.wsRev),
+        runRate: end ? end.grossRev * 12 : 0,
+        d2cCans: sum((r) => r.d2cCans), wsCans: sum((r) => r.wsCans),
+        endCans: end ? (end.d2cCans || 0) + (end.wsCans || 0) : 0,
+        prodCash: sum((r) => r.prodCash), runCount: spanRuns.length, biggestRun: spanRuns.reduce((a, r) => Math.max(a, r.cash || 0), 0),
+        rawInvPeak: peak((r) => r.rawMatInv), rawInvEnd: end?.rawMatInv || 0,
+        termsFloatPeak: span.reduce((a, r) => Math.max(a, sched.termsFloatByMonth?.[r.m] || 0), 0),
+        adSpend, adCac: cac, adAOV, adHeroCans: heroPack ? heroCans : 0, impliedRoas: cac ? adAOV / cac : null,
+        adLtv: strict.value, adLtvOrders: strict.orders, adLtvCac: cac ? strict.value / cac : null,
+        creatorCust: cr.cust, creatorSpend: cr.spend, creatorRoas: cr.roas, creatorHitPct: hitPct,
+        creatorRoasLow: creatorYear(1, from, to, aov).roas, creatorRoasHigh: creatorYear(5, from, to, aov).roas,
+        doorsEnd: end?.doors || 0, doorsOpened, doorsLost: Math.max(0, (before?.doors || 0) + doorsOpened - (end?.doors || 0)),
+        aov, subscribersEnd: end?.subPool || 0, subRev: sum((r) => r.subRev),
+      };
+    };
     return {
       rows, firstNeg, minCash, totalRev, totalFinIn, finMode, totalProdCash: sched.totalCash, biggestRun: sched.biggestRun, runCount: sched.runCount, runMonths, endAccounts,
       matBuys: sched.matBuys || [],
@@ -421,18 +613,14 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
       firstShortMonth: sched.firstShortMonth ?? null,
       termsFloatPeak: sched.termsFloatPeak || 0,
       extDemand: Array.from({ length: simEndM - endM }, (_, i) => ({ m: endM + 1 + i, cans: Math.round(demandByMonth[endM + 1 + i] || 0) })),
-      rawInvPeak: Object.values(sched.rawMatInvByMonth || {}).reduce((a, v) => Math.max(a, v), 0),
       scaleSize, cogsAtScale,
       runRate: last ? (last.d2cRev + last.wsRev) * 12 : 0,
       deckEndAccounts, deckMinCash, deckRunRate: deckLast ? (deckLast.d2cRev + deckLast.wsRev) * 12 : 0,
-      rev2027: rows.filter((r) => r.m >= 13 && r.m <= 24).reduce((a, r) => a + r.d2cRev + r.wsRev, 0),
-      d2cCans2027: rows.filter((r) => r.m >= 13 && r.m <= 24).reduce((a, r) => a + (r.d2cCans || 0), 0),
-      wsCans2027: rows.filter((r) => r.m >= 13 && r.m <= 24).reduce((a, r) => a + (r.wsCans || 0), 0),
-      decCans2027: (() => { const r = rows.find((x) => x.m === 24); return r ? (r.d2cCans || 0) + (r.wsCans || 0) : 0; })(),
       realizedPerCan: endBlend.perCan, blendFeePct: endBlend.feePct, realizedAOV,
-      impliedRoas: N("cac") > 0 ? realizedAOV / N("cac") : 0,
+      statsFor,
     };
-  }, [drivers, prices, cost, finEvents, people, events]);
+  }, [drivers, prices, cost, finEvents, people, events, opening, bankByMonth, doorLane]);
+  if (import.meta.env.DEV && typeof window !== "undefined") window.__geProj = proj;
 
   const gfRows = useMemo(() => {
     const blendedCac = (r) => {
@@ -448,13 +636,13 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
       production_cash: Math.round(r.prodCash),
       ad_spend: Math.round(r.adSpend), mktg_spend: Math.round(r.seedCost), cac: blendedCac(r),
       shrinkage: Math.round(r.shrinkage || 0), contingency: Math.round(r.contingency || 0),
-      fixed_opex: Math.round(r.opex || 0),
+      fixed_opex: Math.round((r.opex || 0) + (r.travel || 0)),
       can_inventory: Math.round(r.canInv),
       cost_per_can: Math.round((r.costPerCan || 0) * 10000) / 10000,
     }));
   }, [proj]);
 
-  useEffect(() => { if (loaded && onProjection) onProjection(gfRows, { wsTermsDays: Number(drivers.wholesaleTermsDays) || 90 }); }, [gfRows, loaded, onProjection, drivers.wholesaleTermsDays]);
+  useEffect(() => { if (loaded && onProjection) onProjection(gfRows, { wsTermsDays: Number.isFinite(Number(drivers.wholesaleTermsDays)) && drivers.wholesaleTermsDays !== "" ? Number(drivers.wholesaleTermsDays) : 90 }); }, [gfRows, loaded, onProjection, drivers.wholesaleTermsDays]);
 
   useEffect(() => {
     if (!loaded || chartOnly) return;
@@ -474,8 +662,8 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
     cogsPerCan: prices.prodCogs, fixedOpex: Number(drivers.monthlyOpex) || 0, startCash: Number(drivers.startCash) || 0, people, events,
     runSizeAtScale: proj.scaleSize, cogsAtScale: proj.cogsAtScale,
     wsFreightPerCan: Number(drivers.wsFreightPerCan) || 0,
-    barCansPerMonth: (Number(drivers.onPremiseCansPerBar) || 0) + (Number(drivers.offSalesCansPerBar) || 0),
-    clubCansPerMonth: Number(drivers.cansPerClub) || 0,
+    ltvCac: (() => { const y = proj.statsFor(13, 24); return y.adCac ? { ratio: y.adLtvCac, ltv: y.adLtv, cac: y.adCac, orders: y.adLtvOrders } : null; })(),
+    barCansPerMonth: (Number(drivers.casesPerDoor) || 0) * CASE_CANS,
     d2c: {
       creators_per_month: driverNum("creatorsPerMonth", drivers.creatorsPerMonth), hit_rate_pct: driverNum("hitRatePct", drivers.hitRatePct), cust_per_winner: driverNum("custPerWinner", drivers.custPerWinner),
       seed_cans: driverNum("seedCansPerCreator", drivers.seedCansPerCreator), affiliate_pct: driverNum("tiktokAffiliatePct", drivers.tiktokAffiliatePct), affiliate_stay_pct: driverNum("affiliateStayPct", drivers.affiliateStayPct),
@@ -488,18 +676,20 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
   const card = { background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, boxShadow: C.shadow, padding: 18 };
   const inp = { width: 88, background: C.bg, border: `1px solid ${C.border}`, borderRadius: 5, color: C.text, padding: "6px 8px", outline: "none", fontFamily: MONO, fontSize: 13.5, boxSizing: "border-box", textAlign: "right" };
   const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString();
+  const big = (n) => { const a = Math.abs(Math.round(n || 0)); return a >= 1e6 ? (a / 1e6).toFixed(2) + "M" : a >= 1e5 ? Math.round(a / 1e3) + "K" : a.toLocaleString(); };
+  const bigMoney = (n) => (n < 0 ? "-$" : "$") + big(n);
+  const bigCans = (n) => (n < 0 ? "-" : "") + big(n);
   const NN = (k) => driverNum(k, drivers[k]);
-  const wsAccts = NN("newKavaBarsPerMonth") + NN("newClubsPerMonth");
-  const wsMix = useRef(null);
-  const captureWsMix = () => {
-    const b = NN("newKavaBarsPerMonth"), c = NN("newClubsPerMonth");
-    wsMix.current = b + c > 0 ? b / (b + c) : 0.55;
-  };
-  const setWholesale = (v) => {
-    const total = Math.max(0, Math.round(v));
-    const bars = Math.round(total * (wsMix.current ?? 0.55));
-    setField("newKavaBarsPerMonth", bars);
-    setField("newClubsPerMonth", Math.max(0, total - bars));
+  const wsAccts = NN("newKavaBarsPerMonth");
+  const setWholesale = (v) => setField("newKavaBarsPerMonth", Math.max(0, Math.round(v)));
+  const driverInput = (k, style) => DATE_DRIVERS.has(k)
+    ? <input type="month" min="2027-01" max="2028-12" value={monthIso(drivers[k])} onChange={(e) => setField(k, modelMonthOf(e.target.value))}
+        style={{ ...style, width: 150, textAlign: "left", fontFamily: "inherit" }} aria-label={k} />
+    : <input type="number" min={minFor(k)} value={shownMonth(k, drivers[k])} onChange={(e) => setField(k, storedMonth(k, e.target.value))} style={style} />;
+  const monthNote = (k) => {
+    if (!MONTH_DRIVERS.has(k) || DATE_DRIVERS.has(k)) return null;
+    const v = Number(drivers[k]);
+    return <span style={{ fontSize: 12, color: C.muted, fontFamily: MONO, whiteSpace: "nowrap" }}>{v > 0 ? monShort(v) : "off"}</span>;
   };
   const fieldsOf = (tab, skip = []) => (GROUPS.find((g) => g.tab === tab)?.fields || []).filter(([k]) => !skip.includes(k));
   const sliderDrivers = (fields, tone) => (
@@ -507,15 +697,22 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
       {fields.map(([k, label]) => (
         <label key={k} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 12.5, color: C.muted }}>
           <span style={{ flex: 1, lineHeight: 1.3 }}>{label}</span>
-          <input type="number" min={minFor(k)} value={drivers[k]} onChange={(e) => setField(k, e.target.value)}
-            style={{ ...inp, width: 72, padding: "4px 6px", fontSize: 13.5, borderColor: tone + "55" }} />
+          {monthNote(k)}
+          {driverInput(k, { ...inp, width: 72, padding: "4px 6px", fontSize: 13.5, borderColor: tone + "55" })}
         </label>
       ))}
     </div>
   );
-  const resetScenario = () => { setField("newKavaBarsPerMonth", 5); setField("newClubsPerMonth", 4); setField("creatorsPerMonth", 50); setField("adSpendCap", 15000); };
-  const dtcTot = proj.rows.reduce((a, r) => a + r.d2cRev, 0);
-  const wsTot = proj.rows.reduce((a, r) => a + r.wsRev, 0);
+  const signPath = (() => {
+    const start = NN("kavaBarStartMonth");
+    const opts = { base: NN("newKavaBarsPerMonth"), start, growthPct: NN("kavaBarRampPct"), halfLife: NN("doorGrowthHalfLife"), cap: NN("doorSignCap"), flatMonths: NN("doorFlatMonths") };
+    return [0, 3, 6, 12, 24].map((k) => start + k).filter((m) => m <= (proj?.endAccounts?.m || start + 24))
+      .map((m) => ({ m, n: doorSignings(m, opts) }));
+  })();
+  const resetScenario = () => { setField("newKavaBarsPerMonth", 9); setField("creatorsPerMonth", 50); setField("adSpendCap", 15000); };
+  const shownRows = proj.rows.filter((r) => r.m >= SHOW_FROM);
+  const dtcTot = shownRows.reduce((a, r) => a + r.d2cRev, 0);
+  const wsTot = shownRows.reduce((a, r) => a + r.wsRev, 0);
   const revTot = dtcTot + wsTot;
   const dtcPctD = revTot ? Math.round((dtcTot / revTot) * 100) : 0;
   const diagramData = {
@@ -526,35 +723,80 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
     shopify: NN("chShopifyPct"), tiktok: NN("chTiktokPct"), amazon: NN("chAmazonPct"),
     d2cMixSum: NN("chShopifyPct") + NN("chTiktokPct") + NN("chAmazonPct"),
     d2cMixOff: Math.abs(NN("chShopifyPct") + NN("chTiktokPct") + NN("chAmazonPct") - 100) > 0.5,
-    bars: NN("newKavaBarsPerMonth"), clubs: NN("newClubsPerMonth"), cansBar: NN("onPremiseCansPerBar"), cansClub: NN("cansPerClub"),
+    doors: NN("newKavaBarsPerMonth"), casesDoor: NN("casesPerDoor"),
     repeat: NN("repeatRatePct"), halo: NN("haloPct"), organic: NN("organicRefPct"),
-    channelsLive: 3 + (NN("newKavaBarsPerMonth") > 0 ? 1 : 0) + (NN("newClubsPerMonth") > 0 ? 1 : 0) + 1,
+    channelsLive: 3 + (NN("newKavaBarsPerMonth") > 0 ? 1 : 0) + 1,
   };
   const bc = feedsBudget ? budgetCash : null;
   let effMinCash = Infinity, effFirstNeg = null;
-  proj.rows.forEach((r) => { const c = bc?.[r.m]?.cash ?? r.cash; if (c < effMinCash) effMinCash = c; if (effFirstNeg == null && c < 0) effFirstNeg = r.m; });
+  shownRows.forEach((r) => { const c = bc?.[r.m]?.cash ?? r.cash; if (c < effMinCash) effMinCash = c; if (effFirstNeg == null && c < 0) effFirstNeg = r.m; });
   if (!isFinite(effMinCash)) effMinCash = proj.minCash;
   const safe = effFirstNeg == null;
-  const visRows = proj.rows.filter((r) => r.m >= 9);
+  const visRows = shownRows;
   const chartRows = visRows.map((r) => (bc?.[r.m] ? { ...r, net: bc[r.m].net, cash: bc[r.m].cash } : r));
 
-  const short = proj.shortfallTotal > 0;
+  const cashOf = (r) => (r ? (bc?.[r.m]?.cash ?? r.cash) : 0);
+  const netOf = (r) => (r ? (bc?.[r.m]?.net ?? r.net) : 0);
+  const hoverRow = hoverM != null ? visRows.find((r) => r.m === hoverM) : null;
+  const yearFrom = (cardYear - 2026) * 12 + 1, yearTo = yearFrom + 11;
+  const S = hoverRow ? proj.statsFor(hoverRow.m, hoverRow.m) : proj.statsFor(yearFrom, yearTo);
+  const isMonth = !!hoverRow;
+  const when = isMonth ? monShort(hoverRow.m) : String(cardYear);
+  const endLbl = monShort(S.to);
+  const yearRows = visRows.filter((r) => r.m >= yearFrom && r.m <= yearTo);
+  let yrMin = Infinity, yrNeg = false;
+  yearRows.forEach((r) => { const c = cashOf(r); if (c < yrMin) yrMin = c; if (c < 0) yrNeg = true; });
+  if (!isFinite(yrMin)) yrMin = 0;
+  const cashNow = cashOf(hoverRow);
+  const cashSafe = isMonth ? cashNow >= 0 : !yrNeg;
+  const short = S.shortfall > 0;
+  const x2 = (v) => (v == null ? "—" : v.toFixed(2) + "×");
+  const x1 = (v) => (v == null ? "—" : v.toFixed(1) + "×");
   const cardsGrid = (
     <>
-      <TileRow min={220} style={{ margin: "14px 0 12px" }}>
-        <Tile C={C} loud={!safe} tone={safe ? "teal" : "rose"} value={money(effMinCash)} label="Min cash balance" sub={safe ? "Never goes negative" : "Lowest point over the horizon"} />
-        <Tile C={C} loud={short && safe} tone={short ? "rose" : null} value={short ? Math.round(proj.shortfallTotal).toLocaleString() : "0"} unit="cans" label="Can't supply"
-          sub={short ? `First in ${monShort(proj.firstShortMonth)} · revenue still books these` : "Every month's demand is made"} />
-        <Tile C={C} tone="gold" value={money(proj.rev2027)} label="Revenue · 2027" sub={`Dec '27 run-rate ${money(proj.deckRunRate)}/yr · to ${monShort(proj.rows[proj.rows.length - 1]?.m)} ${money(proj.totalRev)}`} />
-        <Tile C={C} value={Math.round(proj.d2cCans2027 + proj.wsCans2027).toLocaleString()} unit="cans" label="Cans sold · 2027"
-          sub={`D2C ${Math.round(proj.d2cCans2027).toLocaleString()} · wholesale ${Math.round(proj.wsCans2027).toLocaleString()} · Dec '27 ${Math.round(proj.decCans2027).toLocaleString()}/mo`} />
-        <Tile C={C} tone="gold" value={money(proj.totalProdCash)} label="Raw-material cash" sub={`${proj.runCount} runs · biggest ${money(proj.biggestRun)}`} />
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: isMonth ? C.text : C.muted }}>
+          {isMonth ? `Showing ${monShort(hoverRow.m)} — move off the chart for year end` : `Showing year end · ${cardYear}`}
+        </span>
+        <span style={{ display: "inline-flex", gap: 4, marginLeft: "auto" }}>
+          {[2027, 2028].map((y) => {
+            const on = cardYear === y;
+            return <button key={y} onClick={() => pickYear(y)} title={`Year-end figures for ${y} when the cursor isn't on the chart`}
+              style={{ fontSize: 12.5, fontWeight: 700, padding: "4px 10px", borderRadius: 6, cursor: "pointer", fontFamily: "inherit",
+                border: `1px solid ${on ? (C.accSolid || C.text) : C.borderLight}`, background: on ? (C.accSolid || C.text) : "transparent", color: on ? (C.accOn || C.bg) : C.muted }}>{y}</button>;
+          })}
+        </span>
+      </div>
+      <TileRow min={220} style={{ margin: "8px 0 12px" }}>
+        {isMonth
+          ? <Tile C={C} loud={!cashSafe} tone={cashSafe ? "teal" : "rose"} value={bigMoney(cashNow)} label={`Cash balance · ${when}`} sub={`Net cash this month ${bigMoney(netOf(hoverRow))}`} />
+          : <Tile C={C} loud={!cashSafe} tone={cashSafe ? "teal" : "rose"} value={bigMoney(yrMin)} label={`Min cash balance · ${when}`} sub={`${cashSafe ? "Never goes negative" : "Lowest point this year"} · ${endLbl} ${bigMoney(cashOf(S.end))}`} />}
+        <Tile C={C} loud={short && cashSafe} tone={short ? "rose" : null} value={short ? bigCans(S.shortfall) : "0"} unit="cans" label={`Can't supply · ${when}`}
+          sub={short ? (isMonth ? "Revenue still books these" : `First in ${monShort(S.firstShortMonth)} · revenue still books these`) : (isMonth ? "This month's demand is made" : "Every month's demand is made")} />
+        <Tile C={C} tone="gold" value={bigMoney(S.rev)} label={`Revenue · ${when}`}
+          sub={`DTC ${bigMoney(S.d2cRev)} · wholesale ${bigMoney(S.wsRev)} · ${endLbl} run-rate ${bigMoney(S.runRate)}/yr`} />
+        <Tile C={C} value={bigCans(S.d2cCans + S.wsCans)} unit="cans" label={`Cans sold · ${when}`}
+          sub={`D2C ${bigCans(S.d2cCans)} · wholesale ${bigCans(S.wsCans)}${isMonth ? "" : ` · ${endLbl} ${bigCans(S.endCans)}/mo`}`} />
+        <Tile C={C} tone="gold" value={bigMoney(S.prodCash)} label={`Raw-material cash · ${when}`}
+          sub={S.runCount > 0 ? `${S.runCount} run${S.runCount !== 1 ? "s" : ""} ordered · biggest ${bigMoney(S.biggestRun)}` : (isMonth ? "No run ordered this month" : "No run ordered this year")} />
       </TileRow>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
         {[
-          ["Raw-mat inventory · peak", money(proj.rawInvPeak), "Materials bought on each run's Order date and held until the run converts them"],
-          ["Vendor terms float", money(proj.termsFloatPeak), proj.termsFloatPeak > 0 ? "Peak cash deferred by vendor net terms vs all-prepay" : "No net terms yet — set them per vendor in the Production Planner"],
-          ["Ad ROAS · 1st order", proj.impliedRoas.toFixed(2) + "×", `AOV $${proj.realizedAOV.toFixed(0)} · Jake: 2-3× good, 1× b/e`],
+          [isMonth ? `Raw-mat inventory · ${when}` : `Raw-mat inventory · peak ${when}`, money(isMonth ? S.rawInvEnd : S.rawInvPeak), "Materials bought on each run's Order date and held until the run converts them, plus what's left after a run (MOQ leftover, price-break buy-ahead) until the next run draws it down"],
+          [`Vendor terms float · ${when}`, money(S.termsFloatPeak), S.termsFloatPeak > 0 ? "Cash deferred by vendor net terms vs all-prepay (peak in the period)" : "No net terms in this period — set them per vendor in the Production Planner"],
+          [`Ad ROAS · ${when}`, x2(S.impliedRoas), S.adCac != null
+            ? `Revenue from ad-won orders (what the customer paid, after the welcome discount) ÷ ad spend: a first order on Shopify${S.adHeroCans ? ` (the ${S.adHeroCans}-pack, the ad offer)` : ""}, $${(S.adAOV || 0).toFixed(0)}, ÷ average CAC $${S.adCac.toFixed(2)} (CAC rises from $${NN("cac")} at the start spend to $${NN("cacAtCap") || NN("cac")} at the cap) · Jake: 2-3× good, 1× b/e`
+            : "No ad spend in this period"],
+          [`Creator ROAS · 1st order · ${when}`, S.creatorSpend > 0 ? S.creatorRoas.toFixed(2) + "×" : "—",
+            S.creatorSpend > 0
+              ? `At a ${S.creatorHitPct}% hit rate: ${Math.round(S.creatorCust).toLocaleString()} customers from creators (incl. Amazon halo) × AOV $${S.aov.toFixed(0)} ÷ ${money(S.creatorSpend)} seeding (pack shipping + box + cans at COGS) · CAC $${(S.creatorSpend / Math.max(1, S.creatorCust)).toFixed(2)} · at 1%: ${S.creatorRoasLow.toFixed(1)}× · at 5%: ${S.creatorRoasHigh.toFixed(1)}×`
+              : "No creators seeded in this period"],
+          [`Doors open · ${isMonth ? when : `end of ${when}`}`, `${bigCans(S.doorsEnd)} doors`, `${Math.round(S.doorsOpened).toLocaleString()} opened ${isMonth ? "this month" : `in ${when}`} · ${Math.round(S.doorsLost).toLocaleString()} lost to churn`],
+          [`AOV · online order · ${when}`, money(S.aov), `${(Math.round((prices.lineupCansPerOrder || 0) * 10) / 10).toLocaleString()} cans an order · set by the pack mix on Unit economics`],
+          [`Subscribers · ${isMonth ? when : `end of ${when}`}`, bigCans(S.subscribersEnd), `${NN("subSharePct")}% of first orders subscribe · a ${NN("sub24Pct") >= 100 ? "24" : NN("sub24Pct") > 0 ? "12- or 24" : "12"}-pack a month at ${NN("subDiscPct")}% off · ${NN("subChurnPct")}% cancel a month · ${money(S.subRev)} of revenue ${isMonth ? "this month" : `in ${when}`}`],
+          [`LTV:CAC · ${when}`, x1(S.adLtvCac), S.adCac != null
+            ? `The industry standard: what a customer brings in over 12 months after every cost of serving them (discounts, platform fees, COGS, shipping, box, pick & pack), ${money(S.adLtv)} over ${(S.adLtvOrders || 0).toFixed(1)} orders, ÷ what it cost to win them (average ad CAC $${S.adCac.toFixed(2)}). 3× or better is healthy.`
+            : "No ad spend in this period"],
         ].map(([k, v, info]) => (
           <div key={k} style={{ background: C.inset || C.card, borderRadius: 12, padding: "10px 14px", minWidth: 170, display: "flex", flexDirection: "column", gap: 2 }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: C.text2 || C.muted }}>{k}</div>
@@ -578,7 +820,7 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
         </MoreInfo>
       </div>
       {cardsGrid}
-      <GECharts rows={chartRows} runMonths={proj.runMonths} matBuys={proj.matBuys} C={C} monShort={monShort} />
+      <GECharts rows={chartRows} runMonths={proj.runMonths} matBuys={proj.matBuys} C={C} monShort={monShort} hoverM={hoverM} onHover={setHoverM} />
     </div>
   );
 
@@ -606,11 +848,29 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
           })}
           {proj.totalFinIn > 0 && <span style={{ fontSize: 12.5, color: "#7B8CDE", fontFamily: MONO, marginLeft: 6 }}>+{money(proj.totalFinIn)}</span>}
         </div>
+        {}
+        <div style={{ display: "flex", alignItems: "center", gap: 4, marginLeft: 8 }} title="The share of seeded creators whose post sells. Low 1% · Base = the Hit rate % box · High 5%. The whole forecast follows it.">
+          <span style={{ fontSize: 12, color: C.muted, marginRight: 4 }}>Creator hit rate</span>
+          {[["low", "Low 1%"], ["base", `Base ${NN("hitRatePct")}%`], ["high", "High 5%"]].map(([k, l]) => {
+            const on = (drivers.hitScenario || "base") === k;
+            return <button key={k} onClick={() => setField("hitScenario", k)}
+              style={{ fontSize: 12.5, fontWeight: 700, padding: "5px 10px", borderRadius: 6, cursor: "pointer", fontFamily: "inherit",
+                border: `1px solid ${on ? "#D7262B" : C.borderLight}`, background: on ? "#E8175D22" : "transparent", color: on ? C.text : C.muted }}>{l}</button>;
+          })}
+        </div>
       </div>
       {cardsGrid}
 
-      <GECharts rows={chartRows} runMonths={proj.runMonths} matBuys={proj.matBuys} C={C} monShort={monShort} />
+      <GECharts rows={chartRows} runMonths={proj.runMonths} matBuys={proj.matBuys} C={C} monShort={monShort} hoverM={hoverM} onHover={setHoverM} />
 
+      {}
+      <button onClick={toggleSliders} aria-expanded={slidersOpen}
+        style={{ display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", padding: "4px 0", margin: "4px 0 10px", cursor: "pointer", color: C.text, fontSize: 15, fontWeight: 700 }}>
+        <span style={{ fontFamily: MONO, color: C.muted, width: 14 }}>{slidersOpen ? "▾" : "▸"}</span>
+        Scenario sliders &amp; operating costs
+        {!slidersOpen && <span style={{ fontSize: 12.5, fontWeight: 400, color: C.muted }}>· hidden — click to show</span>}
+      </button>
+      {slidersOpen && (<>
       {}
       <div style={{ ...card, marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
@@ -622,17 +882,45 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 18 }}>
           <div>
-            <ScenarioSlider label="Wholesale" sub="· new accts/mo" value={wsAccts} min={0} max={60} step={1} color="#4ECDC4" fmt={(v) => `${Math.round(v)}/mo`} onChange={setWholesale} onStart={captureWsMix} C={C} />
+            <ScenarioSlider label="Wholesale" sub="· new doors/mo" value={wsAccts} min={0} max={60} step={1} color="#4ECDC4" fmt={(v) => `${Math.round(v)}/mo`} onChange={setWholesale} C={C} />
             {}
             <div style={{ fontSize: 12.5, color: C.muted, marginTop: 6, lineHeight: 1.5, minHeight: 32 }}>
-              <span style={{ color: "#4ECDC4", fontFamily: MONO }}>{NN("newKavaBarsPerMonth")}</span> bars +{" "}
-              <span style={{ color: "#2ECC71", fontFamily: MONO }}>{NN("newClubsPerMonth")}</span> clubs / mo
-              {(NN("kavaBarRampPct") > 0 || NN("clubRampPct") > 0) && <span> · ramping</span>}
+              <span style={{ color: "#4ECDC4", fontFamily: MONO }}>{NN("newKavaBarsPerMonth")}</span> doors / mo
+              {NN("kavaBarRampPct") > 0 && <span> at the start, growing</span>}
               <br />
+              {NN("kavaBarRampPct") !== 0 && signPath.length > 0 && (<>
+                Signed a month: {signPath.map((x, i) => (
+                  <span key={x.m}>{i > 0 && " → "}{monShort(x.m)} <span style={{ fontFamily: MONO, color: x.n > 1e6 ? "#D7262B" : C.text }}>{x.n > 1e6 ? "runaway" : Math.round(x.n).toLocaleString()}</span></span>
+                ))}
+                <br />
+              </>)}
               → <span style={{ color: C.text, fontFamily: MONO, fontWeight: 700 }}>{Math.round(proj.endAccounts.total).toLocaleString()}</span> open by {monShort(proj.endAccounts.m)}
             </div>
-            {sliderDrivers([...fieldsOf("Kava bars", ["onPremiseCansPerBar", "offSalesCansPerBar"]), ...fieldsOf("Clubs", ["cansPerClub"])], "#4ECDC4")}
-            <MoreInfo style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>cans per bar / club per month → Channels boxes below</MoreInfo>
+            {sliderDrivers(fieldsOf("Doors", ["newKavaBarsPerMonth"]), "#4ECDC4")}
+            <div style={{ fontSize: 12.5, color: C.muted, marginTop: 10, marginBottom: 4 }}>Sells through (Channel economics) · % of doors</div>
+            {doorLane.lanes.map((l) => (
+              <div key={l.key} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: C.muted, marginBottom: 4 }}>
+                <span style={{ flex: 1, lineHeight: 1.3 }} title={l.ch ? `${money(l.gross * 24)} a case less ${l.commPct}% commission: TenPlus keeps $${l.net.toFixed(2)} a can` : "Not on Channel economics"}>
+                  {l.ch ? l.ch.name : <span style={{ color: "#E8A217" }}>{l.key} (not found)</span>}
+                  <span style={{ fontFamily: MONO, color: C.text }}> · ${l.net.toFixed(2)}</span>
+                </span>
+                <input type="number" min={0} value={l.share} onChange={(e) => setField("doorMix", { ...laneShares(doorLane.lanes), [l.key]: e.target.value === "" ? 0 : Number(e.target.value) })}
+                  style={{ ...inp, width: 56, padding: "4px 6px", fontSize: 13.5, borderColor: "#4ECDC455" }} />
+                <button onClick={() => setField("doorMix", laneShares(doorLane.lanes.filter((x) => x.key !== l.key)))}
+                  title="Take this lane out" style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 14, padding: "0 4px", minWidth: 24 }}>✕</button>
+              </div>
+            ))}
+            <select value="" onChange={(e) => { if (e.target.value) setField("doorMix", { ...laneShares(doorLane.lanes), [e.target.value]: 0 }); }}
+              style={{ ...inp, width: "100%", textAlign: "left", fontFamily: "inherit", fontSize: 12.5, padding: "4px 6px", marginTop: 2 }}>
+              <option value="">+ Add a lane…</option>
+              {channels.filter((c) => !doorLane.lanes.some((l) => l.key === c.key)).map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
+            </select>
+            <div style={{ fontSize: 12.5, color: C.muted, marginTop: 6, lineHeight: 1.5 }}>
+              {doorLane.tot > 0
+                ? <>Blended: TenPlus keeps <span style={{ fontFamily: MONO, color: "#4ECDC4", fontWeight: 700 }}>${doorLane.net.toFixed(2)}</span> a can of <span style={{ fontFamily: MONO, color: C.text }}>${doorLane.gross.toFixed(2)}</span>{doorLane.freight > 0 && <> · we pay freight</>}</>
+                : <span style={{ color: "#E8A217" }}>No lane has a share — priced at ${doorLane.net.toFixed(2)} a can, no commission.</span>}
+            </div>
+            <MoreInfo style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>A door is any account that buys cases — kava bars, clubs, bars, shops, grocery. Each lane's price, commission and freight are its row on Retail › Channel economics, blended by share; wholesale revenue is what TenPlus keeps after commission, as the Budget books CRM orders.</MoreInfo>
           </div>
           <div>
             {(() => {
@@ -682,99 +970,55 @@ export default function GrowthEngine({ C, supabase, budgetCash, onProjection, ch
               % of the customer base that refers a new customer each month — no acquisition cost
             </MoreInfo>
             {sliderDrivers(fieldsOf("D2C ads").filter(([k]) => ["repeatRatePct", "avgOrderCans"].includes(k)), "#2ECC71")}
+            {sliderDrivers(fieldsOf("Subscribe"), "#2ECC71")}
           </div>
         </div>
       </div>
+
+        <div style={{ marginBottom: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16, alignItems: "start" }}>
+            {}
+            {[GROUPS.find((g) => g.tab === "Cash"), GROUPS.find((g) => g.tab === "Op costs")].map((g) => (
+              <div key={g.tab} style={card}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: g.tone, marginBottom: 10 }}>{g.title}</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {g.fields.map(([k, label]) => (
+                    <label key={k} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 13.5, color: C.muted }}>
+                      <span style={{ flex: 1 }}>{label}</span>
+                      {monthNote(k)}
+                      {driverInput(k, inp)}
+                    </label>
+                  ))}
+                </div>
+                {g.tab === "Cash" && (
+                  <MoreInfo style={{ fontSize: 12.5, color: C.muted, marginTop: 10, paddingTop: 8, borderTop: `1px solid ${C.border}`, lineHeight: 1.5 }}>
+                    Starting cash + month are what Cash on Hand's "Match the plan to the bank" writes. Cash from a raise comes in through Financing (the Raise pills above), not here.
+                  </MoreInfo>
+                )}
+                {g.tab === "Op costs" && (
+                  <MoreInfo style={{ fontSize: 12.5, color: C.muted, marginTop: 10, paddingTop: 8, borderTop: `1px solid ${C.border}`, lineHeight: 1.5 }}>
+                    Production levers (coverage, lead, deposit, mats lead) are edited on the Purchasing schedule header.
+                  </MoreInfo>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </>)}
 
       {}
       <EngineDiagram C={C} money={money} d={diagramData} drivers={drivers} onChange={setField} monShort={monShort} />
-
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 320px) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {}
-          {[GROUPS.find((g) => g.tab === "Cash"), GROUPS.find((g) => g.tab === "Op costs")].map((g) => (
-            <div key={g.tab} style={card}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: g.tone, marginBottom: 10 }}>{g.title}</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {g.fields.map(([k, label]) => (
-                  <label key={k} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 13.5, color: C.muted }}>
-                    <span style={{ flex: 1 }}>{label}</span>
-                    <input type="number" min={minFor(k)} value={drivers[k]} onChange={(e) => setField(k, e.target.value)} style={inp} />
-                  </label>
-                ))}
-              </div>
-              {g.tab === "Cash" && (
-                <MoreInfo style={{ fontSize: 12.5, color: C.muted, marginTop: 10, paddingTop: 8, borderTop: `1px solid ${C.border}`, lineHeight: 1.5 }}>
-                  Starting cash + month are what Cash on Hand's "Match the plan to the bank" writes. Cash from a raise comes in through Financing (the Raise pills above), not here.
-                </MoreInfo>
-              )}
-              {g.tab === "Op costs" && (
-                <MoreInfo style={{ fontSize: 12.5, color: C.muted, marginTop: 10, paddingTop: 8, borderTop: `1px solid ${C.border}`, lineHeight: 1.5 }}>
-                  Production levers (coverage, lead, deposit, mats lead) are edited on the Purchasing schedule header.
-                </MoreInfo>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div style={{ ...card, padding: 0, overflow: "hidden" }}>
-          <div style={{ padding: "12px 16px", borderBottom: `1px solid ${C.border}`, fontSize: 13.5, fontWeight: 700, color: C.text }}>
-            Monthly projection — demand, revenue, raw-material cash, running balance
-          </div>
-          <div style={{ overflow: "auto", maxHeight: 620 }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
-              <thead style={{ position: "sticky", top: 0, background: C.card, zIndex: 1 }}>
-                <tr style={{ color: C.muted }}>
-                  {["Month", "Ad $", "D2C ord", "D2C rev", "Accts open", "Whlsl rev", "Gross rev", "Prod $", "Cans sold", "Can inv", "Raw inv $", "Net cash", "Cash bal"].map((h, i) => (
-                    <th key={h} style={{ textAlign: i === 0 ? "left" : "right", padding: "8px 10px", fontWeight: 600, borderBottom: `1px solid ${C.border}`, whiteSpace: "nowrap" }}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {visRows.map((r) => {
-                  const nc = bc?.[r.m]?.net ?? r.net;
-                  const cb = bc?.[r.m]?.cash ?? r.cash;
-                  return (
-                  <tr key={r.m} style={{ borderBottom: `1px solid ${C.border}22` }}>
-                    <td style={{ textAlign: "left", padding: "5px 10px", color: C.text, fontFamily: MONO }}>{monShort(r.m)}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: C.muted, fontFamily: MONO }}>{money(r.adSpend)}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: C.muted, fontFamily: MONO }}>{Math.round(r.d2cOrders).toLocaleString()}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: C.text, fontFamily: MONO }}>{money(r.d2cRev)}</td>
-                    {}
-                    <td style={{ textAlign: "right", padding: "5px 10px", fontFamily: MONO, color: (r.kavaBars + r.clubs) > 0 ? C.text : C.border }}
-                      title={`${Math.round(r.kavaBars)} kava bars + ${Math.round(r.clubs)} clubs open · ${(r.newBars + r.newClubs).toFixed(1)} signed this month`}>
-                      {Math.round(r.kavaBars + r.clubs).toLocaleString()}
-                      {(r.newBars + r.newClubs) >= 0.05 && (
-                        <span style={{ color: "#4ECDC4", fontSize: 12 }}> +{(r.newBars + r.newClubs).toFixed((r.newBars + r.newClubs) < 10 ? 1 : 0)}</span>
-                      )}
-                    </td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: "#4ECDC4", fontFamily: MONO }}>{money(r.wsRev)}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: C.text, fontWeight: 700, fontFamily: MONO }}>{money(r.grossRev)}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: r.prodCash > 0 ? "#E8A217" : C.border, fontFamily: MONO }}
-                      title={r.prodCash > 0 ? `materials ${money(r.matCash)} + co-pack ${money(r.copackCash)} · vendor payment terms applied` : undefined}>{r.prodCash > 0 ? money(r.prodCash) : "—"}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: "#4ECDC4", fontFamily: MONO }} title="Revenue cans sold this month (D2C + wholesale; excludes seeded giveaways)">{Math.round((r.d2cCans || 0) + (r.wsCans || 0)).toLocaleString()}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: r.shortCans > 0 ? "#D7262B" : r.canInv > 0 ? "#7B8CDE" : C.muted, fontFamily: MONO, fontWeight: r.shortCans > 0 ? 700 : 400 }}
-                      title={r.shortCans > 0 ? `Short ${Math.round(r.shortCans).toLocaleString()} cans — demand this month exceeds everything the plan has landed. Revenue still books these cans.` : "Projected finished cans on hand, end of month"}>
-                      {r.shortCans > 0 ? `−${Math.round(r.shortCans).toLocaleString()}` : Math.round(r.canInv).toLocaleString()}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: r.rawMatInv > 0 ? "#E8A217" : C.border, fontFamily: MONO }} title="Raw materials on hand at cost — bought ahead for coming runs (inventory asset, expensed only as COGS at sale)">{r.rawMatInv > 0 ? money(r.rawMatInv) : "—"}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", color: nc >= 0 ? "#2ECC71" : "#D7262B", fontFamily: MONO }}>{money(nc)}</td>
-                    <td style={{ textAlign: "right", padding: "5px 10px", fontWeight: 700, fontFamily: MONO, color: cb < 0 ? "#D7262B" : C.text }}>{money(cb)}</td>
-                  </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+      {}
     </div>
   );
 }
 
-function GECharts({ rows, runMonths, matBuys, C, monShort }) {
-  const [hoverI, setHoverI] = useState(null);
+function GECharts({ rows, runMonths, matBuys, C, monShort, hoverM, onHover }) {
+  const [localI, setLocalI] = useState(null);
   if (!rows || rows.length < 2) return null;
-  const W = 760, padL = 60, padR = 26;
+  const hoverI = onHover ? (hoverM != null && rows.findIndex((r) => r.m === hoverM) >= 0 ? rows.findIndex((r) => r.m === hoverM) : null) : localI;
+  const setHoverI = (i) => (onHover ? onHover(i == null ? null : rows[i].m) : setLocalI(i));
+  const W = 1200, padL = 60, padR = 26;
   const n = rows.length;
   const xAt = (i) => padL + (i * (W - padL - padR)) / (n - 1);
   const path = (vals, yFn) => vals.map((v, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yFn(v).toFixed(1)}`).join(" ");

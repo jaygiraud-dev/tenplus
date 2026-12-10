@@ -7,6 +7,9 @@ import { Tile, TileRow } from "../ui";
 import StateRulesCard from "./StateRulesCard";
 import LineInterestBlock from "./LineInterestBlock";
 import { byState, ruleFor } from "../../lib/stateRules";
+import RetailCharts from "./RetailCharts";
+import { channelOf, GROUP_BY_KEY } from "../../lib/retailCharts";
+import { allRows } from "../../lib/pageRows";
 
 
 const ORDER_CADENCES = [
@@ -32,10 +35,13 @@ const TYPES = [
   { k: "kratom_shop",    l: "Kratom Shops" },
   { k: "smoke_shop",     l: "Smoke Shops" },
   { k: "vape_shop",      l: "Vape Shops" },
+  { k: "grocery",        l: "Grocery" },
+  { k: "liquor_store",   l: "Liquor Stores" },
+  { k: "wellness",       l: "Wellness Stores" },
   { k: "retail",         l: "Retail" },
   { k: "other",          l: "Other" },
 ];
-const TYPE_LABEL = { kava_bar: "Kava bar", lifestyle_club: "Premium club", bar: "Bar / restaurant", hotel_bar: "Hotel bar", na_bottle_shop: "NA bottle shop", kava_shop: "Kava shop", kratom_shop: "Kratom shop", smoke_shop: "Smoke shop", vape_shop: "Vape shop", retail: "Retail", other: "Other" };
+const TYPE_LABEL = { kava_bar: "Kava bar", lifestyle_club: "Premium club", bar: "Bar / restaurant", hotel_bar: "Hotel bar", na_bottle_shop: "NA bottle shop", kava_shop: "Kava shop", kratom_shop: "Kratom shop", smoke_shop: "Smoke shop", vape_shop: "Vape shop", grocery: "Grocery", liquor_store: "Liquor store", wellness: "Wellness store", retail: "Retail", other: "Other" };
 
 const STAGES = [
   { k: "lead",      l: "Lead",      c: "muted" },
@@ -70,6 +76,7 @@ const BUYABILITY_HELP = {
 };
 const OWNERSHIP_MODELS = ["", "independent", "corporate", "franchise", "hybrid"];
 
+const ROW_CAP = 150;
 const money = (n) => (n == null || isNaN(n) || +n === 0 ? "—" : `$${Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 })}`);
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const blank = (type = "kava_bar") => ({
@@ -94,6 +101,8 @@ export default function SalesCRM({ C, supabase }) {
   const [search, setSearch] = useState("");
   const [dueOnly, setDueOnly] = useState(false);
   const [kegOnly, setKegOnly] = useState(false);
+  const [channelFilter, setChannelFilter] = useState("all");
+  const [showAll, setShowAll] = useState(false);
   const [sort, setSort] = useState({ key: "priority", dir: "asc" });
 
   const [draft, setDraft] = useState(null);
@@ -108,7 +117,7 @@ export default function SalesCRM({ C, supabase }) {
 
   async function load() {
     setLoading(true);
-    const { data, error } = await supabase.from("crm_accounts").select("*").order("priority").order("name");
+    const { data, error } = await allRows(() => supabase.from("crm_accounts").select("*").order("priority").order("name").order("id"));
     if (error) setErr(error.message);
     else setAccounts(data || []);
     setLoading(false);
@@ -158,17 +167,19 @@ export default function SalesCRM({ C, supabase }) {
     [accounts, typeFilter]
   );
 
-  const filtered = useMemo(() => {
+  const preFiltered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return scoped.filter((a) => {
       if (stageFilter !== "all" && a.stage !== stageFilter) return false;
-      if (stateFilter !== "all" && a.state !== stateFilter) return false;
       if (dueOnly && !(a.next_action_at && a.next_action_at <= todayISO())) return false;
       if (kegOnly && !a.keg_interest) return false;
-      if (q && !(`${a.name} ${a.city} ${a.area} ${a.notes} ${a.owner} ${a.contact_name || ""}`.toLowerCase().includes(q))) return false;
+      if (q && !(`${a.name} ${a.city} ${a.area} ${a.address || ""} ${a.parent_company || ""} ${(a.tags || []).join(" ")} ${a.notes} ${a.owner} ${a.contact_name || ""}`.toLowerCase().includes(q))) return false;
       return true;
     });
-  }, [scoped, stageFilter, stateFilter, dueOnly, kegOnly, search]);
+  }, [scoped, stageFilter, dueOnly, kegOnly, search]);
+  const filtered = useMemo(() => preFiltered.filter((a) =>
+    (stateFilter === "all" || a.state === stateFilter) && (channelFilter === "all" || channelOf(a.account_type) === channelFilter)
+  ), [preFiltered, stateFilter, channelFilter]);
 
   const STAGE_RANK = Object.fromEntries(STAGES.map((s, i) => [s.k, i]));
   const PRI_RANK = { high: 0, med: 1, low: 2 };
@@ -228,7 +239,7 @@ export default function SalesCRM({ C, supabase }) {
     setSaving(true);
     const payload = {
       name: draft.name, account_type: draft.account_type, stage: draft.stage, priority: draft.priority,
-      owner: draft.owner, contact_name: draft.contact_name || "", city: draft.city, state: (draft.state || "").toUpperCase().slice(0, 2), area: draft.area,
+      owner: draft.owner, contact_name: draft.contact_name || "", address: draft.address || null, city: draft.city, state: (draft.state || "").toUpperCase().slice(0, 2), area: draft.area,
       website: draft.website, instagram: draft.instagram, phone: draft.phone, email: draft.email,
       next_action: draft.next_action, next_action_at: draft.next_action_at || null,
       last_contact_at: draft.last_contact_at || null, est_value: Number(draft.est_value) || 0,
@@ -344,7 +355,7 @@ export default function SalesCRM({ C, supabase }) {
           const n = t.k === "all" ? accounts.length : accounts.filter((a) => a.account_type === t.k).length;
           const active = typeFilter === t.k;
           return (
-            <button key={t.k} onClick={() => { setTypeFilter(t.k); setStageFilter("all"); setStateFilter("all"); }} style={{
+            <button key={t.k} onClick={() => { setTypeFilter(t.k); setStageFilter("all"); setStateFilter("all"); setChannelFilter("all"); }} style={{
               padding: "7px 13px", borderRadius: 6, fontSize: 14, fontFamily: "inherit", cursor: "pointer",
               border: `1px solid ${active ? C.accent : C.borderLight}`, background: active ? C.accent + "18" : "transparent",
               color: active ? C.accent : C.muted, fontWeight: active ? 700 : 500,
@@ -369,6 +380,9 @@ export default function SalesCRM({ C, supabase }) {
       </TileRow>
 
       {}
+      <RetailCharts C={C} base={preFiltered} channel={channelFilter} setChannel={setChannelFilter} state={stateFilter} setState={setStateFilter} />
+
+      {}
       <div style={{ display: "flex", gap: 8, marginBottom: 8, flexWrap: "wrap", alignItems: "center" }}>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, city, notes, owner…"
           style={{ ...input, width: "auto", flex: "1 1 220px", minWidth: 180 }} />
@@ -388,6 +402,7 @@ export default function SalesCRM({ C, supabase }) {
       <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
         {fBtn(stageFilter === "all", () => setStageFilter("all"), `All stages`, "all")}
         {STAGES.map((s) => fBtn(stageFilter === s.k, () => setStageFilter(s.k), `${s.l} ${stats.byStage[s.k] || 0}`, s.k))}
+        {channelFilter !== "all" && fBtn(true, () => setChannelFilter("all"), `${GROUP_BY_KEY[channelFilter]?.label || channelFilter} ✕`, "channel")}
       </div>
 
       {}
@@ -409,7 +424,7 @@ export default function SalesCRM({ C, supabase }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((a) => {
+            {(showAll ? rows : rows.slice(0, ROW_CAP)).map((a) => {
               const overdue = a.next_action_at && a.next_action_at <= todayISO();
               return (
                 <tr key={a.id} onClick={() => openDrawer(a)} style={{ cursor: "pointer" }}
@@ -422,6 +437,7 @@ export default function SalesCRM({ C, supabase }) {
                     {(a.tags || []).includes("chain") && <span style={{ marginLeft: 6, fontSize: 12, color: C.gold, border: `1px solid ${C.gold}44`, borderRadius: 3, padding: "1px 4px" }}>chain</span>}
                     {a.private_label && <span title={a.private_label_notes || "Owns a competing house beverage brand"} style={{ marginLeft: 6, fontSize: 12, color: C.orange, border: `1px solid ${C.orange}44`, borderRadius: 3, padding: "1px 4px" }}>house brand</span>}
                     {(a.tags || []).includes("anchor") && <span style={{ marginLeft: 6, fontSize: 12, color: C.accent, border: `1px solid ${C.accent}44`, borderRadius: 3, padding: "1px 4px" }}>anchor</span>}
+                    {(a.tags || []).includes("kava_haven") && <span title="On the Kava Haven store locator (Dec 1 2026): already sells a canned kava drink" style={{ marginLeft: 6, fontSize: 12, color: C.teal, border: `1px solid ${C.teal}44`, borderRadius: 3, padding: "1px 4px" }}>sells kava</span>}
                     {(a.tags || []).includes("unverified") && <span style={{ marginLeft: 6, fontSize: 12, color: C.muted, border: `1px solid ${C.borderLight}`, borderRadius: 3, padding: "1px 4px" }}>unverified</span>}
                     {a.contact_name ? <div style={{ fontSize: 13, fontWeight: 400, color: C.muted, marginTop: 2 }}>{a.contact_name}</div> : null}
                   </td>
@@ -460,6 +476,13 @@ export default function SalesCRM({ C, supabase }) {
                 </tr>
               );
             })}
+            {!showAll && rows.length > ROW_CAP && (
+              <tr><td colSpan={visibleCols.length} style={{ ...td, textAlign: "center", padding: 14 }}>
+                <button onClick={() => setShowAll(true)} style={{ background: "none", border: "none", font: "inherit", fontSize: 14, fontWeight: 700, color: C.accent, cursor: "pointer" }}>
+                  See all {rows.length.toLocaleString()} ›
+                </button>
+              </td></tr>
+            )}
             {rows.length === 0 && (
               <tr><td colSpan={visibleCols.length} style={{ ...td, textAlign: "center", color: C.muted, padding: 34 }}>No accounts match — adjust the filters or add one.</td></tr>
             )}
@@ -512,6 +535,7 @@ export default function SalesCRM({ C, supabase }) {
                   </select>
                 </Field>
               </div>
+              <Field label="Address"><input style={input} value={draft.address || ""} onChange={(e) => setDraft({ ...draft, address: e.target.value })} /></Field>
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1.4fr", gap: 10 }}>
                 <Field label="City"><input style={input} value={draft.city || ""} onChange={(e) => setDraft({ ...draft, city: e.target.value })} /></Field>
                 <Field label="State"><input style={input} value={draft.state || ""} maxLength={2} onChange={(e) => setDraft({ ...draft, state: e.target.value })} /></Field>

@@ -112,4 +112,17 @@ assert.deepEqual(postFiles({}), []);
 assert.equal(downloadUrl({ url: U, name: "TenPlus.pdf" }), U + "?download=TenPlus.pdf");
 assert.equal(downloadUrl({ url: "https://a.com/x.pdf", name: "x.pdf" }), "https://a.com/x.pdf");
 
+{
+  const L = await import("../src/lib/linkedinPost.js");
+  const PDF = "https://x.supabase.co/storage/v1/object/public/content-media/a/TenPlus-100K.pdf";
+  const car = { plan: { carousel_from: "abc", files: [{ url: PDF, name: "TenPlus-100K.pdf" }], format: { note: "Document (PDF) carousel" } } };
+  assert.deepEqual(L.fromCarousel(car), { cardId: "abc", files: [{ url: PDF, name: "TenPlus-100K.pdf" }] });
+  assert.equal(L.formatOf(car).pick, "document", "a carousel post is a swipe-through document");
+  assert.equal(L.formatOf(car).derived, true);
+  assert.equal(L.formatOf({ plan: { ...car.plan, format: { pick: "photo" } } }).pick, "photo", "her own pick wins");
+  assert.equal(L.fromCarousel({ plan: { files: [{ url: "https://a.com/p.jpg", name: "p.jpg" }] } }), null, "a photo isn't a carousel");
+  assert.equal(L.formatOf({ plan: {} }).pick, undefined);
+  assert.deepEqual(L.companionStructure().map((b) => b.beat), ["The hook", "What's in it", "The honest part", "What's next", "The ask"]);
+  assert.ok(L.companionStructure().every((b) => b.question && !b.words), "questions to answer, no words written for her");
+}
 console.log("linkedin post: all ok");

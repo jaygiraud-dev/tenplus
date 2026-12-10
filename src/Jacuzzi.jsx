@@ -4,7 +4,7 @@ import { softwareRunRate, monthIndexOf } from "./lib/recurring";
 import { cleanNum } from "./lib/num";
 import { SELLING, rollForward } from "./lib/cashModel";
 import { buildPackEcon, wholesaleFromAccounts } from "./lib/channelEconomics";
-import { readPackPrices, perCanFromPacks, PACK_PRICE_KEY, activeLineup, freeShipPerOrder } from "./lib/pricing";
+import { readPackPrices, perCanFromPacks, PACK_PRICE_KEY, activeLineup, freeShipPerOrder, boxPerOrder } from "./lib/pricing";
 import { usePublishSnapshot } from "./lib/pageSnapshot";
 import { useDeckMetrics } from "./lib/deckMetrics";
 import { cashPulsePayload } from "./lib/vitalSigns";
@@ -13,7 +13,7 @@ import { cashActualsFrom, cashAccountIds, bankFlowsFrom } from "./lib/cashActual
 import { Tile, TileRow } from "./components/ui";
 import FinanceOverview from "./components/finance/FinanceOverview";
 import { SectionTabs } from "./components/TopNav";
-import { firstOfMonth as readingDate } from "./lib/cashOnHand";
+import { firstOfMonth as readingDate, forecastOpening } from "./lib/cashOnHand";
 import { ageOf } from "./lib/financeStatements";
 import Ledger from "./pages/Ledger";
 import UnitEconomics from "./components/finance/UnitEconomics";
@@ -21,10 +21,12 @@ import ModelMap from "./components/finance/ModelMap";
 import People from "./components/finance/People";
 import Creators from "./components/marketing/Creators";
 import Gifts from "./components/marketing/Gifts";
+import Sponsors from "./components/marketing/Sponsors";
 import Channels from "./components/finance/Channels";
 import SalesCRM from "./components/marketing/SalesCRM";
 import Scoreboard from "./components/marketing/Scoreboard";
 import DigitalMarketing from "./components/marketing/DigitalMarketing";
+import CampaignCalendar from "./components/marketing/CampaignCalendar";
 import PlanProgress from "./components/marketing/PlanProgress";
 import Orders from "./components/ops/Orders";
 import PromoInventory from "./components/marketing/PromoInventory";
@@ -49,6 +51,7 @@ import CostMap from "./components/finance/CostMap";
 import ContentCommandCenter from "./components/marketing/ContentCommandCenter";
 import MoreInfo from "./components/MoreInfo";
 import { eventBudgetMode } from "./lib/eventBudget";
+import { allRows } from "./lib/pageRows";
 
 const BRAND = {
   ink: "#0B1F30",
@@ -376,6 +379,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
   const [finEvents, setFinEvents] = useState([]);
   const finInflowsCommitted = useMemo(() => financingInflows(finEvents, { mode: "committed" }), [finEvents]);
   const [growthStartMonth, setGrowthStartMonth] = useState(7);
+  const [forecastOpen, setForecastOpen] = useState(null);
   const [wsTermsDays, setWsTermsDays] = useState(90);
   const [ueRows, setUeRows] = useState([]);
   const [channelOrders, setChannelOrders] = useState([]);
@@ -598,7 +602,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.from("crm_accounts").select("channel_type, order_pack, order_units, order_cadence, order_interval_months, order_occurrences, order_start_ym, order_budget_mode, order_freight_override").then(({ data, error }) => { if (!error && Array.isArray(data)) setChannelOrders(data); });
+    allRows(() => supabase.from("crm_accounts").select("channel_type, order_pack, order_units, order_cadence, order_interval_months, order_occurrences, order_start_ym, order_budget_mode, order_freight_override").order("id")).then(({ data, error }) => { if (!error && Array.isArray(data)) setChannelOrders(data); });
     supabase.from("channels").select("*").then(({ data, error }) => { if (!error && Array.isArray(data)) setChannelRows(data); });
   }, [supabase, financialSub]);
   const channelPackEconMap = useMemo(
@@ -671,7 +675,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
   useEffect(() => {
     if (!supabase) return;
     (async () => {
-      const [ue, fset, gf, src, gdrv, fev, pfs] = await Promise.all([
+      const [ue, fset, gf, src, gdrv, fev, pfs, rdg, boxes] = await Promise.all([
         supabase.from("unit_economics").select("pack,cans,price_full,pack_mfg_cogs,pack_inbound_freight,pack_fulfillment,pack_outbound_ship").limit(1000),
         supabase.from("finance_settings").select("key,txt,num").in("key", ["msrp_per_can", ...Object.values(PACK_PRICE_KEY), "prod_cogs_per_can", "pack_lineups", "pack_lineup_active"]),
         supabase.from("growth_forecast").select("*"),
@@ -679,7 +683,10 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
         supabase.from("finance_settings").select("txt").eq("key", "growth_engine_drivers").maybeSingle(),
         supabase.from("financing_events").select("*"),
         supabase.from("pack_formats").select("cans,outbound_ship_cost,ship_absorbed"),
+        supabase.from("cash_readings").select("as_of,amount").not("as_of", "is", null).order("as_of", { ascending: false }).limit(1),
+        supabase.from("vendor_prices").select("product_code,cans_per_unit,price_per_unit").like("product_code", "BOX-%"),
       ]);
+      setForecastOpen(forecastOpening(rdg?.data || []));
       const gfMap = {}; (gf?.data || []).forEach((r) => { gfMap[r.model_month] = r; });
       setGrowthFc(gfMap);
       setFinEvents(normEvents(fev?.data || []));
@@ -696,7 +703,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
       const packPrices = readPackPrices(numOf, msrp);
       const prodCogsPerCan = numOf("prod_cogs_per_can");
       const getFS = (k) => { const row = (fset.data || []).find((r) => r.key === k); return row ? (row.txt ?? row.num) : null; };
-      const shipPerOrder = freeShipPerOrder(activeLineup(getFS).packs, pfs?.data || []);
+      const shipPerOrder = freeShipPerOrder(activeLineup(getFS).packs, pfs?.data || []) + boxPerOrder(activeLineup(getFS).packs, boxes?.data || []);
       setRevForecast({ p12: packPrices["12-pack"], packPrices, prodCogsPerCan, shipPerOrder });
     })();
   }, [supabase, financialSub]);
@@ -863,9 +870,10 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
     for (let m = 36; m >= 1; m--) { if (cashOnHand[m] != null) { anchor = m; break; } }
     if (anchor == null) anchor = 1;
     if (which === "budget" && forecastSource === "growth" && growthStartCash != null) {
+      const open = forecastOpen && forecastOpen.month > growthStartMonth ? forecastOpen : null;
       return rollForward({
-        fromMonth: growthStartMonth, toMonth: 36,
-        startBalance: growthStartCash,
+        fromMonth: open ? open.month : growthStartMonth, toMonth: 36,
+        startBalance: open ? open.balance : growthStartCash,
         anchorAt: () => null,
         netFlowFor: (m) => inflowsFor(m, which) - outflowsFor(m, which),
       });
@@ -884,7 +892,7 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
     [cashOnHand, actuals, liveActuals, founderPaidByMonth, committedByMonth, poCashByMonth, nowMonth, swRunRate, preReadingByMonth, bankFlows]);
   const budgetRoll = useMemo(() => rollCash("budget"),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cashOnHand, manualBudget, revForecast, poCashByMonth, plannedCashByMonth, nowMonth, swRunRate, insuranceMonthly, channelOrdersByMonth, growthFc, forecastSource, growthStartCash, growthStartMonth, wsTermsDays]);
+    [cashOnHand, manualBudget, revForecast, poCashByMonth, plannedCashByMonth, nowMonth, swRunRate, insuranceMonthly, channelOrdersByMonth, growthFc, forecastSource, growthStartCash, growthStartMonth, wsTermsDays, forecastOpen]);
   const burnRoll = useMemo(() => rollCash("burn"),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [cashOnHand, manualBudget, poCashByMonth, plannedCashByMonth, nowMonth, swRunRate, insuranceMonthly, channelOrdersByMonth]);
@@ -2166,11 +2174,13 @@ export default function Jacuzzi({ C, supabase, EventTrackerComponent, SupplyChai
           {marketingSub === "plan_progress" && <PlanProgress C={C} supabase={supabase} />}
           {marketingSub === "scoreboard" && <Scoreboard C={C} supabase={supabase} currentUser={currentUser} />}
           {marketingSub === "digital" && <DigitalMarketing C={C} supabase={supabase} />}
+          {marketingSub === "campaign_calendar" && <CampaignCalendar C={C} supabase={supabase} />}
           {marketingSub === "crm"        && <SalesCRM C={C} supabase={supabase} />}
                     {(marketingSub === "content" || marketingSub === "competitors") && <ContentCommandCenter C={C} supabase={supabase} currentUser={currentUser} openCardId={navTarget?.openCardId} />}
           {marketingSub === "influencer" && renderInfluencerCRM()}
           {marketingSub === "pr"         && renderPRLog()}
           {marketingSub === "gifts"      && <Gifts C={C} supabase={supabase} />}
+          {marketingSub === "sponsors"   && <Sponsors C={C} supabase={supabase} />}
           {marketingSub === "meta"       && renderMetaAds()}
           {marketingSub === "events"     && EventTrackerComponent}
           {marketingSub === "promo"      && <PromoInventory C={C} supabase={supabase} />}

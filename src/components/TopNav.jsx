@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useEffect, useState, useTransition } from "react";
 import Wordmark from "./Wordmark";
 import { sectionAccent, accentTokens } from "../lib/theme";
 import { openOutreach } from "../lib/appNav";
@@ -59,6 +59,7 @@ const RAW_NAV = [
       { g: "Launch plan", k: "plan_progress", l: "Progress" },
       { g: "Launch plan", k: "scoreboard", l: "Scoreboard" },
       { g: "Launch plan", k: "digital", l: "Digital marketing" },
+      { g: "Launch plan", k: "campaign_calendar", l: "Calendar" },
       { g: "Events",    k: "events",     l: "Events" },
       { g: "Events",    k: "usmap",      l: "Map" },
       { g: "Events",    k: "promo",      l: "Swag" },
@@ -70,6 +71,7 @@ const RAW_NAV = [
       { g: "Creators & Press", k: "founders",   of: "influencer", hidden: true },
       { g: "Creators & Press", k: "pr",         l: "Press" },
       { g: "Creators & Press", k: "gifts",      l: "Gifts" },
+      { g: "Creators & Press", k: "sponsors",   l: "Sponsors" },
       { g: "Creators & Press", k: "press_outreach", l: "Outreach ›" },
       { g: "Paid ads",  k: "meta",       l: "Meta ads" },
       { g: "Content",   k: "competitors", of: "content", hidden: true },
@@ -149,6 +151,8 @@ export function SectionTabs({ C, layer, sub, onPick }) {
 }
 
 export default function TopNav({ C, role = null, activeTab, setActiveTab, activeView, setActiveView, pdNav, setJacuzziNav, right, subRight }) {
+  const [pending, setPending] = useState(null);
+  const [, startTransition] = useTransition();
   const isActive = (item) => {
     if (item.layer) return activeTab === "powerman" && pdNav?.layer === item.layer;
     return activeTab === item.k || !!item.subs?.some((s) => s.tab && s.k === activeTab);
@@ -180,11 +184,13 @@ export default function TopNav({ C, role = null, activeTab, setActiveTab, active
     ? groupsOf(current).map((g) => ({ ...pageTarget(current, g), l: g, page: g }))
     : current?.subs;
   if (current?.layer && pdNav?.sub) rememberSub(current.layer, subFor(current, pdNav.sub));
+  useEffect(() => { setPending(null); }, [activeTab, pdNav?.layer]);
+  useEffect(() => { if (!pending) return undefined; const t = setTimeout(() => setPending(null), 4000); return () => clearTimeout(t); }, [pending]);
   const tabBtn = (item) => {
-    const on = isActive(item);
+    const on = pending ? pending === item.label : isActive(item);
     const dot = accentTokens(C.mode, sectionAccent(item.k, item.layer)).accDot;
     return (
-      <button key={item.label} className={"tn-tab" + (on ? " tn-active" : "")} onClick={() => go(item)} aria-current={on ? "page" : undefined}
+      <button key={item.label} className={"tn-tab" + (on ? " tn-active" : "")} onClick={() => { if (!isActive(item)) setPending(item.label); startTransition(() => go(item)); }} aria-current={on ? "page" : undefined}
         style={{
           border: "none", font: "inherit", cursor: "pointer", whiteSpace: "nowrap",
           display: "flex", alignItems: "center", gap: 8, minHeight: 40, padding: "8px 14px", borderRadius: 10,

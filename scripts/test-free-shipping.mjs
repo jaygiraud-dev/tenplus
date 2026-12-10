@@ -24,3 +24,20 @@ assert.deepEqual(shipFreePatch(formats[2], false), { ship_absorbed: false, shipp
 assert.deepEqual(shipFreePatch({}, false), { ship_absorbed: false, shipping_charged: 0 });
 
 console.log("free-shipping: all passed");
+
+{
+  const { boxPerOrder, boxPriceFor, boxPlates } = await import("../src/lib/pricing.js");
+  const rows = [
+    { product_code: "BOX-4PK", cans_per_unit: 4, price_per_unit: 1.75 },
+    { product_code: "BOX-4PK-SMALLRUN", cans_per_unit: 4, price_per_unit: 3.26 },
+    { product_code: "BOX-12PK", cans_per_unit: 12, price_per_unit: 3.26 },
+    { product_code: "BOX-PLATE-4PK", cans_per_unit: null, price_per_unit: 95 },
+    { product_code: "BOX-PLATE-12PK", cans_per_unit: null, price_per_unit: 125 },
+    { product_code: "CAN-12", cans_per_unit: 4, price_per_unit: 9 },
+  ];
+  near(boxPriceFor(4, rows), 1.75);
+  near(boxPriceFor(8, rows), 0);
+  near(boxPerOrder([{ cans: 4, share: 0.5 }, { cans: 12, share: 0.5 }], rows), (1.75 + 3.26) / 2);
+  near(boxPlates(rows), 220);
+}
+console.log("ok - shipping boxes");

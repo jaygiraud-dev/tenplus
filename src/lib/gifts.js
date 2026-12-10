@@ -163,6 +163,7 @@ export function linkPatch(p) {
   return {};
 }
 export function linkedTo(g) {
+  if (g.sponsor_id) return { kind: "sponsor", label: "Sponsor card", nav: { tab: "marketing", sub: "sponsors", card: g.sponsor_id } };
   if (g.creator_id) return { kind: "creator", label: "Creator card", nav: { tab: "marketing", sub: "influencer", card: g.creator_id } };
   if (g.press_id) return { kind: "press", label: "Press list", nav: { tab: "marketing", sub: "pr" } };
   if (g.crm_account_id) return { kind: "retailer", label: "Retail account", nav: { tab: "marketing", sub: "crm" } };
@@ -274,4 +275,77 @@ export function importPlan(sheetRows = [], { existing = [], people = [], campaig
     add.push(g);
   }
   return { add, skip };
+}
+
+export const MATCH_WINDOW_DAYS = 45;
+export const UNMATCHED_DAYS = 3;
+const ymdOf = (iso) => (iso ? String(iso).slice(0, 10) : null);
+const orderName = (n) => { const t = s(n); return !t ? "" : t.startsWith("#") ? t : `#${t}`; };
+export const isFreeOrder = (o) => !!o && !o.cancelled_at && !o.test && o.subtotal_price != null && Number(o.subtotal_price) <= 0;
+
+export function orderStatus(o) {
+  if (!o) return null;
+  if (o.delivered_at) return "delivered";
+  if (o.shipped_at) return "shipped";
+  return "order_created";
+}
+
+export function orderMatchPlan(gifts = [], orders = []) {
+  const free = orders.filter(isFreeOrder).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || Number(a.id) - Number(b.id));
+  const byId = new Map(orders.map((o) => [String(o.id), o]));
+  const byName = new Map(orders.map((o) => [orderName(o.name), o]));
+  const used = new Set(gifts.filter((g) => g.shopify_order_id != null).map((g) => String(g.shopify_order_id)));
+  const updates = [];
+  const typed = gifts.filter((g) => g.shopify_order_id == null && g.shopify_order_name && byName.has(orderName(g.shopify_order_name)));
+  for (const g of typed) used.add(String(byName.get(orderName(g.shopify_order_name)).id));
+  const ordered = [...gifts].sort((a, b) => (a.shopify_order_id != null || a.shopify_order_name ? 0 : 1) - (b.shopify_order_id != null || b.shopify_order_name ? 0 : 1) || String(a.created_at || "").localeCompare(String(b.created_at || "")));
+  for (const g of ordered) {
+    let o = null, via = null;
+    if (g.shopify_order_id != null) o = byId.get(String(g.shopify_order_id)) || null;
+    else if (g.shopify_order_name) { o = byName.get(orderName(g.shopify_order_name)) || null; if (o) via = g.matched_via || "order_number"; }
+    else if (g.email_hash && ["ready_to_order", "order_created"].includes(g.status)) {
+      const from = Date.parse(g.created_at || 0) - MATCH_WINDOW_DAYS * DAY;
+      o = free.find((x) => !used.has(String(x.id)) && x.email_hash && x.email_hash === g.email_hash && Date.parse(x.created_at || 0) >= from) || null;
+      if (o) { via = "email"; used.add(String(o.id)); }
+    }
+    if (!o || o.cancelled_at || o.test) continue;
+    const p = {};
+    const why = [];
+    if (g.shopify_order_id == null) { p.shopify_order_id = Number(o.id); why.push(`Shopify order ${orderName(o.name)}${via === "email" ? " (matched by email)" : ""}`); }
+    if (!g.shopify_order_name && o.name) p.shopify_order_name = orderName(o.name);
+    if (!g.matched_via && via) p.matched_via = via;
+    if (!g.ship_date && o.shipped_at) p.ship_date = ymdOf(o.shipped_at);
+    if (!g.delivered_at && o.delivered_at) p.delivered_at = o.delivered_at;
+    const to = orderStatus(o);
+    if (rank(to) > rank(g.status) && hasAddress(g)) {
+      p.status = to;
+      p.status_why = to === "order_created" ? `Shopify order ${orderName(o.name)} found` : to === "shipped" ? `Shopify says it shipped${o.shipped_at ? ` ${ymdOf(o.shipped_at)}` : ""}` : `Delivered${o.delivered_at ? ` ${ymdOf(o.delivered_at)}` : ""} (Shopify)`;
+    }
+    if (Object.keys(p).length) updates.push({ id: g.id, name: g.name, patch: p, why: p.status_why || why.join(", ") || "Order details" });
+  }
+  const claimed = new Set([...used, ...updates.map((u) => String(u.patch.shopify_order_id || "")).filter(Boolean)]);
+  const unlinked = free.filter((o) => !claimed.has(String(o.id)));
+  return { updates, unlinked };
+}
+
+export const REVIEW_LIST_ID = "LIST_C";
+export const REVIEW_FLOW_ID = "YcZSfM";
+export const reviewQueue = (gifts = []) => gifts.filter((g) => rank(g.status) >= rank("shipped") && g.review_ask_ok && s(g.email) && !g.klaviyo_added_at);
+export const firstName = (name) => s(name).replace(/^(dr|mr|mrs|ms|mx)\.?\s+/i, "").split(/\s+/)[0] || "";
+export const REVIEW_STATUS_KEY = "gift_review_status";
+export function readReviewStatus(v) {
+  if (!v) return null;
+  try { const o = typeof v === "string" ? JSON.parse(v) : v; return o && o.state ? o : null; } catch { return null; }
+}
+
+export function orderMoves(gifts = [], { unlinked = [], review = null, today = new Date().toISOString() } = {}) {
+  const t = Date.parse(today);
+  const out = [];
+  if (unlinked.length) out.push({ key: "unlinked_orders", tone: "amber", title: `${unlinked.length} free Shopify order${unlinked.length === 1 ? "" : "s"} not on a gift`, sub: "Pick whose gift each one is.", ids: [], orders: unlinked });
+  const missing = gifts.filter((g) => g.status === "order_created" && g.shopify_order_name && g.shopify_order_id == null && t - Date.parse(g.status_at || g.updated_at || today) >= UNMATCHED_DAYS * DAY);
+  if (missing.length) out.push({ key: "order_not_found", tone: "amber", title: `${missing.length} order number${missing.length === 1 ? "" : "s"} not found in Shopify`, sub: missing.map((g) => `${g.name} ${g.shopify_order_name}`).join(", ") + ". Check the number on the gift.", ids: missing.map((g) => g.id) });
+  const queue = reviewQueue(gifts);
+  if (queue.length && review && review.state === "no_key") out.push({ key: "review_by_hand", tone: "rose", title: `Add ${queue.length} to the Klaviyo review list`, sub: "The OS can't add them yet (no Klaviyo key). Add these emails to the list \"Free 4-pack - review ask\", then press I added them.", ids: queue.map((g) => g.id), emails: queue });
+  if (queue.length && review && review.state === "flow_not_live") out.push({ key: "review_waiting", tone: "amber", title: `${queue.length} shipped pack${queue.length === 1 ? "" : "s"} waiting for the review emails`, sub: "They go on the review list as soon as the review emails are live in Klaviyo.", ids: queue.map((g) => g.id) });
+  return out;
 }

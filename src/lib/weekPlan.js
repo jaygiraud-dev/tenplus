@@ -41,6 +41,7 @@ export function openingWeek(day) {
   const start = weekStartOf(day);
   return ["sat", "sun"].includes(dayKeyOf(day)) ? addDays(start, 7) : start;
 }
+export const openingWeekView = (day) => (openingWeek(day) === weekStartOf(day) ? "week" : "next");
 export function vancouverDay(now = new Date()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Vancouver", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now instanceof Date ? now : new Date(now)).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;

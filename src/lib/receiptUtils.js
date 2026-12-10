@@ -4,6 +4,7 @@ import { getCards } from "./cardRegistry";
 import { cardForNumber } from "./cardNumbers";
 import { bucketFromCategory } from "./categories";
 import { splitStatement } from "./cashActuals.js";
+import { guessByHeaders, NOT_A_DESCRIPTION } from "./csvGuess.js";
 
 export const BRAND = {
   ink:    "#071624",
@@ -273,12 +274,14 @@ const looksLikeData = (cells) => cells.some((h) => parseDateISO(String(h || "").
 export const syntheticHeaders = (n) => Array.from({ length: n }, (_, i) => `Column ${i + 1}`);
 export const guessMapping = (headers, rows) => {
   const sample = rows.slice(0, 5);
+  const byName = guessByHeaders(headers);
+  if (byName) return byName;
   const score = (h, fn) => sample.filter((r) => fn(String(r[h] ?? "").trim())).length;
   const isAmt = (v) => /^-?\$?\d[\d,]*(\.\d{1,2})?$/.test(v) && !/^\d{4}$/.test(v);
   const date = headers.find((h) => score(h, (v) => !!parseDateISO(v)) >= Math.max(1, sample.length - 1)) || "";
   const amount = headers.filter((h) => h !== date).sort((a, b) => score(b, isAmt) - score(a, isAmt))[0];
   const amtOk = amount && score(amount, isAmt) >= Math.max(1, sample.length - 1);
-  const description = headers.filter((h) => h !== date && h !== amount)
+  const description = headers.filter((h) => h !== date && h !== amount && !NOT_A_DESCRIPTION.test(h))
     .sort((a, b) => score(b, (v) => /[a-z]/i.test(v) && v.length > 6) - score(a, (v) => /[a-z]/i.test(v) && v.length > 6))[0] || "";
   return { date, description, amount: amtOk ? amount : "" };
 };
@@ -347,7 +350,8 @@ export const parseCSVWithMapping = (rawRows, mapping, cardRegistry = []) => {
       amount = Math.abs(parseFloat(String(r[mapping.amount] || "0").replace(/[$,]/g, "")) || 0);
     }
     const fx = /(\d+(?:\.\d{1,2})?)\s*([A-Z]{3})\s*@\s*(\d+(?:\.\d+)?)/.exec(desc);
-    return { date, description: desc, amount, txType: "", credit: isCredit, raw: r,
+    const merchant_category = mapping.category ? String(r[mapping.category] ?? "").trim() || null : null;
+    return { date, description: desc, amount, txType: "", credit: isCredit, raw: r, merchant_category,
       source_account_id: card?.id || null, booked_currency: card?.home_currency || card?.currency || null,
       original_amount: fx ? parseFloat(fx[1]) : null, original_currency: fx ? fx[2].toUpperCase() : null, effective_fx_rate: fx ? parseFloat(fx[3]) : null };
   }).filter(t => t.date && t.amount > 0);

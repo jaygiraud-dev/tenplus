@@ -158,6 +158,21 @@ export const HELP = {
   ]),
   pr: P("Press", "Your press list: outlets, contacts and where each pitch stands.", [S("use", "Using it", ["Pitches are drafted as Gmail drafts from Mail › Outreach › Press — you rewrite the personal line and send.", "Find email asks Apollo."])], ["google", "other"]),
   gifts: P("Gifts", "Every free pack you send, whoever gets it, from idea to delivered and reviewed.", [S("use", "Using it", ["Add gift starts by finding the person, so one person keeps one record.", "A full address moves it to Ready to order. You make the $0 order in Shopify yourself."])]),
+  campaign_calendar: P("Launch plan · Calendar", "The year's moments worth marketing around (holidays, seasons, your own news), and what you'll do for each.", [
+    S("use", "Using it", [
+      "Each moment is a big push (a full plan), a light touch (one post or one email line), a skip (with the reason), or part of a bigger push.",
+      "A big push moves through research → waiting for a yes → approved → running → done. Answer Yes · Change · Skip this year on its row.",
+      "A Yes adds the plan's tasks to the Gantt, under the campaign's one project, and queues its posts. Those reach Content › Ideas in the week they're for.",
+      "It starts empty: add your own year's moments (for example Ramadan, Lebaran, Independence Day, Nyepi, your launch dates).",
+    ]),
+  ]),
+  sponsors: P("Sponsors", "People and teams you back with product who give something back: a logo on their kit, your drink handed out at their events, posts.", [
+    S("use", "Using it", [
+      "One card per sponsor: who they are, the deal (what you give and what they give, each a line you tick when it's done), their discount code and their events.",
+      "Stages: talking → agreed → active → paused or ended. Every move is logged on the card.",
+      "Each product drop is a gift (Creators & Press › Gifts) linked to the sponsor, so its cost reaches the Budget like any gift.",
+    ]),
+  ]),
   meta: P("Meta ads", "Ad spend and results from Meta.", [S("use", "Using it", ["Spend feeds cost per first order on the Scoreboard."])], ["ads"]),
 
   content: P("Content", "The content engine: from an idea to a posted, scored video or carousel. Each post is a card that moves along the Board, and its page shows exactly what to do next.", [

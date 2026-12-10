@@ -2,9 +2,10 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { loadPlan, saveSection, addExperiment, patchExperiment, loadIdeaCards } from "../src/lib/contentPlanData.js";
-import { refFeedback, staleBeatsText } from "../src/lib/contentView.js";
+import { refFeedback, staleBeatsText, silentPicksText, oneLinersText, soundsToCheckText } from "../src/lib/contentView.js";
 import { toDrawText } from "../src/lib/carouselLook.js";
 import { ideasText } from "../src/lib/contentIdeas.js";
+import { comingUpText, vancouverToday } from "../src/lib/campaignCalendar.js";
 import { readWeek, weekText } from "../src/lib/weekPlan.js";
 import { SECTION_KEYS, normExperiment, withTarget, targetsOf, weeklyTiles, showText, logLine, changedKeys, logEntry } from "../src/lib/contentPlan.js";
 
@@ -37,6 +38,9 @@ if (cmd === "show") {
   const d = await load(client());
   const weekly = weeklyTiles({ social: d.social, results: d.results, cards: d.cards, sections: d.sections, today: new Date().toISOString() });
   console.log(weekText(readWeek(d.sections.find((s) => s.key === "cadence"))) + "\n");
+  const cal = await client().from("campaign_moments").select("*").then((r) => r.data || [], () => []);
+  const up = comingUpText(cal, vancouverToday());
+  if (up) console.log(up + "\n");
   const whole = await loadIdeaCards(client(), d.cards);
   console.log(ideasText(whole) + "\n");
   console.log(showText({ sections: d.sections, experiments: d.experiments, weekly, log: d.log, today: new Date().toISOString() }));
@@ -46,6 +50,12 @@ if (cmd === "show") {
   if (stale) console.log("\n" + stale);
   const draw = toDrawText(whole);
   if (draw) console.log("\n" + draw);
+  const silent = silentPicksText(whole);
+  if (silent) console.log("\n" + silent);
+  const ols = oneLinersText(whole);
+  if (ols) console.log("\n" + ols);
+  const toCheck = soundsToCheckText(whole);
+  if (toCheck) console.log("\n" + toCheck);
 } else if (cmd === "log") {
   const d = await load(client());
   const n = Math.max(1, Number(flags.limit) || 30);

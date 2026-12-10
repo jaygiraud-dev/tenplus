@@ -34,10 +34,10 @@ export function PillarPicker({ C, card, onPick, phone, show = "both" }) {
 
 const readFolded = () => { try { return localStorage.getItem("tenplus_week_strip_folded") === "1"; } catch { return false; } };
 
-export function WeekStrip({ C, cards, cadenceRow, today, onOpen, phone, onMoveDay, alwaysOpen }) {
+export function WeekStrip({ C, cards, cadenceRow, today, onOpen, phone, onMoveDay, alwaysOpen, startAt }) {
   const week = readWeek(cadenceRow);
   const thisWeek = weekStartOf(today);
-  const opening = openingWeek(today);
+  const opening = startAt || openingWeek(today);
   const [start, setStart] = useState(opening);
   const [foldedRaw, setFoldedRaw] = useState(readFolded);
   const folded = alwaysOpen ? false : foldedRaw;
@@ -109,7 +109,7 @@ export function WeekStrip({ C, cards, cadenceRow, today, onOpen, phone, onMoveDa
         right={<span style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
           <Pill C={C} tone={fit.filled === fit.total && fit.total ? "teal" : null}>{fit.filled} of {fit.total} planned posts</Pill>
           {weekCards.length > 0 && <Pill C={C} tone={postedCount === weekCards.length ? "teal" : null}><span data-week-posted>{postedCount} of {weekCards.length} posted</span></Pill>}
-          {start !== opening && <button onClick={() => setStart(opening)} style={{ ...nav, fontSize: 13, padding: "0 10px" }}>{opening === thisWeek ? "This week" : "Next week"}</button>}
+          {start !== opening && <button onClick={() => setStart(opening)} style={{ ...nav, fontSize: 13, padding: "0 10px" }}>{opening === thisWeek ? "This week" : opening === addDays(thisWeek, 7) ? "Next week" : "Back"}</button>}
           <button onClick={() => setStart(addDays(start, -7))} aria-label="Previous week" style={nav}>‹</button>
           <button onClick={() => setStart(addDays(start, 7))} aria-label="Next week" style={nav}>›</button>
         </span>}

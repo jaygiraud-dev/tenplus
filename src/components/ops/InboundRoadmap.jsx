@@ -7,8 +7,10 @@ import { TENTATIVE, tentativeNote } from "../../lib/productionDate";
 import { Icon, textWidth, short, useWidth, useFolded, FoldChip } from "../gantt/gdParts";
 
 const MIN_PPD = 17, PITCH = 48, TOP = 68, MONTH_PX = 40;
+const NO_ROWS = [];
 
 function tipOf(r) {
+  if (r.task) return [r.name, r.badge.text, "Click to open the task"].join("\n");
   return [
     r.name,
     r.po ? `${r.po.po_number || "PO"} · ${r.po.status}${r.po.order_date ? ` ${fmtDay(Math.round(new Date(r.po.order_date + "T00:00:00Z").getTime() / 864e5))}` : ""}` : r.stage === "not_ordered" ? "No PO out yet" : "Ordered without a PO",
@@ -21,8 +23,8 @@ function tipOf(r) {
   ].filter(Boolean).join("\n");
 }
 
-export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, production = null }) {
-  const L = useMemo(() => inboundLanes(tl), [tl]);
+export default function InboundRoadmap({ tl, taskRows = NO_ROWS, onOpenTask, onOpen, open = true, onToggle, production = null }) {
+  const L = useMemo(() => inboundLanes(tl, taskRows), [tl, taskRows]);
   const [boxRef, boxW] = useWidth();
   const [folded, toggleFold] = useFolded("tenplus_inbound_folded");
   const span = L ? L.b - L.a : 1;
@@ -56,8 +58,9 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
     }
     let y = 150, idx = 0;
     for (const ln of L.lanes) {
-      const landed = ln.key === "landed";
+      const landedLane = ln.key === "landed", taskLane = ln.key === "tasks";
       const items = ln.rows.map((r) => {
+        const landed = landedLane || !!r.done;
         const x = X(Math.max(r.a, L.a)), w = Math.max(X(r.b + 1) - x, landed ? 26 : 34);
         const nm = short(r.name, 30);
         const need = textWidth(nm) + 44 + textWidth(r.badge.text, "800 12px Inter") + 52;
@@ -65,8 +68,8 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
         const ext = landed ? w + 16 + textWidth(nm + "  " + r.badge.text, "700 12px Inter") : inside ? w : w + 12 + textWidth(nm) + textWidth(r.badge.text, "800 12px Inter") + 44;
         return { r, x, w, ext, inside, nm };
       });
-      const packed = packRows(items, 10);
-      const pitch = landed ? 32 : PITCH;
+      const packed = taskLane ? { rows: items.map((_, i) => i), count: items.length } : packRows(items, 10);
+      const pitch = landedLane ? 32 : PITCH;
       const fold = folded.has(ln.key);
       const h = fold ? TOP : TOP + packed.count * pitch + 10;
       out.lanes.push({ ...ln, y, h, fold, bars: fold ? [] : items.map((it, i) => ({ ...it, top: TOP + packed.rows[i] * pitch, i: idx++ })) });
@@ -99,7 +102,7 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
   const finX = X(fin + 0.5);
   const finW = textWidth(finLabel, "800 14px Inter") + textWidth(`${fin - L.today} days`, "700 12px Inter") + 44;
   const bk = L.booking;
-  const click = (r) => { if (r.url) window.open(r.url, "_blank", "noopener"); else if (onOpen) onOpen(r.id); };
+  const click = (r) => { if (r.task) onOpenTask?.(r.id); else if (r.url) window.open(r.url, "_blank", "noopener"); else if (onOpen) onOpen(r.id); };
   return (
     <div className="gd" style={{ margin: "0 0 16px" }}>
       <div className="stage">
@@ -124,12 +127,12 @@ export default function InboundRoadmap({ tl, onOpen, open = true, onToggle, prod
                 <div className="lhead">
                   <FoldChip folded={ln.fold} onToggle={() => toggleFold(ln.key)}>
                     <div className="li"><Icon k={ln.key === "landed" ? "check" : ln.key === "not_ordered" ? "flag" : "dot"} /></div>
-                    <div><b>{ln.label}</b><br /><span>{ln.rows.length} vendor{ln.rows.length === 1 ? "" : "s"}{ln.key !== "landed" && ln.rows.some((r) => r.badge.st === "late") ? <> · <em>{ln.rows.filter((r) => r.badge.st === "late").length} late</em></> : null}</span></div>
+                    <div><b>{ln.label}</b><br /><span>{ln.rows.length} {ln.key === "tasks" ? "task" : "vendor"}{ln.rows.length === 1 ? "" : "s"}{ln.key !== "landed" && ln.rows.some((r) => r.badge.st === "late") ? <> · <em>{ln.rows.filter((r) => r.badge.st === "late").length} late</em></> : null}</span></div>
                   </FoldChip>
                 </div>
                 {ln.bars.map((it) => {
                   const r = it.r;
-                  if (ln.key === "landed") return [
+                  if (ln.key === "landed" || r.done) return [
                     <div key={r.id} className="ghost" title={tipOf(r)} onClick={() => click(r)} style={{ left: it.x, top: it.top, width: it.w }} />,
                     <i key={r.id + "_m"} className="medal" title={tipOf(r)} onClick={() => click(r)} style={{ left: it.x + it.w - 11, top: it.top + 1 }}><Icon k="check" /></i>,
                     <div key={r.id + "_l"} className="ibLanded" style={{ left: it.x + it.w + 16, top: it.top }}><b>{it.nm}</b> {r.badge.text}</div>,

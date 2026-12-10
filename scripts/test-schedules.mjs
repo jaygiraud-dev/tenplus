@@ -15,7 +15,7 @@ for (const m of live.matchAll(/\[functions\."?([\w-]+)"?\]\s*\n((?:[ \t]+[^\n]*\
   if (s) schedules[m[1]] = s[1];
 }
 
-const JOBS = ["shopify-orders", "shopify-sessions", "klaviyo-sync", "mail", "fedex-track", "ad-spend-sync", "outreach-send", "content-results", "content-footage", "competitor-sync", "scan-inbox", "push"];
+const JOBS = ["shopify-orders", "shopify-sessions", "klaviyo-sync", "mail", "fedex-track", "ad-spend-sync", "outreach-send", "content-results", "content-footage", "competitor-sync", "scan-inbox", "push", "cogs-refresh"];
 for (const fn of JOBS) {
   assert.ok(schedules[`${fn}-tick`], `${fn} has no schedule in netlify.toml (it goes on [functions."${fn}-tick"])`);
   assert.ok(!schedules[fn], `${fn} itself is scheduled — Netlify then refuses the app's calls to it with a 403; put the schedule on ${fn}-tick`);

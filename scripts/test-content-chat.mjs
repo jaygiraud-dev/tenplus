@@ -49,4 +49,13 @@ assert.equal(canUse({ ...card, plan: { ...card.plan, script: { final_at: "z" } }
 assert.equal(canUse(card, { kind: "shot", index: 0 }), true);
 assert.equal(canUse({ ...card, plan: { ...card.plan, build: { at: "z" } } }, { kind: "shot", index: 0 }), false);
 
+{
+  const ol = { id: "o", title: "Gym", plan: { card_format: "one_liner", script: { lines: { 0: "Out all night.", 1: "an older line" } } }, reference: { structure: [{ beat: "Hook", move: "x", words: "went out" }, { beat: "Turn", move: "y" }] } };
+  const ctx = chatContext(ol);
+  assert.match(ctx.format, /^one-liner/);
+  assert.deepEqual(ctx.beats.map((b) => [b.index, b.her_line, b.reference_says]), [[0, "Out all night.", "went out"]]);
+  assert.equal(chatContext({ ...ol, reference: null }).beats.length, 1, "no beats mapped: still the line");
+  const n = normalizeChat({ reply: "Try this.", suggestions: [{ kind: "line", index: 0, text: "Out all night, fine by 9." }, { kind: "line", index: 1, text: "no" }] }, { ...ol, reference: null });
+  assert.deepEqual(n.suggestions.map((x) => x.index), [0]);
+}
 console.log("content-chat: all good");

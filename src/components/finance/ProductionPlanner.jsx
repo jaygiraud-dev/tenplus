@@ -190,6 +190,7 @@ export default function ProductionPlanner({ C, supabase }) {
   const modelMonthToISO = (m) => iso(new Date(2026 + Math.floor((m - 1) / 12), (m - 1) % 12, 1));
   const mLabelP = (m) => new Date(2026 + Math.floor((m - 1) / 12), (m - 1) % 12, 1).toLocaleDateString(undefined, { month: "short", year: "2-digit" });
   const growthDrivers = useMemo(() => { try { return JSON.parse(fs.growth_engine_drivers?.txt || "{}"); } catch { return {}; } }, [fs]);
+  const breakAhead = growthDrivers.breakAheadMonths != null ? Math.max(0, Number(growthDrivers.breakAheadMonths) || 0) : 6;
   const GF_HORIZON = 24;
   const gfDemandFor = (m) => { const r = growthFc[m]; if (!r) return 0; return r.demand_cans != null ? Number(r.demand_cans) : (Number(r.d2c_cans) || 0) + (Number(r.wholesale_cans) || 0); };
 
@@ -335,14 +336,14 @@ export default function ProductionPlanner({ C, supabase }) {
       if (Object.keys(e).length) ovMonths[i] = e;
     });
     const vendorLeadDays = Object.fromEntries(VORDER.map(v => [v, leadFor(v)]));
-    const res = buildSchedule({ startMonth: startM, endMonth: endM, demandFor: gfDemandFor, run1Mix: mix, cost: costInputs, leadMonths, coverageMonths: cov, depositPct: depPct, terms, overrides: ovMonths, vendorLeadDays });
+    const res = buildSchedule({ startMonth: startM, endMonth: endM, demandFor: gfDemandFor, run1Mix: mix, cost: costInputs, leadMonths, coverageMonths: cov, depositPct: depPct, terms, overrides: ovMonths, vendorLeadDays, breakAheadMonths: breakAhead });
     const runs = res.runs.map((r, i) => ({
       ...r, month: r.arriveM,
       date: r.landsDate ? r.landsDate : ((i === 0 && pdate && mm(pdate) === r.arriveM) ? pdate : modelMonthToISO(r.arriveM)),
     }));
     return { runs, prodCashByMonth: res.prodCashByMonth, canInvByMonth: res.canInvByMonth, shortfallByMonth: res.shortfallByMonth || {}, shortfallTotal: res.shortfallTotal || 0, firstShortMonth: res.firstShortMonth ?? null, startM };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [growthFc, growthDrivers, coverageMonths, prodLead, depPct, terms, runOverrides, leads, pdate, inv, skus, mix, bom, priceIndex, tiers, totalCans, tierSizesAsc, gateLeadDays, packaging, flavorRatio, copacker]);
+  }, [growthFc, growthDrivers, coverageMonths, prodLead, depPct, terms, runOverrides, leads, pdate, inv, skus, mix, bom, priceIndex, tiers, totalCans, tierSizesAsc, gateLeadDays, packaging, flavorRatio, copacker, breakAhead]);
   const schedule = sched.runs;
 
   const lastGfSync = useRef(null);
@@ -1014,7 +1015,9 @@ export default function ProductionPlanner({ C, supabase }) {
                         </td>
                         <td style={{ padding: "5px 8px", textAlign: "right", color: C.muted, fontFamily: "JetBrains Mono, monospace" }}>${(r.perCan || 0).toFixed(2)}</td>
                         <td style={{ padding: "5px 8px", textAlign: "right", color: C.muted, fontFamily: "JetBrains Mono, monospace" }}>${(r.size ? r.cash / r.size : 0).toFixed(2)}</td>
-                        <td style={{ padding: "5px 8px", textAlign: "right", color: C.text, fontFamily: "JetBrains Mono, monospace" }}>{fmt$(r.cash)}</td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", color: C.text, fontFamily: "JetBrains Mono, monospace" }}>{fmt$(r.cash)}{(r.breakBuys || []).length > 0 && (
+                          <span title={"Bought ahead to a price break: the next " + breakAhead + " months of forecast reach it; the extra carries to later runs.\n" + r.breakBuys.map((b) => `${b.ingredient}: ${Math.round(b.wasU).toLocaleString()} to ${Math.round(b.orderU).toLocaleString()} at $${b.price} (was $${b.was})`).join("\n")}
+                            style={{ display: "block", fontSize: 12, color: "#E2F74B", fontFamily: "inherit" }}>{r.breakBuys.length} at a price break</span>)}</td>
                       </tr>
                     ))}
                     <tr style={{ borderTop: `1px solid ${C.border}`, fontWeight: 700 }}>

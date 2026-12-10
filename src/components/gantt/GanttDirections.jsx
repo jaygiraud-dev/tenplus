@@ -7,7 +7,6 @@ const KEY = "tenplus_gantt_style";
 export const GANTT_STYLES = [
   { k: "a", l: "Roadmap", b: "A" },
   { k: "b", l: "Run 1", b: "B" },
-  { k: "classic", l: "Classic" },
 ];
 export function useGanttStyle() {
   const [style, setStyle] = useState(() => { try { return localStorage.getItem(KEY) || "a"; } catch { return "a"; } });

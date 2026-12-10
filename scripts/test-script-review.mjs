@@ -114,3 +114,24 @@ console.log("script-review: ok");
   assert.deepEqual([rv.verdict, rv.missing.length, Object.keys(rv.broll).length], ["Good opening.", 1, 0]);
   console.log("ok   a LinkedIn post is reviewed as a written post");
 }
+
+{
+  const { ONE_LINER_SYSTEM, oneLinerCard } = await import("../src/lib/scriptReview.js");
+  const ol = { id: "o", title: "Gym", plan: { card_format: "one_liner", script: { lines: { 0: "Out all night. Fine the next day.", 1: "an older line" } } },
+    reference: { structure: [{ beat: "Hook", move: "The claim", words: "went out last night" }, { beat: "Turn", move: "Proof" }] } };
+  assert.equal(oneLinerCard(ol), true);
+  assert.equal(reviewSystemFor(ol), ONE_LINER_SYSTEM);
+  assert.match(ONE_LINER_SYSTEM, /under 2 seconds/);
+  assert.match(ONE_LINER_SYSTEM, /Nobody talks/);
+  assert.equal(reviewSystemFor({ ...ol, format_id: "photo-carousel" }), CAROUSEL_SYSTEM, "a carousel keeps its review");
+  assert.equal(reviewSystemFor({ ...ol, plan: {} }), REVIEW_SYSTEM, "a reel keeps its review");
+  const input = reviewInput(ol);
+  assert.deepEqual(input.beats, [{ index: 0, beat: "The line", job: "One line on screen, read in under 2 seconds", reference_said: "went out last night", mine: "Out all night. Fine the next day.", broll: "" }], "one beat: her line; the earlier idea's beats aren't sent");
+  assert.match(input.format, /^one-liner/);
+  const noBeats = { ...ol, reference: null };
+  assert.equal(reviewInput(noBeats).beats.length, 1, "a one-liner with no reference beats still sends its line");
+  const rv = normalizeReview({ verdict: "Lands.", beats: [{ index: 0, does_job: true, note: "Short and clear.", line: "" }, { index: 1, note: "x" }], hooks: ["Out all night, fine by 9."] }, noBeats, "2026-11-30T10:00:00Z");
+  assert.deepEqual([rv.verdict, Object.keys(rv.notes), rv.hooks], ["Lands.", ["0"], ["Out all night, fine by 9."]]);
+  assert.equal(reviewState({ ...noBeats, plan: { ...noBeats.plan, script: { ...noBeats.plan.script, sent_at: "2026-11-30T09:00:00Z", review: rv } } }, Date.parse("2026-11-30T10:01:00Z")), "done");
+  console.log("ok   a one-liner is reviewed as one line on screen");
+}

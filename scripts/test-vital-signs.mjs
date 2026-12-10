@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   cashPulsePayload, cashSign, raiseSign, run1Sign, buyersSign, contentSign, rosterCounts, creatorsSign,
   rank, statusSentence, seenNow, sinceLastLook, shouldSaveSeen, deckActivity, next30, ranges, DEFAULT_RANGES, monthLabel,
+  doorsNow, ltvCac,
 } from "../src/lib/vitalSigns.js";
 import { pastPublishDate } from "../src/lib/contentCards.js";
 
@@ -168,6 +169,20 @@ ok("next30: milestones in the window, not done, plus invoices due — overdue pi
   const inv = [{ id: 1, vendor: "Good Spring", amount_usd: 6730.82, due_date: "2026-11-10" }, { id: 2, vendor: "Old bill", amount: 100, due_date: "2026-11-01" }, { id: 3, vendor: "Later", amount: 5, due_date: "2027-01-30" }];
   const out = next30({ milestones: ms, invoices: inv }, NOW);
   assert.deepEqual(out.map((x) => x.name), ["Old bill $100 due (overdue)", "Good Spring $6,731 due", "Launch"]);
+});
+
+ok("doorsNow: stocked + reorder accounts now, the Forecast's Dec 2027 doors as the plan", () => {
+  const accts = [{ stage: "stocked" }, { stage: "reorder" }, { stage: "lead" }, { stage: "passed" }];
+  assert.deepEqual(doorsNow(accts, { wholesale_doors: 441.6 }), { now: 2, plan: 442, by: "Dec 2027" });
+  assert.equal(doorsNow([], null).plan, null);
+});
+
+ok("ltvCac: Unit economics' own ratio, AOV from its cans × blended price, 3× is the bar", () => {
+  const out = ltvCac({ ltv_cac_base: 2.8, ltv: 52, cac: 19, aov_cans: 7.4, blended_per_can: 5.31 });
+  assert.deepEqual(out, { ratio: 2.8, ltv: 52, cac: 19, aov: 39.29, ok: false });
+  assert.equal(ltvCac({ ltv_cac_base: 3.4, ltv: 52, cac: 15 }).ok, true);
+  assert.equal(ltvCac(null), null);
+  assert.equal(ltvCac({ ltv_cac_base: 2, cac: 0 }), null, "no CAC, no ratio");
 });
 
 console.log(`vital signs: all ${n} passed`);

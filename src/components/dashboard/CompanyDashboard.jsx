@@ -6,6 +6,7 @@ import { loadDashboard, saveSetting } from "../../lib/dashboardData.js";
 import {
   cashSign, raiseSign, run1Sign, buyersSign, contentSign, rosterCounts, creatorsSign, rank, statusSentence,
   seenNow, sinceLastLook, shouldSaveSeen, deckActivity, next30, money, moneyK, seenKey, pinsKey,
+  doorsNow, ltvCac, LTV_CAC_TARGET,
 } from "../../lib/vitalSigns.js";
 import { firstTimeBuyers, pace, TARGET } from "../../lib/scoreboard.js";
 import { contentSummary, pastPublishDate } from "../../lib/contentCards.js";
@@ -77,7 +78,9 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
     const coming = next30({ milestones: planMilestones({ targets, tasks, events: d.events, productionDate: prodIso, productionTentative: prodTentative }, now), invoices: d.invoices }, now);
     const sources = sales ? sourceStatus(sales, today) : [];
     const cur = seenNow({ cash: d.pulse?.cash_now ?? null, raised: raise?.raised ?? null, landed: counts.landed, buyers: ftb?.total ?? null, posted: summary ? summary.posted.length : null, deckViews: deck.views }, now);
-    return { R, prod, prodMs, tl, ftb, pc, summary, late, planT, verdicts, rc, raise, deck, counts, signs, coming, sources, cur };
+    const doors = doorsNow(sales?.accounts || [], d.growth);
+    const lc = ltvCac(d.unitEcon);
+    return { R, prod, prodMs, tl, ftb, pc, summary, late, planT, verdicts, rc, raise, deck, counts, signs, coming, sources, cur, doors, lc };
   }, [d, prodTargetDate, prodTentative, copackerName, tasks, targets]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const since = useMemo(() => (d && v ? sinceLastLook(d.seen, v.cur) : null), [d, v]);
@@ -228,6 +231,12 @@ export default function CompanyDashboard({ C, supabase, currentUser, tasks = [],
           sub={`Online ${v.ftb?.online ?? 0} · retail ${v.ftb?.retail ?? 0}${v.pc?.started ? "" : " · pace starts Dec 1"}`}>
           <PaceBar C={C} pct={v.ftb?.total ?? 0} mark={v.pc?.started ? v.pc.expected : null} color={C.violetDot} />
         </Tile>
+        <Tile C={C} tone="teal" value={`${v.doors.now}`} unit={v.doors.plan != null ? `/ ${v.doors.plan.toLocaleString("en-US")} by ${v.doors.by}` : undefined} label="Doors" onClick={() => mkt("crm")}
+          sub={v.doors.plan != null ? "Stocked now · the plan is the Forecast's" : "Stocked now · open the Forecast once for the plan"}>
+          {v.doors.plan > 0 && <PaceBar C={C} pct={(100 * v.doors.now) / v.doors.plan} color={C.tealDot || C.acc} />}
+        </Tile>
+        <Tile C={C} tone={v.lc ? (v.lc.ok ? "teal" : "amber") : "grey"} value={v.lc ? `${v.lc.ratio.toFixed(1)}×` : "—"} label="LTV:CAC" onClick={() => fin("unit_econ")}
+          sub={v.lc ? `LTV ${money(v.lc.ltv)} · CAC ${money(v.lc.cac)}${v.lc.aov ? ` · AOV ${money(v.lc.aov)}` : ""} · aim ${LTV_CAC_TARGET}×+${(ageOf(d.unitEconAt, new Date())?.days ?? 0) > 1 ? ` · ${ageOf(d.unitEconAt, new Date()).days}d old` : ""}` : "Open Unit economics once to load it"} />
       </TileRow>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "stretch" }}>

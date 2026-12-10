@@ -1,6 +1,8 @@
 import { accountsOf, cadenceFor } from "../src/lib/contentCards.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { btsOf, btsAnswered, btsPatch, BTS_REMINDER } from "../src/lib/btsPhotos.js";
+import { beforeYouFilm as btsBefore } from "../src/lib/contentView.js";
 import { stageOf, statusOf, STATUS_FOR_STAGE, whoseMove, destinationsFrom, reviewStatus, studioToCard, studioRule, studioFootage, planImport } from "../src/lib/contentCards.js";
 
 import { coverTitleFor, coverDefinition, FILM_CALLOUTS, coverShotOf, coverShotPatch, hasCoverShot, titleLengthOk, titleAimed, COVER_FRAMING, COVER_LIGHT, COVER_SHOT, COVER_DEFAULTS } from "../src/lib/coverShot.js";
@@ -291,10 +293,37 @@ console.log("live results: ok");
   const car2 = { ...car, id: "car2", plan: { script: { lines: {}, review: { broll: { 0: "PHOTO, COVER: you and Hendra, a sample can in your hand", 1: "PHOTO: the sample cans in your fridge" } } } } };
   const r = V.shootPlan([car2, reel("a", "2026-11-26")], "2026-11-24");
   assert.deepEqual(r.photos[0].slides.map((x) => [x.photo, x.suggested]), [["you and Hendra, a sample can in your hand", true], ["the sample cans in your fridge", true]]);
-  const places = Object.fromEntries(r.collect.map((g) => [g.place, g.list.map((x) => x.text)]));
-  assert.deepEqual(places["At home"], ["the sample cans in your fridge"]);
-  assert.ok(r.collect.some((g) => g.list.some((x) => x.hendra)), "a Hendra line is marked with Hendra");
+  const carG = r.collect.find((g) => g.carousel);
+  assert.deepEqual(carG.list.map((x) => [x.n, x.text]), [[1, "you and Hendra, a sample can in your hand"], [2, "the sample cans in your fridge"]]);
+  assert.ok(carG.list[0].hendra, "a Hendra photo is marked with Hendra");
+  assert.equal(r.collect[r.collect.length - 1].carousel, true, "photos come after the shoots");
   assert.deepEqual(V.shootPlan([reel("b", "2026-12-06")], "2026-11-29").camera.map((i) => i.week), ["next"]);
+}
+{
+  const V = await import("../src/lib/contentView.js");
+  const gym = { id: "gym", title: "How it feels going out all night (gym one-liner)", publish_date: "2026-12-02", versions: [],
+    plan: { cover_shot: { shot: "You in gym gear holding the can" } },
+    workspace: { shots: ["On screen (your line, whole clip): How it feels", "one locked shot, phone propped up, gym gear, can in hand", "a smug celebration dance, 3 takes",
+      "Cover: you in gym gear holding the can", "Replaced Nov 28: the 'walking into the gym' shot", "Outfits: everyday (Mon), gym gear (Wed)", "MONDAY SHOOT LIST (all week's posts):"] } };
+  const out = { id: "out", title: "I wish more people knew", publish_date: "2026-12-03", versions: [], workspace: { shots: ["getting ready to go out, can in hand, 6 to 8 s", "Cover: you with the can, eyes open"] } };
+  const desk = { id: "desk", title: "Weekly episode", publish_date: "2026-12-01", versions: [], workspace: { shots: ["you to camera at the desk"] } };
+  const car = { id: "car", title: "My week", format_id: "photo-carousel", destinations: [{ platform: "instagram" }], publish_date: "2026-12-05", versions: [],
+    reference: { structure: [{ beat: "Cover" }, { beat: "Win" }, { beat: "Life" }] },
+    plan: { photo_ticks: { 2: true }, script: { broll: { 0: "you and Hendra with a can", 1: "the whiteboard", 2: "(you may have it) a gym selfie" }, photos: { 2: { path: "x.jpg" } } } } };
+  const p = V.shootPlan([gym, out, desk, car], "2026-12-01");
+  assert.deepEqual(p.collect.map((g) => [g.label, g.list.map((x) => x.card.id)]), [["Everyday look", ["desk"]], ["Gym gear", ["gym"]], ["Going-out look", ["out"]], ["Photos · My week", ["car"]]]);
+  const g = p.collect[1].list[0];
+  assert.deepEqual(g.lines, ["one locked shot, phone propped up, gym gear, can in hand", "a smug celebration dance, 3 takes"], "notes, headings and the cover line are never shots");
+  assert.equal(g.cover, "You in gym gear holding the can", "the post's own cover shot, once");
+  assert.deepEqual(p.collect[3].list.map((x) => x.n), [1], "a ticked slide and a slide with its photo on are in");
+  assert.equal(p.collect[2].list[0].cover, "you with the can, eyes open", "a Cover: line is the cover when the post has none");
+  const q = V.shootPlan([{ ...gym, versions: [{ id: 1 }] }, { ...out, plan: { build: { at: "2026-12-01T10:00:00Z" } } },
+    { ...desk, plan: { needs_done: true } }, { ...car, versions: [{ id: 2 }] },
+    { ...desk, id: "clipped" }], "2026-12-01", null, 10, { clips: { clipped: 3 } });
+  assert.equal(q.collect.length, 0, "nothing left to capture");
+  assert.deepEqual(q.already.map((a) => [a.card.id, a.why]).sort(), [["car", "slides made"], ["clipped", "3 clips uploaded"], ["desk", "filmed"], ["gym", "cut made"], ["out", "sent to Claude"]].sort());
+  assert.equal(V.capturedWhy(car, 5), null, "clips on a carousel are only some of its photos");
+  assert.equal(q.thisWeek, 0, "the To do tile counts what's left");
 }
 console.log("shoot view: ok");
 {
@@ -1056,4 +1085,19 @@ console.log("ok: LinkedIn text posts");
   assert.equal(weekStatus({ ...reel, schedule: {} }, T).state, "todo");
   assert.equal(weekStatus({ ...reel, publish_date: "2026-11-23", schedule: {} }, T).state, "late");
   console.log("ok: week strip status");
+}
+
+
+
+
+
+{
+  assert.equal(btsOf({ plan: {} }), null);
+  assert.equal(btsAnswered({ plan: { bts: { state: "maybe" } } }), false, "an unknown state isn't an answer");
+  const done = btsPatch({ pillar: "building" }, "done", "dylan", "2026-11-30T20:00:00Z");
+  assert.deepEqual(done, { pillar: "building", bts: { state: "done", by: "dylan", at: "2026-11-30T20:00:00Z" } });
+  assert.equal(btsAnswered({ plan: btsPatch({}, "skip", "hendra") }), true, "Skip this time counts as an answer");
+  assert.deepEqual(btsPatch(done, "", "dylan"), { pillar: "building" }, "Change takes it off and keeps the rest");
+  assert.equal(btsBefore({ plan: {} }).bts, BTS_REMINDER, "Before you film reminds whoever isn't on camera");
+  console.log("ok: BTS photos: done or skip, Change clears it, Before you film carries the reminder");
 }

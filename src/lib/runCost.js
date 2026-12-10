@@ -20,7 +20,17 @@ export function orderQtyFor(net, moq, step, roundUpAt = null) {
   return Math.max(m, Math.round(n * s * 1000) / 1000);
 }
 
-export function perArtwork({ tiers, price, moq, step, roundUpAt }, needBySku, availBySku = {}) {
+export function breakBuy(tiers, orderU, net, fwdU, moq, step) {
+  if (!(net > 0) || !(fwdU > 0) || !tiers || tiers.length < 2) return null;
+  const now = tierPrice(tiers, orderU || moq), reach = net + fwdU;
+  let best = null;
+  for (const t of tiers) if (t.min > orderU && t.min <= reach + 1e-9 && t.price < now) best = t;
+  if (!best) return null;
+  const q = Math.max(orderU, orderQtyFor(best.min, moq, step));
+  return { orderU: q, min: best.min, price: tierPrice(tiers, q), was: now, wasU: orderU };
+}
+
+export function perArtwork({ tiers, price, moq, step, roundUpAt }, needBySku, availBySku = {}, fwdBySku = {}) {
   const t = tiers && tiers.length ? tiers : [{ min: 0, price: Number(price) || 0 }];
   const perSku = {};
   let neededU = 0, oh = 0, net = 0, orderU = 0, line = 0, filled = 0, consumed = 0, carriedVal = 0;
@@ -28,9 +38,10 @@ export function perArtwork({ tiers, price, moq, step, roundUpAt }, needBySku, av
     const n = Number(n0) || 0;
     if (n <= 0) continue;
     const o = Number(availBySku[id]) || 0, nt = Math.max(0, n - o);
-    const q = orderQtyFor(nt, moq, step, roundUpAt), pr = tierPrice(t, q || moq);
+    const q0 = orderQtyFor(nt, moq, step, roundUpAt), bb = breakBuy(t, q0, nt, Number(fwdBySku[id]) || 0, moq, step);
+    const q = bb ? bb.orderU : q0, pr = tierPrice(t, q || moq);
     const f = Math.min(n, o + q), left = Math.max(0, o + q - n);
-    perSku[id] = { neededU: n, oh: o, net: nt, orderU: q, price: pr, line: q * pr, filled: f, left, layers: step > 0 ? q / step : null };
+    perSku[id] = { neededU: n, oh: o, net: nt, orderU: q, price: pr, line: q * pr, filled: f, left, layers: step > 0 ? q / step : null, breakBuy: bb };
     neededU += n; oh += o; net += nt; orderU += q; line += q * pr; filled += f; consumed += f * pr; carriedVal += Math.max(0, q - nt) * pr;
   }
   return { perSku, neededU, oh, net, orderU, line, filled, consumed, carriedVal, price: orderU ? line / orderU : (filled ? consumed / filled : tierPrice(t, moq)) };
@@ -121,11 +132,12 @@ export function cipPerBatchFor(priceIndex, copackerId) {
   return t && t.length ? tierPrice(t, 1) : DEFAULT_CIP_PER_BATCH;
 }
 
-export function computeRunCost({ skus, bom, priceIndex, tiers, packaging, availInv = {}, runMix, copackerId = null }) {
+export function computeRunCost({ skus, bom, priceIndex, tiers, packaging, availInv = {}, runMix, copackerId = null, forwardCans = 0 }) {
   const coV = copackKey(copackerId);
   const activeSkus = (skus || []).filter((s) => (Number(runMix[s.id]) || 0) > 0);
   if (!activeSkus.length) return null;
   const runTotal = activeSkus.reduce((a, s) => a + (Number(runMix[s.id]) || 0), 0);
+  const fwd = runTotal > 0 && forwardCans > 0 ? forwardCans / runTotal : 0;
   const agg = {};
   activeSkus.forEach((s) => {
     const mlPer = mlPerCan(s);
@@ -142,16 +154,18 @@ export function computeRunCost({ skus, bom, priceIndex, tiers, packaging, availI
     const neededU = a.grams / a.ug;
     const oh = Number(availInv[a.cost_code] || 0);
     const net = Math.max(0, neededU - oh);
-    const orderU = orderQtyFor(net, a.moq, a.step);
+    const q0 = orderQtyFor(net, a.moq, a.step), bb = breakBuy(a.tiers, q0, net, neededU * fwd, a.moq, a.step);
+    const orderU = bb ? bb.orderU : q0;
     const price = tierPrice(a.tiers, orderU || a.moq);
     leftoverInv[a.cost_code] = Math.max(0, oh + orderU - neededU);
-    return { ...a, neededU, oh, net, orderU, price, line: orderU * price, carries: orderU > 0 ? orderU - net : 0, shared: a.skus.size > 1 };
+    return { ...a, neededU, oh, net, orderU, price, breakBuy: bb, line: orderU * price, carries: orderU > 0 ? orderU - net : 0, shared: a.skus.size > 1 };
   });
   const artwork = {};
   for (const p of (packaging || []).filter((x) => x.perArtwork)) {
     const need = Object.fromEntries(activeSkus.map((s) => [s.id, p.per * (Number(runMix[s.id]) || 0)]));
     const avail = Object.fromEntries(activeSkus.map((s) => [s.id, Number(availInv[artworkCode(p.code, s.id)]) || 0]));
-    artwork[p.code] = perArtwork(p, need, avail);
+    const ahead = Object.fromEntries(activeSkus.map((s) => [s.id, need[s.id] * fwd]));
+    artwork[p.code] = perArtwork(p, need, avail, ahead);
   }
   const canArt = Object.values(artwork)[0] || null;
   const filledBySku = canArt ? Object.fromEntries(activeSkus.map((s) => [s.id, canArt.perSku[s.id] ? canArt.perSku[s.id].filled : Number(runMix[s.id]) || 0])) : null;
@@ -167,13 +181,15 @@ export function computeRunCost({ skus, bom, priceIndex, tiers, packaging, availI
       const a = artwork[p.code];
       for (const [id, x] of Object.entries(a.perSku)) { leftoverInv[artworkCode(p.code, id)] = x.left; x.inv_code = artworkCode(p.code, id); }
       return { cost_code: p.code, ingredient: p.item, v: "packaging", unit: "ea", moq: p.moq, neededU: a.filled, oh: a.oh, net: a.net, orderU: a.orderU, price: a.price, line: a.line,
-        carries: a.orderU > 0 ? Math.max(0, a.orderU - a.net) : 0, tiers, perSku: a.perSku, consumedVal: a.consumed, carriedVal: a.carriedVal };
+        carries: a.orderU > 0 ? Math.max(0, a.orderU - a.net) : 0, tiers, perSku: a.perSku, consumedVal: a.consumed, carriedVal: a.carriedVal,
+        breakBuy: Object.values(a.perSku).find((x) => x.breakBuy)?.breakBuy || null };
     }
     const needed = p.per * filledTotal, oh = Number(availInv[p.code] || 0), net = Math.max(0, needed - oh);
-    const orderU = orderQtyFor(net, p.moq, p.step, p.roundUpAt);
+    const q0 = orderQtyFor(net, p.moq, p.step, p.roundUpAt), bb = breakBuy(tiers, q0, net, needed * fwd, p.moq, p.step);
+    const orderU = bb ? bb.orderU : q0;
     const price = tierPrice(tiers, orderU || p.moq);
     leftoverInv[p.code] = Math.max(0, oh + orderU - needed);
-    return { cost_code: p.code, ingredient: p.item, v: "packaging", unit: "ea", moq: p.moq, neededU: needed, oh, net, orderU, price, line: orderU * price, carries: orderU > 0 ? orderU - net : 0, tiers };
+    return { cost_code: p.code, ingredient: p.item, v: "packaging", unit: "ea", moq: p.moq, neededU: needed, oh, net, orderU, price, line: orderU * price, carries: orderU > 0 ? orderU - net : 0, tiers, breakBuy: bb };
   });
   const co = copackFor({ tiers, perSkuCans: Object.fromEntries(activeSkus.map((s) => [s.id, Number(runMix[s.id]) || 0])), filledCans: filledBySku, cipPerBatch: cipPerBatchFor(priceIndex, copackerId) });
   const copack = [

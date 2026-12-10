@@ -160,4 +160,72 @@ assert.deepEqual(JSON.parse((await call({}, { "x-nf-event": "schedule" })).body)
 assert.equal((await handler({ httpMethod: "OPTIONS", headers: {} })).statusCode, 204);
 assert.equal((await handler({ httpMethod: "GET", headers: {} })).statusCode, 405);
 
+{
+  const { profileUpsertBody, profileIdFrom, listAddBody, flowStatusFrom, flowIsLive } = await import("../src/lib/klaviyo.js");
+  assert.deepEqual(profileUpsertBody({ email: " Pia@X.com ", first_name: "Pia" }), { data: { type: "profile", attributes: { email: "pia@x.com", first_name: "Pia" } } });
+  assert.deepEqual(listAddBody(["p1", null]), { data: [{ type: "profile", id: "p1" }] });
+  assert.equal(profileIdFrom({ data: { id: "p9" } }), "p9");
+  assert.equal(flowStatusFrom({ data: { attributes: { status: "draft" } } }), "draft");
+  assert.deepEqual([flowIsLive("live"), flowIsLive("draft"), flowIsLive("manual")], [true, false, false]);
+
+  const gifts = [
+    { id: "g1", name: "Pia Fonte", email: "pia@x.com", status: "shipped", review_ask_ok: true, klaviyo_added_at: null },
+    { id: "g2", name: "Mum", email: "mum@x.com", status: "delivered", review_ask_ok: false, klaviyo_added_at: null },
+    { id: "g3", name: "Don Hayes", email: "don@x.com", status: "delivered", review_ask_ok: true, klaviyo_added_at: null },
+  ];
+  const sets = []; const updates = [];
+  const sb = {
+    from(t) {
+      const q = { _t: t, _f: [] };
+      q.select = () => q; q.in = () => q; q.eq = (c, v) => { q._f.push([c, v]); return q; };
+      q.upsert = (row) => { sets.push(row); return Promise.resolve({ error: null }); };
+      q.update = (patch) => { q._patch = patch; return q; };
+      q.then = (res) => {
+        if (q._patch) { updates.push([q._f[0][1], q._patch]); const g = gifts.find((x) => x.id === q._f[0][1]); Object.assign(g, q._patch); return Promise.resolve({ error: null }).then(res); }
+        return Promise.resolve({ data: gifts.map((g) => ({ ...g })), error: null }).then(res);
+      };
+      return q;
+    },
+  };
+  const { reviewAsks } = require("../netlify/functions/_lib/gift-match.js");
+  const last = () => JSON.parse(sets[sets.length - 1].value);
+
+  delete process.env.KLAVIYO_WRITE_KEY;
+  calls.length = 0;
+  let r = await reviewAsks(sb);
+  assert.deepEqual([r.state, r.waiting, last().state, calls.length], ["no_key", 2, "no_key", 0]);
+
+  process.env.KLAVIYO_WRITE_KEY = "pk_write";
+  let flow = "draft";
+  const kcalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const path = String(url).replace("https://a.klaviyo.com", "");
+    kcalls.push({ method: init.method, path, body: init.body ? JSON.parse(init.body) : null });
+    const reply = (status, json) => ({ ok: status < 400, status, text: async () => JSON.stringify(json) });
+    if (init.headers.Authorization !== "Klaviyo-API-Key pk_write") return reply(401, { errors: [{ detail: "Invalid API key" }] });
+    if (path.startsWith("/api/flows/YcZSfM")) return reply(200, { data: { attributes: { status: flow } } });
+    if (path === "/api/profiles") { const e = kcalls[kcalls.length - 1].body.data.attributes.email; return e === "don@x.com" ? reply(409, { errors: [{ detail: "dup", meta: { duplicate_profile_id: "pDon" } }] }) : reply(201, { data: { id: "pPia" } }); }
+    if (path === "/api/lists/LIST_C/relationships/profiles") return reply(204, {});
+    return reply(404, {});
+  };
+  r = await reviewAsks(sb);
+  assert.deepEqual([r.state, r.waiting, last().state], ["flow_not_live", 2, "flow_not_live"]);
+  assert.equal(kcalls.filter((c) => c.method === "POST").length, 0);
+  assert.equal(gifts.filter((g) => g.klaviyo_added_at).length, 0);
+
+  flow = "live";
+  r = await reviewAsks(sb);
+  assert.deepEqual([r.state, r.added], ["ok", 2]);
+  const adds = kcalls.filter((c) => c.path === "/api/lists/LIST_C/relationships/profiles").map((c) => c.body.data[0].id);
+  assert.deepEqual(adds.sort(), ["pDon", "pPia"]);
+  assert.deepEqual(kcalls.find((c) => c.path === "/api/profiles").body.data.attributes, { email: "pia@x.com", first_name: "Pia" });
+  assert.ok(gifts.find((g) => g.id === "g1").klaviyo_added_at && gifts.find((g) => g.id === "g3").klaviyo_added_at && !gifts.find((g) => g.id === "g2").klaviyo_added_at);
+  assert.equal(updates.every(([, p]) => p.updated_by === "Shopify sync"), true);
+  const before = kcalls.length;
+  r = await reviewAsks(sb);
+  assert.deepEqual([r.state, kcalls.length - before], ["nothing_waiting", 0]);
+  assert.equal(JSON.stringify(sets).includes("pk_write"), false);
+  delete process.env.KLAVIYO_WRITE_KEY;
+}
+
 console.log("klaviyo: all checks passed");

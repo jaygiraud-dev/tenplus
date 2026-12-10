@@ -7,7 +7,7 @@ const corsHeaders = require("./_lib/cors");
 const { gmailFor, accountFor, MAIL_ACCOUNTS: ACCOUNTS } = require("./_lib/gmail-account");
 const MB = require("./_lib/mailbox");
 const { sendMail } = require("./_lib/mailbox-send");
-const { syncAccount, touch } = require("./_lib/mail-crm");
+const { syncAccount, touch, closeFinished } = require("./_lib/mail-crm");
 const { loadRun1Pulse } = require("./_lib/pulse-data");
 const { setStep } = require("./_lib/status-set");
 const { reconcileTasks, closeTask, withInvoices } = require("./_lib/mail-tasks");
@@ -301,6 +301,7 @@ exports.handler = async (event) => {
 
       case "board": {
         const tasksErr = await reconcileTasks(sb, { account }).then(() => null, (err) => String(err?.message || err));
+        await closeFinished(sb, account).catch((err) => console.error("mail close:", err?.message || err));
         const { data, error } = await sb.from("mail_threads").select("thread_id,subject,counterpart_name,counterpart_email,vendor_id,vendor_name,last_message_at,last_from_us,message_count,whose_turn,last_said,open_asks,promised,status,needs_summary,summarized_at,pipeline,tasks,error")
           .eq("account", account).eq("status", "open").not("last_message_at", "is", null).order("last_message_at", { ascending: false }).limit(300);
         if (error) throw new Error(error.message);

@@ -20,6 +20,18 @@ export const firstOfMonth = (m) => {
 
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 
+export function forecastOpening(readings) {
+  const rows = (readings || []).filter((r) => r && r.as_of && r.amount != null && Number.isFinite(Number(r.amount)));
+  if (!rows.length) return null;
+  const r = rows.reduce((a, b) => (String(b.as_of) > String(a.as_of) ? b : a));
+  const m = monthOfDate(String(r.as_of).slice(0, 10));
+  if (m == null) return null;
+  const d = new Date(String(r.as_of).slice(0, 10) + "T00:00:00");
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  return { month: d.getDate() > last - 7 ? m + 1 : m, balance: Number(r.amount), asOf: String(r.as_of).slice(0, 10) };
+}
+
+
 export const FUNDING_KINDS = {
   contribution: { label: "Founder / investor contribution", short: "Contribution", equity: true,
     help: "Paid-in equity. Debit cash, credit contributed capital. No repayment obligation." },

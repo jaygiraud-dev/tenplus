@@ -2,7 +2,7 @@
 import { computeRunCost, lowestCost, copackKey, runSizes } from "./runCost.js";
 import { skuLine, ratioForLine } from "./bom.js";
 
-export function buildSchedule({ startMonth, endMonth, demandFor, run1Mix, cost, leadMonths, coverageMonths, depositPct, terms = {}, matLeadMonths = 0, overrides = {}, vendorLeadDays = {}, vendorTermsFrom = null, bestCostFrom = null }) {
+export function buildSchedule({ startMonth, endMonth, demandFor, run1Mix, cost, leadMonths, coverageMonths, depositPct, terms = {}, matLeadMonths = 0, overrides = {}, vendorLeadDays = {}, vendorTermsFrom = null, bestCostFrom = null, breakAheadMonths = 0 }) {
   const empty = { runs: [], prodCashByMonth: {}, matCashByMonth: {}, copackCashByMonth: {}, rawMatInvByMonth: {}, canInvByMonth: {}, shortfallByMonth: {}, shortfallTotal: 0, firstShortMonth: null, matBuys: [], termsFloatPeak: 0, totalCash: 0, runCount: 0, biggestRun: 0 };
   if (!cost || !(cost.skus || []).length) return empty;
   const coV = copackKey(cost.copackerId);
@@ -21,10 +21,12 @@ export function buildSchedule({ startMonth, endMonth, demandFor, run1Mix, cost, 
   const sizeOverride = (idx) => { const ov = overrides[idx] || overrides[String(idx)] || {}; const n = Number(ov.size); return n > 0 ? n : null; };
   const scaleMix = (mix, cans) => { const tot = Object.values(mix).reduce((a, c) => a + (Number(c) || 0), 0) || 1; const mm = {}; for (const [id, c] of Object.entries(mix)) { const v = Math.round((Number(c) || 0) * cans / tot); if (v > 0) mm[id] = v; } return mm; };
   const best = bestCostFrom != null ? { ...cost, ...lowestCost(cost) } : null;
-  const price = (availInv, runMix, orderM = null) => {
+  const ahead = Math.max(0, Math.round(Number(breakAheadMonths) || 0));
+  const price = (availInv, runMix, orderM = null, forwardCans = 0) => {
     const c = best && orderM != null && orderM >= bestCostFrom ? best : cost;
-    return computeRunCost({ skus: c.skus, bom: c.bom, priceIndex: c.priceIndex, tiers: c.tiers, packaging: c.packaging, availInv, runMix, copackerId: cost.copackerId || null });
+    return computeRunCost({ skus: c.skus, bom: c.bom, priceIndex: c.priceIndex, tiers: c.tiers, packaging: c.packaging, availInv, runMix, copackerId: cost.copackerId || null, forwardCans });
   };
+  const breakLines = (r) => Object.values(r.groups || {}).flat().filter((i) => i.breakBuy).map((i) => ({ cost_code: i.cost_code, ingredient: i.ingredient, v: i.v, ...i.breakBuy }));
 
   let rawInv = { ...(cost.rawInv0 || {}) };
   let stock = 0, lastOrderM = -99, biggestRun = 0;
@@ -58,10 +60,16 @@ export function buildSchedule({ startMonth, endMonth, demandFor, run1Mix, cost, 
     }
     return { arriveM, landsDate, matDays };
   };
+  const unitCost = {};
   const landRun = (orderM, arriveM, r, trigger, mix) => {
     rawInv = { ...rawInv, ...r.leftoverInv };
+    for (const rows of Object.values(r.groups || {})) for (const row of rows) {
+      if (row.perSku) { for (const x of Object.values(row.perSku)) if (x.inv_code) unitCost[x.inv_code] = Number(x.price ?? row.price) || 0; }
+      else if (row.cost_code) unitCost[row.cost_code] = Number(row.price) || 0;
+    }
+    const carriedVal = Object.entries(rawInv).reduce((a, [k, q]) => a + Math.max(0, Number(q) || 0) * (unitCost[k] || 0), 0);
     arrivals[arriveM] = (arrivals[arriveM] || 0) + r.runTotal;
-    runs.push({ orderM, arriveM, size: r.runTotal, cash: r.cash, perCan: r.runTotal ? r.consumed / r.runTotal : 0, groups: r.groups, trigger, mix, lines: linesIn(mix) });
+    runs.push({ orderM, arriveM, size: r.runTotal, cash: r.cash, perCan: r.runTotal ? r.consumed / r.runTotal : 0, groups: r.groups, trigger, mix, lines: linesIn(mix), carriedVal });
     biggestRun = Math.max(biggestRun, r.cash);
     lastOrderM = orderM;
   };
@@ -83,12 +91,15 @@ export function buildSchedule({ startMonth, endMonth, demandFor, run1Mix, cost, 
     const placeRun = (orderM, arriveM, floorNeed) => {
       const need = Math.max(demandSum(arriveM, arriveM + cov), floorNeed, 1);
       const ratio = ratioFor(runs.length), sizes = tierSizesFor(ratio);
-      const size = sizeOverride(runs.length) || sizes.find((t) => t >= need) || sizes[sizes.length - 1];
+      const top = sizes[sizes.length - 1];
+      const size = sizeOverride(runs.length) || sizes.find((t) => t >= need) || (need > top ? Math.ceil(need / 1000) * 1000 : top);
       const mixR = mixForCans(size, ratio);
-      const r = price(rawInv, mixR, orderM);
+      const fwdCans = ahead > 0 ? Math.max(0, demandSum(arriveM, arriveM + ahead) - size) : 0;
+      const r = price(rawInv, mixR, orderM, fwdCans);
       if (!r) return;
       const adj = adjustedArrival(runs.length, arriveM, r.groups);
       landRun(orderM, adj.arriveM, r, m, mixR);
+      runs[runs.length - 1].breakBuys = breakLines(r);
       runs[runs.length - 1].landsDate = adj.landsDate;
       runs[runs.length - 1].matLeadDaysMax = adj.matDays;
       lastOrderM = m;
@@ -147,8 +158,13 @@ export function buildSchedule({ startMonth, endMonth, demandFor, run1Mix, cost, 
     run.matCash = matCash;
     for (let m = buyM; m < run.arriveM; m++) book(rawMatInvByMonth, m, matCash);
   });
+  runs.forEach((run, i) => {
+    const until = i + 1 < runs.length ? runs[i + 1].arriveM : endMonth + 1;
+    for (let m = run.arriveM; m < until && m <= endMonth; m++) book(rawMatInvByMonth, m, run.carriedVal || 0);
+  });
 
   let termsFloatPeak = 0;
+  const termsFloatByMonth = {};
   {
     let cum = 0, cum0 = 0;
     const months = [...new Set([...Object.keys(prodCashByMonth), ...Object.keys(cashZeroByMonth)].map(Number))].sort((a, b) => a - b);
@@ -156,6 +172,7 @@ export function buildSchedule({ startMonth, endMonth, demandFor, run1Mix, cost, 
       cum += prodCashByMonth[m] || 0;
       cum0 += cashZeroByMonth[m] || 0;
       termsFloatPeak = Math.max(termsFloatPeak, cum0 - cum);
+      termsFloatByMonth[m] = cum0 - cum;
     }
   }
 
@@ -176,7 +193,7 @@ export function buildSchedule({ startMonth, endMonth, demandFor, run1Mix, cost, 
     shortfallByMonth,
     shortfallTotal: shortMonths.reduce((a, m) => a + shortfallByMonth[m], 0),
     firstShortMonth: shortMonths.length ? shortMonths[0] : null,
-    matBuys, termsFloatPeak,
+    matBuys, termsFloatPeak, termsFloatByMonth,
     totalCash: runs.reduce((a, r) => a + r.cash, 0), runCount: runs.length, biggestRun,
   };
 }

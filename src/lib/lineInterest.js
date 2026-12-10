@@ -98,7 +98,7 @@ export function rollup(rows = [], accounts = [], { rules = [], today = new Date(
 
 export const isSecondDrink = (q) => /second drink/i.test(`${q?.topic || ""} ${q?.question || ""}`);
 
-const TYPE_LABEL = { kava_bar: "Kava bar", lifestyle_club: "Premium club", bar: "Bar / restaurant", hotel_bar: "Hotel bar", na_bottle_shop: "NA bottle shop", kava_shop: "Kava shop", kratom_shop: "Kratom shop", smoke_shop: "Smoke shop", vape_shop: "Vape shop", retail: "Retail", other: "Other" };
+const TYPE_LABEL = { kava_bar: "Kava bar", lifestyle_club: "Premium club", bar: "Bar / restaurant", hotel_bar: "Hotel bar", na_bottle_shop: "NA bottle shop", kava_shop: "Kava shop", kratom_shop: "Kratom shop", smoke_shop: "Smoke shop", vape_shop: "Vape shop", grocery: "Grocery", liquor_store: "Liquor store", wellness: "Wellness store", retail: "Retail", other: "Other" };
 export const typeLabel = (t) => TYPE_LABEL[t] || String(t || "Other").replace(/_/g, " ");
 
 export function splitText(split = {}, label = (k) => k) {

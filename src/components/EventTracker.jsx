@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import MoreInfo from "./MoreInfo";
 import EventTasks, { removeEventTasks } from "./EventTasks";
+import { changeGanttDoc } from "../lib/ganttPatch";
+import { addEventProjectToDoc, startsProject } from "../lib/eventProject";
 import { Tile, TileRow } from "./ui";
-import { STATUS_BUDGET, eventBudgetMode, eventSpendSplit } from "../lib/eventBudget";
+import { STATUS_BUDGET, eventBudgetMode, eventSpendSplit, normalizeStatuses } from "../lib/eventBudget";
 
 const AUDIENCE_TYPES = [
   { value: "lifestyle_enm", label: "Lifestyle / ENM" },
@@ -69,8 +71,9 @@ function StatusBadge({ event }) {
 
 const DEFAULT_STATUSES = [
   { key: "consideration", label: "Consideration", color: "#8A8A8A", budget: "off" },
+  { key: "planning",      label: "Planning",      color: "#FFB347", budget: "off" },
   { key: "scheduled",     label: "Budgeted",      color: "#4ECDC4", budget: "forecast" },
-  { key: "confirmed",     label: "Confirmed",     color: "#7B8CDE", budget: "forecast" },
+  { key: "confirmed",     label: "Registered",    color: "#7B8CDE", budget: "forecast" },
   { key: "completed",     label: "Completed",     color: "#2ECC71", budget: "actual" },
   { key: "cancelled",     label: "Cancelled",     color: "#FF6B6B", budget: "off" },
 ];
@@ -79,7 +82,7 @@ const LS_EVENT_STATUSES_V1 = "tenplus_event_statuses";
 function loadStatuses() {
   try {
     const s = JSON.parse(localStorage.getItem(LS_EVENT_STATUSES));
-    if (Array.isArray(s) && s.length) return s.map(x => ({ ...x, budget: x.budget || (x.forecast ? "forecast" : "off") }));
+    if (Array.isArray(s) && s.length) return normalizeStatuses(s.map(x => ({ ...x, budget: x.budget || (x.forecast ? "forecast" : "off") })));
     const old = JSON.parse(localStorage.getItem(LS_EVENT_STATUSES_V1));
     if (Array.isArray(old) && old.length) {
       const migrated = [
@@ -92,7 +95,7 @@ function loadStatuses() {
             label: x.key === "scheduled" ? "Budgeted" : x.label,
           })),
       ];
-      return migrated.filter((x, i, a) => a.findIndex((y) => y.key === x.key) === i);
+      return normalizeStatuses(migrated.filter((x, i, a) => a.findIndex((y) => y.key === x.key) === i));
     }
   } catch {}
   return DEFAULT_STATUSES;
@@ -169,7 +172,9 @@ const emptyEvent = () => ({
   ship_mode: "venue", seed_creators: 0, seed_pack: "4-pack",
 });
 
-export default function EventTracker({ C, supabase }) {
+const openedKeys = new Set();
+
+export default function EventTracker({ C, supabase, openEventId, openEventKey }) {
   const [events, setEvents] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState("list");
@@ -255,6 +260,11 @@ export default function EventTracker({ C, supabase }) {
     });
   }, [supabase]);
 
+  const approveProject = (prevStatus, row) => {
+    if (!row?.id || String(row.id).startsWith("local_") || !startsProject(prevStatus, row)) return;
+    changeGanttDoc(supabase, (raw) => addEventProjectToDoc(raw, row)).catch((e) => console.error("event project:", e?.message || e));
+  };
+
   const saveEvent = async (ev) => {
     setSaving(true);
     const isNew = !ev.id;
@@ -266,10 +276,13 @@ export default function EventTracker({ C, supabase }) {
         const { data, error } = await supabase.from("events").insert(payload).select().single();
         if (error) throw error;
         setEvents(prev => [data, ...prev.filter(e => e.id !== ev.id)]);
+        approveProject(undefined, data);
       } else {
+        const before = events.find(e => e.id === ev.id);
         const { data, error } = await supabase.from("events").update(payload).eq("id", ev.id).select().single();
         if (error) throw error;
         setEvents(prev => prev.map(e => e.id === ev.id ? data : e));
+        approveProject(before?.status, data);
       }
     } catch (e) {
       if (isNew) {
@@ -290,7 +303,7 @@ export default function EventTracker({ C, supabase }) {
     setEvents(prev => prev.map(e => e.id === ev.id ? updated : e));
     if (String(ev.id).startsWith("local_")) return;
     const { status, cost_shipping, cost_product, budget_mode, budget_forecast } = updated;
-    try { await supabase.from("events").update({ status, cost_shipping, cost_product, budget_mode, budget_forecast }).eq("id", ev.id); }
+    try { await supabase.from("events").update({ status, cost_shipping, cost_product, budget_mode, budget_forecast }).eq("id", ev.id); approveProject(ev.status, updated); }
     catch (e) { console.error("status update failed", e); }
   };
 
@@ -384,6 +397,12 @@ export default function EventTracker({ C, supabase }) {
   const productCostFor = (ev) => +((cansFor(ev) * perCanCostFor(ev)).toFixed(2));
   const openNew = () => { setDrawerEvent(emptyEvent()); setDrawerOpen(true); };
   const openEdit = (ev) => { setDrawerEvent({ ...ev }); setDrawerOpen(true); };
+  useEffect(() => {
+    const key = `${openEventId}:${openEventKey ?? ""}`;
+    if (!openEventId || !loaded || openedKeys.has(key)) return;
+    const ev = events.find((e) => String(e.id) === String(openEventId));
+    if (ev) { openedKeys.add(key); openEdit(ev); }
+  }, [openEventId, openEventKey, loaded, events]);
   const closeDrawer = () => {
     const ev = drawerEvent;
     if (ev && (ev.name || "").trim()) saveEvent(ev);
@@ -442,7 +461,7 @@ export default function EventTracker({ C, supabase }) {
         <Tile C={C} value={totals.events} label="Events" />
         <Tile C={C} tone="violet" value={totals.cans.toLocaleString()} label="Cans out" />
         <Tile C={C} tone="gold" value={"$" + totals.spend.toLocaleString()} label="Spent" sub="Completed events" />
-        <Tile C={C} tone="teal" value={"$" + totals.forecast.toLocaleString()} label="Forecast" sub={totals.consideringCount ? `Budgeted + confirmed · $${totals.considering.toLocaleString()} under consideration, not counted` : "Budgeted + confirmed"} />
+        <Tile C={C} tone="teal" value={"$" + totals.forecast.toLocaleString()} label="Forecast" sub={totals.consideringCount ? `Budgeted + registered · $${totals.considering.toLocaleString()} in consideration or planning, not counted` : "Budgeted + registered"} />
         <Tile C={C} value={totals.costPerOptin === "—" ? "—" : "$" + totals.costPerOptin} label="Cost / opt-in" sub={totals.costPerRedemption === "—" ? "No redemptions yet" : "$" + totals.costPerRedemption + " / redemption"} />
       </TileRow>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>

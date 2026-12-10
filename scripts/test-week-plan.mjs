@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PILLARS, DEFAULT_WEEK, readWeek, weekFit, guessPillar, pillarOf, pillarPatch, weekStartOf, openingWeek, addDays, vancouverDay, dayKeyOf, weekText, weekLines } from "../src/lib/weekPlan.js";
+import { PILLARS, DEFAULT_WEEK, readWeek, weekFit, guessPillar, pillarOf, pillarPatch, weekStartOf, openingWeek, openingWeekView, addDays, vancouverDay, dayKeyOf, weekText, weekLines } from "../src/lib/weekPlan.js";
 
 assert.deepEqual(PILLARS.map((p) => p.label), ["Building TenPlus", "Dry truths", "The drink", "My week", "Extra"]);
 assert.deepEqual(DEFAULT_WEEK.map((s) => s.day + ":" + s.pillar), ["mon:building", "tue:dry_truths", "wed:building", "thu:the_drink", "sat:my_week"]);
@@ -19,6 +19,10 @@ assert.equal(weekStartOf("2026-11-09"), "2026-11-09");
 assert.equal(openingWeek("2026-11-13"), "2026-11-09");
 assert.equal(openingWeek("2026-11-14"), "2026-11-16");
 assert.equal(openingWeek("2026-11-15"), "2026-11-16");
+assert.equal(openingWeekView("2026-11-30"), "week");
+assert.equal(openingWeekView("2026-11-27"), "week");
+assert.equal(openingWeekView("2026-11-28"), "next");
+assert.equal(openingWeekView("2026-11-29"), "next");
 assert.equal(weekStartOf("2026-11-15"), "2026-11-09");
 assert.equal(addDays("2026-11-30", 1), "2026-12-01");
 assert.equal(dayKeyOf("2026-11-11"), "wed");

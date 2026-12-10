@@ -12,7 +12,7 @@ import {
 } from "../../lib/scoreboard";
 
 
-const TYPE_LABEL = { kava_bar: "Kava bars", lifestyle_club: "Premium clubs", bar: "Bars & restaurants", hotel_bar: "Hotel bars", na_bottle_shop: "NA bottle shops", retail: "Retail", other: "Other" };
+const TYPE_LABEL = { kava_bar: "Kava bars", lifestyle_club: "Premium clubs", bar: "Bars & restaurants", hotel_bar: "Hotel bars", na_bottle_shop: "NA bottle shops", grocery: "Grocery", liquor_store: "Liquor stores", wellness: "Wellness stores", retail: "Retail", other: "Other" };
 const fmtDay = (d) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 function orderState(o) {

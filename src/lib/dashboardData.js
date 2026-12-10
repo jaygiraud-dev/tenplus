@@ -45,7 +45,7 @@ export async function loadRaise(supabase, today) {
 
 export async function loadDashboard(supabase, { account } = {}) {
   const today = new Date().toISOString().slice(0, 10);
-  const [pulse, readings, settings, raise, run1, sales, content, plan, roster, events, invoices, vendorSends, touches, creators] = await Promise.all([
+  const [pulse, readings, settings, raise, run1, sales, content, plan, roster, events, invoices, vendorSends, touches, creators, metrics] = await Promise.all([
     safe(supabase.from("deck_metrics").select("data,updated_at").eq("section", "cash_pulse").maybeSingle()),
     safe(supabase.from("cash_readings").select("*")),
     safe(supabase.from("settings").select("key,value").in("key", [RANGES_SETTING, seenKey(account), pinsKey(account)])),
@@ -60,10 +60,14 @@ export async function loadDashboard(supabase, { account } = {}) {
     safe(supabase.from("outreach_sends").select("vendor_id,series_step,status,scheduled_at,reply_at,outcome,outcome_suggested").not("vendor_id", "is", null)),
     safe(supabase.from("raise_touches").select("prospect_id,kind,status,send_at,sent_at,created_at,auto_note,series_step")),
     safe(supabase.from("creators").select("stage,stage_at,posts,orders")),
+    safe(supabase.from("deck_metrics").select("section,data,updated_at").in("section", ["growth", "unit_economics"])),
   ]);
+  const M = Object.fromEntries((Array.isArray(metrics.data) ? metrics.data : []).map((r) => [r.section, r]));
   const S = Object.fromEntries(((settings.data || [])).map((r) => [r.key, json(r.value)]));
   return {
     pulse: pulse.data?.data || null, pulseAt: pulse.data?.updated_at || null,
+    growth: M.growth?.data || null, growthAt: M.growth?.updated_at || null,
+    unitEcon: M.unit_economics?.data || null, unitEconAt: M.unit_economics?.updated_at || null,
     reading: Array.isArray(readings.data) ? derive(readings.data).latest : null,
     ranges: ranges(S[RANGES_SETTING]),
     seen: S[seenKey(account)] || null,

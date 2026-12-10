@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { pnlModel, pnlBounds, balanceSheet, spendCoverage, ageOf, STALE_AFTER_DAYS } from "../src/lib/financeStatements.js";
+import { pnlModel, pnlBounds, balanceSheet, spendCoverage, coverageKind, ageOf, STALE_AFTER_DAYS } from "../src/lib/financeStatements.js";
 import { financeAlerts, lateFundingEvents } from "../src/lib/financeOverview.js";
 
 let fails = 0;
@@ -50,8 +50,29 @@ const bs2 = balanceSheet({ txns: offTx, receipts: [], people, inv: [], prices: [
 const bs1 = balanceSheet({ txns, receipts: [], people, inv: [], prices: [], runs: [], econ: [], cashRow: { amount: 0 }, fs: {}, finEvents: [], asOf: "2026-10-09" });
 eq("BS deficit leaves out inventory bought", bs2.accumulatedDeficit, bs1.accumulatedDeficit);
 
-const cov = spendCoverage([{ bucket: "Ignore", amount: 50 }, { bucket: "G&A - Software", amount: 10 }], [{ bucket: "Ignore", amount: 5 }]);
-eq("coverage: unmapped bucket totals receipts + bank lines", [cov.orphans.map((o) => o.bucket), cov.orphanTotal], [["Ignore"], 55]);
+const cov = spendCoverage(
+  [
+    { id: "r1", status: "unmatched", bucket: "Mystery Spend", amount: 50 },
+    { id: "r2", status: "matched", bucket: "Mystery Spend", amount: 999 },
+    { id: "r3", status: "unmatched", bucket: "Mystery Spend", amount: 7 },
+    { id: "r4", status: "booked", bucket: "Inventory Build", amount: 1835 },
+    { id: "r5", status: "unmatched", bucket: "People - Contractors - Marketing", amount: 601 },
+    { id: "r6", status: "unmatched", bucket: "R&D - Sensory / Consumer Testing", amount: 135 },
+  ],
+  [
+    { bucket: "Ignore", amount: 60674 },
+    { bucket: "Inventory Build", amount: 41726 },
+    { bucket: "CapEx - Equipment", amount: 4597 },
+    { bucket: "COGS", category: "COGS - 3PL Fulfillment", amount: 36 },
+    { bucket: "G&A - Software", amount: 10 },
+    { bucket: "Mystery Spend", amount: 5, receipt_id: "r3" },
+  ]
+);
+eq("coverage: off-P&L is never an orphan; matched receipts aren't counted twice",
+  [cov.orphans.map((o) => [o.bucket, o.total]), cov.orphanTotal], [[["Mystery Spend", 55]], 55]);
+eq("coverage: off-P&L listed apart", [cov.offPnl.map((o) => o.bucket).sort(), cov.offTotal], [["CapEx - Equipment", "Ignore", "Inventory Build"], 60674 + 41726 + 4597]);
+eq("coverage: coarse COGS, People and R&D subs land on a line", cov.mappedTotal, 601 + 135 + 36 + 10);
+eq("coverage: kinds", [coverageKind("Ignore"), coverageKind("COGS"), coverageKind("Inventory Build"), coverageKind("Something New"), coverageKind(null, "G&A - Software")], ["off", "budget", "off", "orphan", "budget"]);
 
 eq("age of a Jul 1 reading on Oct 9", ageOf("2026-07-01", today), { days: 100, stale: true });
 eq("a 35-day-old reading is not stale yet", ageOf("2026-09-04", today).stale, false);

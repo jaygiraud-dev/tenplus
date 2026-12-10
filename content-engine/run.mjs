@@ -12,13 +12,15 @@ import { bookingsFor, connectorInstructions, bookedSlot, NETWORKS } from "./lib/
 import { geminiFromText } from "../src/lib/cutRounds.js";
 import { clipByName, pageAll } from "../src/lib/footage.js";
 import { gapsPatch, normGaps, gapText } from "../src/lib/brollGaps.js";
+import { isOneLiner } from "../src/lib/contentCards.js";
+import { oneLinerBrief, oneLinerPlanPrompt, oneLinerPlanSchema, oneLinerCheck, oneLinerRenders, oneLinerAss, oneLinerFfmpegArgs, crosspostPlan, crosspostPatch } from "./lib/oneLiner.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const cmd = args[0], apply = args.includes("--apply");
 const flag = (n) => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1] || null; };
 const die = (m) => { console.error(m); process.exit(1); };
-const CMDS = ["next", "brief", "broll", "plan", "render", "review", "book", "booked", "jobs", "claim", "finish", "due"];
+const CMDS = ["next", "brief", "broll", "plan", "render", "review", "book", "booked", "jobs", "claim", "finish", "due", "crosspost"];
 if (!CMDS.includes(cmd)) die(`usage: run.mjs ${CMDS.join(" | ")} … (see the top of this file)`);
 const rules = readFileSync(join(HERE, "rules/edit-rules.md"), "utf8");
 const outDir = (card) => { const d = join(HERE, "out", card.studio_id || card.id); mkdirSync(d, { recursive: true }); return d; };
@@ -163,6 +165,71 @@ if (cmd === "book") {
   const r = bookingsFor(card, cut, { publicUrl: pub });
   console.log(connectorInstructions(card, r));
   process.exit(r.ok ? 0 : 1);
+}
+
+if (isOneLiner(card) || cmd === "crosspost") {
+  const ob = oneLinerBrief(card);
+  writeFileSync(join(dir, "brief.json"), JSON.stringify(ob, null, 2));
+  if (cmd === "crosspost") {
+    const x = crosspostPlan(card);
+    const rec = flag("--record");
+    if (rec) {
+      const how = flag("--how"), song = flag("--song");
+      const s = await supa();
+      for (let i = 0; i < 2; i++) {
+        const { data: c } = await s.from("content_cards").select("plan,updated_at").eq("id", card.id).maybeSingle();
+        const next = crosspostPatch(c?.plan, rec, { song, how }, new Date().toISOString());
+        if (!next) die("--record youtube|facebook --song \"<name>\" --how copied|swapped");
+        console.log(`${apply ? "✓" : "·"} ${card.title} · ${rec}: ${song} (${how})`);
+        if (!apply) { console.log("Dry run. Add --apply to write."); process.exit(0); }
+        const { data: ok } = await s.from("content_cards").update({ plan: next, updated_at: new Date().toISOString() }).eq("id", card.id).eq("updated_at", c.updated_at).select("id");
+        if (ok?.length) process.exit(0);
+      }
+      die("The card kept changing: run it again.");
+    }
+    console.log(`${card.title}\n  song: ${x.song ? `${x.song.name}${x.song.artist ? " · " + x.song.artist : ""}${x.song.start ? " from " + x.song.start : ""}` : "none picked"}`);
+    for (const k of ["youtube", "facebook"]) console.log(`  ${k}: ${x[k].how === "copy" ? "COPY the song" : "SWAP in a licence-safe song (YouTube Audio Library, no vocals, fits the mood and the beat)"} — ${x[k].why}`);
+    console.log(`  video: ${x.source.text}\nThen record each: run.mjs crosspost --card ${card.id} --record youtube --song "<name>" --how copied|swapped --apply`);
+    process.exit(0);
+  }
+  if (cmd === "brief" || cmd === "broll") {
+    console.log(`one-liner brief → ${join(dir, "brief.json")}${ob.holds.length ? `\nHolds: ${ob.holds.join("; ")}` : ""}`);
+    for (const l of ob.lines) console.log(`  ${l.label}: ${l.text || "(no words)"}`);
+    console.log(`  sound: ${ob.sound ? `${ob.sound.name}${ob.sound.start ? " from " + ob.sound.start : ""}` : "none"} · the beat: ${ob.shot.hit || "—"} · no B-roll on a one-liner`);
+    process.exit(0);
+  }
+  if (ob.holds.length) die(`Not ready to edit: ${ob.holds.join("; ")}`);
+  const takes = listVideos(flag("--takes"));
+  if (!takes.length) die("--takes <folder with her clip> required");
+  const planPath = join(dir, "plan.json"), names = takes.map((f) => basename(f));
+  if (cmd === "plan") {
+    if (!configured()) die("GEMINI_API_KEY isn't set");
+    const ups = [];
+    for (const f of takes) { console.log(`Uploading ${basename(f)} to Gemini…`); ups.push(await uploadFile(f)); }
+    const { json, model } = await ask(ups, oneLinerPlanPrompt(ob, names, rules), { schema: oneLinerPlanSchema });
+    writeFileSync(planPath, JSON.stringify({ ...json, model, at: new Date().toISOString(), one_liner: true }, null, 2));
+    const issues = oneLinerCheck(json, names);
+    console.log(`plan → ${planPath}\n  ${json.clip} ${json.start}s → ${json.end}s · song from: ${json.song_from || "?"} · move at ${json.hit_at}s\n${issues.length ? "Fix before rendering:\n- " + issues.map((i) => i.detail).join("\n- ") : "Check: clean"}`);
+    process.exit(0);
+  }
+  if (cmd === "render") {
+    if (!existsSync(planPath)) die("No plan yet: run plan first");
+    const plan = JSON.parse(readFileSync(planPath, "utf8"));
+    const issues = oneLinerCheck(plan, names);
+    if (issues.length && !args.includes("--anyway")) die(`The plan won't render:\n- ${issues.map((i) => i.detail).join("\n- ")}\n(fix the plan, or --anyway)`);
+    const file = takes.find((f) => basename(f) === plan.clip);
+    const label = flag("--label") || `v${card.versions.length + 1}`;
+    for (const r of oneLinerRenders(ob, label)) {
+      const ass = oneLinerAss(r.text, plan.end - plan.start, plan.caption_y);
+      const assPath = ass ? join(dir, `${r.label}.ass`) : null;
+      if (ass) writeFileSync(assPath, ass);
+      const out = join(dir, `${r.label.replace(/[^\w.-]+/g, "-")}.mp4`);
+      execFileSync("ffmpeg", oneLinerFfmpegArgs(file, plan, out, { assPath, fontsDir: join(HERE, "fonts") }), { stdio: "inherit" });
+      console.log(`cut (${r.label}) → ${out}`);
+    }
+    console.log(`No song in the file: Instagram adds it (start at ${ob.sound?.start || "the part she picked"}). Next: run.mjs review on each cut, then scripts/content-cut.mjs add --card ${card.id} --file <cut> --label <label> --gemini <cut>.review.txt --apply`);
+    process.exit(0);
+  }
 }
 
 const fdb = await supa();

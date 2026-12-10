@@ -8,6 +8,7 @@ export default function ColumnMappingModal({ headers, rawRows, guess = {}, heade
   const [amtCol, setAmtCol] = useState(guess.amount || "");
   const sampleOf = (h) => { const v = (rawRows.find((r) => String(r[h] ?? "").trim()) || {})[h]; return v ? String(v).slice(0, 28) : ""; };
   const label = (h) => (sampleOf(h) ? `${h}  —  e.g. ${sampleOf(h)}` : h);
+  const [catCol, setCatCol] = useState(guess.category || "");
   const [debitCol, setDebitCol] = useState("");
   const [creditCol, setCreditCol] = useState("");
 
@@ -20,10 +21,11 @@ export default function ColumnMappingModal({ headers, rawRows, guess = {}, heade
   );
   const hasCard = cardSel && cardSel !== "all";
   const rowsNameCards = rawRows.slice(0, 5).every((r) => Object.values(r).some((v) => /(?:\.{2,}|ending|\*{2,}|#)\s*\d{4}\b/i.test(String(v ?? ""))));
-  const ready = dateCol && descCol && (amtMode === "single" ? amtCol : (debitCol || creditCol)) && (hasCard || rowsNameCards);
+  const ready = dateCol && descCol && (amtMode === "single" ? amtCol : (debitCol || creditCol)) ;
 
   const confirm = () => {
     const mapping = { date: dateCol, description: descCol };
+    if (catCol) mapping.category = catCol;
     if (amtMode === "single") mapping.amount = amtCol;
     else { mapping.debit = debitCol; mapping.credit = creditCol; }
     onConfirm(mapping);
@@ -40,7 +42,7 @@ export default function ColumnMappingModal({ headers, rawRows, guess = {}, heade
             <span style={{ fontSize: 13.5, color: C.text, width: 100, flexShrink: 0 }}>{rowsNameCards ? "Default card" : "Card"}</span>
             <select value={hasCard ? cardSel : ""} onChange={e => setCardSel(e.target.value)}
               style={{ background: "transparent", color: hasCard || rowsNameCards ? C.text : "#E2F74B", border: `1px solid ${hasCard || rowsNameCards ? C.border : "#E2F74B"}`, borderRadius: 4, fontSize: 13, padding: "4px 8px", fontFamily: "inherit" }}>
-              <option value="">{rowsNameCards ? "— each line names its card —" : "— which card is this CSV? —"}</option>
+              <option value="">{rowsNameCards ? "— each line names its card —" : "— each line names its card, or ask me —"}</option>
               {cards.map(c => <option key={c.id} value={c.id}>{c.last4 ? `••${c.last4}` : ""}{c.name || c.label ? ` ${c.name || c.label}` : ""}</option>)}
             </select>
           </div>
@@ -51,6 +53,13 @@ export default function ColumnMappingModal({ headers, rawRows, guess = {}, heade
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ fontSize: 13.5, color: C.text, width: 100, flexShrink: 0 }}>Description</span>
             {sel(descCol, setDescCol)}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ fontSize: 13.5, color: C.text, width: 100, flexShrink: 0 }}>Merchant category</span>
+            <select value={catCol} onChange={e => setCatCol(e.target.value)} style={{ background: "transparent", color: C.text, border: `1px solid ${C.border}`, borderRadius: 4, fontSize: 13, padding: "4px 8px", fontFamily: "inherit" }}>
+              <option value="">— none (optional) —</option>
+              {headers.map(h => <option key={h} value={h}>{label(h)}</option>)}
+            </select>
           </div>
           <div>
             <div style={{ display: "flex", gap: 12, marginBottom: 8 }}>

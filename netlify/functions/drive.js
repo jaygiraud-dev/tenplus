@@ -5,6 +5,7 @@ const requireAuth = require("./_lib/requireAuth");
 const { folderSafeName, vendorFolderClash, SUPPLIERS_FOLDER_ID, findFolder } = require("./_lib/drive-folders");
 const { buildPoDocument } = require("./_lib/po-document");
 const R = require("../../src/lib/resources.js");
+const S = require("../../src/lib/driveShare.js");
 
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
@@ -298,6 +299,35 @@ exports.handler = async (event) => {
           supportsAllDrives: true,
         });
         return resp(200, { file: data });
+      }
+
+      case "share_status":
+      case "share_link": {
+        const { file_id } = body;
+        if (!file_id) return resp(400, { error: "file_id required" });
+        const status = async () => {
+          if (file_id === "root") return { link: S.folderLink("root"), ...S.shareSummary([], { id: "root" }) };
+          const { data: meta } = await drive.files.get({ fileId: file_id, fields: "id,name,driveId,webViewLink,capabilities(canShare)", supportsAllDrives: true });
+          let perms = [];
+          try {
+            const { data } = await drive.permissions.list({ fileId: file_id, supportsAllDrives: true, fields: "permissions(id,type,role,domain,permissionDetails(inherited))" });
+            perms = data.permissions || [];
+          } catch {  }
+          return { name: meta.name, link: S.folderLink(meta.id, meta.webViewLink), ...S.shareSummary(perms, meta) };
+        };
+        if (action === "share_status") return resp(200, await status());
+        const before = await status();
+        if (!before.canToggle) return resp(400, { error: before.why });
+        try {
+          if (body.on === true && before.access !== "anyone") {
+            await drive.permissions.create({ fileId: file_id, supportsAllDrives: true, requestBody: { type: "anyone", role: "reader", allowFileDiscovery: false } });
+          } else if (body.on === false) {
+            for (const id of before.anyoneIds) await drive.permissions.delete({ fileId: file_id, permissionId: id, supportsAllDrives: true });
+          }
+        } catch (e) {
+          return resp(400, { error: S.shareError(`${e?.errors?.[0]?.reason || ""} ${e?.message || e}`) });
+        }
+        return resp(200, await status());
       }
 
       case "sync_supplier_folders": {

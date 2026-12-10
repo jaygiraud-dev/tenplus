@@ -16,8 +16,9 @@ const now = new Date("2026-11-19T18:00:00Z");
 assert.deepEqual(COLUMNS, ["Idea", "Scripting", "Shot Plan", "Build", "Scheduled", "Posted", "Scored"]);
 const base = { id: "c1", title: "12 days", plan: { approval: { state: "yes" } } };
 assert.equal(nextJob({ id: "x", plan: {} }, now).why, "waiting for her Yes on Ideas");
-assert.equal(nextJob(base, now).job, "find_refs");
-assert.match(nextJob(base, now).where, /Apify.*\+ Ref/);
+assert.equal(columnOf(base), "Scripting");
+assert.equal(nextJob(base, now).job, "write");
+assert.equal(columnOf({ id: "y", plan: {} }), "Idea");
 const withRef = { ...base, reference: { url: "https://www.tiktok.com/@a/video/1" } };
 assert.equal(columnOf(withRef), "Scripting");
 assert.equal(nextJob(withRef, now).job, "write");
@@ -362,5 +363,82 @@ if (ffmpeg) {
   assert.deepEqual([nextJob({ ...built, review: { status: "changes", asks: ["x"] } }).label, nextJob({ ...built, review: { status: "changes", asks: ["x"] } }).runs], ["Rebuild the slides", "person"], "never the video editor");
   assert.equal(nextJob({ ...built, review: { status: "approved" } }).job, "schedule");
   console.log("ok   a carousel's jobs");
+}
+
+{
+  const { oneLinerBrief, oneLinerPlanPrompt, oneLinerCheck, oneLinerRenders, oneLinerAss, oneLinerFfmpegArgs, crosspostPlan, crosspostPatch } = await import("../lib/oneLiner.js");
+  const { oneLinersText, soundsToCheckText } = await import("../../src/lib/contentView.js");
+  const LINE = "How it feels going out all night and feeling fine the next day";
+  const ol = {
+    id: "ol1", title: LINE, format_id: "dry-comedy", destinations: [{ platform: "instagram", collab: true }], publish_date: "2026-12-02",
+    audio: { ig: [{ name: "I GOT U", artist: "Moonkids", ok: true, link: "https://www.instagram.com/reels/audio/1/" }, { name: "Sunny Days", ok: false, sample: "https://www.instagram.com/reel/x/" }] },
+    plan: { card_format: "one_liner", approval: { state: "yes" }, script: { lines: { 0: LINE }, final_at: "z", hooks: [{ id: "h1", text: "Me the morning after, somehow fine" }] },
+      sound: { pick: { name: "I GOT U", artist: "Moonkids", platform: "instagram" }, start: "0:23" }, shots: [{ clip: "One shot", text: "Walk through the gym door" }],
+      one_liner: { shot: { where: "The gym door", hit: "Walk in on the drop" } }, build: { at: "x", takes: [{ clip_id: "drive-1" }], note: "keep it short" } },
+  };
+  const b = oneLinerBrief(ol);
+  assert.deepEqual(b.holds, []);
+  assert.deepEqual(b.lines.map((l) => [l.key, l.text]), [["main", LINE], ["hookb", "Me the morning after, somehow fine"]]);
+  assert.deepEqual(b.sound, { name: "I GOT U", artist: "Moonkids", start: "0:23" });
+  assert.deepEqual(b.shot, { what: "Walk through the gym door", where: "The gym door", hit: "Walk in on the drop" });
+  assert.equal(b.note, "keep it short");
+  const pr = oneLinerPlanPrompt(b, ["clip.mov"], "RULES");
+  assert.match(pr, /I GOT U" by Moonkids/); assert.match(pr, /starts at 0:23/); assert.match(pr, /Walk in on the drop/); assert.match(pr, /never over her face/); assert.match(pr, /RULES/);
+  assert.deepEqual(oneLinerBrief({ ...ol, plan: { ...ol.plan, sound: undefined } }).holds, ["no sound picked: the cut is timed to it, pick it on Line"]);
+  assert.deepEqual(oneLinerBrief({ ...ol, plan: { ...ol.plan, script: {} } }).holds, ["no line yet: write it on Line"]);
+  assert.match(oneLinerBrief({ ...ol, plan: { ...ol.plan, one_liner: { make: "app" } } }).holds.join(), /filmed in the app/);
+  const noWords = oneLinerBrief({ ...ol, plan: { ...ol.plan, script: {}, one_liner: { no_line: true } } });
+  assert.deepEqual([noWords.holds, noWords.lines.map((l) => l.text)], [[], [""]], "no words: one cut, no text");
+  assert.match(oneLinerBrief({ ...ol, plan: { pillar: "dry" } }).holds.join(), /not a one-liner/);
+  assert.deepEqual(oneLinerCheck({ clip: "clip.mov", start: 1, end: 8, hit_at: 2.5, caption_y: 500 }, ["clip.mov"]), []);
+  assert.deepEqual(oneLinerCheck({ clip: "x.mov", start: 1, end: 8, hit_at: 2 }, ["clip.mov"]).map((i) => i.kind), ["bad_clip"]);
+  assert.deepEqual(oneLinerCheck({ clip: "clip.mov", start: 5, end: 4, hit_at: 0 }, ["clip.mov"]).map((i) => i.kind), ["bad_segment"]);
+  assert.deepEqual(oneLinerCheck({ clip: "clip.mov", start: 0, end: 20, hit_at: 1 }, ["clip.mov"]).map((i) => i.kind), ["length"]);
+  assert.deepEqual(oneLinerCheck({ clip: "clip.mov", start: 0, end: 6, hit_at: 9 }, ["clip.mov"]).map((i) => i.kind), ["hit_outside"]);
+  assert.deepEqual(oneLinerRenders(b, "v1").map((r) => r.label), ["v1", "v1-hookb"]);
+  const ass = oneLinerAss(LINE, 6, 500);
+  assert.match(ass, /Dialogue: 0,0:00:00\.00,0:00:06\.00,Word,,0,0,0,,How it feels going out all night and feeling fine the next day/);
+  assert.equal(oneLinerAss("", 6, 500), null);
+  const fa = oneLinerFfmpegArgs("in.mov", { start: 1.2, end: 7.4 }, "out.mp4", { assPath: "/t/a.ass" });
+  assert.ok(fa.includes("-an") && !fa.includes("-c:a"), "no song in the file");
+  assert.deepEqual(fa.slice(fa.indexOf("-ss"), fa.indexOf("-ss") + 6), ["-ss", "1.2", "-to", "7.4", "-i", "in.mov"]);
+  if (ffmpeg) {
+    const d2 = mkdtempSync(join(tmpdir(), "ol-"));
+    const src = join(d2, "clip.mov");
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=720x1280:d=6:r=30", "-f", "lavfi", "-i", "sine=f=440:d=6", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", src]);
+    const assPath = join(d2, "v1.ass"); writeFileSync(assPath, ass);
+    const out = join(d2, "v1.mp4");
+    execFileSync("ffmpeg", oneLinerFfmpegArgs(src, { start: 1, end: 5 }, out, { assPath }));
+    const probe = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "json", out]).toString();
+    const pj = JSON.parse(probe);
+    assert.deepEqual(pj.streams.map((x) => x.codec_type), ["video"], "the cut has no audio stream");
+    assert.deepEqual([pj.streams[0].width, pj.streams[0].height], [1080, 1920]);
+    assert.ok(Math.abs(Number(pj.format.duration) - 4) < 0.2, "4 s cut");
+  }
+  const x = crosspostPlan({ ...ol, versions: [{ label: "v1" }] });
+  assert.deepEqual([x.facebook.how, x.youtube.how, x.source.kind], ["copy", "swap", "cut"]);
+  assert.match(x.youtube.why, /doesn't cover YouTube/);
+  const ytOk = { ...ol, audio: { ig: [{ ...ol.audio.ig[0], yt_ok: true }] } };
+  assert.equal(crosspostPlan(ytOk).youtube.how, "copy");
+  const unchecked = { ...ol, audio: { ig: [{ name: "I GOT U", artist: "Moonkids", link: "x" }] } };
+  assert.deepEqual([crosspostPlan(unchecked).facebook.how, crosspostPlan(unchecked).facebook.why], ["swap", "not checked as Commercial"]);
+  const app = crosspostPlan({ ...ol, plan: { ...ol.plan, one_liner: { make: "app" } }, versions: [] });
+  assert.equal(app.source.kind, "posted_reel"); assert.match(app.source.text, /videoUrl/);
+  assert.equal(crosspostPlan({ ...ol, plan: { ...ol.plan, sound: {} } }).song, null);
+  const cp = crosspostPatch(ol.plan, "youtube", { song: "Sunny Walk", how: "swapped" }, "t");
+  assert.deepEqual(cp.one_liner.crosspost, { youtube: { song: "Sunny Walk", how: "swapped", at: "t" } });
+  assert.deepEqual(cp.one_liner.shot, ol.plan.one_liner.shot, "nothing else changes");
+  assert.equal(crosspostPatch(ol.plan, "tiktok", { song: "x", how: "copied" }, "t"), null);
+  assert.equal(crosspostPatch(ol.plan, "youtube", { song: "", how: "copied" }, "t"), null);
+  assert.equal(nextJob({ ...ol, plan: { ...ol.plan, build: undefined } }).job, "film");
+  assert.equal(nextJob({ ...ol, plan: { ...ol.plan, build: undefined, script: { lines: { 0: LINE } } } }).label, "Write the line");
+  assert.equal(nextJob({ ...ol, plan: { ...ol.plan, build: undefined, sound: undefined } }).label, "Pick the sound");
+  assert.equal(nextJob({ ...ol, plan: { ...ol.plan, build: undefined, one_liner: { filmed_at: "x", make: "app" } } }).label, "Post it from the app");
+  assert.equal(nextJob(ol).job, "edit", "a clip sent to Claude is an edit");
+  assert.match(oneLinersText([ol]), /2026-12-02 "How it feels.*\(ol1\): Ready to film · sound I GOT U/);
+  assert.equal(oneLinersText([{ ...ol, plan: {} }]), "");
+  assert.equal(soundsToCheckText([ol]), "");
+  assert.match(soundsToCheckText([unchecked]), /Sounds to check.*\n.*I GOT U · Moonkids/);
+  console.log("ok   a one-liner's edit, cross-post and next step");
 }
 console.log("content-engine: all good");
